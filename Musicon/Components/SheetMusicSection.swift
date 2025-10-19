@@ -18,8 +18,6 @@ struct SheetMusicSection: View {
     @State private var selectedImageIndex: Int?
     @State private var deletingImageIndex: Int?
     @State private var notes: String = ""
-    @State private var showAddImageOptions = false
-    @State private var showPhotosPicker = false
     @State private var showFileImporter = false
     @FocusState private var isNotesFocused: Bool
 
@@ -118,30 +116,54 @@ struct SheetMusicSection: View {
                 .frame(height: availableHeight ?? (DeviceType.isIPad ? 600 : 420))
             }
 
-            // 악보 추가 버튼
-            Button {
-                isNotesFocused = false
-                showAddImageOptions = true
-            } label: {
-                HStack {
-                    if isLoadingImages {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                        Text("이미지 로딩 중...")
-                    } else {
-                        Image(systemName: "photo.on.rectangle.angled")
-                        Text("악보 추가")
+            // 악보 추가 버튼들
+            HStack(spacing: 12) {
+                // 사진 라이브러리 버튼
+                PhotosPicker(
+                    selection: $selectedItems,
+                    maxSelectionCount: 10,
+                    matching: .images
+                ) {
+                    HStack {
+                        if isLoadingImages {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                            Text("로딩 중...")
+                        } else {
+                            Image(systemName: "photo")
+                            Text("사진")
+                        }
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.accentGold.opacity(0.1))
+                    .foregroundStyle(Color.accentGold)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.accentGold.opacity(0.1))
-                .foregroundStyle(Color.accentGold)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .disabled(isLoadingImages)
+                .buttonStyle(.plain)
+                .accessibilityLabel(isLoadingImages ? "이미지 로딩 중" : "사진에서 추가")
+                .accessibilityHint(isLoadingImages ? "이미지를 불러오고 있습니다" : "사진 라이브러리에서 악보 이미지를 선택합니다")
+
+                // 파일 선택 버튼
+                Button {
+                    isNotesFocused = false
+                    showFileImporter = true
+                } label: {
+                    HStack {
+                        Image(systemName: "folder")
+                        Text("파일")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.accentGold.opacity(0.1))
+                    .foregroundStyle(Color.accentGold)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                .disabled(isLoadingImages)
+                .accessibilityLabel("파일에서 추가")
+                .accessibilityHint("파일 앱에서 악보 이미지를 선택합니다")
             }
-            .disabled(isLoadingImages)
-            .accessibilityLabel(isLoadingImages ? "이미지 로딩 중" : "악보 추가")
-            .accessibilityHint(isLoadingImages ? "이미지를 불러오고 있습니다" : "사진 라이브러리 또는 파일에서 악보 이미지를 선택합니다")
 
             // 메모 섹션
             VStack(alignment: .leading, spacing: 8) {
@@ -214,21 +236,6 @@ struct SheetMusicSection: View {
                     }
             }
         }
-        .confirmationDialog("악보 이미지 추가", isPresented: $showAddImageOptions) {
-            Button("사진 라이브러리에서 선택") {
-                showPhotosPicker = true
-            }
-            Button("파일에서 선택") {
-                showFileImporter = true
-            }
-            Button("취소", role: .cancel) {}
-        }
-        .photosPicker(
-            isPresented: $showPhotosPicker,
-            selection: $selectedItems,
-            maxSelectionCount: 10,
-            matching: .images
-        )
         .onChange(of: selectedItems) { _, newItems in
             if !newItems.isEmpty {
                 Task {

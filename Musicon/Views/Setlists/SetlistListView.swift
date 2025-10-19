@@ -75,13 +75,22 @@ struct SetlistListView: View {
         NavigationStack {
             Group {
                 if filteredSetlists.isEmpty {
-                    ContentUnavailableView {
-                        Label("콘티가 없습니다", systemImage: "music.note.list")
-                    } description: {
-                        Text("+ 버튼을 눌러 첫 콘티를 만들어보세요")
+                    VStack(spacing: 16) {
+                        Image(systemName: "music.note.list")
+                            .font(.system(size: 60))
+                            .foregroundStyle(Color.accentGold)
+
+                        VStack(spacing: 8) {
+                            Text("콘티가 없습니다")
+                                .font(.title3)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Color.textPrimary)
+
+                            Text("+ 버튼을 눌러 첫 콘티를 만들어보세요")
+                                .font(.subheadline)
+                                .foregroundStyle(Color.textSecondary)
+                        }
                     }
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(Color.accentGold)
                 } else {
                     List {
                         ForEach(filteredSetlists) { setlist in
@@ -116,7 +125,7 @@ struct SetlistListView: View {
                         showingFilterSheet = true
                     } label: {
                         Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                            .foregroundStyle(hasActiveFilters ? Color.accentGold : Color.textSecondary)
+                            .foregroundStyle(Color.accentGold)
                     }
                     .accessibilityLabel("필터")
                     .accessibilityHint(hasActiveFilters ? "활성화된 필터가 있습니다. 필터를 변경하거나 제거할 수 있습니다" : "콘티 목록을 필터링합니다")
