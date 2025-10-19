@@ -10,6 +10,7 @@ import SwiftData
 
 struct SetlistItemDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
 
     let item: SetlistItem
 
@@ -56,6 +57,15 @@ struct SetlistItemDetailView: View {
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
             .tint(.accentGold)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("완료") {
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.accentGold)
+                }
+            }
         }
     }
 }
