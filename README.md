@@ -1,24 +1,34 @@
-# 🎵 Musicon - 음악 콘티 관리 시스템
+# 🎵 콘티곰 (Musicon)
 
-음악 공연을 위한 곡 관리 및 세트리스트(콘티) 관리 iOS 앱
+> 음악 공연을 위한 스마트한 콘티(세트리스트) 관리 앱
 
-## 📱 프로젝트 개요
+[![Platform](https://img.shields.io/badge/Platform-iOS%2017%2B-blue.svg)](https://www.apple.com/ios/)
+[![Swift](https://img.shields.io/badge/Swift-5.9-orange.svg)](https://swift.org)
+[![SwiftUI](https://img.shields.io/badge/SwiftUI-✓-green.svg)](https://developer.apple.com/xcode/swiftui/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**플랫폼**: iOS 17+
-**프레임워크**: SwiftUI + SwiftData
-**아키텍처**: MVVM + Repository Pattern
-**개발 기간**: 10-15일 (Phase 1-7 완료)
-**개발 완료일**: 2025-10-16
+---
 
-### 핵심 기능
+## 📱 앱 소개
 
-- **곡 관리**: 곡 생성, 수정, 삭제 및 음악 정보 관리
-- **악보 관리**: 악보 이미지 추가 및 갤러리 뷰
-- **곡 구조**: 곡의 구성 요소 관리 (Verse, Chorus, Bridge 등)
-- **콘티 관리**: 세트리스트 생성 및 관리
-- **곡 연결**: 콘티에 곡 추가, 순서 변경, 커스터마이징
-- **콘티별 독립 편집**: 콘티에 추가된 곡을 원곡과 독립적으로 수정 가능
-- **연속 악보 보기**: 콘티 내 모든 악보를 연속으로 보는 공연 모드
+**콘티곰**은 음악 공연을 준비하는 뮤지션, 밴드, 찬양팀을 위한 전문 콘티 관리 앱입니다.
+
+곡 라이브러리 관리부터 공연별 맞춤 콘티 제작까지, 뮤지션의 공연 준비를 완벽하게 지원합니다.
+
+### 🌟 핵심 가치
+
+**공연별 맞춤 설정**
+- 같은 곡도 공연마다 다른 키, 템포, 구조로 연주 가능
+- 원곡은 그대로 유지하면서 각 콘티마다 자유롭게 커스터마이징
+- 콘티별 완전 독립 편집으로 현실적인 공연 준비 지원
+
+### ✨ 주요 기능
+
+- 📚 **곡 라이브러리 관리** - 곡 정보, 악보, 구조를 체계적으로 관리
+- 🎼 **스마트한 콘티 제작** - 공연별 세트리스트 생성 및 순서 변경
+- ✨ **콘티별 독립 편집** - 원곡과 독립적으로 키, 템포, 구조 수정
+- 🎵 **공연 모드** - 연속 악보 보기로 리허설 및 공연 지원
+- 📱 **크로스 플랫폼** - iPhone과 iPad 모두 최적화
 
 ---
 
@@ -481,29 +491,80 @@ Musicon/
 
 ---
 
+## 📖 문서
+
+프로젝트에 대한 상세한 정보는 다음 문서를 참조하세요:
+
+- **[APP_STORE_DESCRIPTION.md](APP_STORE_DESCRIPTION.md)** - 앱 스토어 배포 문서
+- **[FEATURES.md](FEATURES.md)** - 주요 기능 가이드 및 사용 팁
+- **[README.md](README.md)** - 기술 문서 (현재 문서)
+
+---
+
+## 🎯 사용 대상
+
+- ✓ 교회 찬양팀 리더 및 반주자
+- ✓ 밴드 멤버 및 음악 감독
+- ✓ 웨딩 연주자 및 세션 뮤지션
+- ✓ 버스킹 아티스트
+- ✓ 음악 교사 및 학생
+
+---
+
+## 💻 기술 스택
+
+**플랫폼 및 언어**
+- iOS 17.0+
+- Swift 5.9+
+- SwiftUI
+
+**프레임워크**
+- SwiftData (데이터 영속성)
+- PhotosUI (이미지 선택)
+- UIKit (이미지 처리)
+
+**아키텍처**
+- MVVM Pattern
+- Repository Pattern
+- SwiftData Model
+
+---
+
 ## 🚀 시작하기
 
-### 요구사항
+### 개발 환경 요구사항
 
-- iOS 17.0+
+- macOS 14.0+ (Sonoma)
 - Xcode 15.0+
-- Swift 5.9+
+- iOS 17.0+ Simulator or Device
 
-### 설치
+### 프로젝트 설정
 
 ```bash
-# Clone the repository
-git clone <repository-url>
+# 1. Clone the repository
+git clone https://github.com/bear3283/Musicon.git
+cd Musicon
 
-# Open in Xcode
+# 2. Open in Xcode
 open Musicon.xcodeproj
 ```
 
 ### 빌드 및 실행
 
 1. Xcode에서 프로젝트 열기
-2. 시뮬레이터 또는 실제 기기 선택
-3. `Cmd + R` 로 빌드 및 실행
+2. 타겟 디바이스 선택 (iPhone 또는 iPad 시뮬레이터)
+3. **Product** → **Build** (⌘B)
+4. **Product** → **Run** (⌘R)
+
+### 주의사항
+
+**Info.plist 설정**
+- `NSPhotoLibraryUsageDescription` 필수
+- Xcode 프로젝트 설정에서 확인 가능
+
+**Build Settings**
+- Info.plist가 "Copy Bundle Resources"에 포함되지 않도록 확인
+- 포함되어 있다면 제거 필요 (중복 빌드 오류 방지)
 
 ---
 
@@ -531,9 +592,107 @@ open Musicon.xcodeproj
 
 ---
 
+## 📈 프로젝트 통계
+
+**코드베이스**
+- **모델**: 5개 (Song, SongSection, Setlist, SetlistItem, SetlistItemSection)
+- **뷰**: 10개 (Songs 3개, Setlists 5개, Root 1개, Shared 1개)
+- **컴포넌트**: 5개 (재사용 가능한 섹션 컴포넌트)
+- **총 개발 기간**: 6일 (2025-10-11 ~ 2025-10-16)
+
+**개발 진행도**
+- **Phase 1-7**: 완료 ✅ (100%)
+- **버전**: 1.0.0
+- **배포 준비**: 진행 중 🚀
+
+---
+
+## 🚀 배포 정보
+
+**앱 스토어 정보**
+- **앱 이름**: 콘티곰 (Musicon)
+- **카테고리**: 음악, 유틸리티
+- **타겟 연령**: 4+ (모든 연령)
+- **가격**: 무료
+- **지원 언어**: 한국어
+
+**최소 요구사항**
+- iOS 17.0 이상
+- iPhone 및 iPad 지원
+
+**배포 문서**
+- [APP_STORE_DESCRIPTION.md](APP_STORE_DESCRIPTION.md) - 앱 스토어 등록 정보
+- [FEATURES.md](FEATURES.md) - 사용자 가이드 및 기능 설명
+
+---
+
+## 🛠️ 개발 히스토리
+
+### 버전 1.0.0 (2025-10-20)
+**주요 기능**
+- ✅ 곡 라이브러리 관리 시스템
+- ✅ 악보 이미지 관리 (최대 10장)
+- ✅ 곡 구조 정의 시스템
+- ✅ 콘티(세트리스트) 관리
+- ✅ 콘티별 독립 편집 기능
+- ✅ 공연 모드 (연속 악보 보기)
+- ✅ iPhone/iPad 최적화
+
+**최근 업데이트**
+- iPad 전체화면 편집 모드 추가
+- 악보 추가 워크플로 개선 (사진/파일 직접 선택)
+- 디바이스 감지 로직 개선 (DeviceType 유틸리티)
+- 빈 상태 UI 개선 (색상 계층 구조)
+- 필터 아이콘 일관성 개선
+
+---
+
+## 🔐 개인정보 보호
+
+**데이터 수집**: 없음
+- 사용자 정보 수집 안 함
+- 사용 추적 없음
+- 외부 서버 전송 없음
+
+**로컬 저장**
+- 모든 데이터는 기기 내부에만 저장
+- 완전한 오프라인 지원
+- iCloud 동기화 없음 (향후 업데이트 예정)
+
+**권한 요청**
+- 사진 라이브러리 접근 (악보 이미지 추가용)
+- 선택한 이미지만 접근
+
+---
+
+## 🗺️ 향후 계획
+
+### Phase 8: 고급 기능 (계획 중)
+- [ ] iCloud 동기화
+- [ ] 콘티 공유 기능 (QR 코드, AirDrop)
+- [ ] PDF 악보 지원
+- [ ] 곡/콘티 내보내기 (JSON, PDF)
+- [ ] 메트로놈 기능
+- [ ] Apple Watch 연동
+- [ ] 다크 모드 최적화
+- [ ] 위젯 지원
+
+### 사용자 피드백 환영
+앱 개선을 위한 의견을 기다립니다!
+
+---
+
 ## 🤝 기여
 
-이 프로젝트는 개인 학습 프로젝트입니다.
+이 프로젝트는 개인 프로젝트이지만, 버그 리포트와 기능 제안은 환영합니다.
+
+**버그 리포트**
+- GitHub Issues를 통해 제출
+- 재현 가능한 상세한 설명 포함
+
+**기능 제안**
+- 사용 사례와 함께 제안
+- 우선순위와 실현 가능성 고려
 
 ---
 
@@ -541,22 +700,31 @@ open Musicon.xcodeproj
 
 [MIT License](LICENSE)
 
+이 프로젝트는 MIT 라이선스 하에 배포됩니다.
+자유롭게 사용, 수정, 배포할 수 있습니다.
+
 ---
 
 ## 📧 연락처
 
-프로젝트 관련 문의: [이메일 주소]
+**개발자**: bear
+**GitHub**: [@bear3283](https://github.com/bear3283)
+**Repository**: [Musicon](https://github.com/bear3283/Musicon)
+
+프로젝트 관련 문의 및 피드백은 GitHub Issues를 이용해주세요.
 
 ---
 
-**Last Updated**: 2025-10-16
+## 🙏 감사의 말
+
+이 프로젝트는 Apple Academy의 교육 프로그램 과정에서 개발되었습니다.
+
+**사용 기술**
+- SwiftUI & SwiftData (Apple)
+- 디자인 시스템 참고: Human Interface Guidelines
 
 ---
 
-## 📈 프로젝트 통계
-
-- **모델**: 5개 (Song, SongSection, Setlist, SetlistItem, SetlistItemSection)
-- **뷰**: 10개 (Songs 3개, Setlists 5개, Root 1개, Shared 1개)
-- **컴포넌트**: 5개
-- **총 개발 기간**: 6일
-- **Phase 완료**: 7/7 (100%)
+**Last Updated**: 2025-10-20
+**Version**: 1.0.0
+**Status**: Ready for App Store Submission 🚀
