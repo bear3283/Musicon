@@ -10,22 +10,9 @@
 		090AC3392E9AA43300768CEB /* Musicon.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Musicon.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		090AC3C82EA1655E00768CEB /* Exceptions for "Musicon" folder in "Musicon" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 090AC3382E9AA43300768CEB /* Musicon */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		090AC33B2E9AA43300768CEB /* Musicon */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				090AC3C82EA1655E00768CEB /* Exceptions for "Musicon" folder in "Musicon" target */,
-			);
 			path = Musicon;
 			sourceTree = "<group>";
 		};
@@ -272,6 +259,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Musicon/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "콘티곰";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "악보 이미지를 사진 라이브러리에 저장합니다. 악보 이미지를 추가하기 위해 사진 라이브러리에 접근합니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = " 악보 이미지를 추가하기 위해 사진 라이브러리에 접근합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -307,6 +296,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Musicon/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "콘티곰";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "악보 이미지를 사진 라이브러리에 저장합니다. 악보 이미지를 추가하기 위해 사진 라이브러리에 접근합니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = " 악보 이미지를 추가하기 위해 사진 라이브러리에 접근합니다.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

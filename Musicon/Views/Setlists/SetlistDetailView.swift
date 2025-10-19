@@ -613,8 +613,20 @@ struct SetlistSongDetailCard: View {
         .padding()
         .background(Color(.systemGray6))
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .sheet(isPresented: $showingItemDetail) {
-            SetlistItemDetailView(item: item)
+        .background {
+            if DeviceType.isIPad {
+                // iPad: 전체화면 모달
+                Color.clear
+                    .fullScreenCover(isPresented: $showingItemDetail) {
+                        SetlistItemDetailView(item: item)
+                    }
+            } else {
+                // iPhone: sheet
+                Color.clear
+                    .sheet(isPresented: $showingItemDetail) {
+                        SetlistItemDetailView(item: item)
+                    }
+            }
         }
         .alert("곡 삭제", isPresented: $showingDeleteAlert) {
             Button("취소", role: .cancel) {}
