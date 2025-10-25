@@ -16,6 +16,7 @@ struct SongStructureSection: View {
     @State private var showingAddSection = false
     @State private var editingSection: SongSection?
     @State private var deletingSection: SongSection?
+    @State private var draggingSection: SongSection?
 
     var sortedSections: [SongSection] {
         (song.sections ?? []).sorted { $0.order < $1.order }
@@ -84,61 +85,128 @@ struct SongStructureSection: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 32)
             } else if isEditing {
-                // 편집 모드: List로 드래그앤드랍 가능
+                // 편집 모드: FlowLayout + 순서 번호 + 짧은 화살표
                 VStack(alignment: .leading, spacing: 8) {
                     // 편집 모드 안내
                     HStack(spacing: 6) {
                         Image(systemName: "hand.draw")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text("길게 눌러서 순서를 변경하세요")
+                        Text("드래그하여 순서를 변경하세요")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 4)
 
-                    List {
+                    // FlowLayout으로 섹션 + 화살표 배치
+                    FlowLayout(spacing: 8) {
                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                            HStack(spacing: Spacing.sm) {
-                                // 섹션 버튼 (박스 스타일, 색상 적용)
-                                Button {
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                        editingSection = section
-                                    }
-                                } label: {
-                                    let sectionColor = (section.type ?? .verse).color
-                                    Text(section.displayLabel)
-                                        .font(.callout)
-                                        .fontWeight(.semibold)
-                                        .foregroundStyle(sectionColor)
-                                        .padding(.horizontal, Spacing.md)
-                                        .padding(.vertical, Spacing.sm)
-                                        .background(sectionColor.opacity(0.15))
-                                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                            // 섹션 버튼 (큰 박스)
+                            Button {
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                    editingSection = section
                                 }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(section.displayLabel)
-                                .accessibilityHint("섹션을 편집하려면 누르세요")
-
-                                Spacer()
-
+                            } label: {
+                                let sectionColor = (section.type ?? .verse).color
+                                VStack(spacing: 4) {
+                                    Text(section.displayLabel)
+                                        .font(.body)
+                                        .fontWeight(.bold)
+                                        .foregroundStyle(sectionColor)
+                                        .multilineTextAlignment(.center)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 60, height: 50)
+                                .background(sectionColor.opacity(0.15))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .opacity(draggingSection?.id == section.id ? 0.5 : 1.0)
+                            }
+                            .buttonStyle(.plain)
+                            .overlay(alignment: .topTrailing) {
                                 // 삭제 버튼
                                 Button {
                                     deletingSection = section
                                 } label: {
                                     Image(systemName: "xmark.circle.fill")
-                                        .font(.body)
-                                        .foregroundStyle(.red)
+                                        .font(.caption)
+                                        .foregroundStyle(.white)
+                                        .background(Circle().fill(.red))
                                 }
                                 .buttonStyle(.plain)
+                                .offset(x: 4, y: -4)
                                 .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
                             }
+                            .draggable(section.id.uuidString) {
+                                let sectionColor = (section.type ?? .verse).color
+                                Text(section.displayLabel)
+                                    .font(.body)
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(sectionColor)
+                                    .frame(width: 60, height: 50)
+                                    .background(sectionColor.opacity(0.15))
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    .onAppear {
+                                        draggingSection = section
+                                    }
+                            }
+                            .accessibilityLabel(section.displayLabel)
+                            .accessibilityHint("드래그하여 순서를 변경할 수 있습니다")
+
+                            // 화살표 (마지막이 아닐 때만) - 넓은 드롭 영역
+                            if index < sortedSections.count - 1 {
+                                // 드롭 영역을 넓게 만들기 위한 컨테이너
+                                ZStack {
+                                    // 배경 드롭 영역 (투명)
+                                    Color.clear
+                                        .frame(width: 36, height: 50)
+
+                                    // 화살표 아이콘
+                                    Image(systemName: "arrow.right")
+                                        .font(.callout)
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .dropDestination(for: String.self) { droppedItems, location in
+                                    guard let droppedId = droppedItems.first,
+                                          let droppedUUID = UUID(uuidString: droppedId),
+                                          let fromSection = sortedSections.first(where: { $0.id == droppedUUID }),
+                                          let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }) else {
+                                        draggingSection = nil
+                                        return false
+                                    }
+
+                                    // 화살표 뒤(index + 1)로 삽입
+                                    let toIndex = index + 1
+
+                                    guard fromIndex != toIndex && fromIndex != toIndex - 1 else {
+                                        draggingSection = nil
+                                        return false
+                                    }
+
+                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                        var sections = sortedSections
+                                        sections.remove(at: fromIndex)
+
+                                        // fromIndex가 toIndex보다 작으면 제거 후 인덱스 조정 필요
+                                        let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
+                                        sections.insert(fromSection, at: adjustedToIndex)
+
+                                        // 순서 재정렬
+                                        for (newIndex, sec) in sections.enumerated() {
+                                            sec.order = newIndex
+                                        }
+
+                                        song.updatedAt = Date()
+                                        try? modelContext.save()
+                                    }
+
+                                    draggingSection = nil
+                                    return true
+                                }
+                            }
                         }
-                        .onMove(perform: moveSection)
                     }
-                    .listStyle(.plain)
-                    .frame(height: min(CGFloat(sortedSections.count * 52), 400))
-                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                    .padding(.vertical, 8)
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else {
@@ -200,19 +268,6 @@ struct SongStructureSection: View {
         } message: {
             Text("이 섹션을 삭제하시겠습니까?")
         }
-    }
-
-    private func moveSection(from: IndexSet, to: Int) {
-        var sections = sortedSections
-        sections.move(fromOffsets: from, toOffset: to)
-
-        // 순서 재정렬
-        for (index, section) in sections.enumerated() {
-            section.order = index
-        }
-
-        song.updatedAt = Date()
-        try? modelContext.save()
     }
 
     private func deleteSection(_ section: SongSection) {
