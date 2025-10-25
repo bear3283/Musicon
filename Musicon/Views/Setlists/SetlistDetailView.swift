@@ -21,6 +21,7 @@ struct SetlistDetailView: View {
     @State private var hideTask: Task<Void, Never>?
     @State private var pdfURL: URL?
     @State private var showingExportError = false
+    @State private var isExportingPDF = false
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -283,6 +284,33 @@ struct SetlistDetailView: View {
         } message: {
             Text("콘티를 PDF로 내보내는 데 실패했습니다. 다시 시도해주세요.")
         }
+        .overlay {
+            if isExportingPDF {
+                // 로딩 오버레이
+                ZStack {
+                    Color.black.opacity(0.4)
+                        .ignoresSafeArea()
+
+                    VStack(spacing: 16) {
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .scaleEffect(1.5)
+                            .tint(.white)
+
+                        Text("PDF 생성 중...")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                    }
+                    .padding(32)
+                    .background(
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(.ultraThinMaterial)
+                    )
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: isExportingPDF)
         .environment(\.editMode, isEditing ? .constant(.active) : .constant(.inactive))
     }
 
@@ -336,14 +364,32 @@ struct SetlistDetailView: View {
 
     private func exportToPDF() {
         print("📤 Export to PDF button tapped")
-        let pdfRenderer = SetlistPDFRenderer(setlist: setlist)
-        if let url = pdfRenderer.generatePDF() {
-            print("✅ PDF generated, showing share sheet")
-            pdfURL = url
-            showingShareSheet = true
-        } else {
-            print("❌ PDF generation failed, showing error alert")
-            showingExportError = true
+
+        // 로딩 시작
+        isExportingPDF = true
+
+        // 비동기로 PDF 생성
+        Task {
+            let pdfRenderer = SetlistPDFRenderer(setlist: setlist)
+
+            // 백그라운드 스레드에서 PDF 생성
+            let url = await Task.detached(priority: .userInitiated) {
+                pdfRenderer.generatePDF()
+            }.value
+
+            // 메인 스레드로 돌아와서 UI 업데이트
+            await MainActor.run {
+                isExportingPDF = false
+
+                if let url = url {
+                    print("✅ PDF generated, showing share sheet")
+                    pdfURL = url
+                    showingShareSheet = true
+                } else {
+                    print("❌ PDF generation failed, showing error alert")
+                    showingExportError = true
+                }
+            }
         }
     }
 }
@@ -551,11 +597,6 @@ struct SetlistSongDetailCard: View {
 
             // 악보 이미지
             if !item.sheetMusicImages.isEmpty {
-                // 사용 가능한 높이에서 헤더, 곡 정보, 구조 등의 높이를 제외한 공간 계산
-                // 대략적인 상단 컨텐츠 높이: 헤더(60) + 곡정보(40) + 구조(50) + 여백(80) = 230
-                let estimatedTopContentHeight: CGFloat = 230
-                let sheetMusicHeight: CGFloat = max(availableHeight - estimatedTopContentHeight, isIPad ? 600 : 400)
-
                 VStack(alignment: .leading, spacing: 8) {
                     Text("악보")
                         .font(.subheadline)
@@ -567,14 +608,13 @@ struct SetlistSongDetailCard: View {
                         let spacing: CGFloat = 16
 
                         ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(spacing: spacing) {
+                            LazyHStack(alignment: .top, spacing: spacing) {
                                 ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
                                     if let uiImage = UIImage(data: imageData) {
                                         Image(uiImage: uiImage)
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: imageWidth)
-                                            .frame(maxHeight: sheetMusicHeight)
                                             .clipShape(RoundedRectangle(cornerRadius: 8))
                                             .scrollTransition { content, phase in
                                                 content
@@ -588,25 +628,27 @@ struct SetlistSongDetailCard: View {
                         }
                         .scrollTargetBehavior(.viewAligned)
                     }
-                    .frame(height: sheetMusicHeight)
-                }
-            }
+                    .frame(height: isIPad ? 500 : 350)
 
-            // 메모
-            if let notes = item.notes, !notes.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("메모")
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.secondary)
+                    // 메모 (악보 바로 아래)
+                    if let notes = item.notes, !notes.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("메모")
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.secondary)
 
-                    Text(notes)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.systemGray6))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                            Text(notes)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Color(.systemGray6))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
                 }
             }
         }
@@ -730,10 +772,13 @@ class SetlistPDFRenderer {
                 // 머리말 그리기 (각 페이지 상단)
                 let headerY: CGFloat = margin
 
-                // 콘티 제목과 공연 날짜를 한 줄에 표시
+                // 콘티 제목, 공연 날짜, 메모를 한 줄에 표시
                 var headerText = setlist.title
                 if let performanceDate = setlist.performanceDate {
                     headerText += " | \(formatDate(performanceDate))"
+                }
+                if let notes = setlist.notes, !notes.isEmpty {
+                    headerText += " | 메모: \(notes)"
                 }
 
                 let headerAttributes: [NSAttributedString.Key: Any] = [
@@ -757,8 +802,7 @@ class SetlistPDFRenderer {
                         titleFont: titleFont,
                         bodyFont: bodyFont,
                         captionFont: captionFont,
-                        isFirstSheet: slot.sheetIndex == 0,
-                        setlistNotes: setlist.notes
+                        isFirstSheet: slot.sheetIndex == 0
                     )
                     slotIndex += 1
                 }
@@ -776,8 +820,7 @@ class SetlistPDFRenderer {
                         titleFont: titleFont,
                         bodyFont: bodyFont,
                         captionFont: captionFont,
-                        isFirstSheet: slot.sheetIndex == 0,
-                        setlistNotes: setlist.notes
+                        isFirstSheet: slot.sheetIndex == 0
                     )
                     slotIndex += 1
                 }
@@ -811,8 +854,7 @@ class SetlistPDFRenderer {
         titleFont: UIFont,
         bodyFont: UIFont,
         captionFont: UIFont,
-        isFirstSheet: Bool,
-        setlistNotes: String?
+        isFirstSheet: Bool
     ) {
         var currentY = y
 
@@ -869,8 +911,8 @@ class SetlistPDFRenderer {
         if sheetIndex < item.sheetMusicImages.count {
             let imageData = item.sheetMusicImages[sheetIndex]
             if let uiImage = UIImage(data: imageData) {
-                // 콘티 메모를 위한 공간 예약 (메모가 있을 경우)
-                let notesHeight: CGFloat = (setlistNotes != nil && !setlistNotes!.isEmpty) ? 40 : 0
+                // 곡 메모를 위한 공간 예약 (메모가 있을 경우)
+                let notesHeight: CGFloat = (item.notes != nil && !item.notes!.isEmpty) ? 40 : 0
                 let availableHeight = y + height - currentY - notesHeight
                 let imageRect = CGRect(x: x, y: currentY, width: width, height: availableHeight)
 
@@ -904,8 +946,8 @@ class SetlistPDFRenderer {
             }
         }
 
-        // 콘티 메모 (악보 이미지 밑에 표시)
-        if let notes = setlistNotes, !notes.isEmpty {
+        // 곡 메모 (악보 이미지 밑에 표시)
+        if let notes = item.notes, !notes.isEmpty {
             let notesY = imageEndY + 10
             let notesText = "메모: \(notes)"
             let notesAttributes: [NSAttributedString.Key: Any] = [

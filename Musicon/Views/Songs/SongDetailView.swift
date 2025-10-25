@@ -44,8 +44,6 @@ struct SongDetailView: View {
 
     @ViewBuilder
     private func iPhoneLayout(screenHeight: CGFloat) -> some View {
-        let sheetMusicHeight = max(screenHeight * 0.5, 450)
-
         VStack(alignment: .leading, spacing: 24) {
             // 곡 정보 섹션
             SongInfoSection(song: song, isEditing: $isEditing)
@@ -58,18 +56,13 @@ struct SongDetailView: View {
             Divider()
 
             // 악보 섹션
-            GeometryReader { geometry in
-                SheetMusicSection(song: song, availableHeight: geometry.size.height * 0.85)
-            }
-            .frame(height: sheetMusicHeight)
+            SheetMusicSection(song: song, availableHeight: 420)
         }
         .padding()
     }
 
     @ViewBuilder
     private func iPadLayout(screenHeight: CGFloat) -> some View {
-        let sheetMusicHeight = max(screenHeight * 0.6, 700)
-
         VStack(alignment: .leading, spacing: 24) {
             // 곡 정보 섹션 (전체 너비)
             SongInfoSection(song: song, isEditing: $isEditing)
@@ -82,10 +75,7 @@ struct SongDetailView: View {
             Divider()
 
             // 악보 섹션 (전체 너비 - 크게 표시)
-            GeometryReader { geometry in
-                SheetMusicSection(song: song, availableHeight: geometry.size.height * 0.92)
-            }
-            .frame(height: sheetMusicHeight)
+            SheetMusicSection(song: song, availableHeight: 700)
         }
         .padding(Spacing.xxl)
     }

@@ -57,6 +57,8 @@ struct SheetMusicSection: View {
                 }
             } else {
                 // 이미지 그리드
+                let imageHeight: CGFloat = availableHeight ?? (DeviceType.isIPad ? 600 : 420)
+
                 GeometryReader { geometry in
                     // iPad에서 더 큰 크기로 표시
                     let isIPad = DeviceType.isIPad
@@ -65,10 +67,6 @@ struct SheetMusicSection: View {
                     // iPad: 가로 90%, 세로 85% | iPhone: 80%
                     let widthRatio: CGFloat = isIPad ? (isLandscape ? 0.90 : 0.85) : 0.80
                     let imageWidth: CGFloat = geometry.size.width * widthRatio
-
-                    // iPad: 화면 높이의 거의 전부 사용 (90-95%) | iPhone: 85%
-                    let heightRatio: CGFloat = isIPad ? (isLandscape ? 0.92 : 0.95) : 0.85
-                    let imageHeight: CGFloat = geometry.size.height * heightRatio
                     let spacing: CGFloat = 16
 
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -113,7 +111,7 @@ struct SheetMusicSection: View {
                     }
                     .scrollTargetBehavior(.viewAligned)
                 }
-                .frame(height: availableHeight ?? (DeviceType.isIPad ? 600 : 420))
+                .frame(height: imageHeight)
             }
 
             // 악보 추가 버튼들
