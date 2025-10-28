@@ -1,0 +1,202 @@
+/* Musicon - English Localization */
+
+/* Tab Bar & Navigation */
+"tab.songs" = "Songs";
+"tab.setlists" = "Setlists";
+"nav.library" = "Library";
+"nav.start" = "Get Started";
+"nav.start.description" = "Select Songs or Setlists\nfrom the sidebar";
+
+/* General Actions */
+"action.add" = "Add";
+"action.cancel" = "Cancel";
+"action.delete" = "Delete";
+"action.edit" = "Edit";
+"action.done" = "Done";
+"action.apply" = "Apply";
+"action.reset" = "Reset";
+"action.confirm" = "OK";
+"action.share" = "Share";
+
+/* Song List */
+"songs.title" = "Songs";
+"songs.empty" = "No Songs";
+"songs.empty.description" = "Tap the + button to add your first song";
+"songs.add" = "Add New Song";
+"songs.search" = "Search Songs";
+"songs.filter" = "Filter";
+
+/* Song Detail */
+"song.info" = "Song Info";
+"song.title" = "Song Title";
+"song.title.placeholder" = "Song Title";
+"song.structure" = "Structure";
+"song.structure.empty" = "Add sections to create the song structure";
+"song.sheetMusic" = "Sheet Music";
+"song.sheetMusic.empty" = "You can add sheet music images";
+"song.sheetMusic.add" = "Add Sheet Music";
+"song.sheetMusic.loading" = "Loading images...";
+"song.notes" = "Notes";
+
+/* Music Properties */
+"music.key" = "Key";
+"music.tempo" = "Tempo";
+"music.tempo.bpm" = "Tempo (BPM)";
+"music.timeSignature" = "Time Signature";
+"music.info" = "Music Info";
+"music.basicInfo" = "Basic Info";
+
+/* Section Types */
+"section.verse" = "Verse";
+"section.chorus" = "Chorus";
+"section.preChorus" = "Pre-Chorus";
+"section.bridge" = "Bridge";
+"section.intro" = "Intro";
+"section.outro" = "Outro";
+"section.instrumental" = "Instrumental";
+"section.custom" = "Custom";
+
+/* Section Management */
+"section.add" = "Add Section";
+"section.edit" = "Edit Section";
+"section.delete" = "Delete Section";
+"section.delete.confirm" = "Are you sure you want to delete this section?";
+"section.custom.name" = "Custom Name";
+"section.custom.name.placeholder" = "e.g., Drop, Tag, Vamp...";
+"section.label" = "Number (Optional)";
+"section.label.placeholder" = "e.g., 1, 2, 3...";
+"section.preview" = "Preview";
+"section.preview.name" = "Display Name:";
+"section.type" = "Section Type";
+
+/* Setlist List */
+"setlists.title" = "Setlists";
+"setlists.empty" = "No Setlists";
+"setlists.empty.description" = "Tap the + button to create your first setlist";
+"setlists.add" = "Add New Setlist";
+"setlists.search" = "Search Setlists";
+
+/* Setlist Detail */
+"setlist.info" = "Setlist Info";
+"setlist.title.placeholder" = "Setlist Title";
+"setlist.songs" = "Songs";
+"setlist.songs.empty" = "No Songs";
+"setlist.songs.empty.description" = "Add songs to build your setlist";
+"setlist.songs.add" = "Add Song";
+"setlist.performanceDate" = "Performance Date";
+"setlist.sheetMusic.view" = "View Sheet Music";
+"setlist.settings" = "Song Settings";
+
+/* Filters */
+"filter.title" = "Filter";
+"filter.key" = "Key";
+"filter.tempo" = "Tempo (BPM)";
+"filter.tempo.min" = "Min";
+"filter.tempo.max" = "Max";
+"filter.timeSignature" = "Time Signature";
+"filter.performanceDate" = "Performance Date";
+"filter.startDate" = "Start Date";
+"filter.endDate" = "End Date";
+"filter.songCount" = "Song Count";
+"filter.songCount.min" = "Min";
+"filter.songCount.max" = "Max";
+
+/* Alerts & Dialogs */
+"alert.delete.song.title" = "Delete Song";
+"alert.delete.song.message" = "Are you sure you want to delete '%@'?\nThis action cannot be undone.";
+"alert.delete.setlist.title" = "Delete Setlist";
+"alert.delete.setlist.message" = "Are you sure you want to delete '%@'?\n%d song(s) in this setlist will also be removed.";
+"alert.delete.setlistItem.title" = "Delete Song";
+"alert.delete.setlistItem.message" = "Are you sure you want to remove this song from the setlist?";
+"alert.validation.title" = "Validation Error";
+"alert.validation.emptyTitle" = "Please enter a title";
+"alert.validation.unknown" = "An unknown error occurred";
+"alert.imageLimit.title" = "Image Limit Exceeded";
+"alert.imageLimit.message" = "You can add up to 10 sheet music images.";
+"alert.pdfExport.error.title" = "PDF Export Failed";
+"alert.pdfExport.error.message" = "Failed to export setlist to PDF. Please try again.";
+"alert.pdfExport.progress" = "Generating PDF...";
+
+/* Validation Errors */
+"error.invalidTempo" = "Please enter a valid BPM (1-300)";
+"error.duplicateOrder" = "Song order is duplicated";
+"error.imageCompressionFailed" = "Failed to process image";
+
+/* Photo/Image Selection */
+"photo.library" = "Photo Library";
+"photo.select" = "Select Photos";
+"photo.selectFrom" = "Choose from Photo Library";
+"photo.fileSelect" = "Choose from Files";
+"photo.maxSelection" = "Select up to 10 images";
+"photo.addOptions.title" = "Add Sheet Music Images";
+
+/* Accessibility Labels */
+"a11y.filter" = "Filter";
+"a11y.filter.active" = "Filters are active. You can modify or remove filters";
+"a11y.filter.inactive" = "Filter the song list";
+"a11y.filter.setlist.active" = "Filters are active. You can modify or remove filters";
+"a11y.filter.setlist.inactive" = "Filter the setlist list";
+"a11y.song.add" = "Add new song";
+"a11y.song.add.hint" = "Add a new song";
+"a11y.song.view" = "View song details";
+"a11y.song.title" = "Song title";
+"a11y.song.title.hint" = "Enter the song's name";
+"a11y.song.edit.hint.enabled" = "Exit edit mode";
+"a11y.song.edit.hint.disabled" = "Enter edit mode to modify song information";
+"a11y.setlist.add" = "Add new setlist";
+"a11y.setlist.add.hint" = "Add a new setlist";
+"a11y.setlist.view" = "View setlist details";
+"a11y.setlist.title" = "Setlist title";
+"a11y.setlist.title.hint" = "Enter the setlist's name";
+"a11y.setlist.notes" = "Notes";
+"a11y.setlist.notes.hint" = "Enter notes for this setlist";
+"a11y.setlist.performanceDate" = "Performance date";
+"a11y.setlist.performanceDate.hint" = "Select the performance date";
+"a11y.setlist.edit.hint.enabled" = "Exit edit mode";
+"a11y.setlist.edit.hint.disabled" = "Enter edit mode to reorder or delete songs";
+"a11y.setlist.share" = "Share";
+"a11y.setlist.share.hint" = "Export or share setlist as PDF";
+"a11y.setlist.sheetMusic" = "View sheet music";
+"a11y.setlist.sheetMusic.hint" = "View all sheet music in order";
+"a11y.setlist.item.delete" = "Delete song";
+"a11y.setlist.item.delete.hint" = "Remove %@ from setlist";
+"a11y.setlist.item.settings" = "Song settings";
+"a11y.setlist.item.settings.hint" = "Modify key, tempo, structure, and notes";
+"a11y.setlist.item.add.disabled" = "Please enter a song title first";
+"a11y.setlist.item.add.enabled" = "Add a new song";
+"a11y.song.info.key" = "Key";
+"a11y.song.info.tempo" = "Tempo";
+"a11y.song.info.timeSignature" = "Time signature";
+"a11y.song.property" = "Key %@";
+"a11y.song.property.tempo" = "Tempo %d BPM";
+"a11y.song.property.timeSignature" = "Time signature %@";
+
+/* PDF Export */
+"pdf.header.notes" = "Notes: %@";
+"pdf.structure" = "Structure: %@";
+"pdf.notes" = "Notes: %@";
+"pdf.key" = "Key: %@";
+"pdf.tempo" = "Tempo: %d BPM";
+"pdf.timeSignature" = "Time Signature: %@";
+
+/* Song Count */
+"songs.count" = "%d songs";
+"songs.count.singular" = "%d song";
+
+/* Add Song to Setlist */
+"addSong.noSongs" = "No songs to add";
+"addSong.noSongs.description" = "All songs have already been added to this setlist\nor there are no songs in your library";
+"addSong.noResults" = "No songs found matching '%@'";
+"addSong.selected" = "Selected, tap to deselect";
+"addSong.deselect" = "Tap to deselect";
+"addSong.select" = "Tap to select";
+"addSong.hint.empty" = "Please select songs first";
+"addSong.hint.add" = "Add %d song(s) to setlist";
+
+/* Setlist Item Detail */
+"setlistItem.order" = "Order";
+"setlistItem.notes" = "Setlist Notes";
+"setlistItem.notes.placeholder" = "Enter notes for this song in the setlist";
+
+/* Sheet Music View */
+"sheetMusic.page" = "Sheet Music %d/%d";

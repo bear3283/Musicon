@@ -42,11 +42,13 @@ struct MusiconApp: App {
         WindowGroup {
             RootView()
                 .onAppear {
-                    // 앱스토어 심사용 데모 데이터 자동 생성
+                    #if DEBUG
+                    // 개발 중에만 데모 데이터 자동 생성
                     // 데이터가 없을 때만 생성됩니다
                     Task { @MainActor in
                         DemoDataProvider.createDemoData(context: sharedModelContainer.mainContext)
                     }
+                    #endif
                 }
         }
         .modelContainer(sharedModelContainer)

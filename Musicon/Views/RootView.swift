@@ -32,12 +32,12 @@ struct RootView: View {
         TabView {
             SongListView()
                 .tabItem {
-                    Label("곡", systemImage: "music.note")
+                    Label(LocalizedString.tabSongs.localized, systemImage: "music.note")
                 }
 
             SetlistListView()
                 .tabItem {
-                    Label("콘티", systemImage: "music.note.list")
+                    Label(LocalizedString.tabSetlists.localized, systemImage: "music.note.list")
                 }
         }
         .tint(.accentGold)
@@ -79,7 +79,7 @@ struct SidebarView: View {
                     selectedTab = .songs
                 } label: {
                     HStack {
-                        Label("곡", systemImage: "music.note")
+                        Label(LocalizedString.tabSongs.localized, systemImage: "music.note")
                             .font(.bodyLarge)
                             .foregroundStyle(selectedTab == .songs ? Color.accentGold : Color.primary)
                         Spacer()
@@ -93,7 +93,7 @@ struct SidebarView: View {
                     selectedTab = .setlists
                 } label: {
                     HStack {
-                        Label("콘티", systemImage: "music.note.list")
+                        Label(LocalizedString.tabSetlists.localized, systemImage: "music.note.list")
                             .font(.bodyLarge)
                             .foregroundStyle(selectedTab == .setlists ? Color.accentGold : Color.primary)
                         Spacer()
@@ -103,7 +103,7 @@ struct SidebarView: View {
                 .buttonStyle(.plain)
                 .listRowBackground(selectedTab == .setlists ? Color.accentGold.opacity(0.2) : Color.clear)
             } header: {
-                Text("라이브러리")
+                Text(LocalizedString.navLibrary.localized)
                     .font(.labelLarge)
                     .foregroundStyle(Color.textSecondary)
             }
@@ -132,9 +132,9 @@ struct SongListContentView: View {
         Group {
             if filteredSongs.isEmpty {
                 ContentUnavailableView {
-                    Label("곡이 없습니다", systemImage: "music.note")
+                    Label(LocalizedString.songsEmpty.localized, systemImage: "music.note")
                 } description: {
-                    Text("+ 버튼을 눌러 첫 곡을 추가해보세요")
+                    Text(LocalizedString.songsEmptyDescription.localized)
                 }
             } else {
                 List {
@@ -147,8 +147,8 @@ struct SongListContentView: View {
                 }
             }
         }
-        .navigationTitle("곡 목록")
-        .searchable(text: $searchText, prompt: "곡 검색")
+        .navigationTitle(LocalizedString.songsTitle.localized)
+        .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
         .navigationDestination(for: Song.self) { song in
             SongDetailView(song: song)
         }
@@ -194,9 +194,9 @@ struct SetlistListContentView: View {
         Group {
             if filteredSetlists.isEmpty {
                 ContentUnavailableView {
-                    Label("콘티가 없습니다", systemImage: "music.note.list")
+                    Label(LocalizedString.setlistsEmpty.localized, systemImage: "music.note.list")
                 } description: {
-                    Text("+ 버튼을 눌러 첫 콘티를 만들어보세요")
+                    Text(LocalizedString.setlistsEmptyDescription.localized)
                 }
             } else {
                 List {
@@ -209,8 +209,8 @@ struct SetlistListContentView: View {
                 }
             }
         }
-        .navigationTitle("콘티 목록")
-        .searchable(text: $searchText, prompt: "콘티 검색")
+        .navigationTitle(LocalizedString.setlistsTitle.localized)
+        .searchable(text: $searchText, prompt: LocalizedString.setlistsSearch.localized)
         .navigationDestination(for: Setlist.self) { setlist in
             SetlistDetailView(setlist: setlist)
         }
@@ -249,11 +249,11 @@ struct ContentPlaceholderView: View {
                 .font(.system(size: 60, weight: .light))
                 .foregroundStyle(Color.accentGold.opacity(0.6))
 
-            Text("시작하기")
+            Text(LocalizedString.navStart.localized)
                 .font(.titleLarge)
                 .foregroundStyle(Color.textPrimary)
 
-            Text("왼쪽 사이드바에서\n곡 또는 콘티를 선택하세요")
+            Text(LocalizedString.navStartDescription.localized)
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)

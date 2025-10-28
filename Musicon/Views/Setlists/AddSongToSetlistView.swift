@@ -43,12 +43,12 @@ struct AddSongToSetlistView: View {
 
     private var emptyStateView: some View {
         ContentUnavailableView {
-            Label("추가할 곡이 없습니다", systemImage: "music.note")
+            Label(LocalizedString.addSongNoSongs.localized, systemImage: "music.note")
         } description: {
             if searchText.isEmpty {
-                Text("모든 곡이 이미 콘티에 추가되었거나\n곡 목록에 곡이 없습니다")
+                Text(LocalizedString.addSongNoSongsDesc.localized)
             } else {
-                Text("'\(searchText)'에 해당하는 곡을 찾을 수 없습니다")
+                Text(LocalizedString.addSongNoResults.localized(searchText))
             }
         }
     }
@@ -69,7 +69,7 @@ struct AddSongToSetlistView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel(for: song))
-        .accessibilityHint(selectedSongs.contains(song.id) ? "선택됨, 선택 해제하려면 누르세요" : "선택하려면 누르세요")
+        .accessibilityHint(selectedSongs.contains(song.id) ? LocalizedString.addSongDeselect.localized : LocalizedString.addSongSelect.localized)
         .accessibilityAddTraits(selectedSongs.contains(song.id) ? [.isSelected] : [])
     }
 
@@ -127,13 +127,13 @@ struct AddSongToSetlistView: View {
     private func accessibilityLabel(for song: Song) -> String {
         var label = song.title
         if let key = song.key {
-            label += ", 코드 \(key)"
+            label += ", " + LocalizedString.musicKey.localized + " \(key)"
         }
         if let tempo = song.tempo {
-            label += ", 템포 \(tempo) BPM"
+            label += ", " + LocalizedString.musicTempo.localized + " \(tempo) BPM"
         }
         if let timeSignature = song.timeSignature {
-            label += ", 박자 \(timeSignature)"
+            label += ", " + LocalizedString.musicTimeSignature.localized + " \(timeSignature)"
         }
         return label
     }
@@ -141,28 +141,28 @@ struct AddSongToSetlistView: View {
     var body: some View {
         NavigationStack {
             contentView
-            .navigationTitle("곡 추가")
+            .navigationTitle(LocalizedString.setlistSongsAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: "곡 검색")
+            .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
             .tint(.accentGold)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("추가 (\(selectedSongs.count))") {
+                    Button(LocalizedString.actionAdd.localized + " (\(selectedSongs.count))") {
                         addSongs()
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(selectedSongs.isEmpty ? Color.textTertiary : Color.accentGold)
                     .disabled(selectedSongs.isEmpty)
-                    .accessibilityLabel("선택한 곡 추가")
-                    .accessibilityValue("\(selectedSongs.count)곡 선택됨")
-                    .accessibilityHint(selectedSongs.isEmpty ? "먼저 곡을 선택하세요" : "\(selectedSongs.count)곡을 콘티에 추가합니다")
+                    .accessibilityLabel(LocalizedString.setlistSongsAdd.localized)
+                    .accessibilityValue((selectedSongs.count == 1 ? LocalizedString.songsCountSingular : LocalizedString.songsCount).localized(selectedSongs.count))
+                    .accessibilityHint(selectedSongs.isEmpty ? LocalizedString.addSongHintEmpty.localized : LocalizedString.addSongHintAdd.localized(selectedSongs.count))
                 }
             }
         }

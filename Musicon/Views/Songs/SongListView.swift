@@ -100,12 +100,12 @@ struct SongListView: View {
                             .foregroundStyle(Color.accentGold)
 
                         VStack(spacing: 8) {
-                            Text("곡이 없습니다")
+                            Text(LocalizedString.songsEmpty.localized)
                                 .font(.title3)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(Color.textPrimary)
 
-                            Text("+ 버튼을 눌러 첫 곡을 추가해보세요")
+                            Text(LocalizedString.songsEmptyDescription.localized)
                                 .font(.subheadline)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -120,7 +120,7 @@ struct SongListView: View {
                                 Button(role: .destructive) {
                                     songToDelete = song
                                 } label: {
-                                    Label("삭제", systemImage: "trash")
+                                    Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                 }
                             }
                             .transition(.opacity.combined(with: .move(edge: .trailing)))
@@ -129,8 +129,8 @@ struct SongListView: View {
                     .animation(.easeInOut(duration: 0.3), value: filteredSongs.count)
                 }
             }
-            .navigationTitle("곡 목록")
-            .searchable(text: $searchText, prompt: "곡 검색")
+            .navigationTitle(LocalizedString.songsTitle.localized)
+            .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
             .tint(Color.accentGold)
             .navigationDestination(for: Song.self) { song in
                 SongDetailView(song: song)
@@ -143,8 +143,8 @@ struct SongListView: View {
                         Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                             .foregroundStyle(Color.accentGold)
                     }
-                    .accessibilityLabel("필터")
-                    .accessibilityHint(hasActiveFilters ? "활성화된 필터가 있습니다. 필터를 변경하거나 제거할 수 있습니다" : "곡 목록을 필터링합니다")
+                    .accessibilityLabel(LocalizedString.a11yFilter.localized)
+                    .accessibilityHint(hasActiveFilters ? LocalizedString.a11yFilterActive.localized : LocalizedString.a11yFilterInactive.localized)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -155,8 +155,8 @@ struct SongListView: View {
                             .font(.title3)
                             .foregroundStyle(Color.accentGold)
                     }
-                    .accessibilityLabel("새 곡 추가")
-                    .accessibilityHint("새로운 곡을 추가합니다")
+                    .accessibilityLabel(LocalizedString.a11ySongAdd.localized)
+                    .accessibilityHint(LocalizedString.a11ySongAddHint.localized)
                 }
             }
             .sheet(isPresented: $showingCreateSheet) {
@@ -178,14 +178,14 @@ struct SongListView: View {
                     }
                 )
             }
-            .alert("곡 삭제", isPresented: Binding(
+            .alert(LocalizedString.alertDeleteSongTitle.localized, isPresented: Binding(
                 get: { songToDelete != nil },
                 set: { if !$0 { songToDelete = nil } }
             )) {
-                Button("취소", role: .cancel) {
+                Button(LocalizedString.actionCancel.localized, role: .cancel) {
                     songToDelete = nil
                 }
-                Button("삭제", role: .destructive) {
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
                     if let song = songToDelete {
                         modelContext.delete(song)
                         songToDelete = nil
@@ -193,7 +193,7 @@ struct SongListView: View {
                 }
             } message: {
                 if let song = songToDelete {
-                    Text("'\(song.title)'을(를) 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.")
+                    Text(String(format: LocalizedString.alertDeleteSongMessage.localized, song.title))
                 }
             }
         }
@@ -208,13 +208,13 @@ struct SongRowView: View {
 
         var details: [String] = []
         if let key = song.key {
-            details.append("코드 \(key)")
+            details.append(String(format: LocalizedString.a11ySongProperty.localized, key))
         }
         if let tempo = song.tempo {
-            details.append("템포 \(tempo) BPM")
+            details.append(String(format: LocalizedString.a11ySongPropertyTempo.localized, tempo))
         }
         if let timeSignature = song.timeSignature {
-            details.append("박자 \(timeSignature)")
+            details.append(String(format: LocalizedString.a11ySongPropertyTimeSignature.localized, timeSignature))
         }
 
         if !details.isEmpty {
@@ -248,7 +248,7 @@ struct SongRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("곡 상세 정보를 확인합니다")
+        .accessibilityHint(LocalizedString.a11ySongView.localized)
     }
 }
 
@@ -286,7 +286,7 @@ struct CreateSongView: View {
     let keys = [
         "C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"
     ]
-    let tempoOptions = Array(stride(from: 40, through: 200, by: 5))
+    let tempoOptions = Array(stride(from: 40, through: 200, by: 1))
     let timeSignatures = ["4/4", "3/4", "6/8", "2/4", "5/4", "7/8", "12/8"]
 
     var sortedSections: [TempSection] {
@@ -299,68 +299,68 @@ struct CreateSongView: View {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     // 기본 정보
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        Text("기본 정보")
+                        Text(LocalizedString.musicBasicInfo.localized)
                             .font(.titleMedium)
 
-                        TextField("곡 제목", text: $title)
+                        TextField(LocalizedString.songTitlePlaceholder.localized, text: $title)
                             .textFieldStyle(.roundedBorder)
-                            .accessibilityLabel("곡 제목")
-                            .accessibilityHint("곡의 이름을 입력하세요")
+                            .accessibilityLabel(LocalizedString.a11ySongTitle.localized)
+                            .accessibilityHint(LocalizedString.a11ySongTitleHint.localized)
                     }
 
                     Divider()
 
                     // 음악 정보
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        Text("음악 정보")
+                        Text(LocalizedString.musicInfo.localized)
                             .font(.titleMedium)
 
                         HStack(spacing: 0) {
                             VStack(spacing: Spacing.xs) {
-                                Text("코드")
+                                Text(LocalizedString.musicKey.localized)
                                     .font(.labelSmall)
                                     .foregroundStyle(.secondary)
 
-                                Picker("코드", selection: $key) {
+                                Picker(LocalizedString.musicKey.localized, selection: $key) {
                                     ForEach(keys, id: \.self) { keyOption in
                                         Text(keyOption).tag(keyOption)
                                     }
                                 }
                                 .pickerStyle(.wheel)
                                 .labelsHidden()
-                                .accessibilityLabel("코드")
+                                .accessibilityLabel(LocalizedString.a11ySongInfoKey.localized)
                             }
                             .frame(maxWidth: .infinity)
 
                             VStack(spacing: Spacing.xs) {
-                                Text("템포")
+                                Text(LocalizedString.musicTempo.localized)
                                     .font(.labelSmall)
                                     .foregroundStyle(.secondary)
 
-                                Picker("템포", selection: $tempo) {
+                                Picker(LocalizedString.musicTempo.localized, selection: $tempo) {
                                     ForEach(tempoOptions, id: \.self) { bpm in
                                         Text("\(bpm)").tag(bpm)
                                     }
                                 }
                                 .pickerStyle(.wheel)
                                 .labelsHidden()
-                                .accessibilityLabel("템포")
+                                .accessibilityLabel(LocalizedString.a11ySongInfoTempo.localized)
                             }
                             .frame(maxWidth: .infinity)
 
                             VStack(spacing: Spacing.xs) {
-                                Text("박자")
+                                Text(LocalizedString.musicTimeSignature.localized)
                                     .font(.labelSmall)
                                     .foregroundStyle(.secondary)
 
-                                Picker("박자", selection: $timeSignature) {
+                                Picker(LocalizedString.musicTimeSignature.localized, selection: $timeSignature) {
                                     ForEach(timeSignatures, id: \.self) { signature in
                                         Text(signature).tag(signature)
                                     }
                                 }
                                 .pickerStyle(.wheel)
                                 .labelsHidden()
-                                .accessibilityLabel("박자")
+                                .accessibilityLabel(LocalizedString.a11ySongInfoTimeSignature.localized)
                             }
                             .frame(maxWidth: .infinity)
                         }
@@ -386,29 +386,29 @@ struct CreateSongView: View {
                 }
                 .padding()
             }
-            .navigationTitle("새 곡 추가")
+            .navigationTitle(LocalizedString.songsAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
             .tint(Color.accentGold)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("추가") {
+                    Button(LocalizedString.actionAdd.localized) {
                         addSong()
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.textTertiary : Color.accentGold)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityHint(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "곡 제목을 먼저 입력하세요" : "새 곡을 추가합니다")
+                    .accessibilityHint(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? LocalizedString.a11ySetlistItemAddDisabled.localized : LocalizedString.a11ySetlistItemAddEnabled.localized)
                 }
             }
-            .alert("유효성 검사 오류", isPresented: $showingValidationError) {
-                Button("확인", role: .cancel) {}
+            .alert(LocalizedString.alertValidationTitle.localized, isPresented: $showingValidationError) {
+                Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
             } message: {
                 Text(validationErrorMessage)
             }
@@ -420,7 +420,7 @@ struct CreateSongView: View {
     var structureSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: 20) {
-                Text("구조")
+                Text(LocalizedString.songStructure.localized)
                     .font(.titleMedium)
 
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -462,7 +462,7 @@ struct CreateSongView: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("섹션을 추가하여 곡의 구조를 만들어보세요")
+                    Text(LocalizedString.songStructureEmpty.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -514,14 +514,14 @@ struct CreateSongView: View {
         .sheet(item: $editingSection) { section in
             EditTempSectionView(section: section, sections: $sections)
         }
-        .alert("섹션 삭제", isPresented: Binding(
+        .alert(LocalizedString.sectionDelete.localized, isPresented: Binding(
             get: { deletingSection != nil },
             set: { if !$0 { deletingSection = nil } }
         )) {
-            Button("취소", role: .cancel) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {
                 deletingSection = nil
             }
-            Button("삭제", role: .destructive) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 if let section = deletingSection {
                     sections.removeAll { $0.id == section.id }
                     // 순서 재정렬
@@ -534,13 +534,13 @@ struct CreateSongView: View {
                 }
             }
         } message: {
-            Text("이 섹션을 삭제하시겠습니까?")
+            Text(LocalizedString.sectionDeleteConfirm.localized)
         }
     }
 
     var sheetMusicSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("악보")
+            Text(LocalizedString.songSheetMusic.localized)
                 .font(.titleMedium)
 
             if sheetMusicImages.isEmpty {
@@ -549,7 +549,7 @@ struct CreateSongView: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("악보 이미지를 추가할 수 있습니다")
+                    Text(LocalizedString.songSheetMusicEmpty.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -588,10 +588,10 @@ struct CreateSongView: View {
                 HStack {
                     if isLoadingImages {
                         ProgressView()
-                        Text("이미지 로딩 중...")
+                        Text(LocalizedString.songSheetMusicLoading.localized)
                     } else {
                         Image(systemName: "photo.on.rectangle.angled")
-                        Text("악보 추가")
+                        Text(LocalizedString.songSheetMusicAdd.localized)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -602,14 +602,14 @@ struct CreateSongView: View {
             }
             .disabled(isLoadingImages)
         }
-        .confirmationDialog("악보 이미지 추가", isPresented: $showAddImageOptions) {
-            Button("사진 라이브러리에서 선택") {
+        .confirmationDialog(LocalizedString.photoAddOptionsTitle.localized, isPresented: $showAddImageOptions) {
+            Button(LocalizedString.photoSelectFrom.localized) {
                 showPhotosPicker = true
             }
-            Button("파일에서 선택") {
+            Button(LocalizedString.photoFileSelect.localized) {
                 showFileImporter = true
             }
-            Button("취소", role: .cancel) {}
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
         }
         .sheet(isPresented: $showPhotosPicker) {
             CreatePhotoPickerView(selectedItems: $selectedItems, sheetMusicImages: $sheetMusicImages, isLoadingImages: $isLoadingImages, showingImageLimitError: $showingImageLimitError)
@@ -623,16 +623,16 @@ struct CreateSongView: View {
                 await loadImagesFromFiles(result: result)
             }
         }
-        .alert("이미지 제한 초과", isPresented: $showingImageLimitError) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.alertImageLimitTitle.localized, isPresented: $showingImageLimitError) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("악보 이미지는 최대 10장까지 추가할 수 있습니다.")
+            Text(LocalizedString.alertImageLimitMessage.localized)
         }
     }
 
     var notesSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("메모")
+            Text(LocalizedString.songNotes.localized)
                 .font(.titleMedium)
 
             TextEditor(text: $notes)
@@ -694,7 +694,7 @@ struct CreateSongView: View {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedTitle.isEmpty else {
-            validationErrorMessage = "제목을 입력해주세요"
+            validationErrorMessage = LocalizedString.alertValidationEmptyTitle.localized
             showingValidationError = true
             return
         }
@@ -739,10 +739,10 @@ struct CreateSongView: View {
             modelContext.insert(song)
             dismiss()
         } catch let error as ValidationError {
-            validationErrorMessage = error.errorDescription ?? "알 수 없는 오류가 발생했습니다"
+            validationErrorMessage = error.errorDescription ?? LocalizedString.alertValidationUnknown.localized
             showingValidationError = true
         } catch {
-            validationErrorMessage = "곡 추가에 실패했습니다"
+            validationErrorMessage = LocalizedString.alertValidationUnknown.localized
             showingValidationError = true
         }
     }
@@ -779,39 +779,39 @@ struct CreateSectionView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("커스텀 이름") {
-                    TextField("예: Drop, Tag, Vamp...", text: $customName)
+                Section(LocalizedString.sectionCustomName.localized) {
+                    TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
                         .autocapitalization(.none)
                 }
 
-                Section("번호 (선택사항)") {
-                    TextField("예: 1, 2, 3...", text: $customLabel)
+                Section(LocalizedString.sectionLabel.localized) {
+                    TextField(LocalizedString.sectionLabelPlaceholder.localized, text: $customLabel)
                         .keyboardType(.numberPad)
                 }
 
                 Section {
                     HStack {
-                        Text("표시될 이름:")
+                        Text(LocalizedString.sectionPreviewName.localized)
                         Spacer()
                         Text(previewLabel)
                             .font(.headline)
                             .foregroundStyle(Color.accentGold)
                     }
                 } header: {
-                    Text("미리보기")
+                    Text(LocalizedString.sectionPreview.localized)
                 }
             }
-            .navigationTitle("섹션 추가")
+            .navigationTitle(LocalizedString.sectionAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("추가") {
+                    Button(LocalizedString.actionAdd.localized) {
                         addSection()
                     }
                 }
@@ -855,8 +855,8 @@ struct EditTempSectionView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("섹션 타입") {
-                    Picker("타입", selection: $selectedType) {
+                Section(LocalizedString.sectionType.localized) {
+                    Picker(LocalizedString.sectionType.localized, selection: $selectedType) {
                         ForEach(SectionType.allCases) { type in
                             Text("\(type.displayName) (\(type.rawValue))").tag(type)
                         }
@@ -865,40 +865,40 @@ struct EditTempSectionView: View {
                 }
 
                 if selectedType == .custom {
-                    Section("커스텀 이름") {
-                        TextField("예: Drop, Tag, Vamp...", text: $customName)
+                    Section(LocalizedString.sectionCustomName.localized) {
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
                             .autocapitalization(.none)
                     }
                 }
 
-                Section("번호 (선택사항)") {
-                    TextField("예: 1, 2, 3...", text: $customLabel)
+                Section(LocalizedString.sectionLabel.localized) {
+                    TextField(LocalizedString.sectionLabelPlaceholder.localized, text: $customLabel)
                         .keyboardType(.numberPad)
                 }
 
                 Section {
                     HStack {
-                        Text("표시될 이름:")
+                        Text(LocalizedString.sectionPreviewName.localized)
                         Spacer()
                         Text(previewLabel)
                             .font(.headline)
                             .foregroundStyle(Color.accentGold)
                     }
                 } header: {
-                    Text("미리보기")
+                    Text(LocalizedString.sectionPreview.localized)
                 }
             }
-            .navigationTitle("섹션 수정")
+            .navigationTitle(LocalizedString.sectionEdit.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         saveSection()
                     }
                 }
@@ -949,10 +949,10 @@ struct CreatePhotoPickerView: View {
                             .font(.system(size: 60))
                             .foregroundStyle(Color.accentGold)
 
-                        Text("사진 선택")
+                        Text(LocalizedString.photoSelect.localized)
                             .font(.headline)
 
-                        Text("최대 10장까지 선택 가능합니다")
+                        Text(LocalizedString.photoMaxSelection.localized)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -960,11 +960,11 @@ struct CreatePhotoPickerView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .navigationTitle("사진 라이브러리")
+            .navigationTitle(LocalizedString.photoLibrary.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
@@ -1055,14 +1055,14 @@ struct SongFilterView: View {
                             }
                         }
                     } header: {
-                        Text("코드")
+                        Text(LocalizedString.musicKey.localized)
                     }
                 }
 
                 // 템포 필터
                 Section {
                     HStack {
-                        Text("최소")
+                        Text(LocalizedString.filterTempoMin.localized)
                         TextField("BPM", text: $minTempoText)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
@@ -1072,7 +1072,7 @@ struct SongFilterView: View {
                     }
 
                     HStack {
-                        Text("최대")
+                        Text(LocalizedString.filterTempoMax.localized)
                         TextField("BPM", text: $maxTempoText)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
@@ -1081,7 +1081,7 @@ struct SongFilterView: View {
                             }
                     }
                 } header: {
-                    Text("템포 (BPM)")
+                    Text(LocalizedString.filterTempo.localized)
                 }
 
                 // 박자 필터
@@ -1112,23 +1112,23 @@ struct SongFilterView: View {
                             }
                         }
                     } header: {
-                        Text("박자")
+                        Text(LocalizedString.musicTimeSignature.localized)
                     }
                 }
             }
-            .navigationTitle("필터")
+            .navigationTitle(LocalizedString.filterTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .tint(Color.accentGold)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    Button("초기화") {
+                    Button(LocalizedString.actionReset.localized) {
                         onReset()
                         minTempoText = ""
                         maxTempoText = ""
@@ -1138,7 +1138,7 @@ struct SongFilterView: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("적용") {
+                    Button(LocalizedString.actionApply.localized) {
                         dismiss()
                     }
                     .fontWeight(.semibold)

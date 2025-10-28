@@ -22,14 +22,14 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .verse: return "벌스"
-        case .chorus: return "코러스"
-        case .preChorus: return "프리코러스"
-        case .bridge: return "브릿지"
-        case .intro: return "인트로"
-        case .outro: return "아웃트로"
-        case .instrumental: return "간주"
-        case .custom: return "커스텀"
+        case .verse: return LocalizedString.sectionVerse.localized
+        case .chorus: return LocalizedString.sectionChorus.localized
+        case .preChorus: return LocalizedString.sectionPreChorus.localized
+        case .bridge: return LocalizedString.sectionBridge.localized
+        case .intro: return LocalizedString.sectionIntro.localized
+        case .outro: return LocalizedString.sectionOutro.localized
+        case .instrumental: return LocalizedString.sectionInstrumental.localized
+        case .custom: return LocalizedString.sectionCustom.localized
         }
     }
 

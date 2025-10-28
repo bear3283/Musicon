@@ -81,12 +81,12 @@ struct SetlistListView: View {
                             .foregroundStyle(Color.accentGold)
 
                         VStack(spacing: 8) {
-                            Text("콘티가 없습니다")
+                            Text(LocalizedString.setlistsEmpty.localized)
                                 .font(.title3)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(Color.textPrimary)
 
-                            Text("+ 버튼을 눌러 첫 콘티를 만들어보세요")
+                            Text(LocalizedString.setlistsEmptyDescription.localized)
                                 .font(.subheadline)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -101,7 +101,7 @@ struct SetlistListView: View {
                                 Button(role: .destructive) {
                                     setlistToDelete = setlist
                                 } label: {
-                                    Label("삭제", systemImage: "trash")
+                                    Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                 }
                             }
                             .transition(.opacity.combined(with: .move(edge: .trailing)))
@@ -110,8 +110,8 @@ struct SetlistListView: View {
                     .animation(.easeInOut(duration: 0.3), value: filteredSetlists.count)
                 }
             }
-            .navigationTitle("콘티 목록")
-            .searchable(text: $searchText, prompt: "콘티 검색")
+            .navigationTitle(LocalizedString.setlistsTitle.localized)
+            .searchable(text: $searchText, prompt: LocalizedString.setlistsSearch.localized)
             .tint(Color.accentGold)
             .navigationDestination(for: Setlist.self) { setlist in
                 SetlistDetailView(setlist: setlist)
@@ -127,8 +127,8 @@ struct SetlistListView: View {
                         Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                             .foregroundStyle(Color.accentGold)
                     }
-                    .accessibilityLabel("필터")
-                    .accessibilityHint(hasActiveFilters ? "활성화된 필터가 있습니다. 필터를 변경하거나 제거할 수 있습니다" : "콘티 목록을 필터링합니다")
+                    .accessibilityLabel(LocalizedString.a11yFilter.localized)
+                    .accessibilityHint(hasActiveFilters ? LocalizedString.a11yFilterSetlistActive.localized : LocalizedString.a11yFilterSetlistInactive.localized)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -139,8 +139,8 @@ struct SetlistListView: View {
                             .font(.title3)
                             .foregroundStyle(Color.accentGold)
                     }
-                    .accessibilityLabel("새 콘티 추가")
-                    .accessibilityHint("새로운 콘티를 추가합니다")
+                    .accessibilityLabel(LocalizedString.a11ySetlistAdd.localized)
+                    .accessibilityHint(LocalizedString.a11ySetlistAddHint.localized)
                 }
             }
             .sheet(isPresented: $showingCreateSheet) {
@@ -160,14 +160,14 @@ struct SetlistListView: View {
                     }
                 )
             }
-            .alert("콘티 삭제", isPresented: Binding(
+            .alert(LocalizedString.alertDeleteSetlistTitle.localized, isPresented: Binding(
                 get: { setlistToDelete != nil },
                 set: { if !$0 { setlistToDelete = nil } }
             )) {
-                Button("취소", role: .cancel) {
+                Button(LocalizedString.actionCancel.localized, role: .cancel) {
                     setlistToDelete = nil
                 }
-                Button("삭제", role: .destructive) {
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
                     if let setlist = setlistToDelete {
                         modelContext.delete(setlist)
                         setlistToDelete = nil
@@ -175,7 +175,7 @@ struct SetlistListView: View {
                 }
             } message: {
                 if let setlist = setlistToDelete {
-                    Text("'\(setlist.title)'을(를) 삭제하시겠습니까?\n포함된 \((setlist.items ?? []).count)곡의 정보도 함께 삭제됩니다.")
+                    Text(LocalizedString.alertDeleteSetlistMessage.localized(setlist.title, (setlist.items ?? []).count))
                 }
             }
         }
@@ -187,12 +187,13 @@ struct SetlistRowView: View {
 
     var accessibilityDescription: String {
         var description = setlist.title
-        description += ", \((setlist.items ?? []).count)곡"
+        let count = (setlist.items ?? []).count
+        description += ", " + (count == 1 ? LocalizedString.songsCountSingular.localized(count) : LocalizedString.songsCount.localized(count))
 
         if let date = setlist.performanceDate {
             let formatter = DateFormatter()
             formatter.dateStyle = .medium
-            description += ", 공연 날짜 \(formatter.string(from: date))"
+            description += ", " + LocalizedString.setlistPerformanceDate.localized + " " + formatter.string(from: date)
         }
 
         return description
@@ -208,7 +209,8 @@ struct SetlistRowView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "music.note.list")
                         .font(.labelSmall)
-                    Text("\((setlist.items ?? []).count)곡")
+                    let count = (setlist.items ?? []).count
+                    Text(count == 1 ? LocalizedString.songsCountSingular.localized(count) : LocalizedString.songsCount.localized(count))
                         .font(.labelMedium)
                 }
                 .foregroundStyle(Color.accentGold)
@@ -226,7 +228,7 @@ struct SetlistRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("콘티 상세 정보를 확인합니다")
+        .accessibilityHint(LocalizedString.a11ySetlistView.localized)
     }
 }
 
@@ -244,50 +246,50 @@ struct CreateSetlistView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("기본 정보") {
-                    TextField("콘티 제목", text: $title)
-                        .accessibilityLabel("콘티 제목")
-                        .accessibilityHint("콘티의 이름을 입력하세요")
+                Section(LocalizedString.musicBasicInfo.localized) {
+                    TextField(LocalizedString.setlistTitlePlaceholder.localized, text: $title)
+                        .accessibilityLabel(LocalizedString.a11ySetlistTitle.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistTitleHint.localized)
 
                     DatePicker(
-                        "공연 날짜",
+                        LocalizedString.setlistPerformanceDate.localized,
                         selection: $performanceDate,
                         displayedComponents: [.date]
                     )
-                    .accessibilityLabel("공연 날짜")
-                    .accessibilityHint("공연 날짜를 선택하세요")
+                    .accessibilityLabel(LocalizedString.a11ySetlistPerformanceDate.localized)
+                    .accessibilityHint(LocalizedString.a11ySetlistPerformanceDateHint.localized)
                 }
 
-                Section("메모") {
+                Section(LocalizedString.songNotes.localized) {
                     TextEditor(text: $notes)
                         .frame(height: 100)
-                        .accessibilityLabel("메모")
-                        .accessibilityHint("콘티에 대한 메모를 입력하세요")
+                        .accessibilityLabel(LocalizedString.a11ySetlistNotes.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistNotesHint.localized)
                 }
             }
-            .navigationTitle("새 콘티 추가")
+            .navigationTitle(LocalizedString.setlistsAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
             .tint(Color.accentGold)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("추가") {
+                    Button(LocalizedString.actionAdd.localized) {
                         addSetlist()
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.textTertiary : Color.accentGold)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityHint(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "콘티 제목을 먼저 입력하세요" : "새 콘티를 추가합니다")
+                    .accessibilityHint(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? LocalizedString.a11ySetlistItemAddDisabled.localized : LocalizedString.a11ySetlistItemAddEnabled.localized)
                 }
             }
-            .alert("유효성 검사 오류", isPresented: $showingValidationError) {
-                Button("확인", role: .cancel) {}
+            .alert(LocalizedString.alertValidationTitle.localized, isPresented: $showingValidationError) {
+                Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
             } message: {
                 Text(validationErrorMessage)
             }
@@ -298,7 +300,7 @@ struct CreateSetlistView: View {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedTitle.isEmpty else {
-            validationErrorMessage = "제목을 입력해주세요"
+            validationErrorMessage = LocalizedString.alertValidationEmptyTitle.localized
             showingValidationError = true
             return
         }
@@ -336,7 +338,7 @@ struct SetlistFilterView: View {
             Form {
                 // 날짜 필터
                 Section {
-                    Toggle("시작 날짜", isOn: $useStartDate)
+                    Toggle(LocalizedString.filterStartDate.localized, isOn: $useStartDate)
                         .onChange(of: useStartDate) { _, newValue in
                             if newValue {
                                 startDate = localStartDate
@@ -347,7 +349,7 @@ struct SetlistFilterView: View {
 
                     if useStartDate {
                         DatePicker(
-                            "시작 날짜",
+                            LocalizedString.filterStartDate.localized,
                             selection: $localStartDate,
                             displayedComponents: [.date]
                         )
@@ -357,7 +359,7 @@ struct SetlistFilterView: View {
                         }
                     }
 
-                    Toggle("종료 날짜", isOn: $useEndDate)
+                    Toggle(LocalizedString.filterEndDate.localized, isOn: $useEndDate)
                         .onChange(of: useEndDate) { _, newValue in
                             if newValue {
                                 endDate = localEndDate
@@ -368,7 +370,7 @@ struct SetlistFilterView: View {
 
                     if useEndDate {
                         DatePicker(
-                            "종료 날짜",
+                            LocalizedString.filterEndDate.localized,
                             selection: $localEndDate,
                             displayedComponents: [.date]
                         )
@@ -378,14 +380,14 @@ struct SetlistFilterView: View {
                         }
                     }
                 } header: {
-                    Text("공연 날짜")
+                    Text(LocalizedString.filterPerformanceDate.localized)
                 }
 
                 // 곡 수 필터
                 Section {
                     HStack {
-                        Text("최소")
-                        TextField("곡 수", text: $minSongCountText)
+                        Text(LocalizedString.filterTempoMin.localized)
+                        TextField(LocalizedString.filterSongCount.localized, text: $minSongCountText)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .onChange(of: minSongCountText) { _, newValue in
@@ -394,8 +396,8 @@ struct SetlistFilterView: View {
                     }
 
                     HStack {
-                        Text("최대")
-                        TextField("곡 수", text: $maxSongCountText)
+                        Text(LocalizedString.filterTempoMax.localized)
+                        TextField(LocalizedString.filterSongCount.localized, text: $maxSongCountText)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .onChange(of: maxSongCountText) { _, newValue in
@@ -403,22 +405,22 @@ struct SetlistFilterView: View {
                             }
                     }
                 } header: {
-                    Text("곡 수")
+                    Text(LocalizedString.filterSongCount.localized)
                 }
             }
-            .navigationTitle("필터")
+            .navigationTitle(LocalizedString.filterTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .tint(Color.accentGold)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    Button("초기화") {
+                    Button(LocalizedString.actionReset.localized) {
                         onReset()
                         useStartDate = false
                         useEndDate = false
@@ -430,7 +432,7 @@ struct SetlistFilterView: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("적용") {
+                    Button(LocalizedString.actionApply.localized) {
                         dismiss()
                     }
                     .fontWeight(.semibold)

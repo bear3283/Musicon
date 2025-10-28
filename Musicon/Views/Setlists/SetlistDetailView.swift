@@ -38,11 +38,11 @@ struct SetlistDetailView: View {
                 .font(.system(size: 60, weight: .light))
                 .foregroundStyle(Color.accentGold.opacity(0.6))
 
-            Text("곡이 없습니다")
+            Text(LocalizedString.setlistSongsEmpty.localized)
                 .font(.titleMedium)
                 .foregroundStyle(Color.textPrimary)
 
-            Text("곡을 추가하여 콘티를 구성하세요")
+            Text(LocalizedString.setlistSongsEmptyDescription.localized)
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
@@ -57,7 +57,7 @@ struct SetlistDetailView: View {
         } label: {
             HStack {
                 Image(systemName: "plus.circle")
-                Text("곡 추가")
+                Text(LocalizedString.setlistSongsAdd.localized)
             }
             .frame(maxWidth: .infinity)
             .padding()
@@ -65,8 +65,8 @@ struct SetlistDetailView: View {
             .foregroundStyle(Color.accentGold)
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
         }
-        .accessibilityLabel("곡 추가")
-        .accessibilityHint("콘티에 곡을 추가합니다")
+        .accessibilityLabel(LocalizedString.setlistSongsAdd.localized)
+        .accessibilityHint(LocalizedString.setlistSongsAdd.localized)
     }
 
     var body: some View {
@@ -92,7 +92,7 @@ struct SetlistDetailView: View {
 
                     // 곡 목록 헤더
                     Section {
-                        Text("곡 목록")
+                        Text(LocalizedString.setlistSongs.localized)
                             .font(.headline)
                     }
                     .listRowInsets(EdgeInsets(top: 0, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: Spacing.md, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
@@ -141,77 +141,80 @@ struct SetlistDetailView: View {
                 .scrollContentBackground(.hidden)
                 .scrollDismissesKeyboard(.interactively)
             } else {
-                // 일반 모드: 전체 스크롤 + 페이지 넘기기
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                // 일반 모드: 화면 전체 활용
+                GeometryReader { geometry in
+                    VStack(alignment: .leading, spacing: 0) {
                         // 콘티 정보
-                        SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                        VStack(alignment: .leading, spacing: 24) {
+                            SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
 
-                        Divider()
+                            Divider()
 
-                        Text("곡 목록")
-                            .font(.headline)
+                            Text(LocalizedString.setlistSongs.localized)
+                                .font(.headline)
+                        }
+                        .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
 
-                        // 곡 카드 (페이지 형식)
+                        // 곡 카드 (페이지 형식) - 남은 공간 모두 사용
                         if sortedItems.isEmpty {
-                            emptyStateView
-                            addSongButton
+                            VStack {
+                                Spacer()
+                                emptyStateView
+                                addSongButton
+                                    .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                                Spacer()
+                            }
                         } else {
-                            GeometryReader { outerGeometry in
-                                ZStack {
-                                    TabView(selection: $currentSongIndex) {
-                                        ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                                            VStack {
-                                                SetlistSongDetailCard(
-                                                    index: index + 1,
-                                                    item: item,
-                                                    isEditing: isEditing,
-                                                    onDelete: {
-                                                        deleteItem(item)
-                                                    },
-                                                    isIPad: DeviceType.isIPad,
-                                                    availableHeight: outerGeometry.size.height
-                                                )
-                                                Spacer(minLength: 0)
-                                            }
-                                            .tag(index)
+                            ZStack {
+                                TabView(selection: $currentSongIndex) {
+                                    ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
+                                        ScrollView {
+                                            SetlistSongDetailCard(
+                                                index: index + 1,
+                                                item: item,
+                                                isEditing: isEditing,
+                                                onDelete: {
+                                                    deleteItem(item)
+                                                },
+                                                isIPad: DeviceType.isIPad,
+                                                availableHeight: geometry.size.height
+                                            )
+                                            .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
                                         }
-                                    }
-                                    .tabViewStyle(.page(indexDisplayMode: .never))
-                                    .onChange(of: currentSongIndex) { _, _ in
-                                        showIndicatorTemporarily()
-                                    }
-                                    .onAppear {
-                                        showIndicatorTemporarily()
-                                    }
-
-                                    // 커스텀 페이지 인디케이터
-                                    if showPageIndicator && sortedItems.count > 1 {
-                                        VStack {
-                                            Spacer()
-                                            HStack(spacing: 8) {
-                                                ForEach(0..<sortedItems.count, id: \.self) { index in
-                                                    Circle()
-                                                        .fill(index == currentSongIndex ? Color.white : Color.white.opacity(0.5))
-                                                        .frame(width: 8, height: 8)
-                                                }
-                                            }
-                                            .padding(.vertical, 12)
-                                            .padding(.horizontal, 16)
-                                            .background(Color.black.opacity(0.5))
-                                            .clipShape(Capsule())
-                                            .padding(.bottom, 20)
-                                        }
-                                        .transition(.opacity)
+                                        .tag(index)
                                     }
                                 }
+                                .tabViewStyle(.page(indexDisplayMode: .never))
+                                .onChange(of: currentSongIndex) { _, _ in
+                                    showIndicatorTemporarily()
+                                }
+                                .onAppear {
+                                    showIndicatorTemporarily()
+                                }
+
+                                // 커스텀 페이지 인디케이터
+                                if showPageIndicator && sortedItems.count > 1 {
+                                    VStack {
+                                        Spacer()
+                                        HStack(spacing: 8) {
+                                            ForEach(0..<sortedItems.count, id: \.self) { index in
+                                                Circle()
+                                                    .fill(index == currentSongIndex ? Color.white : Color.white.opacity(0.5))
+                                                    .frame(width: 8, height: 8)
+                                            }
+                                        }
+                                        .padding(.vertical, 12)
+                                        .padding(.horizontal, 16)
+                                        .background(Color.black.opacity(0.5))
+                                        .clipShape(Capsule())
+                                        .padding(.bottom, 20)
+                                    }
+                                    .transition(.opacity)
+                                }
                             }
-                            .frame(height: DeviceType.isIPad ? 1100 : 750)
                         }
                     }
-                    .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
                 }
-                .scrollDismissesKeyboard(.interactively)
             }
         }
         .navigationTitle(setlist.title)
@@ -224,33 +227,33 @@ struct SetlistDetailView: View {
                     Button {
                         exportToPDF()
                     } label: {
-                        Label("공유", systemImage: "square.and.arrow.up")
+                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
                     }
                     .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel("공유")
-                    .accessibilityHint("콘티를 PDF로 내보내거나 공유합니다")
+                    .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
+                    .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
 
                     // 악보 보기 버튼 (악보가 있을 때만)
                     if hasSheetMusic {
                         Button {
                             showingSheetMusicView = true
                         } label: {
-                            Label("악보 보기", systemImage: "music.note.list")
+                            Label(LocalizedString.setlistSheetMusicView.localized, systemImage: "music.note.list")
                         }
                         .foregroundStyle(Color.accentGold)
-                        .accessibilityLabel("악보 보기")
-                        .accessibilityHint("콘티의 모든 악보를 순서대로 봅니다")
+                        .accessibilityLabel(LocalizedString.a11ySetlistSheetMusic.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistSheetMusicHint.localized)
                     }
 
                     // 편집 버튼
-                    Button(isEditing ? "완료" : "편집") {
+                    Button(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized) {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             isEditing.toggle()
                         }
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.accentGold)
-                    .accessibilityHint(isEditing ? "편집 모드를 종료합니다" : "편집 모드로 전환하여 곡 순서를 변경하거나 삭제할 수 있습니다")
+                    .accessibilityHint(isEditing ? LocalizedString.a11ySetlistEditHintEnabled.localized : LocalizedString.a11ySetlistEditHintDisabled.localized)
                 }
             }
         }
@@ -279,10 +282,10 @@ struct SetlistDetailView: View {
                 ShareSheet(items: [pdfURL])
             }
         }
-        .alert("PDF 생성 실패", isPresented: $showingExportError) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.alertPDFExportErrorTitle.localized, isPresented: $showingExportError) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("콘티를 PDF로 내보내는 데 실패했습니다. 다시 시도해주세요.")
+            Text(LocalizedString.alertPDFExportErrorMessage.localized)
         }
         .overlay {
             if isExportingPDF {
@@ -297,7 +300,7 @@ struct SetlistDetailView: View {
                             .scaleEffect(1.5)
                             .tint(.white)
 
-                        Text("PDF 생성 중...")
+                        Text(LocalizedString.alertPDFExportProgress.localized)
                             .font(.headline)
                             .foregroundStyle(.white)
                     }
@@ -890,7 +893,7 @@ class SetlistPDFRenderer {
             firstLine.draw(at: CGPoint(x: x, y: currentY), withAttributes: titleAttributes)
             currentY += 18
 
-            // 2행: 곡 구조
+            // 2행: 곡 구조 (자동 줄바꿈)
             let sortedSections = (item.sections ?? []).sorted { $0.order < $1.order }
             if !sortedSections.isEmpty {
                 let structureText = "구조: " + sortedSections.map { $0.displayLabel }.joined(separator: " → ")
@@ -898,8 +901,21 @@ class SetlistPDFRenderer {
                     .font: captionFont,
                     .foregroundColor: UIColor.darkGray
                 ]
-                structureText.draw(at: CGPoint(x: x, y: currentY), withAttributes: structureAttributes)
-                currentY += 18
+
+                // 텍스트가 컬럼 너비 안에서 필요한 높이 계산
+                let boundingRect = (structureText as NSString).boundingRect(
+                    with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                    options: [.usesLineFragmentOrigin, .usesFontLeading],
+                    attributes: structureAttributes,
+                    context: nil
+                )
+
+                // 컬럼 너비 안에서 자동 줄바꿈되도록 그리기
+                let structureRect = CGRect(x: x, y: currentY, width: width, height: boundingRect.height)
+                (structureText as NSString).draw(in: structureRect, withAttributes: structureAttributes)
+
+                // 실제 텍스트 높이만큼 currentY 업데이트
+                currentY += boundingRect.height + 2
             }
 
             // 곡 정보와 악보 사이 간격

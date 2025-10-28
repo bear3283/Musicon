@@ -19,7 +19,7 @@ struct SheetMusicPageData: Identifiable {
 
 struct SetlistSheetMusicView: View {
     @Environment(\.dismiss) private var dismiss
-    let setlist: Setlist
+    @Bindable var setlist: Setlist
 
     @State private var currentPage = 0
     @State private var showPageIndicator = true
@@ -51,9 +51,9 @@ struct SetlistSheetMusicView: View {
             if allSheetMusicData.isEmpty {
                 // 악보가 없을 때
                 ContentUnavailableView {
-                    Label("악보가 없습니다", systemImage: "music.note.list")
+                    Label(LocalizedString.songSheetMusicEmpty.localized, systemImage: "music.note.list")
                 } description: {
-                    Text("곡에 악보를 추가해주세요")
+                    Text(LocalizedString.songSheetMusicEmpty.localized)
                 }
             } else {
                 TabView(selection: $currentPage) {
@@ -129,11 +129,11 @@ struct SetlistSheetMusicView: View {
                     .transition(.opacity)
                     }
                 }
-                .navigationTitle("악보 보기")
+                .navigationTitle(LocalizedString.setlistSheetMusicView.localized)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("완료") {
+                        Button(LocalizedString.actionDone.localized) {
                             dismiss()
                         }
                     }
@@ -256,40 +256,13 @@ struct SheetMusicPageView: View {
                                     .clipShape(Capsule())
                             }
 
-                            // iPad에서는 구조를 같은 줄에 표시
+                            // iPad에서는 구조를 여러 줄로 표시
                             if isIPad && !sortedSections.isEmpty {
                                 Divider()
                                     .frame(height: 20)
                                     .background(.white.opacity(0.3))
 
-                                ForEach(Array(sortedSections.prefix(5).enumerated()), id: \.element.id) { index, section in
-                                    HStack(spacing: 3) {
-                                        Text(section.displayLabel)
-                                            .font(.caption)
-                                            .fontWeight(.medium)
-                                            .foregroundStyle(.white)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(.white.opacity(0.2))
-                                            .clipShape(RoundedRectangle(cornerRadius: 6))
-
-                                        if index < min(sortedSections.count, 5) - 1 {
-                                            Image(systemName: "arrow.right")
-                                                .font(.caption2)
-                                                .foregroundStyle(.white.opacity(0.6))
-                                        }
-                                    }
-                                }
-                            }
-
-                            Spacer()
-                        }
-                        .padding(.horizontal, isIPad ? 20 : 16)
-
-                        // iPhone에서는 구조를 별도 줄에 표시
-                        if !isIPad && !sortedSections.isEmpty {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 6) {
+                                FlowLayout(spacing: 6) {
                                     ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
                                         HStack(spacing: 3) {
                                             Text(section.displayLabel)
@@ -309,18 +282,46 @@ struct SheetMusicPageView: View {
                                         }
                                     }
                                 }
-                                .padding(.horizontal)
                             }
+
+                            Spacer()
+                        }
+                        .padding(.horizontal, isIPad ? 20 : 16)
+
+                        // iPhone에서는 구조를 여러 줄로 표시
+                        if !isIPad && !sortedSections.isEmpty {
+                            FlowLayout(spacing: 6) {
+                                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                                    HStack(spacing: 3) {
+                                        Text(section.displayLabel)
+                                            .font(.caption)
+                                            .fontWeight(.medium)
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(.white.opacity(0.2))
+                                            .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                                        if index < sortedSections.count - 1 {
+                                            Image(systemName: "arrow.right")
+                                                .font(.caption2)
+                                                .foregroundStyle(.white.opacity(0.6))
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(.horizontal)
                         }
                     }
                     .padding(.vertical, isIPad ? 8 : 12)
                     .background(.ultraThinMaterial)
 
-                    // 악보 이미지
+                    // 악보 이미지 - 남은 공간 모두 사용
                     if let uiImage = UIImage(data: imageData) {
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .scaleEffect(scale)
                             .offset(offset)
                             .gesture(
@@ -368,8 +369,6 @@ struct SheetMusicPageView: View {
                                 }
                             }
                     }
-
-                    Spacer()
                 }
             }
         }

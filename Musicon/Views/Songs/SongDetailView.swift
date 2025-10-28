@@ -32,12 +32,12 @@ struct SongDetailView: View {
         .tint(.accentGold)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(isEditing ? "완료" : "편집") {
+                Button(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized) {
                     isEditing.toggle()
                 }
                 .fontWeight(.semibold)
                 .foregroundStyle(Color.accentGold)
-                .accessibilityHint(isEditing ? "편집 모드를 종료합니다" : "편집 모드로 전환하여 곡 정보를 수정할 수 있습니다")
+                .accessibilityHint(isEditing ? LocalizedString.a11ySongEditHintEnabled.localized : LocalizedString.a11ySongEditHintDisabled.localized)
             }
         }
     }

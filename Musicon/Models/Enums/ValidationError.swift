@@ -17,15 +17,15 @@ enum ValidationError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .emptyTitle:
-            return "제목을 입력해주세요"
+            return LocalizedString.alertValidationEmptyTitle.localized
         case .invalidTempo:
-            return "올바른 BPM을 입력해주세요 (1-300)"
+            return LocalizedString.errorInvalidTempo.localized
         case .duplicateOrder:
-            return "곡 순서가 중복되었습니다"
+            return LocalizedString.errorDuplicateOrder.localized
         case .imageCompressionFailed:
-            return "이미지 처리에 실패했습니다"
+            return LocalizedString.errorImageCompressionFailed.localized
         case .imageLimitExceeded:
-            return "악보 이미지는 최대 10장까지 추가할 수 있습니다"
+            return LocalizedString.alertImageLimitMessage.localized
         }
     }
 }

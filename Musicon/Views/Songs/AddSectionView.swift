@@ -24,8 +24,8 @@ struct AddSectionView: View {
             Form {
                 // Custom이 아닐 때만 섹션 타입 선택 표시
                 if initialType != .custom {
-                    Section("섹션 타입") {
-                        Picker("타입", selection: $selectedType) {
+                    Section(LocalizedString.sectionType.localized) {
+                        Picker(LocalizedString.sectionType.localized, selection: $selectedType) {
                             ForEach(SectionType.allCases) { type in
                                 HStack {
                                     Text(type.displayName)
@@ -43,40 +43,40 @@ struct AddSectionView: View {
 
                 // Custom 타입일 때 이름 입력
                 if selectedType == .custom {
-                    Section("커스텀 이름") {
-                        TextField("예: Drop, Tag, Vamp...", text: $customName)
+                    Section(LocalizedString.sectionCustomName.localized) {
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
                             .autocapitalization(.none)
                     }
                 }
 
-                Section("번호 (선택사항)") {
-                    TextField("예: 1, 2, 3...", text: $customLabel)
+                Section(LocalizedString.sectionLabel.localized) {
+                    TextField(LocalizedString.sectionLabelPlaceholder.localized, text: $customLabel)
                         .keyboardType(.numberPad)
                 }
 
                 Section {
                     HStack {
-                        Text("표시될 이름:")
+                        Text(LocalizedString.sectionPreviewName.localized)
                         Spacer()
                         Text(previewLabel)
                             .font(.headline)
                             .foregroundStyle(Color.accentGold)
                     }
                 } header: {
-                    Text("미리보기")
+                    Text(LocalizedString.sectionPreview.localized)
                 }
             }
-            .navigationTitle("섹션 추가")
+            .navigationTitle(LocalizedString.sectionAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("추가") {
+                    Button(LocalizedString.actionAdd.localized) {
                         addSection()
                     }
                 }

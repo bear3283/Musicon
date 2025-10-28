@@ -59,7 +59,7 @@ struct SetlistItemDetailView: View {
             .tint(.accentGold)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         dismiss()
                     }
                     .fontWeight(.semibold)
@@ -85,7 +85,7 @@ struct SetlistItemOrderAndInfoSection: View {
     let keys = [
         "C", "C#", "Db", "D", "D#", "Eb", "E", "Fb", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B", "Cb"
     ]
-    let tempoOptions = Array(stride(from: 40, through: 200, by: 5))
+    let tempoOptions = Array(stride(from: 40, through: 200, by: 1))
     let timeSignatures = ["4/4", "3/4", "6/8", "2/4", "5/4", "7/8", "12/8"]
 
     var body: some View {
@@ -94,7 +94,7 @@ struct SetlistItemOrderAndInfoSection: View {
             HStack(alignment: .center) {
                 // 순서
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("순서")
+                    Text(LocalizedString.setlistItemOrder.localized)
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
                     Text("\(order) / \(total)")
@@ -106,18 +106,18 @@ struct SetlistItemOrderAndInfoSection: View {
                 Spacer()
 
                 // 곡 정보 레이블
-                Text("곡 정보")
+                Text(LocalizedString.songInfo.localized)
                     .font(.titleMedium)
             }
 
             // 가로 배치된 피커 (축소됨)
             HStack(spacing: 0) {
                 VStack(spacing: Spacing.xs) {
-                    Text("코드")
-                        .font(.labelSmall)
+                    Text(LocalizedString.musicKey.localized)
+                        .font(DeviceType.isIPad ? .bodyMedium : .labelSmall)
                         .foregroundStyle(Color.textSecondary)
 
-                    Picker("코드", selection: $editedKey) {
+                    Picker(LocalizedString.musicKey.localized, selection: $editedKey) {
                         ForEach(keys, id: \.self) { keyOption in
                             Text(keyOption).tag(keyOption)
                         }
@@ -132,11 +132,11 @@ struct SetlistItemOrderAndInfoSection: View {
                 .frame(maxWidth: .infinity)
 
                 VStack(spacing: Spacing.xs) {
-                    Text("템포")
-                        .font(.labelSmall)
+                    Text(LocalizedString.musicTempo.localized)
+                        .font(DeviceType.isIPad ? .bodyMedium : .labelSmall)
                         .foregroundStyle(Color.textSecondary)
 
-                    Picker("템포", selection: $editedTempo) {
+                    Picker(LocalizedString.musicTempo.localized, selection: $editedTempo) {
                         ForEach(tempoOptions, id: \.self) { bpm in
                             Text("\(bpm)").tag(bpm)
                         }
@@ -151,11 +151,11 @@ struct SetlistItemOrderAndInfoSection: View {
                 .frame(maxWidth: .infinity)
 
                 VStack(spacing: Spacing.xs) {
-                    Text("박자")
-                        .font(.labelSmall)
+                    Text(LocalizedString.musicTimeSignature.localized)
+                        .font(DeviceType.isIPad ? .bodyMedium : .labelSmall)
                         .foregroundStyle(Color.textSecondary)
 
-                    Picker("박자", selection: $editedTimeSignature) {
+                    Picker(LocalizedString.musicTimeSignature.localized, selection: $editedTimeSignature) {
                         ForEach(timeSignatures, id: \.self) { signature in
                             Text(signature).tag(signature)
                         }
@@ -203,7 +203,7 @@ struct SetlistItemNotesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("콘티 메모")
+            Text(LocalizedString.setlistItemNotes.localized)
                 .font(.titleMedium)
 
             TextEditor(text: $notes)
@@ -222,8 +222,8 @@ struct SetlistItemNotesSection: View {
                         saveNotes()
                     }
                 }
-                .accessibilityLabel("콘티 메모")
-                .accessibilityHint("이 곡에 대한 콘티별 메모를 입력하세요")
+                .accessibilityLabel(LocalizedString.setlistItemNotes.localized)
+                .accessibilityHint(LocalizedString.setlistItemNotesPlaceholder.localized)
         }
         .onAppear {
             notes = item.notes ?? ""
@@ -256,7 +256,7 @@ struct SetlistItemStructureSection: View {
         VStack(alignment: .leading, spacing: 12) {
             // 헤더: 제목 + 빠른 추가 버튼
             HStack(spacing: 20) {
-                Text("구조")
+                Text(LocalizedString.songStructure.localized)
                     .font(.headline)
 
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -274,19 +274,19 @@ struct SetlistItemStructureSection: View {
                                 Group {
                                     if type == .custom {
                                         Image(systemName: "pencil")
-                                            .font(.callout)
+                                            .font(DeviceType.isIPad ? .title3 : .callout)
                                             .fontWeight(.semibold)
                                     } else {
                                         Text(type.rawValue)
-                                            .font(.callout)
+                                            .font(DeviceType.isIPad ? .title3 : .callout)
                                             .fontWeight(.semibold)
                                     }
                                 }
                                 .foregroundStyle(Color.accentGold)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
+                                .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                                .padding(.vertical, DeviceType.isIPad ? 10 : 4)
                                 .background(Color.accentGold.opacity(0.1))
-                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                                .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("\(type.displayName) 섹션 추가")
@@ -303,11 +303,11 @@ struct SetlistItemStructureSection: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("곡 구조가 없습니다")
+                    Text(LocalizedString.songStructureEmpty.localized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    Text("섹션을 추가하여 곡의 구조를 만들어보세요")
+                    Text(LocalizedString.songStructureEmpty.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -322,7 +322,7 @@ struct SetlistItemStructureSection: View {
                         Image(systemName: "hand.draw")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text("드래그하여 순서를 변경하세요")
+                        Text("Drag to reorder")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
