@@ -100,144 +100,91 @@ struct SongStructureSection: View {
                     .padding(.horizontal, 4)
 
                     // FlowLayout으로 섹션 + 화살표 배치
-                    FlowLayout(spacing: 8) {
+                    FlowLayout(spacing: 6) {
                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                            // 섹션 버튼 (큰 박스) - 드래그 & 드롭 가능
-                            Button {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    editingSection = section
+                            HStack(spacing: 6) {
+                                // 섹션 버튼 (큰 박스) - 드래그 가능
+                                Button {
+                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                        editingSection = section
+                                    }
+                                } label: {
+                                    let sectionColor = (section.type ?? .verse).color
+                                    VStack(spacing: 4) {
+                                        Text(section.displayLabel)
+                                            .font(.body)
+                                            .fontWeight(.bold)
+                                            .foregroundStyle(sectionColor)
+                                            .multilineTextAlignment(.center)
+                                            .lineLimit(1)
+                                    }
+                                    .frame(width: 60, height: 50)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .fill(sectionColor.opacity(0.15))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 8)
+                                                    .fill(.ultraThinMaterial)
+                                                    .opacity(0.5)
+                                            )
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .strokeBorder(sectionColor.opacity(0.3), lineWidth: 1)
+                                    )
+                                    .opacity(draggingSection?.id == section.id ? 0.4 : 1.0)
                                 }
-                            } label: {
-                                let sectionColor = (section.type ?? .verse).color
-                                VStack(spacing: 4) {
+                                .buttonStyle(.plain)
+                                .overlay(alignment: .topTrailing) {
+                                    // 삭제 버튼
+                                    Button {
+                                        deletingSection = section
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.system(size: 18))
+                                            .foregroundStyle(.white)
+                                            .background(
+                                                Circle()
+                                                    .fill(.red)
+                                                    .frame(width: 18, height: 18)
+                                            )
+                                    }
+                                    .buttonStyle(.plain)
+                                    .offset(x: 6, y: -6)
+                                    .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
+                                }
+                                .draggable(section.id.uuidString) {
+                                    let sectionColor = (section.type ?? .verse).color
                                     Text(section.displayLabel)
                                         .font(.body)
                                         .fontWeight(.bold)
                                         .foregroundStyle(sectionColor)
-                                        .multilineTextAlignment(.center)
-                                        .lineLimit(1)
+                                        .frame(width: 60, height: 50)
+                                        .background(sectionColor.opacity(0.3))
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
                                 }
-                                .frame(width: 60, height: 50)
-                                .background(sectionColor.opacity(0.15))
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .opacity(draggingSection?.id == section.id ? 0.5 : 1.0)
-                            }
-                            .buttonStyle(.plain)
-                            .overlay(alignment: .topTrailing) {
-                                // 삭제 버튼
-                                Button {
-                                    deletingSection = section
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.caption)
-                                        .foregroundStyle(.white)
-                                        .background(Circle().fill(.red))
-                                }
-                                .buttonStyle(.plain)
-                                .offset(x: 4, y: -4)
-                                .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
-                            }
-                            .draggable(section.id.uuidString) {
-                                let sectionColor = (section.type ?? .verse).color
-                                Text(section.displayLabel)
-                                    .font(.body)
-                                    .fontWeight(.bold)
-                                    .foregroundStyle(sectionColor)
-                                    .frame(width: 60, height: 50)
-                                    .background(sectionColor.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .onAppear {
-                                        draggingSection = section
-                                    }
-                            }
-                            .dropDestination(for: String.self) { droppedItems, location in
-                                // 섹션 카드에 드롭 시 → 해당 섹션 앞에 삽입
-                                guard let droppedId = droppedItems.first,
-                                      let droppedUUID = UUID(uuidString: droppedId),
-                                      let fromSection = sortedSections.first(where: { $0.id == droppedUUID }),
-                                      let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }),
-                                      let toIndex = sortedSections.firstIndex(where: { $0.id == section.id }) else {
-                                    draggingSection = nil
-                                    return false
-                                }
-
-                                // 같은 위치면 무시
-                                guard fromIndex != toIndex else {
-                                    draggingSection = nil
-                                    return false
-                                }
-
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    var sections = sortedSections
-                                    sections.remove(at: fromIndex)
-
-                                    // fromIndex가 toIndex보다 작으면 제거 후 인덱스 조정 필요
-                                    let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
-                                    sections.insert(fromSection, at: adjustedToIndex)
-
-                                    // 순서 재정렬
-                                    for (newIndex, sec) in sections.enumerated() {
-                                        sec.order = newIndex
-                                    }
-
-                                    song.updatedAt = Date()
-                                    try? modelContext.save()
-                                }
-
-                                draggingSection = nil
-                                return true
-                            }
-                            .accessibilityLabel(section.displayLabel)
-                            .accessibilityHint("드래그하여 순서를 변경하거나, 다른 섹션 위에 드롭하세요")
-
-                            // 화살표 (마지막이 아닐 때만) - 넓은 드롭 영역
-                            if index < sortedSections.count - 1 {
-                                // 드롭 영역을 넓게 만들기 위한 컨테이너
-                                ZStack {
-                                    // 배경 드롭 영역 (점선 테두리)
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .strokeBorder(
-                                            style: StrokeStyle(
-                                                lineWidth: 2,
-                                                dash: [5, 3]
-                                            )
-                                        )
-                                        .foregroundStyle(Color.accentGold.opacity(0.4))
-                                        .frame(width: 50, height: 50)
-
-                                    // 화살표 아이콘 (터치 무시)
-                                    Image(systemName: "arrow.right")
-                                        .font(.callout)
-                                        .fontWeight(.semibold)
-                                        .foregroundStyle(.secondary)
-                                        .allowsHitTesting(false)
+                                .onDrag {
+                                    draggingSection = section
+                                    return NSItemProvider(object: section.id.uuidString as NSString)
                                 }
                                 .dropDestination(for: String.self) { droppedItems, location in
                                     guard let droppedId = droppedItems.first,
                                           let droppedUUID = UUID(uuidString: droppedId),
-                                          let fromSection = sortedSections.first(where: { $0.id == droppedUUID }),
-                                          let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }) else {
-                                        draggingSection = nil
-                                        return false
-                                    }
-
-                                    // 화살표 뒤(index + 1)로 삽입
-                                    let toIndex = index + 1
-
-                                    guard fromIndex != toIndex && fromIndex != toIndex - 1 else {
+                                          let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }),
+                                          let toIndex = sortedSections.firstIndex(where: { $0.id == section.id }),
+                                          fromIndex != toIndex else {
                                         draggingSection = nil
                                         return false
                                     }
 
                                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                                         var sections = sortedSections
+                                        let fromSection = sections[fromIndex]
                                         sections.remove(at: fromIndex)
 
-                                        // fromIndex가 toIndex보다 작으면 제거 후 인덱스 조정 필요
                                         let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
                                         sections.insert(fromSection, at: adjustedToIndex)
 
-                                        // 순서 재정렬
                                         for (newIndex, sec) in sections.enumerated() {
                                             sec.order = newIndex
                                         }
@@ -248,6 +195,69 @@ struct SongStructureSection: View {
 
                                     draggingSection = nil
                                     return true
+                                }
+                                .accessibilityLabel(section.displayLabel)
+                                .accessibilityHint("드래그하여 순서를 변경하거나, 다른 섹션 위에 드롭하세요")
+
+                                // 화살표 (마지막이 아닐 때만) - 컴팩트한 드롭 영역
+                                if index < sortedSections.count - 1 {
+                                    ZStack {
+                                        // 드롭 영역 배경 (다크모드 대응)
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .fill(.ultraThinMaterial)
+                                            .frame(width: 28, height: 28)
+
+                                        // 점선 테두리
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .strokeBorder(
+                                                style: StrokeStyle(
+                                                    lineWidth: 1.5,
+                                                    dash: [4, 3]
+                                                )
+                                            )
+                                            .foregroundStyle(Color.accentGold.opacity(0.4))
+                                            .frame(width: 28, height: 28)
+
+                                        // 화살표 아이콘
+                                        Image(systemName: "arrow.right")
+                                            .font(.caption)
+                                            .fontWeight(.medium)
+                                            .foregroundStyle(.secondary.opacity(0.7))
+                                            .allowsHitTesting(false)
+                                    }
+                                    .dropDestination(for: String.self) { droppedItems, location in
+                                        guard let droppedId = droppedItems.first,
+                                              let droppedUUID = UUID(uuidString: droppedId),
+                                              let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }) else {
+                                            draggingSection = nil
+                                            return false
+                                        }
+
+                                        let toIndex = index + 1
+                                        guard fromIndex != toIndex && fromIndex != toIndex - 1 else {
+                                            draggingSection = nil
+                                            return false
+                                        }
+
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                            var sections = sortedSections
+                                            let fromSection = sections[fromIndex]
+                                            sections.remove(at: fromIndex)
+
+                                            let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
+                                            sections.insert(fromSection, at: adjustedToIndex)
+
+                                            for (newIndex, sec) in sections.enumerated() {
+                                                sec.order = newIndex
+                                            }
+
+                                            song.updatedAt = Date()
+                                            try? modelContext.save()
+                                        }
+
+                                        draggingSection = nil
+                                        return true
+                                    }
                                 }
                             }
                         }
