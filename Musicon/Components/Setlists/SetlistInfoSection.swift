@@ -19,8 +19,44 @@ struct SetlistInfoSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("콘티 정보")
-                .font(.titleMedium)
+            // 헤더: 콘티 정보 + 날짜 + 곡수 (한 줄)
+            if !isEditing {
+                HStack(alignment: .center, spacing: Spacing.md) {
+                    Text("콘티 정보")
+                        .font(.titleMedium)
+                        .foregroundStyle(Color.textPrimary)
+
+                    Spacer()
+
+                    // 날짜 (축약)
+                    if let date = setlist.performanceDate {
+                        HStack(spacing: 4) {
+                            Image(systemName: "calendar")
+                                .font(.caption)
+                            Text(date, format: .dateTime.month(.abbreviated).day())
+                                .font(.bodyMedium)
+                        }
+                        .foregroundStyle(Color.textSecondary)
+                    }
+
+                    // 구분선
+                    Text("•")
+                        .font(.caption)
+                        .foregroundStyle(Color.textTertiary)
+
+                    // 곡수
+                    HStack(spacing: 4) {
+                        Image(systemName: "music.note.list")
+                            .font(.caption)
+                        Text("\((setlist.items ?? []).count)곡")
+                            .font(.bodyMedium)
+                    }
+                    .foregroundStyle(Color.accentGold)
+                }
+            } else {
+                Text("콘티 정보")
+                    .font(.titleMedium)
+            }
 
             if isEditing {
                 // 편집 모드
@@ -74,56 +110,21 @@ struct SetlistInfoSection: View {
                     }
                 }
             } else {
-                // 보기 모드
-                VStack(spacing: Spacing.lg) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("공연 날짜")
-                                .font(.labelMedium)
-                                .foregroundStyle(Color.textSecondary)
-                            if let date = setlist.performanceDate {
-                                Text(date, style: .date)
-                                    .font(.bodyLarge)
-                                    .fontWeight(.medium)
-                            } else {
-                                Text("-")
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-
-                        Spacer()
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("곡 수")
-                                .font(.labelMedium)
-                                .foregroundStyle(Color.textSecondary)
-                            HStack(spacing: 4) {
-                                Image(systemName: "music.note.list")
-                                    .font(.labelSmall)
-                                Text("\((setlist.items ?? []).count)곡")
-                                    .font(.bodyLarge)
-                                    .fontWeight(.medium)
-                            }
-                            .foregroundStyle(Color.accentGold)
-                        }
+                // 보기 모드 - 메모만 표시 (날짜/곡수는 헤더에)
+                if let notes = setlist.notes, !notes.isEmpty {
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        Text("메모")
+                            .font(.labelMedium)
+                            .foregroundStyle(Color.textSecondary)
+                        Text(notes)
+                            .font(.bodyLarge)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-
-                    if let notes = setlist.notes, !notes.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("메모")
-                                .font(.labelMedium)
-                                .foregroundStyle(Color.textSecondary)
-                            Text(notes)
-                                .font(.bodyLarge)
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
-                .padding()
-                .background(Color(.systemGray6))
-                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
             }
         }
         .onAppear {
