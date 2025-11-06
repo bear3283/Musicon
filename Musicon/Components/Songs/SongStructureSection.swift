@@ -102,8 +102,8 @@ struct SongStructureSection: View {
                     // FlowLayout으로 섹션 + 화살표 배치
                     FlowLayout(spacing: 6) {
                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                            HStack(spacing: 6) {
-                                // 섹션 버튼 (큰 박스) - 드래그 가능
+                            HStack(spacing: 8) {
+                                // 섹션 버튼 (축소된 박스) - 드래그만 가능, 드롭 불가
                                 Button {
                                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                                         editingSection = section
@@ -118,7 +118,7 @@ struct SongStructureSection: View {
                                             .multilineTextAlignment(.center)
                                             .lineLimit(1)
                                     }
-                                    .frame(width: 60, height: 50)
+                                    .frame(width: 50, height: 40)
                                     .background(
                                         RoundedRectangle(cornerRadius: 8)
                                             .fill(sectionColor.opacity(0.15))
@@ -159,7 +159,7 @@ struct SongStructureSection: View {
                                         .font(.body)
                                         .fontWeight(.bold)
                                         .foregroundStyle(sectionColor)
-                                        .frame(width: 60, height: 50)
+                                        .frame(width: 50, height: 40)
                                         .background(sectionColor.opacity(0.3))
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
                                 }
@@ -167,62 +167,33 @@ struct SongStructureSection: View {
                                     draggingSection = section
                                     return NSItemProvider(object: section.id.uuidString as NSString)
                                 }
-                                .dropDestination(for: String.self) { droppedItems, location in
-                                    guard let droppedId = droppedItems.first,
-                                          let droppedUUID = UUID(uuidString: droppedId),
-                                          let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }),
-                                          let toIndex = sortedSections.firstIndex(where: { $0.id == section.id }),
-                                          fromIndex != toIndex else {
-                                        draggingSection = nil
-                                        return false
-                                    }
-
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                        var sections = sortedSections
-                                        let fromSection = sections[fromIndex]
-                                        sections.remove(at: fromIndex)
-
-                                        let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
-                                        sections.insert(fromSection, at: adjustedToIndex)
-
-                                        for (newIndex, sec) in sections.enumerated() {
-                                            sec.order = newIndex
-                                        }
-
-                                        song.updatedAt = Date()
-                                        try? modelContext.save()
-                                    }
-
-                                    draggingSection = nil
-                                    return true
-                                }
                                 .accessibilityLabel(section.displayLabel)
-                                .accessibilityHint("드래그하여 순서를 변경하거나, 다른 섹션 위에 드롭하세요")
+                                .accessibilityHint("드래그하여 화살표 영역에 드롭하세요")
 
-                                // 화살표 (마지막이 아닐 때만) - 컴팩트한 드롭 영역
+                                // 화살표 (마지막이 아닐 때만) - 확대된 드롭 영역
                                 if index < sortedSections.count - 1 {
                                     ZStack {
                                         // 드롭 영역 배경 (다크모드 대응)
-                                        RoundedRectangle(cornerRadius: 4)
+                                        RoundedRectangle(cornerRadius: 6)
                                             .fill(.ultraThinMaterial)
-                                            .frame(width: 28, height: 28)
+                                            .frame(width: 40, height: 40)
 
                                         // 점선 테두리
-                                        RoundedRectangle(cornerRadius: 4)
+                                        RoundedRectangle(cornerRadius: 6)
                                             .strokeBorder(
                                                 style: StrokeStyle(
-                                                    lineWidth: 1.5,
-                                                    dash: [4, 3]
+                                                    lineWidth: 2,
+                                                    dash: [5, 4]
                                                 )
                                             )
-                                            .foregroundStyle(Color.accentGold.opacity(0.4))
-                                            .frame(width: 28, height: 28)
+                                            .foregroundStyle(Color.accentGold.opacity(0.5))
+                                            .frame(width: 40, height: 40)
 
                                         // 화살표 아이콘
                                         Image(systemName: "arrow.right")
-                                            .font(.caption)
-                                            .fontWeight(.medium)
-                                            .foregroundStyle(.secondary.opacity(0.7))
+                                            .font(.body)
+                                            .fontWeight(.semibold)
+                                            .foregroundStyle(.secondary.opacity(0.8))
                                             .allowsHitTesting(false)
                                     }
                                     .dropDestination(for: String.self) { droppedItems, location in
