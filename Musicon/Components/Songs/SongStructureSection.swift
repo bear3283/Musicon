@@ -47,7 +47,8 @@ struct SongStructureSection: View {
                                             .font(.callout)
                                             .fontWeight(.semibold)
                                     } else {
-                                        Text(type.rawValue)
+                                        // 커스텀 버튼 텍스트 사용
+                                        Text(SectionDefaultsManager.getButtonText(for: type, context: modelContext))
                                             .font(.callout)
                                             .fontWeight(.semibold)
                                     }
@@ -101,7 +102,7 @@ struct SongStructureSection: View {
                     // FlowLayout으로 섹션 + 화살표 배치
                     FlowLayout(spacing: 8) {
                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                            // 섹션 버튼 (큰 박스)
+                            // 섹션 버튼 (큰 박스) - 드래그 & 드롭 가능
                             Button {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                                     editingSection = section
@@ -149,22 +150,67 @@ struct SongStructureSection: View {
                                         draggingSection = section
                                     }
                             }
+                            .dropDestination(for: String.self) { droppedItems, location in
+                                // 섹션 카드에 드롭 시 → 해당 섹션 앞에 삽입
+                                guard let droppedId = droppedItems.first,
+                                      let droppedUUID = UUID(uuidString: droppedId),
+                                      let fromSection = sortedSections.first(where: { $0.id == droppedUUID }),
+                                      let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }),
+                                      let toIndex = sortedSections.firstIndex(where: { $0.id == section.id }) else {
+                                    draggingSection = nil
+                                    return false
+                                }
+
+                                // 같은 위치면 무시
+                                guard fromIndex != toIndex else {
+                                    draggingSection = nil
+                                    return false
+                                }
+
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                    var sections = sortedSections
+                                    sections.remove(at: fromIndex)
+
+                                    // fromIndex가 toIndex보다 작으면 제거 후 인덱스 조정 필요
+                                    let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
+                                    sections.insert(fromSection, at: adjustedToIndex)
+
+                                    // 순서 재정렬
+                                    for (newIndex, sec) in sections.enumerated() {
+                                        sec.order = newIndex
+                                    }
+
+                                    song.updatedAt = Date()
+                                    try? modelContext.save()
+                                }
+
+                                draggingSection = nil
+                                return true
+                            }
                             .accessibilityLabel(section.displayLabel)
-                            .accessibilityHint("드래그하여 순서를 변경할 수 있습니다")
+                            .accessibilityHint("드래그하여 순서를 변경하거나, 다른 섹션 위에 드롭하세요")
 
                             // 화살표 (마지막이 아닐 때만) - 넓은 드롭 영역
                             if index < sortedSections.count - 1 {
                                 // 드롭 영역을 넓게 만들기 위한 컨테이너
                                 ZStack {
-                                    // 배경 드롭 영역 (투명)
-                                    Color.clear
-                                        .frame(width: 36, height: 50)
+                                    // 배경 드롭 영역 (점선 테두리)
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .strokeBorder(
+                                            style: StrokeStyle(
+                                                lineWidth: 2,
+                                                dash: [5, 3]
+                                            )
+                                        )
+                                        .foregroundStyle(Color.accentGold.opacity(0.4))
+                                        .frame(width: 50, height: 50)
 
-                                    // 화살표 아이콘
+                                    // 화살표 아이콘 (터치 무시)
                                     Image(systemName: "arrow.right")
                                         .font(.callout)
                                         .fontWeight(.semibold)
                                         .foregroundStyle(.secondary)
+                                        .allowsHitTesting(false)
                                 }
                                 .dropDestination(for: String.self) { droppedItems, location in
                                     guard let droppedId = droppedItems.first,
@@ -291,10 +337,14 @@ struct SongStructureSection: View {
             song.sections = []
         }
 
+        // 생성될 섹션 텍스트 가져오기
+        let sectionText = SectionDefaultsManager.getActualSectionText(for: type, context: modelContext)
+
         let section = SongSection(
             type: type,
             order: song.sections?.count ?? 0,
-            customLabel: nil
+            customLabel: nil,
+            customName: sectionText
         )
         section.song = song
         song.sections?.append(section)

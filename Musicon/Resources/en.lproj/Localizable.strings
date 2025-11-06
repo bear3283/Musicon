@@ -3,6 +3,7 @@
 /* Tab Bar & Navigation */
 "tab.songs" = "Songs";
 "tab.setlists" = "Setlists";
+"tab.settings" = "Settings";
 "nav.library" = "Library";
 "nav.start" = "Get Started";
 "nav.start.description" = "Select Songs or Setlists\nfrom the sidebar";

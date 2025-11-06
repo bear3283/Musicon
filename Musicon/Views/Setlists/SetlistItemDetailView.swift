@@ -3,10 +3,14 @@
 //  Musicon
 //
 //  Created by bear on 10/13/25.
+//  Updated on 2025-11-01 - Componentized and fixed scroll UX
 //
 
 import SwiftUI
 import SwiftData
+
+// Component now imported from Components/Setlists/
+// - SetlistItemSheetMusicSection (with scroll UX fix)
 
 struct SetlistItemDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -388,7 +392,7 @@ struct SetlistItemStructureSection: View {
                                 ZStack {
                                     // 배경 드롭 영역 (투명)
                                     Color.clear
-                                        .frame(width: 36, height: 50)
+                                        .frame(width: 50, height: 50)
 
                                     // 화살표 아이콘
                                     Image(systemName: "arrow.right")
@@ -624,54 +628,7 @@ struct AddSetlistItemSectionView: View {
     }
 }
 
-// 콘티 아이템 악보 섹션
-struct SetlistItemSheetMusicSection: View {
-    let item: SetlistItem
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("악보")
-                .font(.titleMedium)
-
-            if item.sheetMusicImages.isEmpty {
-                Text("악보가 없습니다")
-                    .foregroundStyle(Color.textSecondary)
-                    .font(.bodyMedium)
-            } else {
-                GeometryReader { geometry in
-                    ScrollView {
-                        VStack(spacing: Spacing.md) {
-                            ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                                if let uiImage = UIImage(data: imageData) {
-                                    // 이미지 비율 계산
-                                    let imageAspectRatio = uiImage.size.width / uiImage.size.height
-                                    let availableWidth = geometry.size.width
-
-                                    // iPad에서 훨씬 더 크게 표시
-                                    let targetHeight: CGFloat = DeviceType.isIPad ? 800 : 500
-                                    let calculatedWidth = targetHeight * imageAspectRatio
-
-                                    // 너비가 화면을 넘지 않도록 조정
-                                    let finalWidth = min(calculatedWidth, availableWidth)
-                                    let finalHeight = finalWidth / imageAspectRatio
-
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: finalWidth, height: finalHeight)
-                                        .frame(maxWidth: .infinity)
-                                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                                        .shadow(radius: 2)
-                                }
-                            }
-                        }
-                    }
-                }
-                .frame(height: DeviceType.isIPad ? 850 : 550)
-            }
-        }
-    }
-}
+// Component extracted to Components/Setlists/SetlistItemSheetMusicSection.swift
 
 // 섹션 라벨 편집 뷰
 struct EditSetlistItemSectionLabelView: View {

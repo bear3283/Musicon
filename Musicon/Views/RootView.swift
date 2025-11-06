@@ -39,6 +39,11 @@ struct RootView: View {
                 .tabItem {
                     Label(LocalizedString.tabSetlists.localized, systemImage: "music.note.list")
                 }
+
+            SettingsView()
+                .tabItem {
+                    Label(LocalizedString.tabSettings.localized, systemImage: "gearshape")
+                }
         }
         .tint(.accentGold)
     }
@@ -71,6 +76,7 @@ struct RootView: View {
 // MARK: - iPad Sidebar
 struct SidebarView: View {
     @Binding var selectedTab: SidebarTab?
+    @State private var showingSettings = false
 
     var body: some View {
         List {
@@ -110,6 +116,20 @@ struct SidebarView: View {
         }
         .navigationTitle("Musicon")
         .tint(.accentGold)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showingSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.title3)
+                        .foregroundStyle(Color.accentGold)
+                }
+            }
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
+        }
     }
 }
 

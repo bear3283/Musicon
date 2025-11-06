@@ -29,6 +29,7 @@ enum LocalizedString {
     // MARK: - Tab Bar & Navigation
     static let tabSongs = "tab.songs"
     static let tabSetlists = "tab.setlists"
+    static let tabSettings = "tab.settings"
     static let navLibrary = "nav.library"
     static let navStart = "nav.start"
     static let navStartDescription = "nav.start.description"

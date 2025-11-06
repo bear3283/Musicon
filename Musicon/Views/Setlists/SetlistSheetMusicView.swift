@@ -30,13 +30,14 @@ struct SetlistSheetMusicView: View {
         let sortedItems = (setlist.items ?? []).sorted { $0.order < $1.order }
         var result: [SheetMusicPageData] = []
 
-        for item in sortedItems {
-            let order = item.order + 1
+        // 실제 곡 순서를 1부터 카운트
+        for (songIndex, item) in sortedItems.enumerated() {
+            let displayOrder = songIndex + 1
 
             for (index, imageData) in item.sheetMusicImages.enumerated() {
                 result.append(SheetMusicPageData(
                     item: item,
-                    order: order,
+                    order: displayOrder,
                     imageIndex: index,
                     imageData: imageData
                 ))

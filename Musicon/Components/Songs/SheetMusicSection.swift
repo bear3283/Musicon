@@ -320,6 +320,7 @@ struct SheetMusicSection: View {
         }
 
         var limitExceeded = false
+        var firstNewImageIndex: Int? = nil  // 첫 이미지 인덱스 추적
 
         for item in items {
             // Check limit before adding
@@ -334,6 +335,10 @@ struct SheetMusicSection: View {
 
             if let data = try? await item.loadTransferable(type: Data.self) {
                 await MainActor.run {
+                    // 첫 번째 새 이미지의 인덱스 저장
+                    if firstNewImageIndex == nil {
+                        firstNewImageIndex = song.sheetMusicImages.count
+                    }
                     song.sheetMusicImages.append(data)
                 }
             }
@@ -347,6 +352,11 @@ struct SheetMusicSection: View {
             try? modelContext.save()
             selectedItems = []
             isLoadingImages = false
+
+            // 첫 번째 새 이미지를 자동으로 전체화면으로 열기
+            if let index = firstNewImageIndex {
+                selectedImageIndex = index
+            }
         }
     }
 }

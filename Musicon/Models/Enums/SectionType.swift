@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import SwiftData
 
 enum SectionType: String, Codable, CaseIterable, Identifiable {
     case verse = "V"
@@ -33,6 +34,7 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// 기본 색상 (커스터마이제이션 없이)
     var color: Color {
         switch self {
         case .verse: return Color(red: 0.2, green: 0.6, blue: 0.8) // 진한 하늘색
@@ -44,5 +46,19 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
         case .instrumental: return Color(red: 0.6, green: 0.2, blue: 0.8) // 진한 보라
         case .custom: return Color(red: 0.5, green: 0.5, blue: 0.5) // 진한 회색
         }
+    }
+
+    /// 커스텀 색상을 고려한 색상 반환
+    func color(context: ModelContext?) -> Color {
+        guard let context = context else { return color }
+
+        // 커스텀 색상이 있으면 사용
+        if let colorHex = SectionDefaultsManager.getColorHex(for: self, context: context),
+           let customColor = Color(hex: colorHex) {
+            return customColor
+        }
+
+        // 없으면 기본 색상
+        return color
     }
 }

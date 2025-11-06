@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(xcodebuild:*)"
+      "Bash(xcodebuild:*)",
+      "mcp__serena__get_symbols_overview",
+      "Bash(git reset:*)",
+      "mcp__sequential-thinking__sequentialthinking",
+      "Bash(git add:*)",
+      "Bash(tree:*)",
+      "Read(//Users/bear/Library/Mobile Documents/com~apple~CloudDocs/AppleAcademy/Android/**)",
+      "Bash(mkdir:*)"
     ],
     "deny": [],
     "ask": []

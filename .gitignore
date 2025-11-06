@@ -94,3 +94,12 @@ iOSInjectionProject/
 
 # SwiftData
 *.swiftdata
+
+# IDE - Android Studio / IntelliJ
+.idea/
+
+# MCP Servers
+.serena/
+
+# Claude Code local settings
+.claude/settings.local.json

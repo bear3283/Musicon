@@ -1,0 +1,167 @@
+//
+//  SettingsView.swift
+//  Musicon
+//
+//  Created by Claude Code on 2025-10-30.
+//  App settings
+//
+
+import SwiftUI
+import CloudKit
+
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var cloudKitManager = CloudKitManager.shared
+
+    var body: some View {
+        NavigationStack {
+            List {
+                // 섹션 관리
+                Section {
+                    NavigationLink {
+                        DefaultSectionSettingsView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "music.note.list")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("섹션 관리")
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text("기본 섹션 설정 관리")
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("V, C, B 등 기본 섹션의 버튼 텍스트와 기본 번호를 설정할 수 있습니다")
+                }
+
+                // iCloud 동기화 섹션
+                Section {
+                    Button {
+                        if cloudKitManager.accountStatus != .available {
+                            cloudKitManager.openSettings()
+                        } else {
+                            Task {
+                                await cloudKitManager.checkAccountStatus()
+                            }
+                        }
+                    } label: {
+                        HStack {
+                            Label("iCloud 동기화", systemImage: "icloud")
+                                .foregroundStyle(Color.textPrimary)
+
+                            Spacer()
+
+                            Label(
+                                cloudKitManager.statusDescription(cloudKitManager.accountStatus),
+                                systemImage: cloudKitManager.statusIcon(cloudKitManager.accountStatus)
+                            )
+                            .font(.caption)
+                            .foregroundStyle(cloudKitManager.statusColor(cloudKitManager.accountStatus))
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } footer: {
+                    Text(cloudKitManager.userMessage(cloudKitManager.accountStatus))
+                }
+
+                // 앱 정보 섹션
+                Section {
+                    HStack {
+                        Text("앱 버전")
+                            .foregroundStyle(Color.textSecondary)
+                        Spacer()
+                        Text("1.2.0")
+                            .foregroundStyle(Color.textPrimary)
+                    }
+                } header: {
+                    Text("앱 정보")
+                }
+
+                // 문의하기 섹션
+                Section {
+                    // 이메일 문의
+                    Button {
+                        sendEmail()
+                    } label: {
+                        HStack {
+                            Label("이메일 문의", systemImage: "envelope")
+                                .foregroundStyle(Color.textPrimary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    // 앱 리뷰 작성
+                    Button {
+                        openAppStoreReview()
+                    } label: {
+                        HStack {
+                            Label("App Store 리뷰 작성", systemImage: "star")
+                                .foregroundStyle(Color.textPrimary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } header: {
+                    Text("지원")
+                } footer: {
+                    Text("문의사항이나 개선 제안이 있으시면 언제든지 연락주세요")
+                }
+            }
+            .navigationTitle(LocalizedString.tabSettings.localized)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    // 이메일 문의
+    private func sendEmail() {
+        let email = "bear3745@icloud.com"  // 개발자 이메일 주소
+        let subject = "[Musicon] 문의하기"
+        let body = """
+
+
+        ---
+        앱 버전: 1.2.0
+        디바이스: \(UIDevice.current.model)
+        iOS 버전: \(UIDevice.current.systemVersion)
+        """
+
+        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+
+        if let url = URL(string: "mailto:\(email)?subject=\(encodedSubject)&body=\(encodedBody)") {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    // App Store 리뷰 요청
+    private func openAppStoreReview() {
+        // StoreKit을 사용하여 앱 내에서 리뷰 요청
+        AppReviewManager.shared.requestReview()
+    }
+}
+
+#Preview {
+    SettingsView()
+}

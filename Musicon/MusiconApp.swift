@@ -16,14 +16,35 @@ struct MusiconApp: App {
             SongSection.self,
             Setlist.self,
             SetlistItem.self,
-            SetlistItemSection.self
+            SetlistItemSection.self,
+            CustomSectionType.self,
+            SectionDefault.self
         ])
 
-        // iCloud 동기화 활성화
+        // CloudKit 환경별 설정
+        // ⚠️ 임시로 모든 환경에서 CloudKit 비활성화
+        // CloudKit 스키마 문제로 인해 앱 크래시 발생
+        //
+        // 해결 방법:
+        // 1. Xcode > Product > Clean Build Folder
+        // 2. 시뮬레이터/디바이스에서 앱 삭제
+        // 3. CloudKit Dashboard에서 Development Schema 확인
+        // 4. Schema 준비 완료 후 아래를 다시 활성화
+        //
+        // #if DEBUG
+        // let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .automatic
+        // #else
+        // let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .none
+        // #endif
+
+        // 임시: 모든 환경에서 CloudKit 비활성화    
+        let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .none
+
         let modelConfiguration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: false,
-            cloudKitDatabase: .automatic
+            allowsSave: true,
+            cloudKitDatabase: cloudKitConfig
         )
 
         do {
@@ -42,13 +63,10 @@ struct MusiconApp: App {
         WindowGroup {
             RootView()
                 .onAppear {
-                    #if DEBUG
-                    // 개발 중에만 데모 데이터 자동 생성
-                    // 데이터가 없을 때만 생성됩니다
-                    Task { @MainActor in
-                        DemoDataProvider.createDemoData(context: sharedModelContainer.mainContext)
+                    // iCloud 계정 상태 확인
+                    Task {
+                        await CloudKitManager.shared.checkAccountStatus()
                     }
-                    #endif
                 }
         }
         .modelContainer(sharedModelContainer)

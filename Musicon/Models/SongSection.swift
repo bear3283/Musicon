@@ -37,8 +37,14 @@ final class SongSection {
 
     var displayLabel: String {
         let actualType = type ?? .verse // 옵셔널 처리
-        let baseName = actualType == .custom && customName != nil && !customName!.isEmpty ? customName! : actualType.rawValue
 
+        // customName이 있으면 우선적으로 사용 (완전한 커스터마이제이션)
+        if let customName = customName, !customName.isEmpty {
+            return customName
+        }
+
+        // customName이 없으면 기존 로직 (baseName + customLabel)
+        let baseName = actualType.rawValue
         if let customLabel = customLabel, !customLabel.isEmpty {
             return "\(baseName)\(customLabel)"
         }
