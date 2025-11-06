@@ -195,16 +195,16 @@ struct SheetMusicPageView: View {
                 Color.black.ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // 곡 정보 헤더 - iPad에서 더 컴팩트하게
-                    VStack(spacing: isIPad ? 6 : 8) {
+                    // 곡 정보 헤더 - iPad에서 더 크고 명확하게
+                    VStack(spacing: isIPad ? 12 : 8) {
                         HStack {
                             Text("\(songOrder).")
-                                .font(isIPad ? .title3 : .title3)
+                                .font(isIPad ? .largeTitle : .title3)
                                 .fontWeight(.bold)
                                 .foregroundStyle(.white)
 
                             Text(item.title)
-                                .font(isIPad ? .title3 : .title3)
+                                .font(isIPad ? .largeTitle : .title3)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(.white)
 
@@ -212,109 +212,91 @@ struct SheetMusicPageView: View {
 
                             if totalImagesInSong > 1 {
                                 Text("악보 \(imageIndex + 1)/\(totalImagesInSong)")
-                                    .font(.caption)
+                                    .font(isIPad ? .body : .caption)
                                     .foregroundStyle(.white.opacity(0.8))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, isIPad ? 12 : 8)
+                                    .padding(.vertical, isIPad ? 6 : 4)
                                     .background(.white.opacity(0.2))
                                     .clipShape(Capsule())
                             }
                         }
-                        .padding(.horizontal, isIPad ? 20 : 16)
+                        .padding(.horizontal, isIPad ? 32 : 16)
 
-                        // 곡 기본 정보 - iPad에서 한 줄로
-                        HStack(spacing: isIPad ? 12 : 8) {
+                        // 곡 기본 정보 - iPad에서 더 큰 뱃지
+                        HStack(spacing: isIPad ? 16 : 8) {
                             if let key = item.key {
                                 Text(key)
-                                    .font(.caption)
-                                    .fontWeight(.medium)
+                                    .font(isIPad ? .title3 : .caption)
+                                    .fontWeight(.semibold)
                                     .foregroundStyle(.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(.blue.opacity(0.3))
+                                    .padding(.horizontal, isIPad ? 16 : 8)
+                                    .padding(.vertical, isIPad ? 8 : 4)
+                                    .background(.blue.opacity(0.4))
                                     .clipShape(Capsule())
                             }
 
                             if let tempo = item.tempo {
                                 Text("\(tempo) BPM")
-                                    .font(.caption)
-                                    .fontWeight(.medium)
+                                    .font(isIPad ? .title3 : .caption)
+                                    .fontWeight(.semibold)
                                     .foregroundStyle(.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(.green.opacity(0.3))
+                                    .padding(.horizontal, isIPad ? 16 : 8)
+                                    .padding(.vertical, isIPad ? 8 : 4)
+                                    .background(.green.opacity(0.4))
                                     .clipShape(Capsule())
                             }
 
                             if let timeSignature = item.timeSignature {
                                 Text(timeSignature)
-                                    .font(.caption)
-                                    .fontWeight(.medium)
+                                    .font(isIPad ? .title3 : .caption)
+                                    .fontWeight(.semibold)
                                     .foregroundStyle(.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(.orange.opacity(0.3))
+                                    .padding(.horizontal, isIPad ? 16 : 8)
+                                    .padding(.vertical, isIPad ? 8 : 4)
+                                    .background(.orange.opacity(0.4))
                                     .clipShape(Capsule())
-                            }
-
-                            // iPad에서는 구조를 여러 줄로 표시
-                            if isIPad && !sortedSections.isEmpty {
-                                Divider()
-                                    .frame(height: 20)
-                                    .background(.white.opacity(0.3))
-
-                                FlowLayout(spacing: 6) {
-                                    ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                        HStack(spacing: 3) {
-                                            Text(section.displayLabel)
-                                                .font(.caption)
-                                                .fontWeight(.medium)
-                                                .foregroundStyle(.white)
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 4)
-                                                .background(.white.opacity(0.2))
-                                                .clipShape(RoundedRectangle(cornerRadius: 6))
-
-                                            if index < sortedSections.count - 1 {
-                                                Image(systemName: "arrow.right")
-                                                    .font(.caption2)
-                                                    .foregroundStyle(.white.opacity(0.6))
-                                            }
-                                        }
-                                    }
-                                }
                             }
 
                             Spacer()
                         }
-                        .padding(.horizontal, isIPad ? 20 : 16)
+                        .padding(.horizontal, isIPad ? 32 : 16)
 
-                        // iPhone에서는 구조를 여러 줄로 표시
-                        if !isIPad && !sortedSections.isEmpty {
-                            FlowLayout(spacing: 6) {
-                                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                    HStack(spacing: 3) {
-                                        Text(section.displayLabel)
-                                            .font(.caption)
-                                            .fontWeight(.medium)
-                                            .foregroundStyle(.white)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(.white.opacity(0.2))
-                                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                        // 곡 구조 - iPad와 iPhone 모두 별도 줄로
+                        if !sortedSections.isEmpty {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("구조")
+                                    .font(isIPad ? .headline : .caption)
+                                    .foregroundStyle(.white.opacity(0.8))
+                                    .padding(.horizontal, isIPad ? 32 : 16)
 
-                                        if index < sortedSections.count - 1 {
-                                            Image(systemName: "arrow.right")
-                                                .font(.caption2)
-                                                .foregroundStyle(.white.opacity(0.6))
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: isIPad ? 12 : 6) {
+                                        ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                                            HStack(spacing: isIPad ? 6 : 3) {
+                                                Text(section.displayLabel)
+                                                    .font(isIPad ? .title3 : .caption)
+                                                    .fontWeight(isIPad ? .semibold : .medium)
+                                                    .foregroundStyle(.white)
+                                                    .padding(.horizontal, isIPad ? 16 : 8)
+                                                    .padding(.vertical, isIPad ? 8 : 4)
+                                                    .background(.white.opacity(0.25))
+                                                    .clipShape(RoundedRectangle(cornerRadius: isIPad ? 10 : 6))
+
+                                                if index < sortedSections.count - 1 {
+                                                    Image(systemName: "arrow.right")
+                                                        .font(isIPad ? .body : .caption2)
+                                                        .fontWeight(isIPad ? .semibold : .regular)
+                                                        .foregroundStyle(.white.opacity(0.6))
+                                                }
+                                            }
                                         }
                                     }
+                                    .padding(.horizontal, isIPad ? 32 : 16)
                                 }
                             }
-                            .padding(.horizontal)
                         }
                     }
-                    .padding(.vertical, isIPad ? 8 : 12)
+                    .padding(.vertical, isIPad ? 16 : 12)
                     .background(.ultraThinMaterial)
 
                     // 악보 이미지 - 남은 공간 모두 사용
