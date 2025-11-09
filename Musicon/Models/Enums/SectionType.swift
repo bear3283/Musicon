@@ -34,6 +34,19 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    var icon: String {
+        switch self {
+        case .verse: return "music.note"
+        case .chorus: return "music.mic"
+        case .preChorus: return "arrow.up.right"
+        case .bridge: return "arrow.triangle.branch"
+        case .intro: return "play.circle"
+        case .outro: return "stop.circle"
+        case .instrumental: return "pianokeys"
+        case .custom: return "pencil.circle"
+        }
+    }
+
     /// 기본 색상 (커스터마이제이션 없이)
     var color: Color {
         switch self {

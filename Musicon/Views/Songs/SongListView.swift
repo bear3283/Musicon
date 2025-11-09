@@ -258,14 +258,12 @@ struct CreateSongView: View {
 
     @State private var title = ""
     @State private var key = "C"
-    @State private var tempo = 120
+    @State private var tempo = 100
     @State private var timeSignature = "4/4"
 
     // 곡 구조
     @State private var sections: [TempSection] = []
-    @State private var showingAddSection = false
-    @State private var editingSection: TempSection?
-    @State private var deletingSection: TempSection?
+    @State private var isEditingStructure = false
 
     // 악보
     @State private var selectedItems: [PhotosPickerItem] = []
@@ -282,16 +280,17 @@ struct CreateSongView: View {
 
     @State private var showingValidationError = false
     @State private var validationErrorMessage = ""
+    
+    // SwiftData 쿼리
+    @Query private var sectionDefaults: [SectionDefault]
+    @Query private var customSections: [CustomSectionType]
+    @Query(sort: \SectionTemplate.order) private var templates: [SectionTemplate]
 
     let keys = [
         "C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"
     ]
     let tempoOptions = Array(stride(from: 40, through: 200, by: 1))
     let timeSignatures = ["4/4", "3/4", "6/8", "2/4", "5/4", "7/8", "12/8"]
-
-    var sortedSections: [TempSection] {
-        sections.sorted { $0.order < $1.order }
-    }
 
     var body: some View {
         NavigationStack {
@@ -372,7 +371,7 @@ struct CreateSongView: View {
                     Divider()
 
                     // 곡 구조
-                    structureSection
+                    CreateSongStructureSection(sections: $sections, isEditing: $isEditingStructure)
 
                     Divider()
 
@@ -417,127 +416,6 @@ struct CreateSongView: View {
 
     // MARK: - Section Views
 
-    var structureSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(spacing: 20) {
-                Text(LocalizedString.songStructure.localized)
-                    .font(.titleMedium)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Spacing.md) {
-                        ForEach(SectionType.allCases) { type in
-                            Button {
-                                if type == .custom {
-                                    showingAddSection = true
-                                } else {
-                                    addQuickSection(type: type)
-                                }
-                            } label: {
-                                Group {
-                                    if type == .custom {
-                                        Image(systemName: "pencil")
-                                            .font(.callout)
-                                            .fontWeight(.semibold)
-                                    } else {
-                                        Text(type.rawValue)
-                                            .font(.callout)
-                                            .fontWeight(.semibold)
-                                    }
-                                }
-                                .foregroundStyle(Color.accentGold)
-                                .padding(.horizontal, Spacing.sm)
-                                .padding(.vertical, Spacing.xs)
-                                .background(Color.accentGold.opacity(0.1))
-                                .clipShape(RoundedRectangle(cornerRadius: 4))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-
-            if sortedSections.isEmpty {
-                VStack(spacing: Spacing.md) {
-                    Image(systemName: "music.note.list")
-                        .font(.largeTitle)
-                        .foregroundStyle(.secondary)
-
-                    Text(LocalizedString.songStructureEmpty.localized)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.lg)
-            } else {
-                FlowLayout(spacing: Spacing.md) {
-                    ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                        HStack(spacing: Spacing.sm) {
-                            Button {
-                                editingSection = section
-                            } label: {
-                                // TempSection의 type은 옵셔널이 아니므로 그대로 사용
-                                Text(section.displayLabel)
-                                    .font(.callout)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(section.type.color)
-                                    .padding(.horizontal, Spacing.md)
-                                    .padding(.vertical, Spacing.sm)
-                                    .background(section.type.color.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
-                            }
-                            .buttonStyle(.plain)
-
-                            Button {
-                                deletingSection = section
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.body)
-                                    .foregroundStyle(.red)
-                            }
-                            .buttonStyle(.plain)
-
-                            if index < sortedSections.count - 1 {
-                                Image(systemName: "arrow.right")
-                                    .font(.callout)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-                .padding(.vertical, Spacing.sm)
-            }
-        }
-        .sheet(isPresented: $showingAddSection) {
-            CreateSectionView(sections: $sections)
-        }
-        .sheet(item: $editingSection) { section in
-            EditTempSectionView(section: section, sections: $sections)
-        }
-        .alert(LocalizedString.sectionDelete.localized, isPresented: Binding(
-            get: { deletingSection != nil },
-            set: { if !$0 { deletingSection = nil } }
-        )) {
-            Button(LocalizedString.actionCancel.localized, role: .cancel) {
-                deletingSection = nil
-            }
-            Button(LocalizedString.actionDelete.localized, role: .destructive) {
-                if let section = deletingSection {
-                    sections.removeAll { $0.id == section.id }
-                    // 순서 재정렬
-                    for (index, sec) in sortedSections.enumerated() {
-                        if let idx = sections.firstIndex(where: { $0.id == sec.id }) {
-                            sections[idx].order = index
-                        }
-                    }
-                    deletingSection = nil
-                }
-            }
-        } message: {
-            Text(LocalizedString.sectionDeleteConfirm.localized)
-        }
-    }
-
     var sheetMusicSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text(LocalizedString.songSheetMusic.localized)
@@ -564,21 +442,27 @@ struct CreateSongView: View {
                                 Image(uiImage: uiImage)
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(height: 200)
+                                    .frame(height: DeviceType.isIPad ? 600 : 400)
                                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                                     .overlay(alignment: .topTrailing) {
                                         Button {
                                             sheetMusicImages.remove(at: index)
                                         } label: {
                                             Image(systemName: "xmark.circle.fill")
+                                                .font(.system(size: 20))
                                                 .foregroundStyle(.white)
-                                                .background(Circle().fill(.red))
+                                                .background(
+                                                    Circle()
+                                                        .fill(.red)
+                                                        .frame(width: 20, height: 20)
+                                                )
                                         }
-                                        .padding(4)
+                                        .padding(8)
                                     }
                             }
                         }
                     }
+                    .padding(.horizontal)
                 }
             }
 
@@ -650,16 +534,6 @@ struct CreateSongView: View {
 
     // MARK: - Functions
 
-    private func addQuickSection(type: SectionType) {
-        let section = TempSection(
-            type: type,
-            order: sections.count,
-            customLabel: nil,
-            customName: nil
-        )
-        sections.append(section)
-    }
-
     private func loadImagesFromFiles(result: Result<[URL], Error>) async {
         guard let urls = try? result.get() else { return }
 
@@ -707,6 +581,7 @@ struct CreateSongView: View {
         )
 
         // 섹션 추가
+        let sortedSections = sections.sorted { $0.order < $1.order }
         if !sortedSections.isEmpty {
             // 옵셔널 배열 초기화
             if song.sections == nil {
@@ -756,6 +631,7 @@ struct TempSection: Identifiable {
     var order: Int
     var customLabel: String?
     var customName: String?
+    var customColor: String?  // 커스텀 섹션의 색상
 
     var displayLabel: String {
         let baseName = type == .custom && customName != nil && !customName!.isEmpty ? customName! : type.rawValue
@@ -764,6 +640,13 @@ struct TempSection: Identifiable {
             return "\(baseName)\(customLabel)"
         }
         return baseName
+    }
+    
+    var displayColor: Color {
+        if type == .custom, let colorHex = customColor {
+            return Color(hex: colorHex) ?? type.color
+        }
+        return type.color
     }
 }
 
@@ -834,7 +717,8 @@ struct CreateSectionView: View {
             type: .custom,
             order: sections.count,
             customLabel: customLabel.isEmpty ? nil : customLabel,
-            customName: customName.isEmpty ? nil : customName
+            customName: customName.isEmpty ? nil : customName,
+            customColor: nil
         )
         sections.append(section)
         dismiss()

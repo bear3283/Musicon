@@ -18,27 +18,21 @@ struct MusiconApp: App {
             SetlistItem.self,
             SetlistItemSection.self,
             CustomSectionType.self,
-            SectionDefault.self
+            SectionDefault.self,
+            SectionTemplate.self,
+            TemplateSectionItem.self
         ])
 
         // CloudKit 환경별 설정
-        // ⚠️ 임시로 모든 환경에서 CloudKit 비활성화
-        // CloudKit 스키마 문제로 인해 앱 크래시 발생
-        //
-        // 해결 방법:
-        // 1. Xcode > Product > Clean Build Folder
-        // 2. 시뮬레이터/디바이스에서 앱 삭제
-        // 3. CloudKit Dashboard에서 Development Schema 확인
-        // 4. Schema 준비 완료 후 아래를 다시 활성화
-        //
-        // #if DEBUG
-        // let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .automatic
-        // #else
-        // let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .none
-        // #endif
-
-        // 임시: 모든 환경에서 CloudKit 비활성화    
-        let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .none
+        #if DEBUG
+        // Development 환경 (시뮬레이터/디버그 빌드)
+        let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .automatic
+        print("🔧 개발 모드: CloudKit Development 환경 사용")
+        #else
+        // Production 환경 (TestFlight/App Store)
+        let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .automatic
+        print("🚀 프로덕션 모드: CloudKit Production 환경 사용")
+        #endif
 
         let modelConfiguration = ModelConfiguration(
             schema: schema,
@@ -48,14 +42,30 @@ struct MusiconApp: App {
         )
 
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            print("✅ ModelContainer 생성 성공 (CloudKit 활성화)")
+            return container
         } catch {
-            // 더 자세한 에러 정보 출력
-            print("❌ ModelContainer 생성 실패:")
-            print("에러: \(error)")
-            print("에러 설명: \(error.localizedDescription)")
-            print("전체 에러 정보: \(String(describing: error))")
-            fatalError("Could not create ModelContainer: \(error)")
+            // CloudKit 초기화 실패 시 로컬 전용으로 폴백
+            print("⚠️ CloudKit 초기화 실패. 로컬 전용 모드로 실행합니다.")
+            print("에러: \(error.localizedDescription)")
+
+            let fallbackConfig = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: false,
+                allowsSave: true,
+                cloudKitDatabase: .none
+            )
+
+            do {
+                let container = try ModelContainer(for: schema, configurations: [fallbackConfig])
+                print("✅ ModelContainer 생성 성공 (로컬 전용 모드)")
+                return container
+            } catch {
+                print("❌ 로컬 ModelContainer도 생성 실패:")
+                print("에러: \(error.localizedDescription)")
+                fatalError("Could not create ModelContainer: \(error)")
+            }
         }
     }()
 

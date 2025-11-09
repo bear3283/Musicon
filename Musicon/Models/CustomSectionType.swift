@@ -15,14 +15,18 @@ class CustomSectionType {
     var id: UUID
     var name: String
     var colorHex: String
+    var buttonText: String?  // 빠른 추가 버튼에 표시될 텍스트 (nil이면 name 사용)
     var order: Int
+    var isQuickAdd: Bool  // 빠른 추가 버튼으로 표시할지 여부
     var createdAt: Date
 
-    init(name: String, colorHex: String, order: Int = 0) {
+    init(name: String, colorHex: String, buttonText: String? = nil, order: Int = 0, isQuickAdd: Bool = false) {
         self.id = UUID()
         self.name = name
         self.colorHex = colorHex
+        self.buttonText = buttonText
         self.order = order
+        self.isQuickAdd = isQuickAdd
         self.createdAt = Date()
     }
 

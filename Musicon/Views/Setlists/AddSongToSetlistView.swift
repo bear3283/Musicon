@@ -143,7 +143,6 @@ struct AddSongToSetlistView: View {
             contentView
             .navigationTitle(LocalizedString.setlistSongsAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
             .tint(.accentGold)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -165,6 +164,7 @@ struct AddSongToSetlistView: View {
                     .accessibilityHint(selectedSongs.isEmpty ? LocalizedString.addSongHintEmpty.localized : LocalizedString.addSongHintAdd.localized(selectedSongs.count))
                 }
             }
+            .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
         }
     }
 

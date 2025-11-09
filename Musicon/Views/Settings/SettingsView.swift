@@ -19,7 +19,7 @@ struct SettingsView: View {
                 // 섹션 관리
                 Section {
                     NavigationLink {
-                        DefaultSectionSettingsView()
+                        UnifiedSectionManagementView()
                     } label: {
                         HStack(spacing: Spacing.md) {
                             Image(systemName: "music.note.list")
@@ -32,14 +32,35 @@ struct SettingsView: View {
                                     .font(.bodyLarge)
                                     .foregroundStyle(Color.textPrimary)
 
-                                Text("기본 섹션 설정 관리")
+                                Text("기본 섹션 및 커스텀 섹션 관리")
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+
+                    NavigationLink {
+                        SectionTemplateListView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "square.stack")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("섹션 세트")
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text("자주 사용하는 섹션 구조 관리")
                                     .font(.labelMedium)
                                     .foregroundStyle(Color.textSecondary)
                             }
                         }
                     }
                 } footer: {
-                    Text("V, C, B 등 기본 섹션의 버튼 텍스트와 기본 번호를 설정할 수 있습니다")
+                    Text("섹션 타입과 자주 사용하는 섹션 구조 세트를 관리할 수 있습니다")
                 }
 
                 // iCloud 동기화 섹션
@@ -131,6 +152,16 @@ struct SettingsView: View {
             }
             .navigationTitle(LocalizedString.tabSettings.localized)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if DeviceType.isIPad {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(LocalizedString.actionDone.localized) {
+                            dismiss()
+                        }
+                        .foregroundStyle(Color.accentGold)
+                    }
+                }
+            }
         }
     }
 

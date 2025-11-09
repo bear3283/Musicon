@@ -32,30 +32,37 @@ struct SetlistItemDetailView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
-                    // 순서 + 곡 정보 (한 행에 배치)
-                    SetlistItemOrderAndInfoSection(
-                        order: currentOrder,
-                        total: sortedItems.count,
-                        item: item,
-                        isEditing: $isEditing
-                    )
+                    // 패딩이 필요한 상단 섹션들
+                    VStack(alignment: .leading, spacing: Spacing.xl) {
+                        // 순서 + 곡 정보 (한 행에 배치)
+                        SetlistItemOrderAndInfoSection(
+                            order: currentOrder,
+                            total: sortedItems.count,
+                            item: item,
+                            isEditing: $isEditing
+                        )
 
-                    Divider()
+                        Divider()
 
-                    // 곡 구조 섹션
-                    SetlistItemStructureSection(item: item, isEditing: $isEditing)
+                        // 곡 구조 섹션
+                        SetlistItemStructureSection(item: item, isEditing: $isEditing)
 
-                    Divider()
+                        Divider()
+                    }
+                    .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
 
-                    // 악보 섹션
-                    SetlistItemSheetMusicSection(item: item)
+                    // 악보 섹션 - 전체 너비 사용 (패딩 없음)
+                    SetlistItemSheetMusicSection(item: item, availableHeight: 520)
 
-                    Divider()
+                    // 패딩이 필요한 하단 섹션들
+                    VStack(alignment: .leading, spacing: Spacing.xl) {
+                        Divider()
 
-                    // 콘티 메모 섹션
-                    SetlistItemNotesSection(item: item)
+                        // 콘티 메모 섹션
+                        SetlistItemNotesSection(item: item)
+                    }
+                    .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
                 }
-                .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(item.title)
@@ -248,240 +255,60 @@ struct SetlistItemStructureSection: View {
     @Binding var isEditing: Bool
 
     @State private var showingAddSection = false
+    @State private var showingTemplateSheet = false
     @State private var editingSection: SetlistItemSection?
     @State private var deletingSection: SetlistItemSection?
     @State private var draggingSection: SetlistItemSection?
+    
+    @Query private var sectionDefaults: [SectionDefault]
+    @Query private var customSections: [CustomSectionType]
+    @Query(sort: \SectionTemplate.order) private var templates: [SectionTemplate]
 
     var sortedSections: [SetlistItemSection] {
         (item.sections ?? []).sorted { $0.order < $1.order }
     }
+    
+    // 빠른 추가로 활성화된 기본 섹션 타입만 필터링
+    var quickAddSectionTypes: [SectionType] {
+        SectionType.allCases.filter { type in
+            if type == .custom {
+                return false
+            }
+            
+            if let sectionDefault = sectionDefaults.first(where: { $0.sectionTypeRawValue == type.rawValue }) {
+                return sectionDefault.isQuickAdd
+            }
+            
+            return true
+        }
+    }
+    
+    // 빠른 추가로 활성화된 커스텀 섹션만 필터링
+    var quickAddCustomSections: [CustomSectionType] {
+        customSections.filter { $0.isQuickAdd }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // 헤더: 제목 + 빠른 추가 버튼
             HStack(spacing: 20) {
                 Text(LocalizedString.songStructure.localized)
                     .font(.headline)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(SectionType.allCases) { type in
-                            Button {
-                                if type == .custom {
-                                    showingAddSection = true
-                                } else {
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                                        addQuickSection(type: type)
-                                    }
-                                }
-                            } label: {
-                                Group {
-                                    if type == .custom {
-                                        Image(systemName: "pencil")
-                                            .font(DeviceType.isIPad ? .title3 : .callout)
-                                            .fontWeight(.semibold)
-                                    } else {
-                                        Text(type.rawValue)
-                                            .font(DeviceType.isIPad ? .title3 : .callout)
-                                            .fontWeight(.semibold)
-                                    }
-                                }
-                                .foregroundStyle(Color.accentGold)
-                                .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                                .padding(.vertical, DeviceType.isIPad ? 10 : 4)
-                                .background(Color.accentGold.opacity(0.1))
-                                .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("\(type.displayName) 섹션 추가")
-                            .accessibilityHint("곡 구조에 \(type.displayName) 섹션을 추가합니다")
-                        }
-                    }
-                }
+                quickAddButtonsSection
             }
 
             if sortedSections.isEmpty {
-                // 빈 상태
-                VStack(spacing: 12) {
-                    Image(systemName: "music.note.list")
-                        .font(.largeTitle)
-                        .foregroundStyle(.secondary)
-
-                    Text(LocalizedString.songStructureEmpty.localized)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-
-                    Text(LocalizedString.songStructureEmpty.localized)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 32)
+                emptySectionsView
             } else if isEditing {
-                // 편집 모드: FlowLayout + 순서 번호 + 짧은 화살표
-                VStack(alignment: .leading, spacing: 8) {
-                    // 편집 모드 안내
-                    HStack(spacing: 6) {
-                        Image(systemName: "hand.draw")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text("Drag to reorder")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.horizontal, 4)
-
-                    // FlowLayout으로 섹션 + 화살표 배치
-                    FlowLayout(spacing: 8) {
-                        ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                            // 섹션 버튼 (큰 박스)
-                            Button {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    editingSection = section
-                                }
-                            } label: {
-                                let sectionColor = (section.type ?? .verse).color
-                                VStack(spacing: 4) {
-                                    Text(section.displayLabel)
-                                        .font(.body)
-                                        .fontWeight(.bold)
-                                        .foregroundStyle(sectionColor)
-                                        .multilineTextAlignment(.center)
-                                        .lineLimit(1)
-                                }
-                                .frame(width: 60, height: 50)
-                                .background(sectionColor.opacity(0.15))
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .opacity(draggingSection?.id == section.id ? 0.5 : 1.0)
-                            }
-                            .buttonStyle(.plain)
-                            .overlay(alignment: .topTrailing) {
-                                // 삭제 버튼
-                                Button {
-                                    deletingSection = section
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.caption)
-                                        .foregroundStyle(.white)
-                                        .background(Circle().fill(.red))
-                                }
-                                .buttonStyle(.plain)
-                                .offset(x: 4, y: -4)
-                                .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
-                            }
-                            .draggable(section.id.uuidString) {
-                                let sectionColor = (section.type ?? .verse).color
-                                Text(section.displayLabel)
-                                    .font(.body)
-                                    .fontWeight(.bold)
-                                    .foregroundStyle(sectionColor)
-                                    .frame(width: 60, height: 50)
-                                    .background(sectionColor.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .onAppear {
-                                        draggingSection = section
-                                    }
-                            }
-                            .accessibilityLabel(section.displayLabel)
-                            .accessibilityHint("드래그하여 순서를 변경할 수 있습니다")
-
-                            // 화살표 (마지막이 아닐 때만) - 넓은 드롭 영역
-                            if index < sortedSections.count - 1 {
-                                // 드롭 영역을 넓게 만들기 위한 컨테이너
-                                ZStack {
-                                    // 배경 드롭 영역 (투명)
-                                    Color.clear
-                                        .frame(width: 50, height: 50)
-
-                                    // 화살표 아이콘
-                                    Image(systemName: "arrow.right")
-                                        .font(.callout)
-                                        .fontWeight(.semibold)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .dropDestination(for: String.self) { droppedItems, location in
-                                    guard let droppedId = droppedItems.first,
-                                          let droppedUUID = UUID(uuidString: droppedId),
-                                          let fromSection = sortedSections.first(where: { $0.id == droppedUUID }),
-                                          let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }) else {
-                                        draggingSection = nil
-                                        return false
-                                    }
-
-                                    // 화살표 뒤(index + 1)로 삽입
-                                    let toIndex = index + 1
-
-                                    guard fromIndex != toIndex && fromIndex != toIndex - 1 else {
-                                        draggingSection = nil
-                                        return false
-                                    }
-
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                        var sections = sortedSections
-                                        sections.remove(at: fromIndex)
-
-                                        // fromIndex가 toIndex보다 작으면 제거 후 인덱스 조정 필요
-                                        let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
-                                        sections.insert(fromSection, at: adjustedToIndex)
-
-                                        // 순서 재정렬
-                                        for (newIndex, sec) in sections.enumerated() {
-                                            sec.order = newIndex
-                                        }
-
-                                        item.setlist?.updatedAt = Date()
-                                        try? modelContext.save()
-                                    }
-
-                                    draggingSection = nil
-                                    return true
-                                }
-                            }
-                        }
-                    }
-                    .padding(.vertical, 8)
-                }
-                .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                editingModeView
             } else {
-                // 일반 모드: 섹션 플로우 (자동 줄바꿈)
-                FlowLayout(spacing: Spacing.md) {
-                    ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                        HStack(spacing: Spacing.sm) {
-                            // 섹션 버튼 (박스 스타일, 색상 적용)
-                            Button {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    editingSection = section
-                                }
-                            } label: {
-                                let sectionColor = (section.type ?? .verse).color
-                                Text(section.displayLabel)
-                                    .font(.callout)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(sectionColor)
-                                    .padding(.horizontal, Spacing.md)
-                                    .padding(.vertical, Spacing.sm)
-                                    .background(sectionColor.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(section.displayLabel)
-                            .accessibilityHint("섹션을 편집하려면 누르세요")
-
-                            // 화살표 (마지막이 아닐 때)
-                            if index < sortedSections.count - 1 {
-                                Image(systemName: "arrow.right")
-                                    .font(.callout)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-                .padding(.vertical, Spacing.sm)
+                normalModeView
             }
         }
         .sheet(isPresented: $showingAddSection) {
             AddSetlistItemSectionView(item: item)
+        }
+        .sheet(isPresented: $showingTemplateSheet) {
+            ApplyTemplateToSetlistItemView(item: item, templates: templates)
         }
         .sheet(item: $editingSection) { section in
             EditSetlistItemSectionLabelView(section: section)
@@ -502,6 +329,298 @@ struct SetlistItemStructureSection: View {
         } message: {
             Text("이 섹션을 삭제하시겠습니까?")
         }
+    }
+
+    var emptySectionsView: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "music.note.list")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+            Text(LocalizedString.songStructureEmpty.localized)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(LocalizedString.songStructureEmpty.localized)
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 32)
+    }
+
+    var editingModeView: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // 편집 모드 안내
+            HStack(spacing: 6) {
+                Image(systemName: "hand.draw")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text("드래그하여 순서를 변경하세요")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 4)
+
+            // FlowLayout으로 자동 줄바꿈
+            let sectionWidth: CGFloat = 55
+            let sectionHeight: CGFloat = 44
+            let dropZoneWidth: CGFloat = 32
+            let itemSpacing: CGFloat = 6
+            let lineSpacing: CGFloat = 16
+
+            FlowLayout(spacing: itemSpacing, lineSpacing: lineSpacing) {
+                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                    HStack(spacing: 0) {
+                        // 섹션 버튼 - 드래그 가능
+                        Button {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                editingSection = section
+                            }
+                        } label: {
+                            let sectionColor = getSectionColor(for: section)
+                            VStack(spacing: 4) {
+                                Text(section.displayLabel)
+                                    .font(.body)
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(sectionColor)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: sectionWidth, height: sectionHeight)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(sectionColor.opacity(0.15))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .fill(.ultraThinMaterial)
+                                            .opacity(0.5)
+                                    )
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .strokeBorder(sectionColor.opacity(0.3), lineWidth: 1)
+                            )
+                            .opacity(draggingSection?.id == section.id ? 0.4 : 1.0)
+                        }
+                        .buttonStyle(.plain)
+                        .overlay(alignment: .topTrailing) {
+                            // 삭제 버튼
+                            Button {
+                                deletingSection = section
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 18))
+                                    .foregroundStyle(.white)
+                                    .background(
+                                        Circle()
+                                            .fill(.red)
+                                            .frame(width: 18, height: 18)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                            .offset(x: 6, y: -6)
+                            .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
+                        }
+                        .draggable(section.id.uuidString) {
+                            let sectionColor = getSectionColor(for: section)
+                            Text(section.displayLabel)
+                                .font(.body)
+                                .fontWeight(.bold)
+                                .foregroundStyle(sectionColor)
+                                .frame(width: sectionWidth, height: sectionHeight)
+                                .background(sectionColor.opacity(0.3))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
+                        .onDrag {
+                            draggingSection = section
+                            return NSItemProvider(object: section.id.uuidString as NSString)
+                        }
+                        .accessibilityLabel(section.displayLabel)
+                        .accessibilityHint("드래그하여 화살표 영역에 드롭하세요")
+
+                        // 드롭 영역 (마지막이 아닐 때만)
+                        if index < sortedSections.count - 1 {
+                            ZStack {
+                                // 터치 영역 확보를 위한 배경
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(Color.clear)
+
+                                Image(systemName: "arrow.right")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.accentGold.opacity(0.6))
+                            }
+                            .frame(width: dropZoneWidth, height: sectionHeight)
+                            .contentShape(Rectangle())
+                            .dropDestination(for: String.self) { droppedItems, location in
+                                guard let droppedId = droppedItems.first,
+                                      let droppedUUID = UUID(uuidString: droppedId),
+                                      let fromIndex = sortedSections.firstIndex(where: { $0.id == droppedUUID }) else {
+                                    draggingSection = nil
+                                    return false
+                                }
+
+                                let toIndex = index + 1
+                                guard fromIndex != toIndex && fromIndex != toIndex - 1 else {
+                                    draggingSection = nil
+                                    return false
+                                }
+
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                    var sections = sortedSections
+                                    let fromSection = sections[fromIndex]
+                                    sections.remove(at: fromIndex)
+
+                                    let adjustedToIndex = fromIndex < toIndex ? toIndex - 1 : toIndex
+                                    sections.insert(fromSection, at: adjustedToIndex)
+
+                                    for (newIndex, sec) in sections.enumerated() {
+                                        sec.order = newIndex
+                                    }
+
+                                    item.setlist?.updatedAt = Date()
+                                    try? modelContext.save()
+                                }
+
+                                draggingSection = nil
+                                return true
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 8)
+        }
+        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+    }
+
+    var normalModeView: some View {
+        FlowLayout(spacing: Spacing.md) {
+            ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                HStack(spacing: Spacing.sm) {
+                    let sectionColor = getSectionColor(for: section)
+
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            editingSection = section
+                        }
+                    } label: {
+                        Text(section.displayLabel)
+                            .font(.callout)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(sectionColor)
+                            .padding(.horizontal, Spacing.md)
+                            .padding(.vertical, Spacing.sm)
+                            .background(sectionColor.opacity(0.15))
+                            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                    }
+                    .buttonStyle(.plain)
+
+                    if index < sortedSections.count - 1 {
+                        Image(systemName: "arrow.right")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, Spacing.sm)
+    }
+
+    var quickAddButtonsSection: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                // 세트 적용 버튼 (가장 왼쪽)
+                if !templates.isEmpty {
+                    Button {
+                        showingTemplateSheet = true
+                    } label: {
+                        Image(systemName: "square.stack")
+                            .font(DeviceType.isIPad ? .title3 : .callout)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.accentGold)
+                            .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                            .padding(.vertical, DeviceType.isIPad ? 10 : 4)
+                            .background(Color.accentGold.opacity(0.15))
+                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 빠른 추가 활성화된 기본 섹션 버튼
+                ForEach(quickAddSectionTypes) { type in
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                            addQuickSection(type: type)
+                        }
+                    } label: {
+                        let typeColor = type.color(context: modelContext)
+                        Text(getSectionDefaultButtonText(for: type))
+                            .font(DeviceType.isIPad ? .title3 : .callout)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(typeColor)
+                            .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                            .padding(.vertical, DeviceType.isIPad ? 10 : 4)
+                            .background(typeColor.opacity(0.15))
+                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 빠른 추가 활성화된 커스텀 섹션 버튼
+                ForEach(quickAddCustomSections) { customSection in
+                    let buttonColor = Color(hex: customSection.colorHex) ?? Color.accentGold
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                            addQuickCustomSection(customSection: customSection)
+                        }
+                    } label: {
+                        Text(customSection.buttonText ?? customSection.name)
+                            .font(DeviceType.isIPad ? .title3 : .callout)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(buttonColor)
+                            .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                            .padding(.vertical, DeviceType.isIPad ? 10 : 4)
+                            .background(buttonColor.opacity(0.15))
+                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 자율 섹션 추가 버튼 (가장 오른쪽)
+                Button {
+                    showingAddSection = true
+                } label: {
+                    Image(systemName: "pencil")
+                        .font(DeviceType.isIPad ? .title3 : .callout)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.accentGold)
+                        .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                        .padding(.vertical, DeviceType.isIPad ? 10 : 4)
+                        .background(Color.accentGold.opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("자율 섹션 추가")
+                .accessibilityHint("새로운 섹션을 자유롭게 추가합니다")
+            }
+        }
+    }
+
+    private func getSectionDefaultButtonText(for type: SectionType) -> String {
+        if let sectionDefault = sectionDefaults.first(where: { $0.sectionTypeRawValue == type.rawValue }),
+           let buttonText = sectionDefault.buttonText, !buttonText.isEmpty {
+            return buttonText
+        }
+        return type.rawValue
+    }
+    
+    private func getSectionColor(for section: SetlistItemSection) -> Color {
+        if section.type == .custom, let customName = section.customName,
+           let customSection = customSections.first(where: { $0.name == customName }) {
+            return Color(hex: customSection.colorHex) ?? .accentGold
+        }
+        // 기본 섹션 타입의 경우 SectionDefault를 고려한 색상 사용
+        return (section.type ?? .verse).color(context: modelContext)
     }
 
     private func deleteSection(_ section: SetlistItemSection) {
@@ -525,11 +644,34 @@ struct SetlistItemStructureSection: View {
             item.sections = []
         }
 
+        // 생성될 섹션 텍스트 가져오기
+        let sectionText = SectionDefaultsManager.getActualSectionText(for: type, context: modelContext)
+
         let section = SetlistItemSection(
             type: type,
             order: item.sections?.count ?? 0,
             customLabel: nil,
-            customName: nil
+            customName: sectionText
+        )
+        section.setlistItem = item
+        item.sections?.append(section)
+
+        modelContext.insert(section)
+        item.setlist?.updatedAt = Date()
+
+        try? modelContext.save()
+    }
+    
+    private func addQuickCustomSection(customSection: CustomSectionType) {
+        if item.sections == nil {
+            item.sections = []
+        }
+
+        let section = SetlistItemSection(
+            type: .custom,
+            order: item.sections?.count ?? 0,
+            customLabel: nil,
+            customName: customSection.name
         )
         section.setlistItem = item
         item.sections?.append(section)

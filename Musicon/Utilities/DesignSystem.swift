@@ -162,25 +162,27 @@ struct Badge: View {
     let text: String
     let style: BadgeStyle
     let icon: String?
+    let isLarge: Bool
 
-    init(_ text: String, style: BadgeStyle = .primary, icon: String? = nil) {
+    init(_ text: String, style: BadgeStyle = .primary, icon: String? = nil, isLarge: Bool = false) {
         self.text = text
         self.style = style
         self.icon = icon
+        self.isLarge = isLarge
     }
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: isLarge ? 6 : 4) {
             if let icon = icon {
                 Image(systemName: icon)
-                    .font(.caption2)
+                    .font(isLarge ? .callout : .caption2)
             }
             Text(text)
-                .font(.labelMedium)
+                .font(isLarge ? .body : .labelMedium)
         }
         .foregroundStyle(style.textColor)
-        .padding(.horizontal, Spacing.sm)
-        .padding(.vertical, 4)
+        .padding(.horizontal, isLarge ? Spacing.md : Spacing.sm)
+        .padding(.vertical, isLarge ? 6 : 4)
         .background(style.backgroundColor)
         .clipShape(Capsule())
     }

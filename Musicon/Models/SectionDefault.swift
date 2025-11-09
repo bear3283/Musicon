@@ -25,17 +25,27 @@ final class SectionDefault {
     /// 커스텀 색상 (hex 문자열, nil이면 기본 색상 사용)
     var colorHex: String?
 
+    /// 빠른 추가 버튼으로 표시할지 여부
+    var isQuickAdd: Bool = true
+
+    /// 빠른 추가 버튼 표시 순서
+    var order: Int = 0
+
     init(
         id: UUID = UUID(),
         sectionTypeRawValue: String,
         buttonText: String? = nil,
         sectionText: String? = nil,
-        colorHex: String? = nil
+        colorHex: String? = nil,
+        isQuickAdd: Bool = true,
+        order: Int = 0
     ) {
         self.id = id
         self.sectionTypeRawValue = sectionTypeRawValue
         self.buttonText = buttonText
         self.sectionText = sectionText
         self.colorHex = colorHex
+        self.isQuickAdd = isQuickAdd
+        self.order = order
     }
 }

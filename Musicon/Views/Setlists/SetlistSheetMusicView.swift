@@ -261,7 +261,7 @@ struct SheetMusicPageView: View {
                         }
                         .padding(.horizontal, isIPad ? 32 : 16)
 
-                        // 곡 구조 - iPad와 iPhone 모두 별도 줄로
+                        // 곡 구조 - 가로 모드는 가로 스크롤, 세로 모드는 여러 줄로
                         if !sortedSections.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("구조")
@@ -269,23 +269,52 @@ struct SheetMusicPageView: View {
                                     .foregroundStyle(.white.opacity(0.8))
                                     .padding(.horizontal, isIPad ? 32 : 16)
 
-                                ScrollView(.horizontal, showsIndicators: false) {
-                                    HStack(spacing: isIPad ? 12 : 6) {
+                                // 세로 모드 감지: width < height이면 세로
+                                let isPortrait = geometry.size.width < geometry.size.height
+
+                                if isIPad && !isPortrait {
+                                    // iPad 가로 모드: 가로 스크롤
+                                    ScrollView(.horizontal, showsIndicators: false) {
+                                        HStack(spacing: 12) {
+                                            ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                                                HStack(spacing: 6) {
+                                                    Text(section.displayLabel)
+                                                        .font(.title3)
+                                                        .fontWeight(.semibold)
+                                                        .foregroundStyle(.white)
+                                                        .padding(.horizontal, 16)
+                                                        .padding(.vertical, 8)
+                                                        .background(.white.opacity(0.25))
+                                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                                                    if index < sortedSections.count - 1 {
+                                                        Image(systemName: "arrow.right")
+                                                            .font(.body)
+                                                            .fontWeight(.semibold)
+                                                            .foregroundStyle(.white.opacity(0.6))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        .padding(.horizontal, 32)
+                                    }
+                                } else {
+                                    // iPhone 또는 iPad 세로 모드: FlowLayout으로 여러 줄 표시
+                                    FlowLayout(spacing: isIPad ? 8 : 6) {
                                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                            HStack(spacing: isIPad ? 6 : 3) {
+                                            HStack(spacing: isIPad ? 4 : 3) {
                                                 Text(section.displayLabel)
-                                                    .font(isIPad ? .title3 : .caption)
+                                                    .font(isIPad ? .body : .caption)
                                                     .fontWeight(isIPad ? .semibold : .medium)
                                                     .foregroundStyle(.white)
-                                                    .padding(.horizontal, isIPad ? 16 : 8)
-                                                    .padding(.vertical, isIPad ? 8 : 4)
+                                                    .padding(.horizontal, isIPad ? 12 : 8)
+                                                    .padding(.vertical, isIPad ? 6 : 4)
                                                     .background(.white.opacity(0.25))
-                                                    .clipShape(RoundedRectangle(cornerRadius: isIPad ? 10 : 6))
+                                                    .clipShape(RoundedRectangle(cornerRadius: isIPad ? 8 : 6))
 
                                                 if index < sortedSections.count - 1 {
                                                     Image(systemName: "arrow.right")
-                                                        .font(isIPad ? .body : .caption2)
-                                                        .fontWeight(isIPad ? .semibold : .regular)
+                                                        .font(isIPad ? .callout : .caption2)
                                                         .foregroundStyle(.white.opacity(0.6))
                                                 }
                                             }

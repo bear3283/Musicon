@@ -21,21 +21,23 @@ struct SetlistSongDetailCard: View {
     @State private var showingItemDetail = false
     @State private var showingDeleteAlert = false
 
+    @Query private var customSections: [CustomSectionType]
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             // 헤더: 번호, 제목, 삭제 버튼
             HStack(alignment: .center, spacing: Spacing.md) {
                 // 번호
                 Text("\(index)")
-                    .font(.displaySmall)
+                    .font(isIPad ? .largeTitle : .displaySmall)
                     .fontWeight(.bold)
                     .foregroundStyle(Color.accentGold)
-                    .frame(width: 40)
+                    .frame(width: isIPad ? 60 : 40)
 
                 // 곡 제목
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title)
-                        .font(.titleSmall)
+                        .font(isIPad ? .title3 : .titleSmall)
                 }
 
                 Spacer()
@@ -45,6 +47,7 @@ struct SetlistSongDetailCard: View {
                     showingItemDetail = true
                 } label: {
                     Image(systemName: "pencil")
+                        .font(isIPad ? .title2 : .body)
                         .foregroundStyle(Color.accentGold)
                 }
                 .buttonStyle(.plain)
@@ -57,6 +60,7 @@ struct SetlistSongDetailCard: View {
                         showingDeleteAlert = true
                     } label: {
                         Image(systemName: "trash")
+                            .font(isIPad ? .title2 : .body)
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
@@ -68,20 +72,20 @@ struct SetlistSongDetailCard: View {
             // 곡 정보
             HStack(spacing: Spacing.sm) {
                 if let key = item.key {
-                    Badge(key, style: .code)
+                    Badge(key, style: .code, isLarge: isIPad)
                 }
 
                 if let tempo = item.tempo {
-                    Badge("\(tempo) BPM", style: .tempo)
+                    Badge("\(tempo) BPM", style: .tempo, isLarge: isIPad)
                 }
 
                 if let timeSignature = item.timeSignature {
-                    Badge(timeSignature, style: .signature)
+                    Badge(timeSignature, style: .signature, isLarge: isIPad)
                 }
 
                 if item.notes != nil {
                     Image(systemName: "note.text")
-                        .font(.labelMedium)
+                        .font(isIPad ? .title3 : .labelMedium)
                         .foregroundStyle(Color.textSecondary)
                 }
             }
@@ -90,28 +94,28 @@ struct SetlistSongDetailCard: View {
             if !(item.sections ?? []).isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("구조")
-                        .font(.subheadline)
+                        .font(isIPad ? .headline : .subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(.secondary)
 
                     let sortedSections = (item.sections ?? []).sorted(by: { $0.order < $1.order })
 
-                    FlowLayout(spacing: 6) {
+                    FlowLayout(spacing: isIPad ? 8 : 6) {
                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                            HStack(spacing: 3) {
-                                let sectionColor = (section.type ?? .verse).color
+                            HStack(spacing: isIPad ? 4 : 3) {
+                                let sectionColor = getSectionColor(for: section)
                                 Text(section.displayLabel)
-                                    .font(.caption)
+                                    .font(isIPad ? .body : .caption)
                                     .fontWeight(.medium)
                                     .foregroundStyle(sectionColor)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, isIPad ? 12 : 8)
+                                    .padding(.vertical, isIPad ? 6 : 4)
                                     .background(sectionColor.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                                    .clipShape(RoundedRectangle(cornerRadius: isIPad ? 8 : 6))
 
                                 if index < sortedSections.count - 1 {
                                     Image(systemName: "arrow.right")
-                                        .font(.caption)
+                                        .font(isIPad ? .callout : .caption)
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -124,12 +128,12 @@ struct SetlistSongDetailCard: View {
             if !item.sheetMusicImages.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("악보")
-                        .font(.subheadline)
+                        .font(isIPad ? .headline : .subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(.secondary)
 
                     GeometryReader { geometry in
-                        let imageWidth: CGFloat = geometry.size.width * (isIPad ? 0.90 : 0.85)
+                        let imageWidth: CGFloat = geometry.size.width
                         let spacing: CGFloat = 16
 
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -149,26 +153,25 @@ struct SetlistSongDetailCard: View {
                                 }
                             }
                             .scrollTargetLayout()
-                            .padding(.horizontal, (geometry.size.width - imageWidth) / 2)
                         }
                         .scrollTargetBehavior(.viewAligned)
                     }
-                    .frame(height: isIPad ? 500 : 350)
+                    .frame(height: isIPad ? 700 : 550)
 
                     // 메모 (악보 바로 아래)
                     if let notes = item.notes, !notes.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("메모")
-                                .font(.subheadline)
+                                .font(isIPad ? .headline : .subheadline)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(.secondary)
 
                             Text(notes.detectLinks())
-                                .font(.caption)
+                                .font(isIPad ? .body : .caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(nil)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(8)
+                                .padding(isIPad ? 12 : 8)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(Color(.systemGray6))
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -203,5 +206,14 @@ struct SetlistSongDetailCard: View {
         } message: {
             Text("이 곡을 콘티에서 삭제하시겠습니까?")
         }
+    }
+
+    private func getSectionColor(for section: SetlistItemSection) -> Color {
+        if section.type == .custom, let customName = section.customName,
+           let customSection = customSections.first(where: { $0.name == customName }) {
+            return Color(hex: customSection.colorHex) ?? .accentGold
+        }
+        // 기본 섹션 타입의 경우 SectionDefault를 고려한 색상 사용
+        return (section.type ?? .verse).color(context: modelContext)
     }
 }

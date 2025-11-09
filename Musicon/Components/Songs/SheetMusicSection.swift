@@ -24,7 +24,7 @@ struct SheetMusicSection: View {
     @State private var showingImageLimitError = false
     @State private var isLoadingImages = false
 
-    var body: some View {                        
+    var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("악보")
                 .font(.headline)
@@ -56,62 +56,52 @@ struct SheetMusicSection: View {
                     isNotesFocused = false
                 }
             } else {
-                // 이미지 그리드
+                // 악보 이미지 ScrollView - 부모 패딩 무시하고 전체 폭 사용
                 let imageHeight: CGFloat = availableHeight ?? (DeviceType.isIPad ? 600 : 420)
+                let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
 
-                GeometryReader { geometry in
-                    // iPad에서 더 큰 크기로 표시
-                    let isIPad = DeviceType.isIPad
-                    let isLandscape = geometry.size.width > geometry.size.height
-
-                    // iPad: 가로 90%, 세로 85% | iPhone: 80%
-                    let widthRatio: CGFloat = isIPad ? (isLandscape ? 0.90 : 0.85) : 0.80
-                    let imageWidth: CGFloat = geometry.size.width * widthRatio
-                    let spacing: CGFloat = 16
-
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(spacing: spacing) {
-                            ForEach(Array(song.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                                if let uiImage = UIImage(data: imageData) {
-                                    Button {
-                                        isNotesFocused = false
-                                        selectedImageIndex = index
-                                    } label: {
-                                        Image(uiImage: uiImage)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: imageWidth)
-                                            .frame(maxHeight: imageHeight)
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                                            .overlay(alignment: .topTrailing) {
-                                                Button {
-                                                    deletingImageIndex = index
-                                                } label: {
-                                                    Image(systemName: "xmark.circle.fill")
-                                                        .foregroundStyle(.white)
-                                                        .background(Circle().fill(.red))
-                                                }
-                                                .padding(4)
-                                                .accessibilityLabel("악보 이미지 삭제")
-                                                .accessibilityHint("\(index + 1)번 악보 이미지를 삭제합니다")
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 16) {
+                        ForEach(Array(song.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                            if let uiImage = UIImage(data: imageData) {
+                                Button {
+                                    isNotesFocused = false
+                                    selectedImageIndex = index
+                                } label: {
+                                    Image(uiImage: uiImage)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(height: imageHeight)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        .overlay(alignment: .topTrailing) {
+                                            Button {
+                                                deletingImageIndex = index
+                                            } label: {
+                                                Image(systemName: "xmark.circle.fill")
+                                                    .foregroundStyle(.white)
+                                                    .background(Circle().fill(.red))
                                             }
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel("악보 이미지 \(index + 1)")
-                                    .accessibilityHint("크게 보려면 누르세요")
-                                    .scrollTransition { content, phase in
-                                        content
-                                            .scaleEffect(phase.isIdentity ? 1 : 0.95)
-                                    }
+                                            .padding(4)
+                                            .accessibilityLabel("악보 이미지 삭제")
+                                            .accessibilityHint("\(index + 1)번 악보 이미지를 삭제합니다")
+                                        }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("악보 이미지 \(index + 1)")
+                                .accessibilityHint("크게 보려면 누르세요")
+                                .scrollTransition { content, phase in
+                                    content
+                                        .scaleEffect(phase.isIdentity ? 1 : 0.95)
                                 }
                             }
                         }
-                        .scrollTargetLayout()
-                        .padding(.horizontal, (geometry.size.width - imageWidth) / 2)
                     }
-                    .scrollTargetBehavior(.viewAligned)
+                    .scrollTargetLayout()
+                    .padding(.horizontal, paddingOffset)
                 }
+                .scrollTargetBehavior(.viewAligned)
                 .frame(height: imageHeight)
+                .padding(.horizontal, -paddingOffset)
             }
 
             // 악보 추가 버튼들
@@ -401,33 +391,36 @@ struct ImageViewer: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if !sortedSections.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("구조")
-                            .font(.caption)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.secondary)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("구조")
+                                .font(.caption)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.secondary)
 
-                        FlowLayout(spacing: 6) {
-                            ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                HStack(spacing: 3) {
-                                    Text(section.displayLabel)
-                                        .font(.caption)
-                                        .fontWeight(.medium)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 4)
-                                        .background(Color(.systemGray5))
-                                        .clipShape(RoundedRectangle(cornerRadius: 6))
-
-                                    if index < sortedSections.count - 1 {
-                                        Image(systemName: "arrow.right")
+                            FlowLayout(spacing: 6) {
+                                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                                    HStack(spacing: 3) {
+                                        Text(section.displayLabel)
                                             .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .fontWeight(.medium)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(Color(.systemGray5))
+                                            .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                                        if index < sortedSections.count - 1 {
+                                            Image(systemName: "arrow.right")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
                                     }
                                 }
                             }
                         }
+                        .padding()
                     }
-                    .padding()
+                    .frame(maxHeight: 120)
                     .background(Color(.systemBackground).opacity(0.95))
                 }
             }

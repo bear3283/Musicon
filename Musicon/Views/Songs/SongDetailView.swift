@@ -56,7 +56,7 @@ struct SongDetailView: View {
             Divider()
 
             // 악보 섹션
-            SheetMusicSection(song: song, availableHeight: 420)
+            SheetMusicSection(song: song, availableHeight: 520)
         }
         .padding()
     }

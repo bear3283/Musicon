@@ -13,13 +13,41 @@ struct SongStructureSection: View {
     let song: Song
     @Binding var isEditing: Bool
 
+    @Query private var sectionDefaults: [SectionDefault]
+    @Query private var customSections: [CustomSectionType]
+    @Query(sort: \SectionTemplate.order) private var templates: [SectionTemplate]
+
     @State private var showingAddSection = false
+    @State private var showingTemplateSheet = false
     @State private var editingSection: SongSection?
     @State private var deletingSection: SongSection?
     @State private var draggingSection: SongSection?
 
     var sortedSections: [SongSection] {
         (song.sections ?? []).sorted { $0.order < $1.order }
+    }
+
+    // 빠른 추가로 활성화된 기본 섹션 타입만 필터링
+    var quickAddSectionTypes: [SectionType] {
+        SectionType.allCases.filter { type in
+            if type == .custom {
+                // custom은 제외 (커스텀 섹션은 별도로 표시)
+                return false
+            }
+
+            // 해당 타입에 대한 SectionDefault 확인
+            if let sectionDefault = sectionDefaults.first(where: { $0.sectionTypeRawValue == type.rawValue }) {
+                return sectionDefault.isQuickAdd
+            }
+
+            // 설정이 없으면 기본값으로 표시 (true)
+            return true
+        }
+    }
+
+    // 빠른 추가로 활성화된 커스텀 섹션만 필터링
+    var quickAddCustomSections: [CustomSectionType] {
+        customSections.filter { $0.isQuickAdd }
     }
 
     var body: some View {
@@ -31,38 +59,84 @@ struct SongStructureSection: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
-                        ForEach(SectionType.allCases) { type in
+                        // 세트 적용 버튼 (가장 왼쪽)
+                        if !templates.isEmpty {
                             Button {
-                                if type == .custom {
-                                    showingAddSection = true
-                                } else {
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                                        addQuickSection(type: type)
-                                    }
+                                showingTemplateSheet = true
+                            } label: {
+                                Image(systemName: "square.stack")
+                                    .font(.callout)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(Color.accentGold)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(Color.accentGold.opacity(0.15))
+                                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("세트 적용")
+                            .accessibilityHint("저장된 섹션 세트를 적용합니다")
+                        }
+
+                        // 기본 섹션 버튼
+                        ForEach(quickAddSectionTypes) { type in
+                            Button {
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                                    addQuickSection(type: type)
                                 }
                             } label: {
-                                Group {
-                                    if type == .custom {
-                                        Image(systemName: "pencil")
-                                            .font(.callout)
-                                            .fontWeight(.semibold)
-                                    } else {
-                                        // 커스텀 버튼 텍스트 사용
-                                        Text(SectionDefaultsManager.getButtonText(for: type, context: modelContext))
-                                            .font(.callout)
-                                            .fontWeight(.semibold)
-                                    }
-                                }
-                                .foregroundStyle(Color.accentGold)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Color.accentGold.opacity(0.1))
-                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                                let typeColor = type.color(context: modelContext)
+                                Text(SectionDefaultsManager.getButtonText(for: type, context: modelContext))
+                                    .font(.callout)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(typeColor)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(typeColor.opacity(0.15))
+                                    .clipShape(RoundedRectangle(cornerRadius: 4))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("\(type.displayName) 섹션 추가")
                             .accessibilityHint("곡 구조에 \(type.displayName) 섹션을 추가합니다")
                         }
+
+                        // 커스텀 섹션 버튼
+                        ForEach(quickAddCustomSections) { customSection in
+                            Button {
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                                    addQuickCustomSection(customSection: customSection)
+                                }
+                            } label: {
+                                Text(customSection.buttonText ?? customSection.name)
+                                    .font(DeviceType.isIPad ? .body : .callout)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(customSection.color)
+                                    .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                                    .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                                    .background(customSection.color.opacity(0.15))
+                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("\(customSection.name) 섹션 추가")
+                            .accessibilityHint("곡 구조에 \(customSection.name) 섹션을 추가합니다")
+                        }
+
+                        // 자율 섹션 추가 버튼 (가장 오른쪽)
+                        Button {
+                            showingAddSection = true
+                        } label: {
+                            Image(systemName: "pencil")
+                                .font(DeviceType.isIPad ? .body : .callout)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Color.accentGold)
+                                .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                                .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                                .background(Color.accentGold.opacity(0.1))
+                                .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("자율 섹션 추가")
+                        .accessibilityHint("새로운 섹션을 자유롭게 추가합니다")
                     }
                 }
             }
@@ -99,15 +173,14 @@ struct SongStructureSection: View {
                     }
                     .padding(.horizontal, 4)
 
-                    // GeometryReader로 화면 크기 감지하여 동적 레이아웃
-                    GeometryReader { geometry in
-                        let availableWidth = geometry.size.width
-                        let sectionWidth: CGFloat = 50
-                        let dropZoneWidth: CGFloat = 32
-                        let itemSpacing: CGFloat = 6
-                        let _ = availableWidth // 화면 크기에 따라 FlowLayout이 자동으로 조정
+                    // FlowLayout으로 자동 줄바꿈
+                    let sectionWidth: CGFloat = 55
+                    let sectionHeight: CGFloat = 44
+                    let dropZoneWidth: CGFloat = 32
+                    let itemSpacing: CGFloat = 6
+                    let lineSpacing: CGFloat = 16
 
-                        FlowLayout(spacing: itemSpacing) {
+                    FlowLayout(spacing: itemSpacing, lineSpacing: lineSpacing) {
                             ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
                                 HStack(spacing: 0) {
                                     // 섹션 버튼 - 드래그만 가능
@@ -116,16 +189,16 @@ struct SongStructureSection: View {
                                             editingSection = section
                                         }
                                     } label: {
-                                        let sectionColor = (section.type ?? .verse).color
+                                        let sectionColor = section.color(context: modelContext)
                                         VStack(spacing: 4) {
-                                            Text(section.displayLabel)
+                                            Text(section.displayLabel(context: modelContext))
                                                 .font(.body)
                                                 .fontWeight(.bold)
                                                 .foregroundStyle(sectionColor)
                                                 .multilineTextAlignment(.center)
                                                 .lineLimit(1)
                                         }
-                                        .frame(width: sectionWidth, height: 40)
+                                        .frame(width: sectionWidth, height: sectionHeight)
                                         .background(
                                             RoundedRectangle(cornerRadius: 8)
                                                 .fill(sectionColor.opacity(0.15))
@@ -158,15 +231,15 @@ struct SongStructureSection: View {
                                         }
                                         .buttonStyle(.plain)
                                         .offset(x: 6, y: -6)
-                                        .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
+                                        .accessibilityLabel("\(section.displayLabel(context: modelContext)) 섹션 삭제")
                                     }
                                     .draggable(section.id.uuidString) {
-                                        let sectionColor = (section.type ?? .verse).color
-                                        Text(section.displayLabel)
+                                        let sectionColor = section.color(context: modelContext)
+                                        Text(section.displayLabel(context: modelContext))
                                             .font(.body)
                                             .fontWeight(.bold)
                                             .foregroundStyle(sectionColor)
-                                            .frame(width: sectionWidth, height: 40)
+                                            .frame(width: sectionWidth, height: sectionHeight)
                                             .background(sectionColor.opacity(0.3))
                                             .clipShape(RoundedRectangle(cornerRadius: 8))
                                     }
@@ -174,35 +247,23 @@ struct SongStructureSection: View {
                                         draggingSection = section
                                         return NSItemProvider(object: section.id.uuidString as NSString)
                                     }
-                                    .accessibilityLabel(section.displayLabel)
+                                    .accessibilityLabel(section.displayLabel(context: modelContext))
                                     .accessibilityHint("드래그하여 화살표 영역에 드롭하세요")
 
                                     // 드롭 영역 (마지막이 아닐 때만) - 섹션 높이와 동일
                                     if index < sortedSections.count - 1 {
+                                        // 화살표만 표시 (점선 제거)
                                         ZStack {
-                                            // 드롭 영역 배경
+                                            // 터치 영역 확보를 위한 배경
                                             RoundedRectangle(cornerRadius: 4)
-                                                .fill(.ultraThinMaterial)
-                                                .frame(width: dropZoneWidth, height: 40)
+                                                .fill(Color.clear)
 
-                                            // 점선 테두리
-                                            RoundedRectangle(cornerRadius: 4)
-                                                .strokeBorder(
-                                                    style: StrokeStyle(
-                                                        lineWidth: 2,
-                                                        dash: [5, 4]
-                                                    )
-                                                )
-                                                .foregroundStyle(Color.accentGold.opacity(0.5))
-                                                .frame(width: dropZoneWidth, height: 40)
-
-                                            // 화살표 아이콘
                                             Image(systemName: "arrow.right")
                                                 .font(.caption)
-                                                .fontWeight(.semibold)
-                                                .foregroundStyle(.secondary.opacity(0.8))
-                                                .allowsHitTesting(false)
+                                                .foregroundStyle(Color.accentGold.opacity(0.6))
                                         }
+                                        .frame(width: dropZoneWidth, height: sectionHeight)
+                                        .contentShape(Rectangle())
                                         .dropDestination(for: String.self) { droppedItems, location in
                                             guard let droppedId = droppedItems.first,
                                                   let droppedUUID = UUID(uuidString: droppedId),
@@ -240,8 +301,6 @@ struct SongStructureSection: View {
                                 }
                             }
                         }
-                    }
-                    .frame(minHeight: 60)
                     .padding(.vertical, 8)
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
@@ -256,8 +315,8 @@ struct SongStructureSection: View {
                                     editingSection = section
                                 }
                             } label: {
-                                let sectionColor = (section.type ?? .verse).color
-                                Text(section.displayLabel)
+                                let sectionColor = section.color(context: modelContext)
+                                Text(section.displayLabel(context: modelContext))
                                     .font(.callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(sectionColor)
@@ -267,7 +326,7 @@ struct SongStructureSection: View {
                                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(section.displayLabel)
+                            .accessibilityLabel(section.displayLabel(context: modelContext))
                             .accessibilityHint("섹션을 편집하려면 누르세요")
 
                             // 화살표 (마지막이 아닐 때)
@@ -287,6 +346,9 @@ struct SongStructureSection: View {
         }
         .sheet(item: $editingSection) { section in
             EditSectionLabelView(section: section)
+        }
+        .sheet(isPresented: $showingTemplateSheet) {
+            ApplyTemplateSheet(song: song)
         }
         .alert("섹션 삭제", isPresented: Binding(
             get: { deletingSection != nil },
@@ -344,6 +406,27 @@ struct SongStructureSection: View {
 
         try? modelContext.save()
     }
+
+    private func addQuickCustomSection(customSection: CustomSectionType) {
+        // 옵셔널 배열 초기화
+        if song.sections == nil {
+            song.sections = []
+        }
+
+        let section = SongSection(
+            type: .custom,
+            order: song.sections?.count ?? 0,
+            customLabel: nil,
+            customName: customSection.name
+        )
+        section.song = song
+        song.sections?.append(section)
+
+        modelContext.insert(section)
+        song.updatedAt = Date()
+
+        try? modelContext.save()
+    }
 }
 
 struct EditSectionLabelView: View {
@@ -358,86 +441,269 @@ struct EditSectionLabelView: View {
 
     var body: some View {
         NavigationStack {
+            if DeviceType.isIPad {
+                iPadLayout
+            } else {
+                iPhoneLayout
+            }
+        }
+        .onAppear {
+            selectedType = section.type ?? .verse
+            customLabel = section.customLabel ?? ""
+            customName = section.customName ?? ""
+        }
+    }
+
+    // MARK: - iPhone Layout (옵션 2: 인터랙티브 프리뷰)
+    private var iPhoneLayout: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                // 큰 프리뷰
+                VStack(spacing: 12) {
+                    Text("미리보기")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    HStack(spacing: 8) {
+                        let previewColor = selectedType.color(context: modelContext)
+
+                        Image(systemName: selectedType.icon)
+                            .font(.title)
+                            .foregroundStyle(previewColor)
+
+                        Text(previewLabel)
+                            .font(.title2)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(previewColor)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(selectedType.color(context: modelContext).opacity(0.15))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(selectedType.color(context: modelContext).opacity(0.3), lineWidth: 2)
+                            )
+                    )
+                }
+                .padding()
+                .background(Color(.systemGray6).opacity(0.3))
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+
+                // 편집 폼
+                VStack(spacing: 24) {
+                    // 섹션 타입
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("섹션 타입")
+                            .font(.headline)
+
+                        Menu {
+                            ForEach(SectionType.allCases) { type in
+                                Button {
+                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                        selectedType = type
+                                    }
+                                } label: {
+                                    Label {
+                                        Text(type.displayName)
+                                    } icon: {
+                                        Image(systemName: type.icon)
+                                            .foregroundStyle(type.color(context: modelContext))
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack {
+                                Image(systemName: selectedType.icon)
+                                    .foregroundStyle(selectedType.color(context: modelContext))
+                                Text(selectedType.displayName)
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding()
+                            .background(Color(.systemGray6))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+
+                    // 커스텀 입력
+                    if selectedType == .custom {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("커스텀 이름")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            TextField("예: Drop, Tag, Vamp...", text: $customName)
+                                .textFieldStyle(.roundedBorder)
+                                .autocapitalization(.none)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("번호 (선택사항)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        TextField("예: 1, 2, 3...", text: $customLabel)
+                            .textFieldStyle(.roundedBorder)
+                            .keyboardType(.numberPad)
+                    }
+
+                    // 삭제 버튼
+                    Button(role: .destructive) {
+                        showingDeleteAlert = true
+                    } label: {
+                        Label("섹션 삭제", systemImage: "trash")
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.red.opacity(0.1))
+                            .foregroundStyle(.red)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+                .padding()
+            }
+        }
+        .navigationTitle("섹션 수정")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("취소") {
+                    dismiss()
+                }
+            }
+
+            ToolbarItem(placement: .confirmationAction) {
+                Button("완료") {
+                    saveLabel()
+                }
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.accentGold)
+            }
+        }
+        .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
+            Button("취소", role: .cancel) { }
+            Button("삭제", role: .destructive) {
+                deleteSection()
+            }
+        } message: {
+            Text("이 섹션을 삭제하시겠습니까?")
+        }
+    }
+
+    // MARK: - iPad Layout (옵션 4: 스플릿 뷰)
+    private var iPadLayout: some View {
+        HStack(spacing: 0) {
+            // 왼쪽: 편집 폼
             Form {
                 Section("섹션 타입") {
                     Picker("타입", selection: $selectedType) {
                         ForEach(SectionType.allCases) { type in
-                            Text("\(type.displayName) (\(type.rawValue))").tag(type)
+                            Label {
+                                Text(type.displayName)
+                            } icon: {
+                                Image(systemName: type.icon)
+                                    .foregroundStyle(type.color(context: modelContext))
+                            }
+                            .tag(type)
                         }
                     }
                     .pickerStyle(.menu)
                 }
 
-                // Custom 타입일 때 이름 입력
                 if selectedType == .custom {
                     Section("커스텀 이름") {
-                        TextField("예: Drop, Tag, Vamp...", text: $customName)
+                        TextField("이름", text: $customName)
                             .autocapitalization(.none)
                     }
                 }
 
-                Section("번호 (선택사항)") {
-                    TextField("예: 1, 2, 3...", text: $customLabel)
+                Section("번호") {
+                    TextField("번호", text: $customLabel)
                         .keyboardType(.numberPad)
-                }
-
-                Section {
-                    HStack {
-                        Text("표시될 이름:")
-                        Spacer()
-                        Text(previewLabel)
-                            .font(.headline)
-                            .foregroundStyle(Color.accentGold)
-                    }
-                } header: {
-                    Text("미리보기")
                 }
 
                 Section {
                     Button(role: .destructive) {
                         showingDeleteAlert = true
                     } label: {
-                        HStack {
-                            Image(systemName: "trash")
-                                .foregroundStyle(.red)
-                            Text("섹션 삭제")
-                        }
+                        Label("섹션 삭제", systemImage: "trash")
                     }
                 }
             }
-            .navigationTitle("섹션 수정")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
-                        dismiss()
-                    }
-                }
+            .frame(maxWidth: .infinity)
 
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") {
-                        saveLabel()
-                    }
+            Divider()
+
+            // 오른쪽: 실시간 미리보기
+            VStack {
+                Text("미리보기")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Spacer()
+
+                VStack(spacing: 16) {
+                    let previewColor = selectedType.color(context: modelContext)
+
+                    Image(systemName: selectedType.icon)
+                        .font(.system(size: 60))
+                        .foregroundStyle(previewColor)
+
+                    Text(previewLabel)
+                        .font(.system(size: 48, weight: .bold))
+                        .foregroundStyle(previewColor)
+                }
+                .padding(32)
+                .background(
+                    RoundedRectangle(cornerRadius: 24)
+                        .fill(selectedType.color(context: modelContext).opacity(0.15))
+                )
+
+                Spacer()
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color(.systemGray6).opacity(0.3))
+        }
+        .navigationTitle("섹션 수정")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("취소") {
+                    dismiss()
                 }
             }
-            .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
-                Button("취소", role: .cancel) { }
-                Button("삭제", role: .destructive) {
-                    deleteSection()
+
+            ToolbarItem(placement: .confirmationAction) {
+                Button("완료") {
+                    saveLabel()
                 }
-            } message: {
-                Text("이 섹션을 삭제하시겠습니까?")
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.accentGold)
             }
-            .onAppear {
-                selectedType = section.type ?? .verse // 옵셔널 처리
-                customLabel = section.customLabel ?? ""
-                customName = section.customName ?? ""
+        }
+        .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
+            Button("취소", role: .cancel) { }
+            Button("삭제", role: .destructive) {
+                deleteSection()
             }
+        } message: {
+            Text("이 섹션을 삭제하시겠습니까?")
         }
     }
 
+    // MARK: - Helper Methods
     private var previewLabel: String {
-        let baseName = selectedType == .custom && !customName.isEmpty ? customName : selectedType.rawValue
+        // 커스텀 이름 또는 설정에서 지정한 기본값 사용
+        let baseName: String
+        if selectedType == .custom && !customName.isEmpty {
+            baseName = customName
+        } else {
+            // 설정에서 지정한 기본값 사용 (없으면 rawValue)
+            baseName = SectionDefaultsManager.getButtonText(for: selectedType, context: modelContext)
+        }
 
         if customLabel.isEmpty {
             return baseName

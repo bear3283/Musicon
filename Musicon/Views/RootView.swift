@@ -13,39 +13,65 @@ enum SidebarTab: Hashable {
     case setlists
 }
 
+enum MainTab: Int, CaseIterable {
+    case songs = 0
+    case setlists = 1
+    case settings = 2
+
+    var title: String {
+        switch self {
+        case .songs: return LocalizedString.tabSongs.localized
+        case .setlists: return LocalizedString.tabSetlists.localized
+        case .settings: return LocalizedString.tabSettings.localized
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .songs: return "music.note"
+        case .setlists: return "music.note.list"
+        case .settings: return "gearshape"
+        }
+    }
+}
+
 struct RootView: View {
     @State private var selectedTab: SidebarTab? = nil
     @State private var navigationPath = NavigationPath()
+    @State private var currentTab: MainTab = .songs
 
     var body: some View {
         if DeviceType.isIPad {
             // iPad: Split View
             iPadLayout()
         } else {
-            // iPhone: Custom Tab View
+            // iPhone: Custom Tab View with collapsible tab bar
             iPhoneLayout()
         }
     }
 
     @ViewBuilder
     private func iPhoneLayout() -> some View {
-        TabView {
+        TabView(selection: $currentTab) {
             SongListView()
+                .tag(MainTab.songs)
                 .tabItem {
-                    Label(LocalizedString.tabSongs.localized, systemImage: "music.note")
+                    Label(MainTab.songs.title, systemImage: MainTab.songs.icon)
                 }
 
             SetlistListView()
+                .tag(MainTab.setlists)
                 .tabItem {
-                    Label(LocalizedString.tabSetlists.localized, systemImage: "music.note.list")
+                    Label(MainTab.setlists.title, systemImage: MainTab.setlists.icon)
                 }
 
             SettingsView()
+                .tag(MainTab.settings)
                 .tabItem {
-                    Label(LocalizedString.tabSettings.localized, systemImage: "gearshape")
+                    Label(MainTab.settings.title, systemImage: MainTab.settings.icon)
                 }
         }
-        .tint(.accentGold)
+        .tint(Color.accentGold)
     }
 
     @ViewBuilder
@@ -127,7 +153,7 @@ struct SidebarView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingSettings) {
+        .fullScreenCover(isPresented: $showingSettings) {
             SettingsView()
         }
     }

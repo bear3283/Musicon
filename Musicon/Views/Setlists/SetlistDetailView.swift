@@ -102,7 +102,7 @@ struct SetlistDetailView: View {
                         Text(LocalizedString.setlistSongs.localized)
                             .font(.headline)
                     }
-                    .listRowInsets(EdgeInsets(top: 0, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: Spacing.md, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
+                    .listRowInsets(EdgeInsets(top: 0, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: DeviceType.isIPad ? 4 : Spacing.md, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
 
@@ -170,24 +170,16 @@ struct SetlistDetailView: View {
                         Spacer()
                     }
                 } else {
-                    // 곡이 있는 경우: 고정된 헤더 + TabView (곡만 스와이프)
-                    VStack(alignment: .leading, spacing: 0) {
-                        // 고정된 헤더 영역
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 24) {
-                                SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                    // 곡이 있는 경우: 헤더 + TabView 함께 스크롤
+                    ScrollView(.vertical, showsIndicators: true) {
+                        VStack(alignment: .leading, spacing: 16) {
+                            // 헤더
+                            SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                            Divider()
+                            Text(LocalizedString.setlistSongs.localized)
+                                .font(.headline)
 
-                                Divider()
-
-                                Text(LocalizedString.setlistSongs.localized)
-                                    .font(.headline)
-                            }
-                            .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-                        }
-                        .frame(maxHeight: DeviceType.isIPad ? 250 : 200)
-
-                        // 곡 카드 TabView (스와이프 가능)
-                        ZStack {
+                            // TabView (컨텐츠 높이에 맞춰 자동 조정)
                             TabView(selection: $currentSongIndex) {
                                 ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
                                     ScrollView {
@@ -199,25 +191,23 @@ struct SetlistDetailView: View {
                                                 deleteItem(item)
                                             },
                                             isIPad: DeviceType.isIPad,
-                                            availableHeight: 1000
+                                            availableHeight: DeviceType.isIPad ? 500 : 350
                                         )
-                                        .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
                                     }
                                     .tag(index)
                                 }
                             }
                             .tabViewStyle(.page(indexDisplayMode: .never))
+                            .frame(height: DeviceType.isIPad ? 1000 : 850)
                             .onChange(of: currentSongIndex) { _, _ in
                                 showIndicatorTemporarily()
                             }
                             .onAppear {
                                 showIndicatorTemporarily()
                             }
-
-                            // 커스텀 페이지 인디케이터
-                            if showPageIndicator && sortedItems.count > 1 {
-                                VStack {
-                                    Spacer()
+                            .overlay(alignment: .bottom) {
+                                // 커스텀 페이지 인디케이터
+                                if showPageIndicator && sortedItems.count > 1 {
                                     HStack(spacing: 8) {
                                         ForEach(0..<sortedItems.count, id: \.self) { index in
                                             Circle()
@@ -230,10 +220,11 @@ struct SetlistDetailView: View {
                                     .background(Color.black.opacity(0.5))
                                     .clipShape(Capsule())
                                     .padding(.bottom, 20)
+                                    .transition(.opacity)
                                 }
-                                .transition(.opacity)
                             }
                         }
+                        .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
                     }
                 }
             }
