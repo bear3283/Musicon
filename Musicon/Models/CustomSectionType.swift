@@ -12,13 +12,13 @@ import SwiftUI
 
 @Model
 class CustomSectionType {
-    var id: UUID
-    var name: String
-    var colorHex: String
+    var id: UUID = UUID()
+    var name: String = ""
+    var colorHex: String = "D9A521"
     var buttonText: String?  // 빠른 추가 버튼에 표시될 텍스트 (nil이면 name 사용)
-    var order: Int
-    var isQuickAdd: Bool  // 빠른 추가 버튼으로 표시할지 여부
-    var createdAt: Date
+    var order: Int = 0
+    var isQuickAdd: Bool = false  // 빠른 추가 버튼으로 표시할지 여부
+    var createdAt: Date = Date()
 
     init(name: String, colorHex: String, buttonText: String? = nil, order: Int = 0, isQuickAdd: Bool = false) {
         self.id = UUID()

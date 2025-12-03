@@ -182,18 +182,16 @@ struct SetlistDetailView: View {
                             // TabView (컨텐츠 높이에 맞춰 자동 조정)
                             TabView(selection: $currentSongIndex) {
                                 ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                                    ScrollView {
-                                        SetlistSongDetailCard(
-                                            index: index + 1,
-                                            item: item,
-                                            isEditing: isEditing,
-                                            onDelete: {
-                                                deleteItem(item)
-                                            },
-                                            isIPad: DeviceType.isIPad,
-                                            availableHeight: DeviceType.isIPad ? 500 : 350
-                                        )
-                                    }
+                                    SetlistSongDetailCard(
+                                        index: index + 1,
+                                        item: item,
+                                        isEditing: isEditing,
+                                        onDelete: {
+                                            deleteItem(item)
+                                        },
+                                        isIPad: DeviceType.isIPad
+                                    )
+                                    .frame(maxHeight: .infinity, alignment: .top)
                                     .tag(index)
                                 }
                             }

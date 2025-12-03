@@ -16,7 +16,6 @@ struct SetlistSongDetailCard: View {
     let isEditing: Bool
     let onDelete: () -> Void
     var isIPad: Bool = false
-    var availableHeight: CGFloat = 1000
 
     @State private var showingItemDetail = false
     @State private var showingDeleteAlert = false
@@ -132,31 +131,49 @@ struct SetlistSongDetailCard: View {
                         .fontWeight(.semibold)
                         .foregroundStyle(.secondary)
 
+                    let paddingOffset: CGFloat = isIPad ? Spacing.xxl : Spacing.lg
+
                     GeometryReader { geometry in
-                        let imageWidth: CGFloat = geometry.size.width
-                        let spacing: CGFloat = 16
+                        let availableWidth = geometry.size.width
+                        let imageWidth = availableWidth - (paddingOffset * 2)
 
                         ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(alignment: .top, spacing: spacing) {
+                            LazyHStack(alignment: .top, spacing: 16) {
                                 ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
                                     if let uiImage = UIImage(data: imageData) {
-                                        Image(uiImage: uiImage)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: imageWidth)
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                                            .scrollTransition { content, phase in
-                                                content
-                                                    .scaleEffect(phase.isIdentity ? 1 : 0.95)
-                                            }
+                                        let displaySize = calculateDisplaySize(
+                                            imageSize: CGSize(width: uiImage.size.width, height: uiImage.size.height),
+                                            imageWidth: imageWidth
+                                        )
+
+                                        ZStack(alignment: .topLeading) {
+                                            Image(uiImage: uiImage)
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(width: displaySize.width, height: displaySize.height)
+                                                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                                            // 스티커 오버레이 (읽기 전용)
+                                            stickerOverlay(
+                                                for: index,
+                                                imageSize: CGSize(width: uiImage.size.width, height: uiImage.size.height),
+                                                displaySize: displaySize
+                                            )
+                                        }
+                                        .frame(width: displaySize.width, height: displaySize.height)
+                                        .scrollTransition { content, phase in
+                                            content
+                                                .scaleEffect(phase.isIdentity ? 1 : 0.95)
+                                        }
                                     }
                                 }
                             }
+                            .padding(.horizontal, paddingOffset)
                             .scrollTargetLayout()
                         }
                         .scrollTargetBehavior(.viewAligned)
                     }
-                    .frame(height: isIPad ? 700 : 550)
+                    .frame(height: isIPad ? 650 : 550)
 
                     // 메모 (악보 바로 아래)
                     if let notes = item.notes, !notes.isEmpty {
@@ -206,6 +223,35 @@ struct SetlistSongDetailCard: View {
         } message: {
             Text("이 곡을 콘티에서 삭제하시겠습니까?")
         }
+    }
+
+    // MARK: - 스티커 오버레이
+
+    @ViewBuilder
+    private func stickerOverlay(for pageIndex: Int, imageSize: CGSize, displaySize: CGSize) -> some View {
+        if let annotation = item.annotations?.first(where: { $0.pageIndex == pageIndex }) {
+            ForEach(annotation.sectionStickers ?? [], id: \.id) { sticker in
+                DraggableSectionSticker(
+                    sticker: .constant(sticker),
+                    imageSize: displaySize,
+                    imageOffset: .zero,  // ZStack alignment: .topLeading이므로 offset 불필요
+                    onDelete: {},
+                    onChangeSection: {},
+                    isEditMode: false,  // 읽기 전용 모드
+                    selectedStickerID: .constant(nil),
+                    onStickerChanged: {}
+                )
+            }
+        }
+    }
+
+    // MARK: - Helper Functions
+
+    private func calculateDisplaySize(imageSize: CGSize, imageWidth: CGFloat) -> CGSize {
+        let aspectRatio = imageSize.width / imageSize.height
+        let width = imageWidth
+        let height = width / aspectRatio
+        return CGSize(width: width, height: height)
     }
 
     private func getSectionColor(for section: SetlistItemSection) -> Color {

@@ -268,8 +268,6 @@ struct CreateSongView: View {
     // 악보
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var sheetMusicImages: [Data] = []
-    @State private var showAddImageOptions = false
-    @State private var showPhotosPicker = false
     @State private var showFileImporter = false
     @State private var isLoadingImages = false
     @State private var showingImageLimitError = false
@@ -466,37 +464,60 @@ struct CreateSongView: View {
                 }
             }
 
-            Button {
-                showAddImageOptions = true
-            } label: {
-                HStack {
-                    if isLoadingImages {
-                        ProgressView()
-                        Text(LocalizedString.songSheetMusicLoading.localized)
-                    } else {
-                        Image(systemName: "photo.on.rectangle.angled")
-                        Text(LocalizedString.songSheetMusicAdd.localized)
+            // 악보 추가 버튼들
+            HStack(spacing: Spacing.md) {
+                // 사진 라이브러리 버튼
+                PhotosPicker(
+                    selection: $selectedItems,
+                    maxSelectionCount: 10,
+                    matching: .images
+                ) {
+                    HStack {
+                        if isLoadingImages {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                            Text(LocalizedString.songSheetMusicLoading.localized)
+                        } else {
+                            Image(systemName: "photo")
+                            Text(LocalizedString.photoSelectFrom.localized)
+                        }
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.accentGold.opacity(0.1))
+                    .foregroundStyle(Color.accentGold)
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.accentGold.opacity(0.1))
-                .foregroundStyle(Color.accentGold)
-                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                .disabled(isLoadingImages)
+                .buttonStyle(.plain)
+                .accessibilityLabel(isLoadingImages ? LocalizedString.songSheetMusicLoading.localized : LocalizedString.photoSelectFrom.localized)
+                .accessibilityHint(isLoadingImages ? "이미지를 불러오고 있습니다" : "사진 라이브러리에서 악보 이미지를 선택합니다")
+
+                // 파일 선택 버튼
+                Button {
+                    showFileImporter = true
+                } label: {
+                    HStack {
+                        Image(systemName: "folder")
+                        Text(LocalizedString.photoFileSelect.localized)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.accentGold.opacity(0.1))
+                    .foregroundStyle(Color.accentGold)
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                }
+                .disabled(isLoadingImages)
+                .accessibilityLabel(LocalizedString.photoFileSelect.localized)
+                .accessibilityHint("파일 앱에서 악보 이미지를 선택합니다")
             }
-            .disabled(isLoadingImages)
         }
-        .confirmationDialog(LocalizedString.photoAddOptionsTitle.localized, isPresented: $showAddImageOptions) {
-            Button(LocalizedString.photoSelectFrom.localized) {
-                showPhotosPicker = true
+        .onChange(of: selectedItems) { _, newItems in
+            if !newItems.isEmpty {
+                Task {
+                    await loadImagesFromPhotos(from: newItems)
+                }
             }
-            Button(LocalizedString.photoFileSelect.localized) {
-                showFileImporter = true
-            }
-            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
-        }
-        .sheet(isPresented: $showPhotosPicker) {
-            CreatePhotoPickerView(selectedItems: $selectedItems, sheetMusicImages: $sheetMusicImages, isLoadingImages: $isLoadingImages, showingImageLimitError: $showingImageLimitError)
         }
         .fileImporter(
             isPresented: $showFileImporter,
@@ -560,6 +581,32 @@ struct CreateSongView: View {
         }
 
         await MainActor.run {
+            isLoadingImages = false
+        }
+    }
+
+    private func loadImagesFromPhotos(from items: [PhotosPickerItem]) async {
+        await MainActor.run {
+            isLoadingImages = true
+        }
+
+        for item in items {
+            if sheetMusicImages.count >= 10 {
+                await MainActor.run {
+                    showingImageLimitError = true
+                }
+                break
+            }
+
+            if let data = try? await item.loadTransferable(type: Data.self) {
+                await MainActor.run {
+                    sheetMusicImages.append(data)
+                }
+            }
+        }
+
+        await MainActor.run {
+            selectedItems = []
             isLoadingImages = false
         }
     }

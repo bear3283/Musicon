@@ -28,7 +28,7 @@ final class CloudKitManager: ObservableObject {
 
     // MARK: - Constants
 
-    private let containerIdentifier = "iCloud.com.bear3745.Musicon"
+    private let containerIdentifier = "iCloud.com.bear3745.Musicon.v2"
 
     // MARK: - Public Methods
 

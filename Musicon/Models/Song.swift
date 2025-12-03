@@ -24,12 +24,15 @@ final class Song {
     var notes: String?
 
     // 악보 이미지
-    @Attribute(.externalStorage)
     var sheetMusicImages: [Data] = []
 
     // 곡 구조 - CloudKit 호환: 관계는 옵셔널 배열로
     @Relationship(deleteRule: .cascade)
     var sections: [SongSection]?
+
+    // 악보 주석 데이터 (섹션 스티커 배치 정보)
+    @Relationship(deleteRule: .cascade, inverse: \SheetMusicAnnotation.parentSong)
+    var annotations: [SheetMusicAnnotation]?
 
     // 관계 (SetlistItem에서 inverse 관리) - CloudKit 호환: 관계는 옵셔널 배열로
     var setlistItems: [SetlistItem]?
@@ -43,7 +46,8 @@ final class Song {
         key: String? = nil,
         timeSignature: String? = nil,
         sheetMusicImages: [Data] = [],
-        sections: [SongSection]? = nil
+        sections: [SongSection]? = nil,
+        annotations: [SheetMusicAnnotation]? = nil
     ) {
         self.id = id
         self.title = title
@@ -54,6 +58,7 @@ final class Song {
         self.timeSignature = timeSignature
         self.sheetMusicImages = sheetMusicImages
         self.sections = sections
+        self.annotations = annotations
     }
 
     // Validation

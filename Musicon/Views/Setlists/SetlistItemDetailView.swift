@@ -52,7 +52,7 @@ struct SetlistItemDetailView: View {
                     .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
 
                     // 악보 섹션 - 전체 너비 사용 (패딩 없음)
-                    SetlistItemSheetMusicSection(item: item, availableHeight: 520)
+                    SetlistItemSheetMusicSection(item: item, availableHeight: DeviceType.isIPad ? 700 : 520)
 
                     // 패딩이 필요한 하단 섹션들
                     VStack(alignment: .leading, spacing: Spacing.xl) {
@@ -121,11 +121,11 @@ struct SetlistItemOrderAndInfoSection: View {
                     .font(.titleMedium)
             }
 
-            // 가로 배치된 피커 (축소됨)
-            HStack(spacing: 0) {
+            // 가로 배치된 피커
+            HStack(spacing: DeviceType.isIPad ? 8 : 4) {
                 VStack(spacing: Spacing.xs) {
                     Text(LocalizedString.musicKey.localized)
-                        .font(DeviceType.isIPad ? .bodyMedium : .labelSmall)
+                        .font(DeviceType.isIPad ? .bodyMedium : .caption2)
                         .foregroundStyle(Color.textSecondary)
 
                     Picker(LocalizedString.musicKey.localized, selection: $editedKey) {
@@ -144,7 +144,7 @@ struct SetlistItemOrderAndInfoSection: View {
 
                 VStack(spacing: Spacing.xs) {
                     Text(LocalizedString.musicTempo.localized)
-                        .font(DeviceType.isIPad ? .bodyMedium : .labelSmall)
+                        .font(DeviceType.isIPad ? .bodyMedium : .caption2)
                         .foregroundStyle(Color.textSecondary)
 
                     Picker(LocalizedString.musicTempo.localized, selection: $editedTempo) {
@@ -163,7 +163,7 @@ struct SetlistItemOrderAndInfoSection: View {
 
                 VStack(spacing: Spacing.xs) {
                     Text(LocalizedString.musicTimeSignature.localized)
-                        .font(DeviceType.isIPad ? .bodyMedium : .labelSmall)
+                        .font(DeviceType.isIPad ? .bodyMedium : .caption2)
                         .foregroundStyle(Color.textSecondary)
 
                     Picker(LocalizedString.musicTimeSignature.localized, selection: $editedTimeSignature) {
@@ -180,7 +180,9 @@ struct SetlistItemOrderAndInfoSection: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .frame(height: 100)
+            .frame(height: DeviceType.isIPad ? 120 : 100)
+            .padding(.horizontal, DeviceType.isIPad ? 12 : 6)
+            .padding(.vertical, DeviceType.isIPad ? 12 : 8)
             .background(Color(.systemGray6))
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
         }

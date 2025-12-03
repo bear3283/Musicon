@@ -7,10 +7,12 @@
 
 import SwiftUI
 import SwiftData
+import CloudKit
 
 enum SidebarTab: Hashable {
     case songs
     case setlists
+    case settings
 }
 
 enum MainTab: Int, CaseIterable {
@@ -86,6 +88,8 @@ struct RootView: View {
                         SongListContentView()
                     case .setlists:
                         SetlistListContentView()
+                    case .settings:
+                        SettingsContentView()
                     }
                 } else {
                     ContentPlaceholderView()
@@ -102,7 +106,6 @@ struct RootView: View {
 // MARK: - iPad Sidebar
 struct SidebarView: View {
     @Binding var selectedTab: SidebarTab?
-    @State private var showingSettings = false
 
     var body: some View {
         List {
@@ -134,6 +137,20 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain)
                 .listRowBackground(selectedTab == .setlists ? Color.accentGold.opacity(0.2) : Color.clear)
+
+                Button {
+                    selectedTab = .settings
+                } label: {
+                    HStack {
+                        Label(LocalizedString.tabSettings.localized, systemImage: "gearshape")
+                            .font(.bodyLarge)
+                            .foregroundStyle(selectedTab == .settings ? Color.accentGold : Color.primary)
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(selectedTab == .settings ? Color.accentGold.opacity(0.2) : Color.clear)
             } header: {
                 Text(LocalizedString.navLibrary.localized)
                     .font(.labelLarge)
@@ -142,20 +159,6 @@ struct SidebarView: View {
         }
         .navigationTitle("Musicon")
         .tint(.accentGold)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showingSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.title3)
-                        .foregroundStyle(Color.accentGold)
-                }
-            }
-        }
-        .fullScreenCover(isPresented: $showingSettings) {
-            SettingsView()
-        }
     }
 }
 
@@ -284,6 +287,175 @@ struct SetlistListContentView: View {
             let setlist = filteredSetlists[index]
             modelContext.delete(setlist)
         }
+    }
+}
+
+struct SettingsContentView: View {
+    @StateObject private var cloudKitManager = CloudKitManager.shared
+
+    var body: some View {
+        List {
+            // 섹션 관리
+            Section {
+                NavigationLink {
+                    UnifiedSectionManagementView()
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        Image(systemName: "music.note.list")
+                            .font(.title3)
+                            .foregroundStyle(Color.accentGold)
+                            .frame(width: 28)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("섹션 관리")
+                                .font(.bodyLarge)
+                                .foregroundStyle(Color.textPrimary)
+
+                            Text("기본 섹션 및 커스텀 섹션 관리")
+                                .font(.labelMedium)
+                                .foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                }
+
+                NavigationLink {
+                    SectionTemplateListView()
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        Image(systemName: "square.stack")
+                            .font(.title3)
+                            .foregroundStyle(Color.accentGold)
+                            .frame(width: 28)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("섹션 세트")
+                                .font(.bodyLarge)
+                                .foregroundStyle(Color.textPrimary)
+
+                            Text("자주 사용하는 섹션 구조 관리")
+                                .font(.labelMedium)
+                                .foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                }
+            } footer: {
+                Text("섹션 타입과 자주 사용하는 섹션 구조 세트를 관리할 수 있습니다")
+            }
+
+            // iCloud 동기화 섹션
+            Section {
+                Button {
+                    if cloudKitManager.accountStatus != .available {
+                        cloudKitManager.openSettings()
+                    } else {
+                        Task {
+                            await cloudKitManager.checkAccountStatus()
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Label("iCloud 동기화", systemImage: "icloud")
+                            .foregroundStyle(Color.textPrimary)
+
+                        Spacer()
+
+                        Label(
+                            cloudKitManager.statusDescription(cloudKitManager.accountStatus),
+                            systemImage: cloudKitManager.statusIcon(cloudKitManager.accountStatus)
+                        )
+                        .font(.caption)
+                        .foregroundStyle(cloudKitManager.statusColor(cloudKitManager.accountStatus))
+
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } footer: {
+                Text(cloudKitManager.userMessage(cloudKitManager.accountStatus))
+            }
+
+            // 앱 정보 섹션
+            Section {
+                HStack {
+                    Text("앱 버전")
+                        .foregroundStyle(Color.textSecondary)
+                    Spacer()
+                    Text("1.2.0")
+                        .foregroundStyle(Color.textPrimary)
+                }
+            } header: {
+                Text("앱 정보")
+            }
+
+            // 문의하기 섹션
+            Section {
+                // 이메일 문의
+                Button {
+                    sendEmail()
+                } label: {
+                    HStack {
+                        Label("이메일 문의", systemImage: "envelope")
+                            .foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                // 앱 리뷰 작성
+                Button {
+                    openAppStoreReview()
+                } label: {
+                    HStack {
+                        Label("App Store 리뷰 작성", systemImage: "star")
+                            .foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } header: {
+                Text("지원")
+            } footer: {
+                Text("문의사항이나 개선 제안이 있으시면 언제든지 연락주세요")
+            }
+        }
+        .navigationTitle(LocalizedString.tabSettings.localized)
+    }
+
+    // 이메일 문의
+    private func sendEmail() {
+        let email = "eunkwanbear@gmail.com"
+        let subject = "[Musicon] 문의하기"
+        let body = """
+
+
+        ---
+        앱 버전: 1.2.0
+        디바이스: \(UIDevice.current.model)
+        iOS 버전: \(UIDevice.current.systemVersion)
+        """
+
+        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+
+        if let url = URL(string: "mailto:\(email)?subject=\(encodedSubject)&body=\(encodedBody)") {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    // App Store 리뷰 요청
+    private func openAppStoreReview() {
+        AppReviewManager.shared.requestReview()
     }
 }
 

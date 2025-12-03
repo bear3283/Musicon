@@ -75,7 +75,7 @@ struct SongDetailView: View {
             Divider()
 
             // 악보 섹션 (전체 너비 - 크게 표시)
-            SheetMusicSection(song: song, availableHeight: 700)
+            SheetMusicSection(song: song, availableHeight: 720)
         }
         .padding(Spacing.xxl)
     }

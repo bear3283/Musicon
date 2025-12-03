@@ -56,23 +56,26 @@ struct SheetMusicSection: View {
                     isNotesFocused = false
                 }
             } else {
-                // 악보 이미지 ScrollView - 부모 패딩 무시하고 전체 폭 사용
-                let imageHeight: CGFloat = availableHeight ?? (DeviceType.isIPad ? 600 : 420)
+                // 악보 이미지 ScrollView
                 let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: 16) {
-                        ForEach(Array(song.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                            if let uiImage = UIImage(data: imageData) {
-                                Button {
-                                    isNotesFocused = false
-                                    selectedImageIndex = index
-                                } label: {
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(height: imageHeight)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                GeometryReader { geometry in
+                    let availableWidth = geometry.size.width
+                    let imageWidth = availableWidth - (paddingOffset * 2)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 16) {
+                            ForEach(Array(song.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                                if let uiImage = UIImage(data: imageData) {
+                                    Button {
+                                        isNotesFocused = false
+                                        selectedImageIndex = index
+                                    } label: {
+                                        Image(uiImage: uiImage)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: imageWidth)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
                                         .overlay(alignment: .topTrailing) {
                                             Button {
                                                 deletingImageIndex = index
@@ -96,12 +99,12 @@ struct SheetMusicSection: View {
                             }
                         }
                     }
-                    .scrollTargetLayout()
                     .padding(.horizontal, paddingOffset)
+                    .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
-                .frame(height: imageHeight)
-                .padding(.horizontal, -paddingOffset)
+                }
+                .frame(height: 600)
             }
 
             // 악보 추가 버튼들
@@ -209,7 +212,7 @@ struct SheetMusicSection: View {
                         get: { selectedImageIndex.map { ImageIndex(value: $0) } },
                         set: { selectedImageIndex = $0?.value }
                     )) { imageIndex in
-                        ImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
+                        AnnotatableSongImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
                     }
             } else {
                 // iPhone: sheet with large detent
@@ -218,7 +221,7 @@ struct SheetMusicSection: View {
                         get: { selectedImageIndex.map { ImageIndex(value: $0) } },
                         set: { selectedImageIndex = $0?.value }
                     )) { imageIndex in
-                        ImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
+                        AnnotatableSongImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
                             .presentationDetents([.large])
                             .presentationDragIndicator(.hidden)
                     }

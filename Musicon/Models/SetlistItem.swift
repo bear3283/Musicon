@@ -31,12 +31,15 @@ final class SetlistItem: Identifiable {
     var notes: String?
 
     // 복제된 악보 이미지 - CloudKit 호환: 빈 배열 기본값
-    @Attribute(.externalStorage)
     var sheetMusicImages: [Data] = []
 
     // 복제된 곡 구조 - CloudKit 호환: 관계는 옵셔널 배열로
     @Relationship(deleteRule: .cascade)
     var sections: [SetlistItemSection]?
+
+    // 악보 주석 데이터 (섹션 스티커 배치 정보)
+    @Relationship(deleteRule: .cascade, inverse: \SheetMusicAnnotation.parentSetlistItem)
+    var annotations: [SheetMusicAnnotation]?
 
     init(
         id: UUID = UUID(),
@@ -48,7 +51,8 @@ final class SetlistItem: Identifiable {
         timeSignature: String? = nil,
         notes: String? = nil,
         sheetMusicImages: [Data] = [],
-        sections: [SetlistItemSection]? = nil
+        sections: [SetlistItemSection]? = nil,
+        annotations: [SheetMusicAnnotation]? = nil
     ) {
         self.id = id
         self.order = order
@@ -60,6 +64,7 @@ final class SetlistItem: Identifiable {
         self.notes = notes
         self.sheetMusicImages = sheetMusicImages
         self.sections = sections
+        self.annotations = annotations
     }
 
     // Song으로부터 복제하는 편의 생성자

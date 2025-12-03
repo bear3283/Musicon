@@ -167,7 +167,7 @@ struct SettingsView: View {
 
     // 이메일 문의
     private func sendEmail() {
-        let email = "bear3745@icloud.com"  // 개발자 이메일 주소
+        let email = "eunkwanbear@gmail.com"  // 개발자 이메일 주소
         let subject = "[Musicon] 문의하기"
         let body = """
 
