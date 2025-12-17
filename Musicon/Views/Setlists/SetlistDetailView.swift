@@ -235,14 +235,36 @@ struct SetlistDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 12) {
                     // 공유 버튼
-                    Button {
-                        showingLayoutPicker = true
-                    } label: {
-                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                    if DeviceType.isIPad {
+                        // iPad: Menu로 표시
+                        Menu {
+                            Button {
+                                exportToPDF(layout: .landscape2Column)
+                            } label: {
+                                Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+                            }
+                            Button {
+                                exportToPDF(layout: .portrait1Column)
+                            } label: {
+                                Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+                            }
+                        } label: {
+                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                        }
+                        .foregroundStyle(Color.accentGold)
+                        .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
+                    } else {
+                        // iPhone: confirmationDialog 사용
+                        Button {
+                            showingLayoutPicker = true
+                        } label: {
+                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                        }
+                        .foregroundStyle(Color.accentGold)
+                        .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
                     }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
-                    .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
 
                     // 악보 보기 버튼 (악보가 있을 때만)
                     if hasSheetMusic {
@@ -306,22 +328,27 @@ struct SetlistDetailView: View {
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
         }
-        .confirmationDialog("PDF 레이아웃 선택", isPresented: $showingLayoutPicker, titleVisibility: .visible) {
-            Button {
-                exportToPDF(layout: .landscape2Column)
-            } label: {
-                Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+        .background {
+            // iPhone 전용: confirmationDialog
+            if !DeviceType.isIPad {
+                Color.clear
+                    .confirmationDialog("PDF 레이아웃 선택", isPresented: $showingLayoutPicker, titleVisibility: .visible) {
+                        Button {
+                            exportToPDF(layout: .landscape2Column)
+                        } label: {
+                            Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+                        }
+                        Button {
+                            exportToPDF(layout: .portrait1Column)
+                        } label: {
+                            Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+                        }
+                        Button("취소", role: .cancel) {}
+                    } message: {
+                        Text("PDF 레이아웃을 선택하세요")
+                    }
             }
-            Button {
-                exportToPDF(layout: .portrait1Column)
-            } label: {
-                Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-            }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text("PDF 레이아웃을 선택하세요")
         }
-        .presentationCompactAdaptation(.popover)
         .overlay {
             if isExportingPDF {
                 // 로딩 오버레이
