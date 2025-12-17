@@ -29,6 +29,7 @@ struct SetlistDetailView: View {
     @State private var pdfURL: URL?
     @State private var showingExportError = false
     @State private var isExportingPDF = false
+    @State private var showingLayoutPicker = false
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -235,7 +236,7 @@ struct SetlistDetailView: View {
                 HStack(spacing: 12) {
                     // 공유 버튼
                     Button {
-                        exportToPDF()
+                        showingLayoutPicker = true
                     } label: {
                         Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
                     }
@@ -304,6 +305,21 @@ struct SetlistDetailView: View {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
+        }
+        .confirmationDialog("PDF 레이아웃 선택", isPresented: $showingLayoutPicker) {
+            Button {
+                exportToPDF(layout: .landscape2Column)
+            } label: {
+                Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+            }
+            Button {
+                exportToPDF(layout: .portrait1Column)
+            } label: {
+                Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("내보낼 PDF 레이아웃을 선택하세요")
         }
         .overlay {
             if isExportingPDF {
@@ -383,8 +399,9 @@ struct SetlistDetailView: View {
         }
     }
 
-    private func exportToPDF() {
+    private func exportToPDF(layout: PDFLayout) {
         print("📤 Export to PDF button tapped")
+        print("📄 Selected layout: \(layout.displayName)")
 
         // 로딩 시작
         isExportingPDF = true
@@ -392,7 +409,7 @@ struct SetlistDetailView: View {
         // 비동기로 PDF 생성
         Task { @MainActor in
             let pdfRenderer = SetlistPDFRenderer(setlist: setlist)
-            let url = pdfRenderer.generatePDF()
+            let url = pdfRenderer.generatePDF(layout: layout)
 
             isExportingPDF = false
 
