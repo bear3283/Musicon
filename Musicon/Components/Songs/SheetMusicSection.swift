@@ -59,6 +59,20 @@ struct SheetMusicSection: View {
                 // 악보 이미지 ScrollView
                 let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
 
+                // 첫 번째 이미지의 aspect ratio를 기준으로 높이 계산
+                let calculatedHeight: CGFloat = {
+                    if let firstImageData = song.sheetMusicImages.first,
+                       let firstImage = UIImage(data: firstImageData) {
+                        let aspectRatio = firstImage.size.height / firstImage.size.width
+                        // 화면 너비에서 padding을 뺀 값을 기준으로 높이 계산
+                        let estimatedWidth = UIScreen.main.bounds.width - (paddingOffset * 2) - 32 // 추가 여백 고려
+                        let calculatedImageHeight = estimatedWidth * aspectRatio
+                        // 최소/최대 높이 제한
+                        return min(max(calculatedImageHeight, 300), availableHeight ?? 600)
+                    }
+                    return availableHeight ?? 600
+                }()
+
                 GeometryReader { geometry in
                     let availableWidth = geometry.size.width
                     let imageWidth = availableWidth - (paddingOffset * 2)
@@ -104,7 +118,7 @@ struct SheetMusicSection: View {
                 }
                 .scrollTargetBehavior(.viewAligned)
                 }
-                .frame(height: 600)
+                .frame(height: calculatedHeight)
             }
 
             // 악보 추가 버튼들

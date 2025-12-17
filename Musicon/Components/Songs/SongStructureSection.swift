@@ -22,6 +22,7 @@ struct SongStructureSection: View {
     @State private var editingSection: SongSection?
     @State private var deletingSection: SongSection?
     @State private var draggingSection: SongSection?
+    @State private var showingClearAllAlert = false
 
     var sortedSections: [SongSection] {
         (song.sections ?? []).sorted { $0.order < $1.order }
@@ -340,6 +341,29 @@ struct SongStructureSection: View {
                 }
                 .padding(.vertical, Spacing.sm)
             }
+
+            // 모든 섹션 초기화 버튼 (편집 모드이고 섹션이 있을 때만 표시)
+            if !sortedSections.isEmpty && isEditing {
+                Button {
+                    showingClearAllAlert = true
+                } label: {
+                    HStack {
+                        Image(systemName: "trash.fill")
+                            .font(.callout)
+                        Text("모든 섹션 초기화")
+                            .font(.callout)
+                            .fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .foregroundStyle(.red)
+                    .background(Color.red.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("모든 섹션 초기화")
+                .accessibilityHint("모든 섹션을 한번에 삭제합니다")
+            }
         }
         .sheet(isPresented: $showingAddSection) {
             AddSectionView(song: song, initialType: .custom)
@@ -366,6 +390,30 @@ struct SongStructureSection: View {
         } message: {
             Text("이 섹션을 삭제하시겠습니까?")
         }
+        .alert("모든 섹션 초기화", isPresented: $showingClearAllAlert) {
+            Button("취소", role: .cancel) {
+                showingClearAllAlert = false
+            }
+            Button("모두 삭제", role: .destructive) {
+                clearAllSections()
+                showingClearAllAlert = false
+            }
+        } message: {
+            Text("모든 섹션을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.")
+        }
+    }
+
+    private func clearAllSections() {
+        // 모든 섹션 삭제
+        if let sections = song.sections {
+            for section in sections {
+                modelContext.delete(section)
+            }
+            song.sections = []
+        }
+
+        song.updatedAt = Date()
+        try? modelContext.save()
     }
 
     private func deleteSection(_ section: SongSection) {

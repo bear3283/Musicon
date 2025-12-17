@@ -126,7 +126,7 @@
 /* Photo/Image Selection */
 "photo.library" = "사진 라이브러리";
 "photo.select" = "사진 선택";
-"photo.selectFrom" = "사진 라이브러리에서 선택";
+"photo.selectFrom" = "사진에서 선택";
 "photo.fileSelect" = "파일에서 선택";
 "photo.maxSelection" = "최대 10장까지 선택 가능합니다";
 "photo.addOptions.title" = "악보 이미지 추가";
