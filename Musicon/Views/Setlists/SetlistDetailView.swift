@@ -29,7 +29,6 @@ struct SetlistDetailView: View {
     @State private var pdfURL: URL?
     @State private var showingExportError = false
     @State private var isExportingPDF = false
-    @State private var showingLayoutPicker = false
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -234,37 +233,24 @@ struct SetlistDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 12) {
-                    // 공유 버튼
-                    if DeviceType.isIPad {
-                        // iPad: Menu로 표시
-                        Menu {
-                            Button {
-                                exportToPDF(layout: .landscape2Column)
-                            } label: {
-                                Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
-                            }
-                            Button {
-                                exportToPDF(layout: .portrait1Column)
-                            } label: {
-                                Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-                            }
-                        } label: {
-                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
-                        }
-                        .foregroundStyle(Color.accentGold)
-                        .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
-                        .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
-                    } else {
-                        // iPhone: confirmationDialog 사용
+                    // 공유 버튼 (iPhone/iPad 모두 Menu 사용)
+                    Menu {
                         Button {
-                            showingLayoutPicker = true
+                            exportToPDF(layout: .landscape2Column)
                         } label: {
-                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                            Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
                         }
-                        .foregroundStyle(Color.accentGold)
-                        .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
-                        .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
+                        Button {
+                            exportToPDF(layout: .portrait1Column)
+                        } label: {
+                            Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+                        }
+                    } label: {
+                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
                     }
+                    .foregroundStyle(Color.accentGold)
+                    .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
+                    .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
 
                     // 악보 보기 버튼 (악보가 있을 때만)
                     if hasSheetMusic {
@@ -327,27 +313,6 @@ struct SetlistDetailView: View {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
-        }
-        .background {
-            // iPhone 전용: confirmationDialog
-            if !DeviceType.isIPad {
-                Color.clear
-                    .confirmationDialog("PDF 레이아웃 선택", isPresented: $showingLayoutPicker, titleVisibility: .visible) {
-                        Button {
-                            exportToPDF(layout: .landscape2Column)
-                        } label: {
-                            Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
-                        }
-                        Button {
-                            exportToPDF(layout: .portrait1Column)
-                        } label: {
-                            Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-                        }
-                        Button("취소", role: .cancel) {}
-                    } message: {
-                        Text("PDF 레이아웃을 선택하세요")
-                    }
-            }
         }
         .overlay {
             if isExportingPDF {
