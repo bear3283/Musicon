@@ -306,7 +306,7 @@ struct SetlistDetailView: View {
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
         }
-        .confirmationDialog("PDF 레이아웃 선택", isPresented: $showingLayoutPicker) {
+        .confirmationDialog("PDF 레이아웃 선택", isPresented: $showingLayoutPicker, titleVisibility: .visible) {
             Button {
                 exportToPDF(layout: .landscape2Column)
             } label: {
@@ -319,8 +319,9 @@ struct SetlistDetailView: View {
             }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("내보낼 PDF 레이아웃을 선택하세요")
+            Text("PDF 레이아웃을 선택하세요")
         }
+        .presentationCompactAdaptation(.popover)
         .overlay {
             if isExportingPDF {
                 // 로딩 오버레이

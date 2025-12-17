@@ -558,3 +558,4 @@ struct ZoomableImageView: View {
         .padding()
         .modelContainer(for: Song.self, inMemory: true)
 }
+
