@@ -153,12 +153,13 @@ struct SetlistSongDetailCard: View {
                                                 .frame(width: displaySize.width, height: displaySize.height)
                                                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
+                                            // MARK: - Annotation System (moved to feature/annotation-system branch)
                                             // 스티커 오버레이 (읽기 전용)
-                                            stickerOverlay(
-                                                for: index,
-                                                imageSize: CGSize(width: uiImage.size.width, height: uiImage.size.height),
-                                                displaySize: displaySize
-                                            )
+                                            // stickerOverlay(
+                                            //     for: index,
+                                            //     imageSize: CGSize(width: uiImage.size.width, height: uiImage.size.height),
+                                            //     displaySize: displaySize
+                                            // )
                                         }
                                         .frame(width: displaySize.width, height: displaySize.height)
                                         .scrollTransition { content, phase in
@@ -225,25 +226,26 @@ struct SetlistSongDetailCard: View {
         }
     }
 
+    // MARK: - Annotation System (moved to feature/annotation-system branch)
     // MARK: - 스티커 오버레이
-
-    @ViewBuilder
-    private func stickerOverlay(for pageIndex: Int, imageSize: CGSize, displaySize: CGSize) -> some View {
-        if let annotation = item.annotations?.first(where: { $0.pageIndex == pageIndex }) {
-            ForEach(annotation.sectionStickers ?? [], id: \.id) { sticker in
-                DraggableSectionSticker(
-                    sticker: .constant(sticker),
-                    imageSize: displaySize,
-                    imageOffset: .zero,  // ZStack alignment: .topLeading이므로 offset 불필요
-                    onDelete: {},
-                    onChangeSection: {},
-                    isEditMode: false,  // 읽기 전용 모드
-                    selectedStickerID: .constant(nil),
-                    onStickerChanged: {}
-                )
-            }
-        }
-    }
+    //
+    // @ViewBuilder
+    // private func stickerOverlay(for pageIndex: Int, imageSize: CGSize, displaySize: CGSize) -> some View {
+    //     if let annotation = item.annotations?.first(where: { $0.pageIndex == pageIndex }) {
+    //         ForEach(annotation.sectionStickers ?? [], id: \.id) { sticker in
+    //             DraggableSectionSticker(
+    //                 sticker: .constant(sticker),
+    //                 imageSize: displaySize,
+    //                 imageOffset: .zero,  // ZStack alignment: .topLeading이므로 offset 불필요
+    //                 onDelete: {},
+    //                 onChangeSection: {},
+    //                 isEditMode: false,  // 읽기 전용 모드
+    //                 selectedStickerID: .constant(nil),
+    //                 onStickerChanged: {}
+    //             )
+    //         }
+    //     }
+    // }
 
     // MARK: - Helper Functions
 

@@ -84,7 +84,7 @@ struct SetlistItemSheetMusicSection: View {
                         set: { selectedImageIndex = $0?.index }
                     )) { editIndex in
                         if editIndex.index < item.sheetMusicImages.count {
-                            AnnotatableSetlistItemImageViewer(
+                            SetlistItemImageViewer(
                                 item: item,
                                 images: item.sheetMusicImages,
                                 currentIndex: editIndex.index
@@ -99,7 +99,7 @@ struct SetlistItemSheetMusicSection: View {
                         set: { selectedImageIndex = $0?.index }
                     )) { editIndex in
                         if editIndex.index < item.sheetMusicImages.count {
-                            AnnotatableSetlistItemImageViewer(
+                            SetlistItemImageViewer(
                                 item: item,
                                 images: item.sheetMusicImages,
                                 currentIndex: editIndex.index

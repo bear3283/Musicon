@@ -30,9 +30,10 @@ final class Song {
     @Relationship(deleteRule: .cascade)
     var sections: [SongSection]?
 
+    // MARK: - Annotation System (moved to feature/annotation-system branch)
     // 악보 주석 데이터 (섹션 스티커 배치 정보)
-    @Relationship(deleteRule: .cascade, inverse: \SheetMusicAnnotation.parentSong)
-    var annotations: [SheetMusicAnnotation]?
+    // @Relationship(deleteRule: .cascade, inverse: \SheetMusicAnnotation.parentSong)
+    // var annotations: [SheetMusicAnnotation]?
 
     // 관계 (SetlistItem에서 inverse 관리) - CloudKit 호환: 관계는 옵셔널 배열로
     var setlistItems: [SetlistItem]?
@@ -46,8 +47,8 @@ final class Song {
         key: String? = nil,
         timeSignature: String? = nil,
         sheetMusicImages: [Data] = [],
-        sections: [SongSection]? = nil,
-        annotations: [SheetMusicAnnotation]? = nil
+        sections: [SongSection]? = nil
+        // annotations: [SheetMusicAnnotation]? = nil  // Moved to feature/annotation-system branch
     ) {
         self.id = id
         self.title = title
@@ -58,7 +59,7 @@ final class Song {
         self.timeSignature = timeSignature
         self.sheetMusicImages = sheetMusicImages
         self.sections = sections
-        self.annotations = annotations
+        // self.annotations = annotations  // Moved to feature/annotation-system branch
     }
 
     // Validation

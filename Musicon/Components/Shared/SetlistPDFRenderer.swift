@@ -17,8 +17,9 @@ class SetlistPDFRenderer {
     }
 
     @MainActor
-    func generatePDF() -> URL? {
+    func generatePDF(layout: PDFLayout = .landscape2Column) -> URL? {
         print("📄 Starting PDF generation for setlist: \(setlist.title)")
+        print("📄 Layout: \(layout.displayName)")
 
         let pdfMetaData = [
             kCGPDFContextCreator: "Musicon",
@@ -27,16 +28,16 @@ class SetlistPDFRenderer {
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = pdfMetaData as [String: Any]
 
-        // A4 가로 (Landscape)
-        let pageWidth: CGFloat = 842  // A4 가로
-        let pageHeight: CGFloat = 595  // A4 세로
+        // 레이아웃에 따른 페이지 크기
+        let pageSize = layout.pageSize
+        let pageWidth = pageSize.width
+        let pageHeight = pageSize.height
         let pageRect = CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight)
 
         let renderer = UIGraphicsPDFRenderer(bounds: pageRect, format: format)
 
         let data = renderer.pdfData { context in
             let margin: CGFloat = 30
-            let columnWidth = (pageWidth - margin * 3) / 2  // 2등분
 
             let headerFont = UIFont.systemFont(ofSize: 12, weight: .regular)
             let titleFont = UIFont.boldSystemFont(ofSize: 13)
@@ -62,54 +63,83 @@ class SetlistPDFRenderer {
 
             var slotIndex = 0
 
-            while slotIndex < slots.count {
-                context.beginPage()
+            // 레이아웃에 따라 다른 렌더링 로직
+            switch layout {
+            case .landscape2Column:
+                // 가로 2단 레이아웃
+                let columnWidth = (pageWidth - margin * 3) / 2
 
-                // 머리말 그리기 (각 페이지 상단)
-                let headerY: CGFloat = margin
+                while slotIndex < slots.count {
+                    context.beginPage()
 
-                // 콘티 제목, 공연 날짜, 메모를 한 줄에 표시
-                var headerText = setlist.title
-                if let performanceDate = setlist.performanceDate {
-                    headerText += " | \(formatDate(performanceDate))"
+                    // 헤더 그리기
+                    self.drawHeader(
+                        pageWidth: pageWidth,
+                        margin: margin,
+                        headerFont: headerFont
+                    )
+
+                    let contentStartY = margin + 20
+
+                    // 왼쪽 슬롯
+                    if slotIndex < slots.count {
+                        let slot = slots[slotIndex]
+                        self.drawSlot(
+                            item: slot.item,
+                            sheetIndex: slot.sheetIndex,
+                            x: margin,
+                            y: contentStartY,
+                            width: columnWidth,
+                            height: pageHeight - contentStartY - margin,
+                            titleFont: titleFont,
+                            bodyFont: bodyFont,
+                            captionFont: captionFont,
+                            isFirstSheet: slot.sheetIndex == 0
+                        )
+                        slotIndex += 1
+                    }
+
+                    // 오른쪽 슬롯
+                    if slotIndex < slots.count {
+                        let slot = slots[slotIndex]
+                        self.drawSlot(
+                            item: slot.item,
+                            sheetIndex: slot.sheetIndex,
+                            x: margin * 2 + columnWidth,
+                            y: contentStartY,
+                            width: columnWidth,
+                            height: pageHeight - contentStartY - margin,
+                            titleFont: titleFont,
+                            bodyFont: bodyFont,
+                            captionFont: captionFont,
+                            isFirstSheet: slot.sheetIndex == 0
+                        )
+                        slotIndex += 1
+                    }
                 }
-                if let notes = setlist.notes, !notes.isEmpty {
-                    headerText += " | 메모: \(notes)"
-                }
 
-                let headerAttributes: [NSAttributedString.Key: Any] = [
-                    .font: headerFont,
-                    .foregroundColor: UIColor.darkGray
-                ]
-                headerText.draw(at: CGPoint(x: margin, y: headerY), withAttributes: headerAttributes)
+            case .portrait1Column:
+                // 세로 1단 레이아웃
+                let columnWidth = pageWidth - margin * 2
 
-                let contentStartY = headerY + 20
+                while slotIndex < slots.count {
+                    context.beginPage()
 
-                // 왼쪽 슬롯
-                if slotIndex < slots.count {
+                    // 헤더 그리기
+                    self.drawHeader(
+                        pageWidth: pageWidth,
+                        margin: margin,
+                        headerFont: headerFont
+                    )
+
+                    let contentStartY = margin + 20
+
+                    // 전체 너비 슬롯
                     let slot = slots[slotIndex]
-                    drawSlot(
+                    self.drawSlot(
                         item: slot.item,
                         sheetIndex: slot.sheetIndex,
                         x: margin,
-                        y: contentStartY,
-                        width: columnWidth,
-                        height: pageHeight - contentStartY - margin,
-                        titleFont: titleFont,
-                        bodyFont: bodyFont,
-                        captionFont: captionFont,
-                        isFirstSheet: slot.sheetIndex == 0
-                    )
-                    slotIndex += 1
-                }
-
-                // 오른쪽 슬롯
-                if slotIndex < slots.count {
-                    let slot = slots[slotIndex]
-                    drawSlot(
-                        item: slot.item,
-                        sheetIndex: slot.sheetIndex,
-                        x: margin * 2 + columnWidth,
                         y: contentStartY,
                         width: columnWidth,
                         height: pageHeight - contentStartY - margin,
@@ -266,6 +296,29 @@ class SetlistPDFRenderer {
             let notesRect = CGRect(x: x, y: notesY, width: width, height: 30)
             notesText.draw(in: notesRect, withAttributes: notesAttributes)
         }
+    }
+
+    private func drawHeader(
+        pageWidth: CGFloat,
+        margin: CGFloat,
+        headerFont: UIFont
+    ) {
+        let headerY: CGFloat = margin
+
+        // 세트리스트 제목, 공연 날짜, 메모를 한 줄에 표시
+        var headerText = setlist.title
+        if let performanceDate = setlist.performanceDate {
+            headerText += " | \(formatDate(performanceDate))"
+        }
+        if let notes = setlist.notes, !notes.isEmpty {
+            headerText += " | 메모: \(notes)"
+        }
+
+        let headerAttributes: [NSAttributedString.Key: Any] = [
+            .font: headerFont,
+            .foregroundColor: UIColor.darkGray
+        ]
+        headerText.draw(at: CGPoint(x: margin, y: headerY), withAttributes: headerAttributes)
     }
 
     private func formatDate(_ date: Date?) -> String {

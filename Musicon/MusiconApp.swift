@@ -20,9 +20,10 @@ struct MusiconApp: App {
             CustomSectionType.self,
             SectionDefault.self,
             SectionTemplate.self,
-            TemplateSectionItem.self,
-            SheetMusicAnnotation.self,  // 섹션 스티커 배치 정보
-            SectionSticker.self          // 섹션 스티커
+            TemplateSectionItem.self
+            // MARK: - Annotation System (moved to feature/annotation-system branch)
+            // SheetMusicAnnotation.self,  // 섹션 스티커 배치 정보
+            // SectionSticker.self          // 섹션 스티커
         ])
 
         // CloudKit 환경별 설정

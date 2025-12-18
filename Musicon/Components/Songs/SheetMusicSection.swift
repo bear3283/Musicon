@@ -226,7 +226,7 @@ struct SheetMusicSection: View {
                         get: { selectedImageIndex.map { ImageIndex(value: $0) } },
                         set: { selectedImageIndex = $0?.value }
                     )) { imageIndex in
-                        AnnotatableSongImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
+                        ImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
                     }
             } else {
                 // iPhone: sheet with large detent
@@ -235,7 +235,7 @@ struct SheetMusicSection: View {
                         get: { selectedImageIndex.map { ImageIndex(value: $0) } },
                         set: { selectedImageIndex = $0?.value }
                     )) { imageIndex in
-                        AnnotatableSongImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
+                        ImageViewer(song: song, images: song.sheetMusicImages, currentIndex: imageIndex.value)
                             .presentationDetents([.large])
                             .presentationDragIndicator(.hidden)
                     }
@@ -558,3 +558,4 @@ struct ZoomableImageView: View {
         .padding()
         .modelContainer(for: Song.self, inMemory: true)
 }
+
