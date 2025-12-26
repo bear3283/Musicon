@@ -24,6 +24,7 @@ final class Song {
     var notes: String?
 
     // 악보 이미지
+    @Attribute(.externalStorage)
     var sheetMusicImages: [Data] = []
 
     // 곡 구조 - CloudKit 호환: 관계는 옵셔널 배열로

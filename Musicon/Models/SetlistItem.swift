@@ -31,6 +31,7 @@ final class SetlistItem: Identifiable {
     var notes: String?
 
     // 복제된 악보 이미지 - CloudKit 호환: 빈 배열 기본값
+    @Attribute(.externalStorage)
     var sheetMusicImages: [Data] = []
 
     // 복제된 곡 구조 - CloudKit 호환: 관계는 옵셔널 배열로
