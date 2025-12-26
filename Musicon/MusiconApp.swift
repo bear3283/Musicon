@@ -11,6 +11,23 @@ import SwiftData
 @main
 struct MusiconApp: App {
     var sharedModelContainer: ModelContainer = {
+        // ⚠️⚠️⚠️ CRITICAL WARNING: SwiftData Schema Management ⚠️⚠️⚠️
+        //
+        // NEVER modify this Schema without understanding migration impact!
+        // Changes to this list can cause COMPLETE DATA LOSS for users.
+        //
+        // DANGEROUS OPERATIONS:
+        // ❌ Removing models from Schema → Data loss
+        // ❌ Renaming model classes → Migration failure
+        // ❌ Changing @Attribute properties → Storage incompatibility
+        // ❌ Modifying @Relationship rules → Cascade delete issues
+        //
+        // SAFE OPERATIONS:
+        // ✅ Adding NEW models to Schema
+        // ✅ Adding NEW optional properties to existing models
+        // ✅ Commenting out models ONLY if they were never deployed
+        //
+        // See: claudedocs/DATABASE_MIGRATION_GUIDE.md for safe migration practices
         let schema = Schema([
             Song.self,
             SongSection.self,

@@ -30,7 +30,11 @@ final class SetlistItem: Identifiable {
     var timeSignature: String?
     var notes: String?
 
+    // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
     // 복제된 악보 이미지 - CloudKit 호환: 빈 배열 기본값
+    // Removing @Attribute(.externalStorage) will cause COMPLETE DATA LOSS for ALL users!
+    // It changes storage location (external → inline), breaking SwiftData migration.
+    // This caused v1.4 data wipe incident. See: claudedocs/DATABASE_MIGRATION_GUIDE.md
     @Attribute(.externalStorage)
     var sheetMusicImages: [Data] = []
 

@@ -23,7 +23,11 @@ final class Song {
     var timeSignature: String?
     var notes: String?
 
+    // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
     // 악보 이미지
+    // Removing @Attribute(.externalStorage) will cause COMPLETE DATA LOSS for ALL users!
+    // It changes storage location (external → inline), breaking SwiftData migration.
+    // This caused v1.4 data wipe incident. See: claudedocs/DATABASE_MIGRATION_GUIDE.md
     @Attribute(.externalStorage)
     var sheetMusicImages: [Data] = []
 
