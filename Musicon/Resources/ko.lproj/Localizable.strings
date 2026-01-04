@@ -18,6 +18,7 @@
 "action.reset" = "초기화";
 "action.confirm" = "확인";
 "action.share" = "공유";
+"action.exportPDF" = "PDF 내보내기";
 
 /* Song List */
 "songs.title" = "곡 목록";
@@ -117,6 +118,8 @@
 "alert.pdfExport.error.title" = "PDF 생성 실패";
 "alert.pdfExport.error.message" = "콘티를 PDF로 내보내는 데 실패했습니다. 다시 시도해주세요.";
 "alert.pdfExport.progress" = "PDF 생성 중...";
+"alert.shareComingSoon.title" = "공유 기능 준비 중";
+"alert.shareComingSoon.message" = "CloudKit 공유 기능이 곧 제공됩니다.";
 
 /* Validation Errors */
 "error.invalidTempo" = "올바른 BPM을 입력해주세요 (1-300)";
@@ -144,6 +147,8 @@
 "a11y.song.title.hint" = "곡의 이름을 입력하세요";
 "a11y.song.edit.hint.enabled" = "편집 모드를 종료합니다";
 "a11y.song.edit.hint.disabled" = "편집 모드로 전환하여 곡 정보를 수정할 수 있습니다";
+"a11y.song.shareCloudKit" = "곡 공유";
+"a11y.song.shareCloudKit.hint" = "CloudKit으로 다른 사용자와 곡을 공유합니다";
 "a11y.setlist.add" = "새 콘티 추가";
 "a11y.setlist.add.hint" = "새로운 콘티를 추가합니다";
 "a11y.setlist.view" = "콘티 상세 정보를 확인합니다";
@@ -157,6 +162,10 @@
 "a11y.setlist.edit.hint.disabled" = "편집 모드로 전환하여 곡 순서를 변경하거나 삭제할 수 있습니다";
 "a11y.setlist.share" = "공유";
 "a11y.setlist.share.hint" = "콘티를 PDF로 내보내거나 공유합니다";
+"a11y.setlist.shareCloudKit" = "콘티 공유";
+"a11y.setlist.shareCloudKit.hint" = "CloudKit으로 다른 사용자와 콘티를 공유합니다";
+"a11y.setlist.exportPDF" = "PDF 내보내기";
+"a11y.setlist.exportPDF.hint" = "콘티를 PDF 파일로 내보냅니다";
 "a11y.setlist.sheetMusic" = "악보 보기";
 "a11y.setlist.sheetMusic.hint" = "콘티의 모든 악보를 순서대로 봅니다";
 "a11y.setlist.item.delete" = "곡 삭제";

@@ -80,6 +80,15 @@ struct AddSongToSetlistView: View {
                     .font(.titleSmall)
 
                 HStack(spacing: Spacing.sm) {
+                    // 유튜브 링크 아이콘 (링크가 있을 때만)
+                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
+                        Link(destination: URL(string: youtubeLink) ?? URL(string: "https://youtube.com")!) {
+                            Image(systemName: "play.circle.fill")
+                                .font(.callout)
+                                .foregroundStyle(.red)
+                        }
+                    }
+
                     if let key = song.key {
                         Badge(key, style: .code)
                     }

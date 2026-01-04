@@ -23,6 +23,7 @@ struct SetlistDetailView: View {
     @State private var showingAddSong = false
     @State private var showingSheetMusicView = false
     @State private var showingShareSheet = false
+    @State private var showingCloudKitShare = false
     @State private var currentSongIndex = 0
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
@@ -233,7 +234,18 @@ struct SetlistDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 12) {
-                    // 공유 버튼 (iPhone/iPad 모두 Menu 사용)
+                    // CloudKit 공유 버튼
+                    Button {
+                        showingCloudKitShare = true
+                    } label: {
+                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                            .labelStyle(.iconOnly)
+                    }
+                    .foregroundStyle(Color.accentGold)
+                    .accessibilityLabel(LocalizedString.a11ySetlistShareCloudKit.localized)
+                    .accessibilityHint(LocalizedString.a11ySetlistShareCloudKitHint.localized)
+
+                    // PDF 내보내기 버튼 (Menu)
                     Menu {
                         Button {
                             exportToPDF(layout: .landscape2Column)
@@ -246,11 +258,12 @@ struct SetlistDetailView: View {
                             Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
                         }
                     } label: {
-                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                        Label(LocalizedString.actionExportPDF.localized, systemImage: "arrow.down.doc")
+                            .labelStyle(.iconOnly)
                     }
                     .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.a11ySetlistShare.localized)
-                    .accessibilityHint(LocalizedString.a11ySetlistShareHint.localized)
+                    .accessibilityLabel(LocalizedString.a11ySetlistExportPDF.localized)
+                    .accessibilityHint(LocalizedString.a11ySetlistExportPDFHint.localized)
 
                     // 악보 보기 버튼 (악보가 있을 때만)
                     if hasSheetMusic {
@@ -258,6 +271,7 @@ struct SetlistDetailView: View {
                             showingSheetMusicView = true
                         } label: {
                             Label(LocalizedString.setlistSheetMusicView.localized, systemImage: "music.note.list")
+                                .labelStyle(.iconOnly)
                         }
                         .foregroundStyle(Color.accentGold)
                         .accessibilityLabel(LocalizedString.a11ySetlistSheetMusic.localized)
@@ -313,6 +327,11 @@ struct SetlistDetailView: View {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
+        }
+        .alert(LocalizedString.alertShareComingSoonTitle.localized, isPresented: $showingCloudKitShare) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text(LocalizedString.alertShareComingSoonMessage.localized)
         }
         .overlay {
             if isExportingPDF {

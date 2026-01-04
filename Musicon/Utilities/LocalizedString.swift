@@ -44,6 +44,7 @@ enum LocalizedString {
     static let actionReset = "action.reset"
     static let actionConfirm = "action.confirm"
     static let actionShare = "action.share"
+    static let actionExportPDF = "action.exportPDF"
 
     // MARK: - Song List
     static let songsTitle = "songs.title"
@@ -143,6 +144,8 @@ enum LocalizedString {
     static let alertPDFExportErrorTitle = "alert.pdfExport.error.title"
     static let alertPDFExportErrorMessage = "alert.pdfExport.error.message"
     static let alertPDFExportProgress = "alert.pdfExport.progress"
+    static let alertShareComingSoonTitle = "alert.shareComingSoon.title"
+    static let alertShareComingSoonMessage = "alert.shareComingSoon.message"
 
     // MARK: - Validation Errors
     static let errorInvalidTempo = "error.invalidTempo"
@@ -170,6 +173,8 @@ enum LocalizedString {
     static let a11ySongTitleHint = "a11y.song.title.hint"
     static let a11ySongEditHintEnabled = "a11y.song.edit.hint.enabled"
     static let a11ySongEditHintDisabled = "a11y.song.edit.hint.disabled"
+    static let a11ySongShareCloudKit = "a11y.song.shareCloudKit"
+    static let a11ySongShareCloudKitHint = "a11y.song.shareCloudKit.hint"
     static let a11ySetlistAdd = "a11y.setlist.add"
     static let a11ySetlistAddHint = "a11y.setlist.add.hint"
     static let a11ySetlistView = "a11y.setlist.view"
@@ -183,6 +188,10 @@ enum LocalizedString {
     static let a11ySetlistEditHintDisabled = "a11y.setlist.edit.hint.disabled"
     static let a11ySetlistShare = "a11y.setlist.share"
     static let a11ySetlistShareHint = "a11y.setlist.share.hint"
+    static let a11ySetlistShareCloudKit = "a11y.setlist.shareCloudKit"
+    static let a11ySetlistShareCloudKitHint = "a11y.setlist.shareCloudKit.hint"
+    static let a11ySetlistExportPDF = "a11y.setlist.exportPDF"
+    static let a11ySetlistExportPDFHint = "a11y.setlist.exportPDF.hint"
     static let a11ySetlistSheetMusic = "a11y.setlist.sheetMusic"
     static let a11ySetlistSheetMusicHint = "a11y.setlist.sheetMusic.hint"
     static let a11ySetlistItemDelete = "a11y.setlist.item.delete"

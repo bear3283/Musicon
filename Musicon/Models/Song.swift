@@ -22,6 +22,7 @@ final class Song {
     var key: String?
     var timeSignature: String?
     var notes: String?
+    var youtubeLink: String?
 
     // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
     // 악보 이미지
@@ -51,6 +52,7 @@ final class Song {
         tempo: Int? = nil,
         key: String? = nil,
         timeSignature: String? = nil,
+        youtubeLink: String? = nil,
         sheetMusicImages: [Data] = [],
         sections: [SongSection]? = nil
         // annotations: [SheetMusicAnnotation]? = nil  // Moved to feature/annotation-system branch
@@ -62,6 +64,7 @@ final class Song {
         self.tempo = tempo
         self.key = key
         self.timeSignature = timeSignature
+        self.youtubeLink = youtubeLink
         self.sheetMusicImages = sheetMusicImages
         self.sections = sections
         // self.annotations = annotations  // Moved to feature/annotation-system branch

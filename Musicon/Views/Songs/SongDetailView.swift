@@ -13,6 +13,7 @@ struct SongDetailView: View {
     let song: Song
 
     @State private var isEditing = false
+    @State private var showingCloudKitShare = false
 
     var body: some View {
         GeometryReader { outerGeometry in
@@ -32,13 +33,40 @@ struct SongDetailView: View {
         .tint(.accentGold)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized) {
-                    isEditing.toggle()
+                HStack(spacing: 12) {
+                    // CloudKit 공유 버튼
+                    Button {
+                        showingCloudKitShare = true
+                    } label: {
+                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                            .labelStyle(.iconOnly)
+                    }
+                    .foregroundStyle(Color.accentGold)
+                    .accessibilityLabel(LocalizedString.a11ySongShareCloudKit.localized)
+                    .accessibilityHint(LocalizedString.a11ySongShareCloudKitHint.localized)
+
+                    // 편집 버튼
+                    Button {
+                        isEditing.toggle()
+                    } label: {
+                        if isEditing {
+                            Text(LocalizedString.actionDone.localized)
+                                .fontWeight(.semibold)
+                        } else {
+                            Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
+                                .labelStyle(.iconOnly)
+                        }
+                    }
+                    .foregroundStyle(Color.accentGold)
+                    .accessibilityLabel(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized)
+                    .accessibilityHint(isEditing ? LocalizedString.a11ySongEditHintEnabled.localized : LocalizedString.a11ySongEditHintDisabled.localized)
                 }
-                .fontWeight(.semibold)
-                .foregroundStyle(Color.accentGold)
-                .accessibilityHint(isEditing ? LocalizedString.a11ySongEditHintEnabled.localized : LocalizedString.a11ySongEditHintDisabled.localized)
             }
+        }
+        .alert(LocalizedString.alertShareComingSoonTitle.localized, isPresented: $showingCloudKitShare) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text(LocalizedString.alertShareComingSoonMessage.localized)
         }
     }
 
