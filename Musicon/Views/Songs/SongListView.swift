@@ -231,6 +231,15 @@ struct SongRowView: View {
                 .foregroundStyle(Color.textPrimary)
 
             HStack(spacing: Spacing.sm) {
+                // 유튜브 링크 아이콘 (링크가 있을 때만)
+                if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
+                    Link(destination: URL(string: youtubeLink) ?? URL(string: "https://youtube.com")!) {
+                        Image(systemName: "play.circle.fill")
+                            .font(.callout)
+                            .foregroundStyle(.red)
+                    }
+                }
+
                 if let key = song.key {
                     Badge(key, style: .code)
                 }
@@ -260,6 +269,7 @@ struct CreateSongView: View {
     @State private var key = "C"
     @State private var tempo = 100
     @State private var timeSignature = "4/4"
+    @State private var youtubeLink = ""
 
     // 곡 구조
     @State private var sections: [TempSection] = []
@@ -364,6 +374,19 @@ struct CreateSongView: View {
                         .frame(height: 120)
                         .background(Color(.systemGray6))
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    }
+
+                    Divider()
+
+                    // YouTube 링크
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        Text("YouTube 링크")
+                            .font(.titleMedium)
+
+                        TextField("이곳에 링크를 넣어주세요", text: $youtubeLink)
+                            .keyboardType(.URL)
+                            .autocapitalization(.none)
+                            .textFieldStyle(.roundedBorder)
                     }
 
                     Divider()
@@ -620,11 +643,14 @@ struct CreateSongView: View {
             return
         }
 
+        let trimmedLink = youtubeLink.trimmingCharacters(in: .whitespacesAndNewlines)
+
         let song = Song(
             title: trimmedTitle,
             tempo: tempo,
             key: key,
-            timeSignature: timeSignature
+            timeSignature: timeSignature,
+            youtubeLink: trimmedLink.isEmpty ? nil : trimmedLink
         )
 
         // 섹션 추가

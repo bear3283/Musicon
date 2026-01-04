@@ -29,6 +29,7 @@ final class SetlistItem: Identifiable {
     var tempo: Int?
     var timeSignature: String?
     var notes: String?
+    var youtubeLink: String?
 
     // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
     // 복제된 악보 이미지 - CloudKit 호환: 빈 배열 기본값
@@ -56,6 +57,7 @@ final class SetlistItem: Identifiable {
         tempo: Int? = nil,
         timeSignature: String? = nil,
         notes: String? = nil,
+        youtubeLink: String? = nil,
         sheetMusicImages: [Data] = [],
         sections: [SetlistItemSection]? = nil
         // annotations: [SheetMusicAnnotation]? = nil  // Moved to feature/annotation-system branch
@@ -68,6 +70,7 @@ final class SetlistItem: Identifiable {
         self.tempo = tempo
         self.timeSignature = timeSignature
         self.notes = notes
+        self.youtubeLink = youtubeLink
         self.sheetMusicImages = sheetMusicImages
         self.sections = sections
         // self.annotations = annotations  // Moved to feature/annotation-system branch
@@ -86,6 +89,7 @@ final class SetlistItem: Identifiable {
             tempo: song.tempo,
             timeSignature: song.timeSignature,
             notes: nil, // 콘티 메모는 비워둠
+            youtubeLink: song.youtubeLink, // 유튜브 링크 복제
             sheetMusicImages: song.sheetMusicImages,
             sections: clonedSections
         )

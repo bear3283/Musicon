@@ -43,36 +43,54 @@ struct SetlistItemSheetMusicSection: View {
             } else {
                 // 악보 이미지 ScrollView
                 let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
-                let screenWidth = UIScreen.main.bounds.width
-                let imageWidth = screenWidth - (paddingOffset * 2)
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 16) {
-                        ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                            if let uiImage = UIImage(data: imageData) {
-                                Button {
-                                    selectedImageIndex = index
-                                } label: {
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: imageWidth)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel("악보 이미지 \(index + 1)")
-                                .accessibilityHint("크게 보려면 누르세요")
-                                .scrollTransition { content, phase in
-                                    content
-                                        .scaleEffect(phase.isIdentity ? 1 : 0.95)
+                // 첫 번째 이미지의 aspect ratio를 기준으로 높이 계산
+                let calculatedHeight: CGFloat = {
+                    if let firstImageData = item.sheetMusicImages.first,
+                       let firstImage = UIImage(data: firstImageData) {
+                        let aspectRatio = firstImage.size.height / firstImage.size.width
+                        // 화면 너비에서 padding을 뺀 값을 기준으로 높이 계산
+                        let estimatedWidth = UIScreen.main.bounds.width - (paddingOffset * 2) - 32 // 추가 여백 고려
+                        let calculatedImageHeight = estimatedWidth * aspectRatio
+                        // 최소/최대 높이 제한
+                        return min(max(calculatedImageHeight, 300), availableHeight ?? 600)
+                    }
+                    return availableHeight ?? 600
+                }()
+
+                GeometryReader { geometry in
+                    let availableWidth = geometry.size.width
+                    let imageWidth = availableWidth - (paddingOffset * 2)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 16) {
+                            ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                                if let uiImage = UIImage(data: imageData) {
+                                    Button {
+                                        selectedImageIndex = index
+                                    } label: {
+                                        Image(uiImage: uiImage)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: imageWidth)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("악보 이미지 \(index + 1)")
+                                    .accessibilityHint("크게 보려면 누르세요")
+                                    .scrollTransition { content, phase in
+                                        content
+                                            .scaleEffect(phase.isIdentity ? 1 : 0.95)
+                                    }
                                 }
                             }
                         }
+                        .padding(.horizontal, paddingOffset)
+                        .scrollTargetLayout()
                     }
-                    .padding(.horizontal, paddingOffset)
-                    .scrollTargetLayout()
+                    .scrollTargetBehavior(.viewAligned)
                 }
-                .scrollTargetBehavior(.viewAligned)
+                .frame(height: calculatedHeight)
             }
         }
         .background {

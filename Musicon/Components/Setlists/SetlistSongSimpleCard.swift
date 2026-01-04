@@ -50,6 +50,8 @@ struct SetlistSongSimpleCard: View {
                 // 제목
                 Text(item.title)
                     .font(.titleSmall)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
 
                 // 코드, 템포, 박자
                 HStack(spacing: Spacing.sm) {

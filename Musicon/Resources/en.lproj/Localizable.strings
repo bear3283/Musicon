@@ -18,6 +18,7 @@
 "action.reset" = "Reset";
 "action.confirm" = "OK";
 "action.share" = "Share";
+"action.exportPDF" = "Export PDF";
 
 /* Song List */
 "songs.title" = "Songs";
@@ -117,6 +118,8 @@
 "alert.pdfExport.error.title" = "PDF Export Failed";
 "alert.pdfExport.error.message" = "Failed to export setlist to PDF. Please try again.";
 "alert.pdfExport.progress" = "Generating PDF...";
+"alert.shareComingSoon.title" = "Sharing Feature Coming Soon";
+"alert.shareComingSoon.message" = "CloudKit sharing feature will be available soon.";
 
 /* Validation Errors */
 "error.invalidTempo" = "Please enter a valid BPM (1-300)";
@@ -144,6 +147,8 @@
 "a11y.song.title.hint" = "Enter the song's name";
 "a11y.song.edit.hint.enabled" = "Exit edit mode";
 "a11y.song.edit.hint.disabled" = "Enter edit mode to modify song information";
+"a11y.song.shareCloudKit" = "Share song";
+"a11y.song.shareCloudKit.hint" = "Share this song with other users via CloudKit";
 "a11y.setlist.add" = "Add new setlist";
 "a11y.setlist.add.hint" = "Add a new setlist";
 "a11y.setlist.view" = "View setlist details";
@@ -157,6 +162,10 @@
 "a11y.setlist.edit.hint.disabled" = "Enter edit mode to reorder or delete songs";
 "a11y.setlist.share" = "Share";
 "a11y.setlist.share.hint" = "Export or share setlist as PDF";
+"a11y.setlist.shareCloudKit" = "Share setlist";
+"a11y.setlist.shareCloudKit.hint" = "Share this setlist with other users via CloudKit";
+"a11y.setlist.exportPDF" = "Export PDF";
+"a11y.setlist.exportPDF.hint" = "Export setlist as PDF file";
 "a11y.setlist.sheetMusic" = "View sheet music";
 "a11y.setlist.sheetMusic.hint" = "View all sheet music in order";
 "a11y.setlist.item.delete" = "Delete song";

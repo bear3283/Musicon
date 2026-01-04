@@ -17,6 +17,9 @@ struct SongInfoSection: View {
     @State private var editedKey: String = ""
     @State private var editedTempo: Int = 120
     @State private var editedTimeSignature: String = "4/4"
+    @State private var editedYoutubeLink: String = ""
+    @State private var youtubeTitle: String = ""
+    @State private var isLoadingTitle = false
 
     let keys = [
         "C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"
@@ -105,6 +108,25 @@ struct SongInfoSection: View {
                     .background(Color(.systemGray6))
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
+
+                // 유튜브 링크 입력 (편집 모드에서만)
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("YouTube 링크")
+                        .font(.labelMedium)
+                        .foregroundStyle(Color.textSecondary)
+
+                    TextField("이곳에 링크를 넣어주세요", text: $editedYoutubeLink)
+                        .font(.bodyMedium)
+                        .textFieldStyle(.plain)
+                        .padding(Spacing.md)
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        .tint(.accentGold)
+                        .keyboardType(.URL)
+                        .autocapitalization(.none)
+                        .accessibilityLabel("유튜브 링크")
+                        .accessibilityHint("곡의 유튜브 링크를 입력하세요")
+                }
             } else {
                 // 보기 모드: 한 줄로 배치
                 HStack(spacing: Spacing.md) {
@@ -112,6 +134,33 @@ struct SongInfoSection: View {
                         .font(.titleMedium)
 
                     Spacer()
+
+                    // 유튜브 아이콘 (링크가 있을 때만)
+                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
+                        Link(destination: URL(string: youtubeLink) ?? URL(string: "https://youtube.com")!) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "play.circle.fill")
+                                    .font(.callout)
+                                    .foregroundStyle(.red)
+
+                                if isLoadingTitle {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                } else if !youtubeTitle.isEmpty {
+                                    Text(youtubeTitle)
+                                        .font(.caption)
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                }
+                            }
+                            .padding(.horizontal, Spacing.sm)
+                            .padding(.vertical, 4)
+                            .background(Color(.systemGray6))
+                            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                        }
+                        .accessibilityLabel(youtubeTitle.isEmpty ? "유튜브에서 보기" : youtubeTitle)
+                        .accessibilityHint("유튜브 앱 또는 웹사이트에서 이 곡을 엽니다")
+                    }
 
                     // 코드
                     if let key = song.key {
@@ -135,11 +184,22 @@ struct SongInfoSection: View {
             editedKey = song.key ?? "C"
             editedTempo = song.tempo ?? 120
             editedTimeSignature = song.timeSignature ?? "4/4"
+            editedYoutubeLink = song.youtubeLink ?? ""
+
+            // 유튜브 제목 가져오기
+            if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
+                fetchYoutubeTitle(from: youtubeLink)
+            }
         }
         .onChange(of: isEditing) { _, newValue in
             if !newValue {
                 // 편집 완료 시 저장
                 saveSongInfo()
+
+                // 유튜브 제목 다시 가져오기
+                if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
+                    fetchYoutubeTitle(from: youtubeLink)
+                }
             }
         }
     }
@@ -152,16 +212,70 @@ struct SongInfoSection: View {
         song.key = editedKey
         song.tempo = editedTempo
         song.timeSignature = editedTimeSignature
+
+        let trimmedLink = editedYoutubeLink.trimmingCharacters(in: .whitespacesAndNewlines)
+        song.youtubeLink = trimmedLink.isEmpty ? nil : trimmedLink
+
         song.updatedAt = Date()
 
         try? modelContext.save()
     }
+
+    private func fetchYoutubeTitle(from urlString: String) {
+        guard let url = URL(string: urlString) else { return }
+
+        // YouTube oEmbed API 사용
+        let oembedURLString = "https://www.youtube.com/oembed?url=\(urlString)&format=json"
+        guard let oembedURL = URL(string: oembedURLString) else { return }
+
+        isLoadingTitle = true
+
+        Task {
+            do {
+                let (data, _) = try await URLSession.shared.data(from: oembedURL)
+
+                if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let title = json["title"] as? String {
+                    await MainActor.run {
+                        youtubeTitle = title
+                        isLoadingTitle = false
+                    }
+                } else {
+                    await MainActor.run {
+                        youtubeTitle = ""
+                        isLoadingTitle = false
+                    }
+                }
+            } catch {
+                await MainActor.run {
+                    youtubeTitle = ""
+                    isLoadingTitle = false
+                }
+            }
+        }
+    }
 }
 
 #Preview {
-    SongInfoSection(
-        song: Song(title: "Test", tempo: 120, key: "C", timeSignature: "4/4"),
-        isEditing: .constant(false)
-    )
+    VStack(spacing: 32) {
+        // 보기 모드 (유튜브 링크 있음)
+        SongInfoSection(
+            song: {
+                let song = Song(title: "Test", tempo: 120, key: "C", timeSignature: "4/4")
+                song.youtubeLink = "https://youtube.com/watch?v=dQw4w9WgXcQ"
+                return song
+            }(),
+            isEditing: .constant(false)
+        )
+
+        Divider()
+
+        // 편집 모드
+        SongInfoSection(
+            song: Song(title: "Test", tempo: 120, key: "C", timeSignature: "4/4"),
+            isEditing: .constant(true)
+        )
+    }
     .padding()
+    .modelContainer(for: Song.self, inMemory: true)
 }

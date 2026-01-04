@@ -92,6 +92,7 @@ struct SetlistItemOrderAndInfoSection: View {
     @State private var editedKey: String = "C"
     @State private var editedTempo: Int = 120
     @State private var editedTimeSignature: String = "4/4"
+    @State private var editedYoutubeLink: String = ""
 
     let keys = [
         "C", "C#", "Db", "D", "D#", "Eb", "E", "Fb", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B", "Cb"
@@ -185,6 +186,28 @@ struct SetlistItemOrderAndInfoSection: View {
             .padding(.vertical, DeviceType.isIPad ? 12 : 8)
             .background(Color(.systemGray6))
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+
+            // 유튜브 링크 입력
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Text("YouTube 링크")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+
+                TextField("이곳에 링크를 넣어주세요", text: $editedYoutubeLink)
+                    .font(.bodyMedium)
+                    .textFieldStyle(.plain)
+                    .padding(Spacing.md)
+                    .background(Color(.systemGray6))
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    .tint(.accentGold)
+                    .keyboardType(.URL)
+                    .autocapitalization(.none)
+                    .onChange(of: editedYoutubeLink) { _, _ in
+                        saveChanges()
+                    }
+                    .accessibilityLabel("유튜브 링크")
+                    .accessibilityHint("곡의 유튜브 링크를 입력하세요")
+            }
         }
         .onAppear {
             loadCurrentValues()
@@ -195,12 +218,17 @@ struct SetlistItemOrderAndInfoSection: View {
         editedKey = item.key ?? "C"
         editedTempo = item.tempo ?? 120
         editedTimeSignature = item.timeSignature ?? "4/4"
+        editedYoutubeLink = item.youtubeLink ?? ""
     }
 
     private func saveChanges() {
         item.key = editedKey
         item.tempo = editedTempo
         item.timeSignature = editedTimeSignature
+
+        let trimmedLink = editedYoutubeLink.trimmingCharacters(in: .whitespacesAndNewlines)
+        item.youtubeLink = trimmedLink.isEmpty ? nil : trimmedLink
+
         item.setlist?.updatedAt = Date()
         try? modelContext.save()
     }
