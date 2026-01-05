@@ -8,6 +8,7 @@
 
 import SwiftUI
 import SwiftData
+import CloudKit
 
 // Components now imported from Components/Setlists/ and Components/Shared/
 // - SetlistSongSimpleCard
@@ -30,6 +31,10 @@ struct SetlistDetailView: View {
     @State private var pdfURL: URL?
     @State private var showingExportError = false
     @State private var isExportingPDF = false
+    @State private var shareToPresent: CKShare?
+    @State private var shareContainer: CKContainer?
+    @State private var isCreatingShare = false
+    @State private var sharingError: Error?
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -236,11 +241,19 @@ struct SetlistDetailView: View {
                 HStack(spacing: 12) {
                     // CloudKit 공유 버튼
                     Button {
-                        showingCloudKitShare = true
+                        Task {
+                            await createOrPresentShare()
+                        }
                     } label: {
-                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
-                            .labelStyle(.iconOnly)
+                        if isCreatingShare {
+                            ProgressView()
+                                .scaleEffect(0.8)
+                        } else {
+                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                                .labelStyle(.iconOnly)
+                        }
                     }
+                    .disabled(isCreatingShare)
                     .foregroundStyle(Color.accentGold)
                     .accessibilityLabel(LocalizedString.a11ySetlistShareCloudKit.localized)
                     .accessibilityHint(LocalizedString.a11ySetlistShareCloudKitHint.localized)
@@ -328,10 +341,34 @@ struct SetlistDetailView: View {
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
         }
-        .alert(LocalizedString.alertShareComingSoonTitle.localized, isPresented: $showingCloudKitShare) {
-            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        .sheet(isPresented: $showingCloudKitShare) {
+            if let share = shareToPresent, let container = shareContainer {
+                ShareSheetWrapper(
+                    share: share,
+                    container: container,
+                    onDismiss: {
+                        showingCloudKitShare = false
+                        shareToPresent = nil
+                        shareContainer = nil
+                    }
+                )
+            }
+        }
+        .alert("공유 오류", isPresented: .constant(sharingError != nil)) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {
+                sharingError = nil
+            }
         } message: {
-            Text(LocalizedString.alertShareComingSoonMessage.localized)
+            if let error = sharingError {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(error.localizedDescription)
+
+                    if let recoverySuggestion = (error as? CloudKitSharingService.SharingError)?.recoverySuggestion {
+                        Text(recoverySuggestion)
+                            .font(.caption)
+                    }
+                }
+            }
         }
         .overlay {
             if isExportingPDF {
@@ -436,6 +473,33 @@ struct SetlistDetailView: View {
                 print("❌ PDF generation failed, showing error alert")
                 showingExportError = true
             }
+        }
+    }
+
+    // MARK: - Sharing Methods
+
+    @MainActor
+    private func createOrPresentShare() async {
+        isCreatingShare = true
+        defer { isCreatingShare = false }
+
+        do {
+            // Check if share already exists
+            if let existingShare = try await CloudKitSharingService.shared.fetchShare(for: setlist.id, modelContext: modelContext) {
+                print("📋 Found existing share, presenting...")
+                shareToPresent = existingShare
+                shareContainer = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
+                showingCloudKitShare = true
+            } else {
+                print("📤 Creating new share...")
+                let (share, _) = try await CloudKitSharingService.shared.createShareForSetlist(setlist, modelContext: modelContext)
+                shareToPresent = share
+                shareContainer = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
+                showingCloudKitShare = true
+            }
+        } catch {
+            print("❌ Sharing failed: \(error.localizedDescription)")
+            sharingError = error
         }
     }
 }

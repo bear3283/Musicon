@@ -189,6 +189,7 @@ struct SetlistListView: View {
 
 // SetlistRowView is kept inline (simple, closely coupled with list)
 struct SetlistRowView: View {
+    @Environment(\.modelContext) private var modelContext
     let setlist: Setlist
 
     var accessibilityDescription: String {
@@ -207,9 +208,34 @@ struct SetlistRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text(setlist.title)
-                .font(.titleSmall)
-                .foregroundStyle(Color.textPrimary)
+            HStack(spacing: 8) {
+                Text(setlist.title)
+                    .font(.titleSmall)
+                    .foregroundStyle(Color.textPrimary)
+
+                // Share badge
+                if setlist.isShared(in: modelContext) {
+                    if let senderName = setlist.shareSender(in: modelContext) {
+                        // Received share badge
+                        HStack(spacing: 4) {
+                            Image(systemName: "person.crop.circle.badge.checkmark")
+                                .font(.caption)
+                            Text(senderName)
+                                .font(.caption2)
+                        }
+                        .foregroundStyle(.blue)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.blue.opacity(0.1))
+                        .clipShape(Capsule())
+                    } else {
+                        // Shared by me badge
+                        Image(systemName: "square.and.arrow.up.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(Color.accentGold)
+                    }
+                }
+            }
 
             HStack(spacing: Spacing.md) {
                 HStack(spacing: 4) {

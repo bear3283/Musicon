@@ -7,9 +7,12 @@
 
 import SwiftUI
 import SwiftData
+import CloudKit
 
 @main
 struct MusiconApp: App {
+    @State private var shareMetadata: CKShare.Metadata?
+    @State private var showingAcceptShare = false
     var sharedModelContainer: ModelContainer = {
         // ⚠️⚠️⚠️ CRITICAL WARNING: SwiftData Schema Management ⚠️⚠️⚠️
         //
@@ -100,7 +103,50 @@ struct MusiconApp: App {
                         await CloudKitManager.shared.checkAccountStatus()
                     }
                 }
+                .onOpenURL { url in
+                    print("📨 Received URL: \(url.absoluteString)")
+                    handleIncomingURL(url)
+                }
+                .sheet(isPresented: $showingAcceptShare) {
+                    if let metadata = shareMetadata {
+                        AcceptShareView(metadata: metadata)
+                    }
+                }
         }
         .modelContainer(sharedModelContainer)
+    }
+
+    // MARK: - CloudKit Share URL Handling
+
+    private func handleIncomingURL(_ url: URL) {
+        // Check if this is a CloudKit share URL
+        guard url.scheme == "https" || url.scheme == "http",
+              url.host?.contains("icloud.com") == true else {
+            print("⚠️ Not a CloudKit share URL")
+            return
+        }
+
+        print("🔗 Processing CloudKit share URL...")
+
+        let container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
+        container.fetchShareMetadata(with: url) { metadata, error in
+            if let error = error {
+                print("❌ Failed to fetch share metadata: \(error.localizedDescription)")
+                return
+            }
+
+            guard let metadata = metadata else {
+                print("❌ No metadata returned")
+                return
+            }
+
+            print("✅ Share metadata fetched successfully")
+            print("📦 Share type: \(metadata.rootRecordID.recordName)")
+
+            Task { @MainActor in
+                self.shareMetadata = metadata
+                self.showingAcceptShare = true
+            }
+        }
     }
 }
