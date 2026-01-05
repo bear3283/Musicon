@@ -63,6 +63,32 @@ struct SettingsView: View {
                     Text("섹션 타입과 자주 사용하는 섹션 구조 세트를 관리할 수 있습니다")
                 }
 
+                // PDF 내보내기 설정
+                Section {
+                    NavigationLink {
+                        PDFExportSettingsView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "doc.text")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("PDF 내보내기 설정")
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text("PDF에 포함할 항목 선택")
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("콘티를 PDF로 내보낼 때 포함할 정보를 설정할 수 있습니다")
+                }
+
                 // iCloud 동기화 섹션
                 Section {
                     Button {

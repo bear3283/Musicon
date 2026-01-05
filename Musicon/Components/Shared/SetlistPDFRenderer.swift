@@ -11,6 +11,7 @@ import SwiftUI
 
 class SetlistPDFRenderer {
     let setlist: Setlist
+    private let settings = PDFExportSettings.shared
 
     init(setlist: Setlist) {
         self.setlist = setlist
@@ -190,55 +191,72 @@ class SetlistPDFRenderer {
             let songNumber = (sortedItems.firstIndex(where: { $0.id == item.id }) ?? 0) + 1
 
             // 1행: 번호 + 제목 + 기본 정보
-            var firstLine = "\(songNumber). \(item.title)"
+            var firstLineParts: [String] = []
 
+            // 곡 번호
+            if settings.includeSongNumber {
+                firstLineParts.append("\(songNumber).")
+            }
+
+            // 곡 제목
+            if settings.includeSongTitle {
+                firstLineParts.append(item.title)
+            }
+
+            // 상세 정보 (코드, 템포, 박자)
             var infoText = ""
-            if let key = item.key {
+            if settings.includeKey, let key = item.key {
                 infoText += "코드: \(key)"
             }
-            if let tempo = item.tempo {
+            if settings.includeTempo, let tempo = item.tempo {
                 if !infoText.isEmpty { infoText += " | " }
                 infoText += "템포: \(tempo) BPM"
             }
-            if let timeSignature = item.timeSignature {
+            if settings.includeTimeSignature, let timeSignature = item.timeSignature {
                 if !infoText.isEmpty { infoText += " | " }
                 infoText += "박자: \(timeSignature)"
             }
 
-            if !infoText.isEmpty {
-                firstLine += "  (\(infoText))"
+            // 첫 줄 구성
+            if !firstLineParts.isEmpty {
+                var firstLine = firstLineParts.joined(separator: " ")
+                if !infoText.isEmpty {
+                    firstLine += "  (\(infoText))"
+                }
+
+                let titleAttributes: [NSAttributedString.Key: Any] = [
+                    .font: titleFont,
+                    .foregroundColor: UIColor.black
+                ]
+                firstLine.draw(at: CGPoint(x: x, y: currentY), withAttributes: titleAttributes)
+                currentY += 18
             }
 
-            let titleAttributes: [NSAttributedString.Key: Any] = [
-                .font: titleFont,
-                .foregroundColor: UIColor.black
-            ]
-            firstLine.draw(at: CGPoint(x: x, y: currentY), withAttributes: titleAttributes)
-            currentY += 18
-
             // 2행: 곡 구조 (자동 줄바꿈)
-            let sortedSections = (item.sections ?? []).sorted { $0.order < $1.order }
-            if !sortedSections.isEmpty {
-                let structureText = "구조: " + sortedSections.map { $0.displayLabel }.joined(separator: " → ")
-                let structureAttributes: [NSAttributedString.Key: Any] = [
-                    .font: captionFont,
-                    .foregroundColor: UIColor.darkGray
-                ]
+            if settings.includeSongStructure {
+                let sortedSections = (item.sections ?? []).sorted { $0.order < $1.order }
+                if !sortedSections.isEmpty {
+                    let structureText = "구조: " + sortedSections.map { $0.displayLabel }.joined(separator: " → ")
+                    let structureAttributes: [NSAttributedString.Key: Any] = [
+                        .font: captionFont,
+                        .foregroundColor: UIColor.darkGray
+                    ]
 
-                // 텍스트가 컬럼 너비 안에서 필요한 높이 계산
-                let boundingRect = (structureText as NSString).boundingRect(
-                    with: CGSize(width: width, height: .greatestFiniteMagnitude),
-                    options: [.usesLineFragmentOrigin, .usesFontLeading],
-                    attributes: structureAttributes,
-                    context: nil
-                )
+                    // 텍스트가 컬럼 너비 안에서 필요한 높이 계산
+                    let boundingRect = (structureText as NSString).boundingRect(
+                        with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                        options: [.usesLineFragmentOrigin, .usesFontLeading],
+                        attributes: structureAttributes,
+                        context: nil
+                    )
 
-                // 컬럼 너비 안에서 자동 줄바꿈되도록 그리기
-                let structureRect = CGRect(x: x, y: currentY, width: width, height: boundingRect.height)
-                (structureText as NSString).draw(in: structureRect, withAttributes: structureAttributes)
+                    // 컬럼 너비 안에서 자동 줄바꿈되도록 그리기
+                    let structureRect = CGRect(x: x, y: currentY, width: width, height: boundingRect.height)
+                    (structureText as NSString).draw(in: structureRect, withAttributes: structureAttributes)
 
-                // 실제 텍스트 높이만큼 currentY 업데이트
-                currentY += boundingRect.height + 2
+                    // 실제 텍스트 높이만큼 currentY 업데이트
+                    currentY += boundingRect.height + 2
+                }
             }
 
             // 곡 정보와 악보 사이 간격
@@ -250,8 +268,8 @@ class SetlistPDFRenderer {
         if sheetIndex < item.sheetMusicImages.count {
             let imageData = item.sheetMusicImages[sheetIndex]
             if let uiImage = UIImage(data: imageData) {
-                // 곡 메모를 위한 공간 예약 (메모가 있을 경우)
-                let notesHeight: CGFloat = (item.notes != nil && !item.notes!.isEmpty) ? 40 : 0
+                // 곡 메모를 위한 공간 예약 (메모가 있고 설정이 켜져 있을 경우)
+                let notesHeight: CGFloat = (settings.includeSongNotes && item.notes != nil && !item.notes!.isEmpty) ? 40 : 0
                 let availableHeight = y + height - currentY - notesHeight
                 let imageRect = CGRect(x: x, y: currentY, width: width, height: availableHeight)
 
@@ -286,7 +304,7 @@ class SetlistPDFRenderer {
         }
 
         // 곡 메모 (악보 이미지 밑에 표시)
-        if let notes = item.notes, !notes.isEmpty {
+        if settings.includeSongNotes, let notes = item.notes, !notes.isEmpty {
             let notesY = imageEndY + 10
             let notesText = "메모: \(notes)"
             let notesAttributes: [NSAttributedString.Key: Any] = [
@@ -305,20 +323,33 @@ class SetlistPDFRenderer {
     ) {
         let headerY: CGFloat = margin
 
-        // 세트리스트 제목, 공연 날짜, 메모를 한 줄에 표시
-        var headerText = setlist.title
-        if let performanceDate = setlist.performanceDate {
-            headerText += " | \(formatDate(performanceDate))"
-        }
-        if let notes = setlist.notes, !notes.isEmpty {
-            headerText += " | 메모: \(notes)"
+        // 설정에 따라 헤더 구성
+        var headerParts: [String] = []
+
+        // 세트리스트 제목
+        if settings.includeSetlistTitle {
+            headerParts.append(setlist.title)
         }
 
-        let headerAttributes: [NSAttributedString.Key: Any] = [
-            .font: headerFont,
-            .foregroundColor: UIColor.darkGray
-        ]
-        headerText.draw(at: CGPoint(x: margin, y: headerY), withAttributes: headerAttributes)
+        // 공연 날짜
+        if settings.includePerformanceDate, let performanceDate = setlist.performanceDate {
+            headerParts.append(formatDate(performanceDate))
+        }
+
+        // 세트리스트 메모
+        if settings.includeSetlistNotes, let notes = setlist.notes, !notes.isEmpty {
+            headerParts.append("메모: \(notes)")
+        }
+
+        // 헤더가 비어있지 않으면 그리기
+        if !headerParts.isEmpty {
+            let headerText = headerParts.joined(separator: " | ")
+            let headerAttributes: [NSAttributedString.Key: Any] = [
+                .font: headerFont,
+                .foregroundColor: UIColor.darkGray
+            ]
+            headerText.draw(at: CGPoint(x: margin, y: headerY), withAttributes: headerAttributes)
+        }
     }
 
     private func formatDate(_ date: Date?) -> String {
