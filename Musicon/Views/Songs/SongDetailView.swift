@@ -89,13 +89,20 @@ struct SongDetailView: View {
                 )
             }
         }
-        .alert("Sharing Error", isPresented: .constant(sharingError != nil)) {
+        .alert("공유 오류", isPresented: .constant(sharingError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {
                 sharingError = nil
             }
         } message: {
             if let error = sharingError {
-                Text(error.localizedDescription)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(error.localizedDescription)
+
+                    if let recoverySuggestion = (error as? CloudKitSharingService.SharingError)?.recoverySuggestion {
+                        Text(recoverySuggestion)
+                            .font(.caption)
+                    }
+                }
             }
         }
     }

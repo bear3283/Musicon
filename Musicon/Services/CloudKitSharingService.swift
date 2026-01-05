@@ -43,6 +43,89 @@ final class CloudKitSharingService: ObservableObject {
         container.sharedCloudDatabase
     }()
 
+    // MARK: - Error Handling
+
+    /// Convert CloudKit error to user-friendly SharingError
+    private func handleCloudKitError(_ error: Error) -> Error {
+        guard let ckError = error as? CKError else {
+            return error
+        }
+
+        print("🔍 CloudKit Error Code: \(ckError.code.rawValue)")
+
+        switch ckError.code {
+        case .networkUnavailable, .networkFailure:
+            return SharingError.networkError
+        case .notAuthenticated:
+            return SharingError.iCloudNotSignedIn
+        case .quotaExceeded:
+            return SharingError.invalidData(reason: "iCloud 저장 공간이 부족합니다")
+        case .serverResponseLost:
+            return SharingError.networkError
+        case .serviceUnavailable:
+            return SharingError.iCloudTemporarilyUnavailable
+        case .requestRateLimited:
+            return SharingError.iCloudTemporarilyUnavailable
+        default:
+            return error
+        }
+    }
+
+    // MARK: - Validation
+
+    /// Validate sharing prerequisites
+    private func validateSharingPrerequisites() async throws {
+        // Check iCloud account status
+        let accountStatus = try await container.accountStatus()
+
+        guard accountStatus == .available else {
+            switch accountStatus {
+            case .noAccount:
+                throw SharingError.iCloudNotSignedIn
+            case .restricted:
+                throw SharingError.iCloudRestricted
+            case .couldNotDetermine:
+                throw SharingError.iCloudStatusUnknown
+            case .temporarilyUnavailable:
+                throw SharingError.iCloudTemporarilyUnavailable
+            default:
+                throw SharingError.iCloudNotAvailable
+            }
+        }
+    }
+
+    /// Validate song before sharing
+    private func validateSong(_ song: Song) throws {
+        // Check if song has minimum required data
+        if song.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            throw SharingError.invalidData(reason: "곡 제목이 비어있습니다")
+        }
+
+        // Warning for songs without sheet music (not blocking)
+        if song.sheetMusicImages.isEmpty {
+            print("⚠️ Warning: Sharing song without sheet music")
+        }
+    }
+
+    /// Validate setlist before sharing
+    private func validateSetlist(_ setlist: Setlist) throws {
+        // Check if setlist has title
+        if setlist.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            throw SharingError.invalidData(reason: "콘티 제목이 비어있습니다")
+        }
+
+        // Check if setlist has items
+        guard let items = setlist.items, !items.isEmpty else {
+            throw SharingError.emptySetlist
+        }
+
+        // Warning for items without sheet music
+        let itemsWithoutSheets = items.filter { $0.sheetMusicImages.isEmpty }
+        if !itemsWithoutSheets.isEmpty {
+            print("⚠️ Warning: \(itemsWithoutSheets.count) items without sheet music")
+        }
+    }
+
     // MARK: - Share Creation
 
     /// Create a share for a Song
@@ -55,6 +138,10 @@ final class CloudKitSharingService: ObservableObject {
 
         isSharing = true
         defer { isSharing = false }
+
+        // Validate prerequisites
+        try await validateSharingPrerequisites()
+        try validateSong(song)
 
         // Convert Song to CKRecord
         guard let record = CloudKitRecordConverter.recordFromSong(song) else {
@@ -99,8 +186,9 @@ final class CloudKitSharingService: ObservableObject {
 
         } catch {
             print("❌ Failed to create share: \(error.localizedDescription)")
-            sharingError = error
-            throw error
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
         }
     }
 
@@ -114,6 +202,10 @@ final class CloudKitSharingService: ObservableObject {
 
         isSharing = true
         defer { isSharing = false }
+
+        // Validate prerequisites
+        try await validateSharingPrerequisites()
+        try validateSetlist(setlist)
 
         // Convert Setlist to CKRecords (setlist + items)
         guard let records = CloudKitRecordConverter.recordsFromSetlist(setlist),
@@ -162,8 +254,9 @@ final class CloudKitSharingService: ObservableObject {
 
         } catch {
             print("❌ Failed to create share: \(error.localizedDescription)")
-            sharingError = error
-            throw error
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
         }
     }
 
@@ -436,17 +529,56 @@ final class CloudKitSharingService: ObservableObject {
         case saveFailed
         case unsupportedRecordType
         case notFound
+        case emptySetlist
+        case invalidData(reason: String)
+        case iCloudNotSignedIn
+        case iCloudRestricted
+        case iCloudNotAvailable
+        case iCloudStatusUnknown
+        case iCloudTemporarilyUnavailable
+        case networkError
 
         var errorDescription: String? {
             switch self {
             case .conversionFailed:
-                return "Failed to convert data to CloudKit format"
+                return "데이터를 CloudKit 형식으로 변환하는데 실패했습니다"
             case .saveFailed:
-                return "Failed to save share to CloudKit"
+                return "CloudKit에 공유를 저장하는데 실패했습니다"
             case .unsupportedRecordType:
-                return "Unsupported record type"
+                return "지원하지 않는 레코드 타입입니다"
             case .notFound:
-                return "Share not found"
+                return "공유를 찾을 수 없습니다"
+            case .emptySetlist:
+                return "빈 콘티는 공유할 수 없습니다. 곡을 추가해주세요"
+            case .invalidData(let reason):
+                return "유효하지 않은 데이터: \(reason)"
+            case .iCloudNotSignedIn:
+                return "iCloud에 로그인하지 않았습니다. 설정 > [이름] > iCloud에서 로그인해주세요"
+            case .iCloudRestricted:
+                return "iCloud 접근이 제한되어 있습니다"
+            case .iCloudNotAvailable:
+                return "iCloud를 사용할 수 없습니다"
+            case .iCloudStatusUnknown:
+                return "iCloud 상태를 확인할 수 없습니다"
+            case .iCloudTemporarilyUnavailable:
+                return "iCloud가 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해주세요"
+            case .networkError:
+                return "네트워크 연결을 확인해주세요"
+            }
+        }
+
+        var recoverySuggestion: String? {
+            switch self {
+            case .iCloudNotSignedIn:
+                return "설정 앱에서 iCloud에 로그인한 후 다시 시도해주세요"
+            case .emptySetlist:
+                return "콘티에 곡을 추가한 후 공유해주세요"
+            case .networkError:
+                return "인터넷 연결을 확인하고 다시 시도해주세요"
+            case .iCloudTemporarilyUnavailable:
+                return "잠시 후 다시 시도해주세요"
+            default:
+                return nil
             }
         }
     }
