@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import CloudKit
 
 struct SongDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -14,6 +15,10 @@ struct SongDetailView: View {
 
     @State private var isEditing = false
     @State private var showingCloudKitShare = false
+    @State private var shareToPresent: CKShare?
+    @State private var shareContainer: CKContainer?
+    @State private var isCreatingShare = false
+    @State private var sharingError: Error?
 
     var body: some View {
         GeometryReader { outerGeometry in
@@ -36,11 +41,19 @@ struct SongDetailView: View {
                 HStack(spacing: 12) {
                     // CloudKit 공유 버튼
                     Button {
-                        showingCloudKitShare = true
+                        Task {
+                            await createOrPresentShare()
+                        }
                     } label: {
-                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
-                            .labelStyle(.iconOnly)
+                        if isCreatingShare {
+                            ProgressView()
+                                .scaleEffect(0.8)
+                        } else {
+                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                                .labelStyle(.iconOnly)
+                        }
                     }
+                    .disabled(isCreatingShare)
                     .foregroundStyle(Color.accentGold)
                     .accessibilityLabel(LocalizedString.a11ySongShareCloudKit.localized)
                     .accessibilityHint(LocalizedString.a11ySongShareCloudKitHint.localized)
@@ -63,10 +76,54 @@ struct SongDetailView: View {
                 }
             }
         }
-        .alert(LocalizedString.alertShareComingSoonTitle.localized, isPresented: $showingCloudKitShare) {
-            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        .sheet(isPresented: $showingCloudKitShare) {
+            if let share = shareToPresent, let container = shareContainer {
+                ShareSheetWrapper(
+                    share: share,
+                    container: container,
+                    onDismiss: {
+                        showingCloudKitShare = false
+                        shareToPresent = nil
+                        shareContainer = nil
+                    }
+                )
+            }
+        }
+        .alert("Sharing Error", isPresented: .constant(sharingError != nil)) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {
+                sharingError = nil
+            }
         } message: {
-            Text(LocalizedString.alertShareComingSoonMessage.localized)
+            if let error = sharingError {
+                Text(error.localizedDescription)
+            }
+        }
+    }
+
+    // MARK: - Sharing Methods
+
+    @MainActor
+    private func createOrPresentShare() async {
+        isCreatingShare = true
+        defer { isCreatingShare = false }
+
+        do {
+            // Check if share already exists
+            if let existingShare = try await CloudKitSharingService.shared.fetchShare(for: song.id, modelContext: modelContext) {
+                print("📋 Found existing share, presenting...")
+                shareToPresent = existingShare
+                shareContainer = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
+                showingCloudKitShare = true
+            } else {
+                print("📤 Creating new share...")
+                let (share, _) = try await CloudKitSharingService.shared.createShareForSong(song, modelContext: modelContext)
+                shareToPresent = share
+                shareContainer = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
+                showingCloudKitShare = true
+            }
+        } catch {
+            print("❌ Sharing failed: \(error.localizedDescription)")
+            sharingError = error
         }
     }
 
