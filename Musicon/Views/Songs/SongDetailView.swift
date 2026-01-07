@@ -121,6 +121,10 @@ struct SongDetailView: View {
             if existingShare == nil {
                 print("📤 Creating new share...")
                 _ = try await CloudKitSharingService.shared.createShareForSong(song, modelContext: modelContext)
+
+                // Wait for CloudKit server to process the share
+                print("⏳ Waiting for CloudKit server to process share (3 seconds)...")
+                try await Task.sleep(nanoseconds: 3_000_000_000) // 3 seconds
             } else {
                 print("📋 Share already exists")
             }

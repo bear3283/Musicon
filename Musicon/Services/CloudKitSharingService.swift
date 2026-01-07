@@ -162,7 +162,26 @@ final class CloudKitSharingService: ObservableObject {
                 deleting: []
             )
 
-            guard savedRecords.count == 2 else {
+            print("📦 ModifyRecords completed:")
+            print("  - Total records to save: 2")
+            print("  - Result count: \(savedRecords.count)")
+
+            var successfulRecords: [CKRecord] = []
+            for (recordID, result) in savedRecords {
+                switch result {
+                case .success(let record):
+                    successfulRecords.append(record)
+                    print("  ✓ Saved: \(type(of: record)) - \(recordID.recordName)")
+                case .failure(let error):
+                    print("  ✗ Failed: \(recordID.recordName) - \(error.localizedDescription)")
+                }
+            }
+
+            let shareFound = successfulRecords.contains { $0 is CKShare }
+            print("  - CKShare found in results: \(shareFound)")
+            print("  - Total successful: \(successfulRecords.count)")
+
+            guard successfulRecords.count == 2 else {
                 throw SharingError.saveFailed
             }
 
@@ -229,7 +248,26 @@ final class CloudKitSharingService: ObservableObject {
                 deleting: []
             )
 
-            guard !savedRecords.isEmpty else {
+            print("📦 ModifyRecords completed:")
+            print("  - Total records to save: \(recordsToSave.count)")
+            print("  - Result count: \(savedRecords.count)")
+
+            var successfulRecords: [CKRecord] = []
+            for (recordID, result) in savedRecords {
+                switch result {
+                case .success(let record):
+                    successfulRecords.append(record)
+                    print("  ✓ Saved: \(type(of: record)) - \(recordID.recordName)")
+                case .failure(let error):
+                    print("  ✗ Failed: \(recordID.recordName) - \(error.localizedDescription)")
+                }
+            }
+
+            let shareFound = successfulRecords.contains { $0 is CKShare }
+            print("  - CKShare found in results: \(shareFound)")
+            print("  - Total successful: \(successfulRecords.count)")
+
+            guard !successfulRecords.isEmpty else {
                 throw SharingError.saveFailed
             }
 
@@ -571,11 +609,16 @@ final class CloudKitSharingService: ObservableObject {
         // Fetch the CKShare from CloudKit to get the URL
         let recordID = CKRecord.ID(recordName: shareRecordName)
 
-        // Try up to 3 times with delays, as CloudKit may need time to generate URL
-        for attempt in 1...3 {
+        // Try up to 5 times with delays, as CloudKit may need time to generate URL
+        print("🔄 Attempting to fetch CKShare from CloudKit...")
+        for attempt in 1...5 {
             do {
+                print("  Attempt \(attempt)/5: Fetching record \(shareRecordName)...")
                 let record = try await privateDatabase.record(for: recordID)
+                print("  ✓ Record fetched successfully: \(type(of: record))")
+
                 guard let share = record as? CKShare else {
+                    print("  ❌ Record is not CKShare: \(type(of: record))")
                     throw SharingError.unsupportedRecordType
                 }
 
@@ -584,21 +627,28 @@ final class CloudKitSharingService: ObservableObject {
                     metadata.shareURL = shareURL.absoluteString
                     print("✅ Share URL obtained: \(shareURL.absoluteString)")
                     return shareURL
-                } else if attempt < 3 {
+                } else if attempt < 5 {
                     // URL not ready yet, wait and retry
-                    print("⏳ Share URL not ready, retrying (attempt \(attempt)/3)...")
-                    try await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
+                    print("⏳ Share URL not ready, retrying (attempt \(attempt)/5) in 2 seconds...")
+                    try await Task.sleep(nanoseconds: 2_000_000_000) // 2 seconds
                     continue
                 } else {
                     // URL still nil after retries
+                    print("❌ Share URL still nil after 5 attempts")
                     throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
                 }
-            } catch {
-                if attempt == 3 {
+            } catch let fetchError {
+                print("  ⚠️ Fetch error on attempt \(attempt): \(fetchError)")
+                print("     Error type: \(type(of: fetchError))")
+                print("     Error description: \(fetchError.localizedDescription)")
+
+                if attempt == 5 {
+                    print("❌ Failed after 5 attempts, throwing networkError")
                     throw SharingError.networkError
                 }
-                // Retry on error
-                try await Task.sleep(nanoseconds: 1_000_000_000)
+                // Retry on error with longer delay
+                print("  ⏳ Retrying in 2 seconds...")
+                try await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
 
