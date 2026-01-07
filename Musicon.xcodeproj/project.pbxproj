@@ -14,8 +14,6 @@
 		0936F2D12EA750B100C1CB86 /* Exceptions for "Musicon" folder in "Musicon" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				"나의 가장 낮은 마음.png",
-				"나의 맘 받으소서.png",
 				Info.plist,
 			);
 			target = 090AC3382E9AA43300768CEB /* Musicon */;
