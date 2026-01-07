@@ -148,48 +148,57 @@ final class CloudKitSharingService: ObservableObject {
             throw SharingError.conversionFailed
         }
 
-        // Create CKShare
-        let share = CKShare(rootRecord: record)
-
-        // Configure share permissions
-        share[CKShare.SystemFieldKey.title] = song.title as CKRecordValue
-        share.publicPermission = .none // Private sharing only
-
-        // Save to CloudKit
+        // PHASE 1: Save rootRecord to CloudKit first
+        // CKShare requires the rootRecord to already exist in CloudKit
+        print("📤 Phase 1: Saving rootRecord to CloudKit...")
         do {
-            let (savedRecords, _) = try await privateDatabase.modifyRecords(
-                saving: [record, share],
+            let (savedRootRecords, _) = try await privateDatabase.modifyRecords(
+                saving: [record],
                 deleting: []
             )
 
-            print("📦 ModifyRecords completed:")
-            print("  - Total records to save: 2")
-            print("  - Result count: \(savedRecords.count)")
+            print("  - RootRecord save result count: \(savedRootRecords.count)")
 
-            var successfulRecords: [CKRecord] = []
-            for (recordID, result) in savedRecords {
-                switch result {
-                case .success(let record):
-                    successfulRecords.append(record)
-                    print("  ✓ Saved: \(type(of: record)) - \(recordID.recordName)")
-                case .failure(let error):
-                    print("  ✗ Failed: \(recordID.recordName) - \(error.localizedDescription)")
-                }
-            }
-
-            let shareFound = successfulRecords.contains { $0 is CKShare }
-            print("  - CKShare found in results: \(shareFound)")
-            print("  - Total successful: \(successfulRecords.count)")
-
-            guard successfulRecords.count == 2 else {
+            // Extract the saved root record
+            guard let savedRecordResult = savedRootRecords[record.recordID],
+                  case .success(let savedRecord) = savedRecordResult else {
+                print("  ✗ Failed to save rootRecord")
                 throw SharingError.saveFailed
             }
+
+            print("  ✓ RootRecord saved: \(savedRecord.recordID.recordName)")
+
+            // PHASE 2: Create CKShare with the SAVED record
+            print("📤 Phase 2: Creating CKShare with saved rootRecord...")
+            let share = CKShare(rootRecord: savedRecord)
+
+            // Configure share permissions
+            share[CKShare.SystemFieldKey.title] = song.title as CKRecordValue
+            share.publicPermission = .none // Private sharing only
+
+            let (savedShareRecords, _) = try await privateDatabase.modifyRecords(
+                saving: [share],
+                deleting: []
+            )
+
+            print("  - CKShare save result count: \(savedShareRecords.count)")
+
+            // Extract the saved share
+            guard let savedShareResult = savedShareRecords[share.recordID],
+                  case .success(let savedShare) = savedShareResult,
+                  let ckShare = savedShare as? CKShare else {
+                print("  ✗ Failed to save CKShare")
+                throw SharingError.saveFailed
+            }
+
+            print("  ✓ CKShare saved: \(ckShare.recordID.recordName)")
+            print("📦 Two-phase save completed successfully")
 
             // Track share metadata
             let shareMetadata = ShareMetadata(
                 sharedEntityID: song.id,
                 sharedEntityType: .song,
-                shareRecordName: share.recordID.recordName,
+                shareRecordName: ckShare.recordID.recordName,
                 isOwner: true
             )
             modelContext.insert(shareMetadata)
@@ -200,7 +209,7 @@ final class CloudKitSharingService: ObservableObject {
             try modelContext.save()
 
             print("✅ Share created successfully for song: \(song.title)")
-            return (share, record)
+            return (ckShare, savedRecord)
 
         } catch {
             print("❌ Failed to create share: \(error.localizedDescription)")
@@ -231,29 +240,21 @@ final class CloudKitSharingService: ObservableObject {
             throw SharingError.conversionFailed
         }
 
-        // Create CKShare
-        let share = CKShare(rootRecord: setlistRecord)
-
-        // Configure share permissions
-        share[CKShare.SystemFieldKey.title] = setlist.title as CKRecordValue
-        share.publicPermission = .none // Private sharing only
-
-        // Save to CloudKit (setlist + items + share)
-        var recordsToSave = records
-        recordsToSave.append(share)
-
+        // PHASE 1: Save all records (setlist + items) to CloudKit first
+        // CKShare requires the rootRecord to already exist in CloudKit
+        print("📤 Phase 1: Saving setlist and items to CloudKit...")
+        print("  - Total records to save: \(records.count)")
         do {
-            let (savedRecords, _) = try await privateDatabase.modifyRecords(
-                saving: recordsToSave,
+            let (savedRootRecords, _) = try await privateDatabase.modifyRecords(
+                saving: records,
                 deleting: []
             )
 
-            print("📦 ModifyRecords completed:")
-            print("  - Total records to save: \(recordsToSave.count)")
-            print("  - Result count: \(savedRecords.count)")
+            print("  - Save result count: \(savedRootRecords.count)")
 
+            // Extract saved records and verify setlist record was saved
             var successfulRecords: [CKRecord] = []
-            for (recordID, result) in savedRecords {
+            for (recordID, result) in savedRootRecords {
                 switch result {
                 case .success(let record):
                     successfulRecords.append(record)
@@ -263,19 +264,44 @@ final class CloudKitSharingService: ObservableObject {
                 }
             }
 
-            let shareFound = successfulRecords.contains { $0 is CKShare }
-            print("  - CKShare found in results: \(shareFound)")
-            print("  - Total successful: \(successfulRecords.count)")
-
-            guard !successfulRecords.isEmpty else {
+            guard let savedSetlistRecord = successfulRecords.first(where: { $0.recordID == setlistRecord.recordID }) else {
+                print("  ✗ Failed to save setlist rootRecord")
                 throw SharingError.saveFailed
             }
+
+            print("  ✓ All records saved successfully")
+
+            // PHASE 2: Create CKShare with the SAVED setlist record
+            print("📤 Phase 2: Creating CKShare with saved rootRecord...")
+            let share = CKShare(rootRecord: savedSetlistRecord)
+
+            // Configure share permissions
+            share[CKShare.SystemFieldKey.title] = setlist.title as CKRecordValue
+            share.publicPermission = .none // Private sharing only
+
+            let (savedShareRecords, _) = try await privateDatabase.modifyRecords(
+                saving: [share],
+                deleting: []
+            )
+
+            print("  - CKShare save result count: \(savedShareRecords.count)")
+
+            // Extract the saved share
+            guard let savedShareResult = savedShareRecords[share.recordID],
+                  case .success(let savedShare) = savedShareResult,
+                  let ckShare = savedShare as? CKShare else {
+                print("  ✗ Failed to save CKShare")
+                throw SharingError.saveFailed
+            }
+
+            print("  ✓ CKShare saved: \(ckShare.recordID.recordName)")
+            print("📦 Two-phase save completed successfully")
 
             // Track share metadata
             let shareMetadata = ShareMetadata(
                 sharedEntityID: setlist.id,
                 sharedEntityType: .setlist,
-                shareRecordName: share.recordID.recordName,
+                shareRecordName: ckShare.recordID.recordName,
                 isOwner: true
             )
             modelContext.insert(shareMetadata)
@@ -286,7 +312,7 @@ final class CloudKitSharingService: ObservableObject {
             try modelContext.save()
 
             print("✅ Share created successfully for setlist: \(setlist.title)")
-            return (share, setlistRecord)
+            return (ckShare, savedSetlistRecord)
 
         } catch {
             print("❌ Failed to create share: \(error.localizedDescription)")
