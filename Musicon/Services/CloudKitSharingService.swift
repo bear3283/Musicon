@@ -522,6 +522,67 @@ final class CloudKitSharingService: ObservableObject {
         }
     }
 
+    /// Get the shareable URL for an entity
+    /// - Parameters:
+    ///   - entityID: The UUID of the shared entity (Song or Setlist)
+    ///   - modelContext: SwiftData model context
+    /// - Returns: The CloudKit share URL that can be used for sharing
+    /// - Throws: SharingError if the share doesn't exist or URL cannot be obtained
+    func getShareURL(for entityID: UUID, modelContext: ModelContext) async throws -> URL {
+        print("🔗 Getting share URL for entity: \(entityID)")
+
+        // Get ShareMetadata
+        let descriptor = FetchDescriptor<ShareMetadata>(
+            predicate: #Predicate { $0.sharedEntityID == entityID && $0.isOwner == true }
+        )
+
+        guard let metadata = try modelContext.fetch(descriptor).first else {
+            throw SharingError.notFound
+        }
+
+        // If we already have the URL cached, return it
+        if let cachedURL = metadata.shareURL, let url = URL(string: cachedURL) {
+            print("✅ Using cached share URL")
+            return url
+        }
+
+        // Fetch the CKShare from CloudKit to get the URL
+        let recordID = CKRecord.ID(recordName: metadata.shareRecordName)
+
+        // Try up to 3 times with delays, as CloudKit may need time to generate URL
+        for attempt in 1...3 {
+            do {
+                let record = try await privateDatabase.record(for: recordID)
+                guard let share = record as? CKShare else {
+                    throw SharingError.unsupportedRecordType
+                }
+
+                if let shareURL = share.url {
+                    // Cache the URL in metadata
+                    metadata.shareURL = shareURL.absoluteString
+                    print("✅ Share URL obtained: \(shareURL.absoluteString)")
+                    return shareURL
+                } else if attempt < 3 {
+                    // URL not ready yet, wait and retry
+                    print("⏳ Share URL not ready, retrying (attempt \(attempt)/3)...")
+                    try await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
+                    continue
+                } else {
+                    // URL still nil after retries
+                    throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
+                }
+            } catch {
+                if attempt == 3 {
+                    throw SharingError.networkError
+                }
+                // Retry on error
+                try await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        }
+
+        throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
+    }
+
     // MARK: - Error Types
 
     enum SharingError: LocalizedError {

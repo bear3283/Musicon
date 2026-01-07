@@ -24,15 +24,14 @@ struct SetlistDetailView: View {
     @State private var showingAddSong = false
     @State private var showingSheetMusicView = false
     @State private var showingShareSheet = false
-    @State private var showingCloudKitShare = false
+    @State private var showingShareActivity = false
     @State private var currentSongIndex = 0
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
     @State private var pdfURL: URL?
     @State private var showingExportError = false
     @State private var isExportingPDF = false
-    @State private var shareToPresent: CKShare?
-    @State private var shareContainer: CKContainer?
+    @State private var shareURLToPresent: URL?
     @State private var isCreatingShare = false
     @State private var sharingError: Error?
 
@@ -341,15 +340,16 @@ struct SetlistDetailView: View {
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
         }
-        .sheet(isPresented: $showingCloudKitShare) {
-            if let share = shareToPresent, let container = shareContainer {
-                ShareSheetWrapper(
-                    share: share,
-                    container: container,
-                    onDismiss: {
-                        showingCloudKitShare = false
-                        shareToPresent = nil
-                        shareContainer = nil
+        .sheet(isPresented: $showingShareActivity) {
+            if let shareURL = shareURLToPresent {
+                ShareActivityView(
+                    activityItems: [shareURL],
+                    onComplete: { completed in
+                        showingShareActivity = false
+                        shareURLToPresent = nil
+                        if completed {
+                            print("✅ 공유 완료")
+                        }
                     }
                 )
             }
@@ -484,19 +484,24 @@ struct SetlistDetailView: View {
         defer { isCreatingShare = false }
 
         do {
-            // Check if share already exists
-            if let existingShare = try await CloudKitSharingService.shared.fetchShare(for: setlist.id, modelContext: modelContext) {
-                print("📋 Found existing share, presenting...")
-                shareToPresent = existingShare
-                shareContainer = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
-                showingCloudKitShare = true
-            } else {
+            // Check if share already exists, if not create one
+            let existingShare = try await CloudKitSharingService.shared.fetchShare(for: setlist.id, modelContext: modelContext)
+
+            if existingShare == nil {
                 print("📤 Creating new share...")
-                let (share, _) = try await CloudKitSharingService.shared.createShareForSetlist(setlist, modelContext: modelContext)
-                shareToPresent = share
-                shareContainer = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
-                showingCloudKitShare = true
+                _ = try await CloudKitSharingService.shared.createShareForSetlist(setlist, modelContext: modelContext)
+            } else {
+                print("📋 Share already exists")
             }
+
+            // Get the share URL (with retry logic built-in)
+            print("🔗 Getting share URL...")
+            let shareURL = try await CloudKitSharingService.shared.getShareURL(for: setlist.id, modelContext: modelContext)
+
+            // Present share activity sheet with URL
+            shareURLToPresent = shareURL
+            showingShareActivity = true
+            print("✅ Presenting share activity with URL: \(shareURL.absoluteString)")
         } catch {
             print("❌ Sharing failed: \(error.localizedDescription)")
             sharingError = error
