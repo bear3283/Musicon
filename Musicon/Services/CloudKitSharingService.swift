@@ -535,13 +535,26 @@ final class CloudKitSharingService: ObservableObject {
         print("🔗 Getting share URL for entity: \(entityID)")
 
         // Get ShareMetadata
+        print("📋 Fetching ShareMetadata from database...")
         let descriptor = FetchDescriptor<ShareMetadata>(
             predicate: #Predicate { $0.sharedEntityID == entityID && $0.isOwner == true }
         )
 
-        guard let metadata = try modelContext.fetch(descriptor).first else {
+        let results = try modelContext.fetch(descriptor)
+        print("📊 Fetch results count: \(results.count)")
+
+        guard let metadata = results.first else {
+            print("❌ No ShareMetadata found for entityID: \(entityID)")
             throw SharingError.notFound
         }
+
+        print("✅ Found ShareMetadata:")
+        print("  - id: \(metadata.id)")
+        print("  - sharedEntityID: \(metadata.sharedEntityID?.uuidString ?? "nil")")
+        print("  - sharedEntityType: \(metadata.sharedEntityType?.rawValue ?? "nil")")
+        print("  - shareRecordName: \(metadata.shareRecordName ?? "nil")")
+        print("  - shareURL: \(metadata.shareURL ?? "nil")")
+        print("  - isOwner: \(metadata.isOwner)")
 
         // If we already have the URL cached, return it
         if let cachedURL = metadata.shareURL, let url = URL(string: cachedURL) {

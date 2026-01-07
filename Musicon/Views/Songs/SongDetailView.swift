@@ -134,7 +134,13 @@ struct SongDetailView: View {
             showingShareActivity = true
             print("✅ Presenting share activity with URL: \(shareURL.absoluteString)")
         } catch {
-            print("❌ Sharing failed: \(error.localizedDescription)")
+            print("❌ Sharing failed:")
+            print("  Error type: \(type(of: error))")
+            print("  Error description: \(error.localizedDescription)")
+            print("  Error: \(error)")
+            if let cloudKitError = error as? CloudKitSharingService.SharingError {
+                print("  CloudKit error: \(cloudKitError)")
+            }
             sharingError = error
         }
     }
