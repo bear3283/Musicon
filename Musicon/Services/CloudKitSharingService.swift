@@ -175,9 +175,8 @@ final class CloudKitSharingService: ObservableObject {
             )
             modelContext.insert(shareMetadata)
 
-            if let shareURL = share.url?.absoluteString {
-                shareMetadata.shareURL = shareURL
-            }
+            // Note: share.url will be nil until CloudKit server generates it
+            // Use getShareURL() method later to retrieve the URL
 
             try modelContext.save()
 
@@ -243,9 +242,8 @@ final class CloudKitSharingService: ObservableObject {
             )
             modelContext.insert(shareMetadata)
 
-            if let shareURL = share.url?.absoluteString {
-                shareMetadata.shareURL = shareURL
-            }
+            // Note: share.url will be nil until CloudKit server generates it
+            // Use getShareURL() method later to retrieve the URL
 
             try modelContext.save()
 
@@ -511,7 +509,12 @@ final class CloudKitSharingService: ObservableObject {
             return nil
         }
 
-        let recordID = CKRecord.ID(recordName: metadata.shareRecordName)
+        guard let shareRecordName = metadata.shareRecordName else {
+            print("⚠️ Share record name is nil")
+            return nil
+        }
+
+        let recordID = CKRecord.ID(recordName: shareRecordName)
 
         do {
             let record = try await privateDatabase.record(for: recordID)
@@ -546,8 +549,14 @@ final class CloudKitSharingService: ObservableObject {
             return url
         }
 
+        // Validate shareRecordName exists
+        guard let shareRecordName = metadata.shareRecordName else {
+            print("❌ Share record name is nil")
+            throw SharingError.invalidData(reason: "공유 레코드 이름이 없습니다")
+        }
+
         // Fetch the CKShare from CloudKit to get the URL
-        let recordID = CKRecord.ID(recordName: metadata.shareRecordName)
+        let recordID = CKRecord.ID(recordName: shareRecordName)
 
         // Try up to 3 times with delays, as CloudKit may need time to generate URL
         for attempt in 1...3 {
