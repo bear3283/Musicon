@@ -13,6 +13,10 @@ import CloudKit
 struct MusiconApp: App {
     @State private var shareMetadata: CKShare.Metadata?
     @State private var showingAcceptShare = false
+    @State private var showingImportAlert = false
+    @State private var importToken: String?
+    @State private var importType: SharedEntityType?
+    @State private var importError: Error?
     var sharedModelContainer: ModelContainer = {
         // ⚠️⚠️⚠️ CRITICAL WARNING: SwiftData Schema Management ⚠️⚠️⚠️
         //
@@ -112,21 +116,150 @@ struct MusiconApp: App {
                         AcceptShareView(metadata: metadata)
                     }
                 }
+                .alert("곡 가져오기", isPresented: $showingImportAlert, presenting: importType) { type in
+                    Button("취소", role: .cancel) {
+                        importToken = nil
+                        importType = nil
+                    }
+                    Button("가져오기") {
+                        Task {
+                            await importSharedContent()
+                        }
+                    }
+                } message: { type in
+                    Text(type == .song ? "이 곡을 내 라이브러리에 가져오시겠습니까?" : "이 콘티를 내 라이브러리에 가져오시겠습니까?")
+                }
+                .alert("가져오기 오류", isPresented: .constant(importError != nil)) {
+                    Button("확인", role: .cancel) {
+                        importError = nil
+                    }
+                } message: {
+                    if let error = importError {
+                        Text(error.localizedDescription)
+                    }
+                }
         }
         .modelContainer(sharedModelContainer)
     }
 
-    // MARK: - CloudKit Share URL Handling
+    // MARK: - URL Handling
 
     private func handleIncomingURL(_ url: URL) {
-        // Check if this is a CloudKit share URL
-        guard url.scheme == "https" || url.scheme == "http",
-              url.host?.contains("icloud.com") == true else {
-            print("⚠️ Not a CloudKit share URL")
+        print("📨 Processing URL: \(url.absoluteString)")
+
+        // Check if this is a Public Database share URL (musicon://share/TOKEN or https://musicon.app/share/TOKEN)
+        if (url.scheme == "musicon" || url.scheme == "https") &&
+           (url.host == "share" || url.host == "musicon.app") {
+            handlePublicShareURL(url)
             return
         }
 
-        print("🔗 Processing CloudKit share URL...")
+        // Check if this is a legacy CloudKit share URL (CKShare)
+        if (url.scheme == "https" || url.scheme == "http") &&
+           url.host?.contains("icloud.com") == true {
+            handleCloudKitShareURL(url)
+            return
+        }
+
+        print("⚠️ Unknown URL format")
+    }
+
+    // MARK: - Public Database Share Handling
+
+    private func handlePublicShareURL(_ url: URL) {
+        print("🔗 Processing Public Database share URL...")
+        print("   Scheme: \(url.scheme ?? "nil"), Host: \(url.host ?? "nil")")
+        print("   Path components: \(url.pathComponents)")
+
+        // Extract token based on URL format
+        let token: String
+
+        // Custom scheme: musicon://share/TOKEN
+        if url.scheme == "musicon" && url.host == "share" {
+            let pathComponents = url.pathComponents
+            guard pathComponents.count >= 2 else {
+                print("❌ Invalid custom URL format - missing token")
+                return
+            }
+            token = pathComponents[1]
+            print("🔑 Extracted token from custom scheme: \(token)")
+        }
+        // Universal link: https://musicon.app/share/TOKEN
+        else if url.scheme == "https" && url.host == "musicon.app" {
+            let pathComponents = url.pathComponents
+            guard let tokenIndex = pathComponents.firstIndex(of: "share"),
+                  tokenIndex + 1 < pathComponents.count else {
+                print("❌ Invalid HTTPS URL format - share/token not found")
+                return
+            }
+            token = pathComponents[tokenIndex + 1]
+            print("🔑 Extracted token from universal link: \(token)")
+        }
+        else {
+            print("❌ Unsupported URL format - scheme: \(url.scheme ?? "nil"), host: \(url.host ?? "nil")")
+            return
+        }
+
+        // Determine content type
+        Task { @MainActor in
+            do {
+                let contentType = try await CloudKitSharingService.shared.getSharedContentType(token: token)
+                print("✅ Content type: \(contentType.rawValue)")
+
+                // Store token and type, then show confirmation alert
+                self.importToken = token
+                self.importType = contentType
+                self.showingImportAlert = true
+            } catch {
+                print("❌ Failed to determine content type: \(error.localizedDescription)")
+                self.importError = error
+            }
+        }
+    }
+
+    @MainActor
+    private func importSharedContent() async {
+        guard let token = importToken,
+              let type = importType else {
+            print("❌ No token or type available")
+            return
+        }
+
+        do {
+            let modelContext = sharedModelContainer.mainContext
+
+            switch type {
+            case .song:
+                print("📥 Importing song...")
+                let song = try await CloudKitSharingService.shared.importSongFromPublic(
+                    shareToken: token,
+                    into: modelContext
+                )
+                print("✅ Song imported: \(song.title)")
+
+            case .setlist:
+                print("📥 Importing setlist...")
+                let setlist = try await CloudKitSharingService.shared.importSetlistFromPublic(
+                    shareToken: token,
+                    into: modelContext
+                )
+                print("✅ Setlist imported: \(setlist.title)")
+            }
+
+            // Reset state
+            importToken = nil
+            importType = nil
+
+        } catch {
+            print("❌ Import failed: \(error.localizedDescription)")
+            importError = error
+        }
+    }
+
+    // MARK: - Legacy CloudKit Share Handling (CKShare)
+
+    private func handleCloudKitShareURL(_ url: URL) {
+        print("🔗 Processing legacy CloudKit share URL...")
 
         let container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
         container.fetchShareMetadata(with: url) { metadata, error in

@@ -43,6 +43,10 @@ final class CloudKitSharingService: ObservableObject {
         container.sharedCloudDatabase
     }()
 
+    private lazy var publicDatabase: CKDatabase = {
+        container.publicCloudDatabase
+    }()
+
     // MARK: - Error Handling
 
     /// Convert CloudKit error to user-friendly SharingError
@@ -148,19 +152,27 @@ final class CloudKitSharingService: ObservableObject {
             throw SharingError.conversionFailed
         }
 
-        // PHASE 1: Save rootRecord to CloudKit first
-        // CKShare requires the rootRecord to already exist in CloudKit
-        print("📤 Phase 1: Saving rootRecord to CloudKit...")
+        // Create CKShare with rootRecord
+        // Apple requirement: rootRecord and CKShare must be saved in the SAME operation
+        // Source: https://developer.apple.com/videos/play/tech-talks/10874/
+        print("📤 Creating CKShare and saving with rootRecord in single operation...")
         do {
-            let (savedRootRecords, _) = try await privateDatabase.modifyRecords(
-                saving: [record],
+            let share = CKShare(rootRecord: record)
+
+            // Configure share permissions
+            share[CKShare.SystemFieldKey.title] = song.title as CKRecordValue
+            share.publicPermission = .none // Private sharing only
+
+            // Save BOTH rootRecord and CKShare together in same operation
+            let (savedRecords, _) = try await privateDatabase.modifyRecords(
+                saving: [record, share],  // Both together!
                 deleting: []
             )
 
-            print("  - RootRecord save result count: \(savedRootRecords.count)")
+            print("  - Save result count: \(savedRecords.count)")
 
             // Extract the saved root record
-            guard let savedRecordResult = savedRootRecords[record.recordID],
+            guard let savedRecordResult = savedRecords[record.recordID],
                   case .success(let savedRecord) = savedRecordResult else {
                 print("  ✗ Failed to save rootRecord")
                 throw SharingError.saveFailed
@@ -168,23 +180,8 @@ final class CloudKitSharingService: ObservableObject {
 
             print("  ✓ RootRecord saved: \(savedRecord.recordID.recordName)")
 
-            // PHASE 2: Create CKShare with the SAVED record
-            print("📤 Phase 2: Creating CKShare with saved rootRecord...")
-            let share = CKShare(rootRecord: savedRecord)
-
-            // Configure share permissions
-            share[CKShare.SystemFieldKey.title] = song.title as CKRecordValue
-            share.publicPermission = .none // Private sharing only
-
-            let (savedShareRecords, _) = try await privateDatabase.modifyRecords(
-                saving: [share],
-                deleting: []
-            )
-
-            print("  - CKShare save result count: \(savedShareRecords.count)")
-
             // Extract the saved share
-            guard let savedShareResult = savedShareRecords[share.recordID],
+            guard let savedShareResult = savedRecords[share.recordID],
                   case .success(let savedShare) = savedShareResult,
                   let ckShare = savedShare as? CKShare else {
                 print("  ✗ Failed to save CKShare")
@@ -192,16 +189,33 @@ final class CloudKitSharingService: ObservableObject {
             }
 
             print("  ✓ CKShare saved: \(ckShare.recordID.recordName)")
-            print("📦 Two-phase save completed successfully")
+            print("📦 Single-operation save completed successfully")
 
-            // Track share metadata
-            let shareMetadata = ShareMetadata(
-                sharedEntityID: song.id,
-                sharedEntityType: .song,
-                shareRecordName: ckShare.recordID.recordName,
-                isOwner: true
-            )
-            modelContext.insert(shareMetadata)
+            // Track share metadata (with duplicate prevention)
+            let allMetadata = try modelContext.fetch(FetchDescriptor<ShareMetadata>())
+            let existingMetadata = allMetadata.filter {
+                $0.sharedEntityID == song.id &&
+                $0.isOwner == true
+            }
+
+            if existingMetadata.isEmpty {
+                // No existing metadata, create new
+                let shareMetadata = ShareMetadata(
+                    sharedEntityID: song.id,
+                    sharedEntityType: .song,
+                    shareRecordName: ckShare.recordID.recordName,
+                    isOwner: true
+                )
+                modelContext.insert(shareMetadata)
+                print("✅ Created new ShareMetadata for song: \(song.id)")
+            } else {
+                // Update existing metadata
+                if let existing = existingMetadata.first {
+                    existing.shareURL = ckShare.url?.absoluteString
+                    existing.shareRecordName = ckShare.recordID.recordName
+                    print("ℹ️ Updated existing ShareMetadata for song: \(song.id)")
+                }
+            }
 
             // Note: share.url will be nil until CloudKit server generates it
             // Use getShareURL() method later to retrieve the URL
@@ -240,21 +254,30 @@ final class CloudKitSharingService: ObservableObject {
             throw SharingError.conversionFailed
         }
 
-        // PHASE 1: Save all records (setlist + items) to CloudKit first
-        // CKShare requires the rootRecord to already exist in CloudKit
-        print("📤 Phase 1: Saving setlist and items to CloudKit...")
-        print("  - Total records to save: \(records.count)")
+        // Create CKShare with setlist rootRecord
+        // Apple requirement: rootRecord and CKShare must be saved in the SAME operation
+        // Source: https://developer.apple.com/videos/play/tech-talks/10874/
+        print("📤 Creating CKShare and saving with setlist + items in single operation...")
+        print("  - Total records to save (setlist + items + share): \(records.count + 1)")
         do {
-            let (savedRootRecords, _) = try await privateDatabase.modifyRecords(
-                saving: records,
+            let share = CKShare(rootRecord: setlistRecord)
+
+            // Configure share permissions
+            share[CKShare.SystemFieldKey.title] = setlist.title as CKRecordValue
+            share.publicPermission = .none // Private sharing only
+
+            // Save ALL records (setlist + items) AND CKShare together in same operation
+            let allRecords = records + [share]
+            let (savedRecords, _) = try await privateDatabase.modifyRecords(
+                saving: allRecords,  // All together!
                 deleting: []
             )
 
-            print("  - Save result count: \(savedRootRecords.count)")
+            print("  - Save result count: \(savedRecords.count)")
 
-            // Extract saved records and verify setlist record was saved
+            // Extract saved records
             var successfulRecords: [CKRecord] = []
-            for (recordID, result) in savedRootRecords {
+            for (recordID, result) in savedRecords {
                 switch result {
                 case .success(let record):
                     successfulRecords.append(record)
@@ -269,25 +292,8 @@ final class CloudKitSharingService: ObservableObject {
                 throw SharingError.saveFailed
             }
 
-            print("  ✓ All records saved successfully")
-
-            // PHASE 2: Create CKShare with the SAVED setlist record
-            print("📤 Phase 2: Creating CKShare with saved rootRecord...")
-            let share = CKShare(rootRecord: savedSetlistRecord)
-
-            // Configure share permissions
-            share[CKShare.SystemFieldKey.title] = setlist.title as CKRecordValue
-            share.publicPermission = .none // Private sharing only
-
-            let (savedShareRecords, _) = try await privateDatabase.modifyRecords(
-                saving: [share],
-                deleting: []
-            )
-
-            print("  - CKShare save result count: \(savedShareRecords.count)")
-
             // Extract the saved share
-            guard let savedShareResult = savedShareRecords[share.recordID],
+            guard let savedShareResult = savedRecords[share.recordID],
                   case .success(let savedShare) = savedShareResult,
                   let ckShare = savedShare as? CKShare else {
                 print("  ✗ Failed to save CKShare")
@@ -295,16 +301,33 @@ final class CloudKitSharingService: ObservableObject {
             }
 
             print("  ✓ CKShare saved: \(ckShare.recordID.recordName)")
-            print("📦 Two-phase save completed successfully")
+            print("📦 Single-operation save completed successfully")
 
-            // Track share metadata
-            let shareMetadata = ShareMetadata(
-                sharedEntityID: setlist.id,
-                sharedEntityType: .setlist,
-                shareRecordName: ckShare.recordID.recordName,
-                isOwner: true
-            )
-            modelContext.insert(shareMetadata)
+            // Track share metadata (with duplicate prevention)
+            let allMetadata = try modelContext.fetch(FetchDescriptor<ShareMetadata>())
+            let existingMetadata = allMetadata.filter {
+                $0.sharedEntityID == setlist.id &&
+                $0.isOwner == true
+            }
+
+            if existingMetadata.isEmpty {
+                // No existing metadata, create new
+                let shareMetadata = ShareMetadata(
+                    sharedEntityID: setlist.id,
+                    sharedEntityType: .setlist,
+                    shareRecordName: ckShare.recordID.recordName,
+                    isOwner: true
+                )
+                modelContext.insert(shareMetadata)
+                print("✅ Created new ShareMetadata for setlist: \(setlist.id)")
+            } else {
+                // Update existing metadata
+                if let existing = existingMetadata.first {
+                    existing.shareURL = ckShare.url?.absoluteString
+                    existing.shareRecordName = ckShare.recordID.recordName
+                    print("ℹ️ Updated existing ShareMetadata for setlist: \(setlist.id)")
+                }
+            }
 
             // Note: share.url will be nil until CloudKit server generates it
             // Use getShareURL() method later to retrieve the URL
@@ -679,6 +702,572 @@ final class CloudKitSharingService: ObservableObject {
         }
 
         throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
+    }
+
+    // MARK: - Public Database Sharing (Snapshot Export/Import)
+
+    // MARK: - Helper Methods
+
+    /// Create CKAssets from image data array
+    /// - Parameter images: Array of image Data
+    /// - Returns: Array of CKAsset
+    private func createAssets(from images: [Data]) throws -> [CKAsset] {
+        var assets: [CKAsset] = []
+        let tempDir = FileManager.default.temporaryDirectory
+
+        for (index, imageData) in images.enumerated() {
+            let tempURL = tempDir.appendingPathComponent("sheet_\(index)_\(UUID().uuidString).jpg")
+            try imageData.write(to: tempURL)
+            let asset = CKAsset(fileURL: tempURL)
+            assets.append(asset)
+        }
+
+        return assets
+    }
+
+    /// Load image data from CKAssets
+    /// - Parameter assets: Array of CKAsset
+    /// - Returns: Array of image Data
+    private func loadImages(from assets: [CKAsset]) throws -> [Data] {
+        return try assets.compactMap { asset in
+            guard let fileURL = asset.fileURL else { return nil }
+            return try Data(contentsOf: fileURL)
+        }
+    }
+
+    /// Serialize song sections to JSON data
+    /// - Parameter sections: Array of SongSection
+    /// - Returns: JSON Data
+    private func serializeSections(_ sections: [SongSection]) throws -> Data {
+        let sectionsData = sections.compactMap { section -> [String: Any]? in
+            guard let type = section.type else { return nil }
+            return [
+                "type": type.rawValue,
+                "order": section.order,
+                "customLabel": section.customLabel as Any,
+                "customName": section.customName as Any
+            ]
+        }
+        return try JSONSerialization.data(withJSONObject: sectionsData)
+    }
+
+    /// Deserialize song sections from JSON data
+    /// - Parameter data: JSON Data
+    /// - Returns: Array of section dictionaries
+    private func deserializeSections(_ data: Data) throws -> [[String: Any]] {
+        guard let sectionsArray = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+            throw SharingError.conversionFailed
+        }
+        return sectionsArray
+    }
+
+    // MARK: - Export Methods
+
+    /// Export a Song to Public Database (snapshot sharing)
+    /// - Parameters:
+    ///   - song: The Song to share
+    ///   - modelContext: SwiftData model context
+    /// - Returns: Universal Link URL for sharing
+    func exportSongToPublic(song: Song, modelContext: ModelContext) async throws -> URL {
+        print("📤 Exporting song to public database: \(song.title)")
+
+        isSharing = true
+        defer { isSharing = false }
+
+        // Validate prerequisites
+        try await validateSharingPrerequisites()
+        try validateSong(song)
+
+        // Create CKRecord for public database
+        let record = CKRecord(recordType: "PublicSharedSong")
+        let shareToken = UUID().uuidString
+
+        // Basic fields
+        record["title"] = song.title as CKRecordValue
+        record["tempo"] = song.tempo as CKRecordValue?
+        record["key"] = song.key as CKRecordValue?
+        record["timeSignature"] = song.timeSignature as CKRecordValue?
+        record["youtubeLink"] = song.youtubeLink as CKRecordValue?
+        record["notes"] = song.notes as CKRecordValue?
+        record["shareToken"] = shareToken as CKRecordValue
+        record["sharedAt"] = Date() as CKRecordValue
+
+        // Expiration (30 days from now)
+        if let expiresAt = Calendar.current.date(byAdding: .day, value: 30, to: Date()) {
+            record["expiresAt"] = expiresAt as CKRecordValue
+        }
+
+        // Sheet music images as CKAssets
+        if !song.sheetMusicImages.isEmpty {
+            do {
+                let assets = try createAssets(from: song.sheetMusicImages)
+                record["sheetMusicAssets"] = assets as CKRecordValue
+                print("  ✓ Created \(assets.count) sheet music assets")
+            } catch {
+                print("  ⚠️ Failed to create assets: \(error)")
+                // Continue without assets
+            }
+        }
+
+        // Sections as JSON
+        if let sections = song.sections, !sections.isEmpty {
+            do {
+                let sectionsJSON = try serializeSections(sections)
+                record["sectionsJSON"] = sectionsJSON as CKRecordValue
+                print("  ✓ Serialized \(sections.count) sections")
+            } catch {
+                print("  ⚠️ Failed to serialize sections: \(error)")
+                // Continue without sections
+            }
+        }
+
+        // Save to public database
+        do {
+            print("📤 Saving to public database...")
+            let savedRecord = try await publicDatabase.save(record)
+            print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
+
+            // Create ShareMetadata
+            let shareURL = "musicon://share/\(shareToken)"
+            let metadata = ShareMetadata(
+                sharedEntityID: song.id,
+                sharedEntityType: .song,
+                shareRecordName: savedRecord.recordID.recordName,
+                isOwner: true
+            )
+            metadata.shareURL = shareURL
+            metadata.receivedAt = Date() // Using as exportedAt
+
+            modelContext.insert(metadata)
+            try modelContext.save()
+
+            print("✅ Song exported successfully")
+            print("🔗 Share URL: \(shareURL)")
+
+            return URL(string: shareURL)!
+
+        } catch {
+            print("❌ Failed to export song: \(error.localizedDescription)")
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
+        }
+    }
+
+    /// Export a Setlist to Public Database (snapshot sharing)
+    /// - Parameters:
+    ///   - setlist: The Setlist to share
+    ///   - modelContext: SwiftData model context
+    /// - Returns: Universal Link URL for sharing
+    func exportSetlistToPublic(setlist: Setlist, modelContext: ModelContext) async throws -> URL {
+        print("📤 Exporting setlist to public database: \(setlist.title)")
+
+        isSharing = true
+        defer { isSharing = false }
+
+        // Validate prerequisites
+        try await validateSharingPrerequisites()
+        try validateSetlist(setlist)
+
+        // Create CKRecord for public database
+        let record = CKRecord(recordType: "PublicSharedSetlist")
+        let shareToken = UUID().uuidString
+
+        // Basic fields
+        record["title"] = setlist.title as CKRecordValue
+        record["performanceDate"] = setlist.performanceDate as CKRecordValue?
+        record["notes"] = setlist.notes as CKRecordValue?
+        record["shareToken"] = shareToken as CKRecordValue
+        record["sharedAt"] = Date() as CKRecordValue
+
+        // Expiration (30 days from now)
+        if let expiresAt = Calendar.current.date(byAdding: .day, value: 30, to: Date()) {
+            record["expiresAt"] = expiresAt as CKRecordValue
+        }
+
+        // Serialize setlist items to JSON
+        guard let items = setlist.items else {
+            throw SharingError.emptySetlist
+        }
+
+        var itemsData: [[String: Any]] = []
+        var allSheetMusicImages: [Data] = []
+
+        for item in items {
+            var itemDict: [String: Any] = [
+                "order": item.order,
+                "title": item.title,
+                "key": item.key as Any,
+                "tempo": item.tempo as Any,
+                "timeSignature": item.timeSignature as Any,
+                "notes": item.notes as Any,
+                "youtubeLink": item.youtubeLink as Any,
+                "sheetMusicCount": item.sheetMusicImages.count
+            ]
+
+            // Add sections
+            if let sections = item.sections, !sections.isEmpty {
+                let sectionsData = sections.compactMap { section -> [String: Any]? in
+                    guard let type = section.type else { return nil }
+                    return [
+                        "type": type.rawValue,
+                        "order": section.order,
+                        "customLabel": section.customLabel as Any,
+                        "customName": section.customName as Any
+                    ]
+                }
+                itemDict["sections"] = sectionsData
+            }
+
+            itemsData.append(itemDict)
+            allSheetMusicImages.append(contentsOf: item.sheetMusicImages)
+        }
+
+        // Save items JSON
+        do {
+            let itemsJSON = try JSONSerialization.data(withJSONObject: itemsData)
+            record["itemsJSON"] = itemsJSON as CKRecordValue
+            print("  ✓ Serialized \(items.count) items")
+        } catch {
+            print("  ❌ Failed to serialize items: \(error)")
+            throw SharingError.conversionFailed
+        }
+
+        // Sheet music images as CKAssets
+        if !allSheetMusicImages.isEmpty {
+            do {
+                let assets = try createAssets(from: allSheetMusicImages)
+                record["sheetMusicAssets"] = assets as CKRecordValue
+                print("  ✓ Created \(assets.count) total sheet music assets")
+            } catch {
+                print("  ⚠️ Failed to create assets: \(error)")
+                // Continue without assets
+            }
+        }
+
+        // Save to public database
+        do {
+            print("📤 Saving to public database...")
+            let savedRecord = try await publicDatabase.save(record)
+            print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
+
+            // Create ShareMetadata
+            let shareURL = "musicon://share/\(shareToken)"
+            let metadata = ShareMetadata(
+                sharedEntityID: setlist.id,
+                sharedEntityType: .setlist,
+                shareRecordName: savedRecord.recordID.recordName,
+                isOwner: true
+            )
+            metadata.shareURL = shareURL
+            metadata.receivedAt = Date() // Using as exportedAt
+
+            modelContext.insert(metadata)
+            try modelContext.save()
+
+            print("✅ Setlist exported successfully")
+            print("🔗 Share URL: \(shareURL)")
+
+            return URL(string: shareURL)!
+
+        } catch {
+            print("❌ Failed to export setlist: \(error.localizedDescription)")
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
+        }
+    }
+
+    // MARK: - Import Methods
+
+    /// Import a shared Song from Public Database
+    /// - Parameters:
+    ///   - shareToken: The share token from URL
+    ///   - modelContext: SwiftData model context
+    /// - Returns: The imported Song (independent copy)
+    func importSongFromPublic(shareToken: String, into modelContext: ModelContext) async throws -> Song {
+        print("📥 Importing song from public database with token: \(shareToken)")
+
+        isSharing = true
+        defer { isSharing = false }
+
+        // Query public database
+        let predicate = NSPredicate(format: "shareToken == %@", shareToken)
+        let query = CKQuery(recordType: "PublicSharedSong", predicate: predicate)
+
+        do {
+            let (results, _) = try await publicDatabase.records(matching: query)
+
+            guard let firstResult = results.first,
+                  case .success(let record) = firstResult.1 else {
+                throw SharingError.notFound
+            }
+
+            // Check expiration
+            if let expiresAt = record["expiresAt"] as? Date,
+               expiresAt < Date() {
+                throw SharingError.invalidData(reason: "공유 링크가 만료되었습니다")
+            }
+
+            // Create NEW Song instance (independent copy with new UUID)
+            let song = Song(
+                title: record["title"] as? String ?? "Untitled",
+                tempo: record["tempo"] as? Int,
+                key: record["key"] as? String,
+                timeSignature: record["timeSignature"] as? String,
+                youtubeLink: record["youtubeLink"] as? String
+            )
+            song.notes = record["notes"] as? String
+
+            // Load sheet music images
+            if let assets = record["sheetMusicAssets"] as? [CKAsset] {
+                do {
+                    song.sheetMusicImages = try loadImages(from: assets)
+                    print("  ✓ Loaded \(song.sheetMusicImages.count) sheet music images")
+                } catch {
+                    print("  ⚠️ Failed to load images: \(error)")
+                }
+            }
+
+            // Insert song first
+            modelContext.insert(song)
+
+            // Deserialize and create sections
+            if let sectionsJSON = record["sectionsJSON"] as? Data {
+                do {
+                    let sectionsArray = try deserializeSections(sectionsJSON)
+                    for sectionDict in sectionsArray {
+                        guard let typeString = sectionDict["type"] as? String,
+                              let sectionType = SectionType(rawValue: typeString),
+                              let order = sectionDict["order"] as? Int else {
+                            continue
+                        }
+
+                        let section = SongSection(
+                            type: sectionType,
+                            order: order,
+                            customLabel: sectionDict["customLabel"] as? String,
+                            customName: sectionDict["customName"] as? String
+                        )
+                        section.song = song
+                        modelContext.insert(section)
+                    }
+                    print("  ✓ Restored \(sectionsArray.count) sections")
+                } catch {
+                    print("  ⚠️ Failed to restore sections: \(error)")
+                }
+            }
+
+            try modelContext.save()
+            print("✅ Song imported successfully: \(song.title)")
+
+            return song
+
+        } catch {
+            print("❌ Failed to import song: \(error.localizedDescription)")
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
+        }
+    }
+
+    /// Import a shared Setlist from Public Database
+    /// - Parameters:
+    ///   - shareToken: The share token from URL
+    ///   - modelContext: SwiftData model context
+    /// - Returns: The imported Setlist (independent copy)
+    func importSetlistFromPublic(shareToken: String, into modelContext: ModelContext) async throws -> Setlist {
+        print("📥 Importing setlist from public database with token: \(shareToken)")
+
+        isSharing = true
+        defer { isSharing = false }
+
+        // Query public database
+        let predicate = NSPredicate(format: "shareToken == %@", shareToken)
+        let query = CKQuery(recordType: "PublicSharedSetlist", predicate: predicate)
+
+        do {
+            let (results, _) = try await publicDatabase.records(matching: query)
+
+            guard let firstResult = results.first,
+                  case .success(let record) = firstResult.1 else {
+                throw SharingError.notFound
+            }
+
+            // Check expiration
+            if let expiresAt = record["expiresAt"] as? Date,
+               expiresAt < Date() {
+                throw SharingError.invalidData(reason: "공유 링크가 만료되었습니다")
+            }
+
+            // Create NEW Setlist instance (independent copy with new UUID)
+            let setlist = Setlist(
+                title: record["title"] as? String ?? "Untitled",
+                performanceDate: record["performanceDate"] as? Date,
+                notes: record["notes"] as? String
+            )
+
+            // Insert setlist first
+            modelContext.insert(setlist)
+
+            // Deserialize items
+            guard let itemsJSON = record["itemsJSON"] as? Data else {
+                throw SharingError.conversionFailed
+            }
+
+            let itemsArray = try JSONSerialization.jsonObject(with: itemsJSON) as? [[String: Any]] ?? []
+            print("  📋 Found \(itemsArray.count) items to restore")
+
+            // Load all sheet music images
+            var allImages: [Data] = []
+            if let assets = record["sheetMusicAssets"] as? [CKAsset] {
+                do {
+                    allImages = try loadImages(from: assets)
+                    print("  ✓ Loaded \(allImages.count) total sheet music images")
+                } catch {
+                    print("  ⚠️ Failed to load images: \(error)")
+                }
+            }
+
+            var imageIndex = 0
+
+            // Create SetlistItems
+            for itemDict in itemsArray {
+                let item = SetlistItem(
+                    order: itemDict["order"] as? Int ?? 0,
+                    title: itemDict["title"] as? String ?? "Untitled",
+                    key: itemDict["key"] as? String,
+                    tempo: itemDict["tempo"] as? Int,
+                    timeSignature: itemDict["timeSignature"] as? String,
+                    notes: itemDict["notes"] as? String,
+                    youtubeLink: itemDict["youtubeLink"] as? String
+                )
+
+                // Assign sheet music images
+                let sheetMusicCount = itemDict["sheetMusicCount"] as? Int ?? 0
+                if sheetMusicCount > 0 && imageIndex + sheetMusicCount <= allImages.count {
+                    item.sheetMusicImages = Array(allImages[imageIndex..<imageIndex + sheetMusicCount])
+                    imageIndex += sheetMusicCount
+                }
+
+                item.setlist = setlist
+                modelContext.insert(item)
+
+                // Restore sections
+                if let sectionsData = itemDict["sections"] as? [[String: Any]] {
+                    for sectionDict in sectionsData {
+                        guard let typeString = sectionDict["type"] as? String,
+                              let sectionType = SectionType(rawValue: typeString),
+                              let order = sectionDict["order"] as? Int else {
+                            continue
+                        }
+
+                        let section = SetlistItemSection(
+                            type: sectionType,
+                            order: order,
+                            customLabel: sectionDict["customLabel"] as? String,
+                            customName: sectionDict["customName"] as? String
+                        )
+                        section.setlistItem = item
+                        modelContext.insert(section)
+                    }
+                }
+            }
+
+            try modelContext.save()
+            print("✅ Setlist imported successfully: \(setlist.title)")
+
+            return setlist
+
+        } catch {
+            print("❌ Failed to import setlist: \(error.localizedDescription)")
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
+        }
+    }
+
+    /// Determine the type of shared content from a share token
+    /// - Parameter token: The share token
+    /// - Returns: The type of shared content (.song or .setlist)
+    func getSharedContentType(token: String) async throws -> SharedEntityType {
+        print("🔍 Determining content type for token: \(token)")
+
+        // Try Song first
+        let songPredicate = NSPredicate(format: "shareToken == %@", token)
+        let songQuery = CKQuery(recordType: "PublicSharedSong", predicate: songPredicate)
+
+        do {
+            let (songResults, _) = try await publicDatabase.records(matching: songQuery, desiredKeys: ["shareToken"])
+
+            if !songResults.isEmpty {
+                print("  ✓ Found Song")
+                return .song
+            }
+        } catch {
+            print("  ⚠️ Song query error: \(error)")
+        }
+
+        // Try Setlist
+        let setlistPredicate = NSPredicate(format: "shareToken == %@", token)
+        let setlistQuery = CKQuery(recordType: "PublicSharedSetlist", predicate: setlistPredicate)
+
+        do {
+            let (setlistResults, _) = try await publicDatabase.records(matching: setlistQuery, desiredKeys: ["shareToken"])
+
+            if !setlistResults.isEmpty {
+                print("  ✓ Found Setlist")
+                return .setlist
+            }
+        } catch {
+            print("  ⚠️ Setlist query error: \(error)")
+        }
+
+        throw SharingError.notFound
+    }
+
+    // MARK: - Maintenance
+
+    /// Clean up duplicate ShareMetadata records
+    /// SAFE: Only affects ShareMetadata, does NOT touch Song or Setlist data
+    /// - Parameter modelContext: SwiftData model context
+    func cleanupDuplicateShareMetadata(modelContext: ModelContext) async throws {
+        print("🧹 Starting ShareMetadata cleanup...")
+
+        // Fetch ALL ShareMetadata (NOT Song or Setlist)
+        let allMetadata = try modelContext.fetch(FetchDescriptor<ShareMetadata>())
+        print("📊 Total ShareMetadata count: \(allMetadata.count)")
+
+        // Group by (entityID, isOwner) using String key
+        let grouped = Dictionary(grouping: allMetadata) { metadata -> String in
+            let idString = metadata.sharedEntityID?.uuidString ?? "nil"
+            let ownerString = metadata.isOwner ? "owner" : "participant"
+            return "\(idString)_\(ownerString)"
+        }
+
+        var deletedCount = 0
+
+        // For each group with duplicates
+        for (_, metadatas) in grouped where metadatas.count > 1 {
+            let entityID = metadatas.first?.sharedEntityID
+            let isOwner = metadatas.first?.isOwner ?? false
+            print("  Found \(metadatas.count) duplicates for entity: \(entityID?.uuidString ?? "unknown"), isOwner: \(isOwner)")
+
+            // Keep the most recent one (by receivedAt)
+            let sorted = metadatas.sorted { $0.receivedAt > $1.receivedAt }
+            print("  Keeping most recent: \(sorted.first?.receivedAt ?? Date())")
+
+            // Delete all others
+            for duplicate in sorted.dropFirst() {
+                print("  Deleting duplicate: \(duplicate.receivedAt)")
+                modelContext.delete(duplicate)
+                deletedCount += 1
+            }
+        }
+
+        try modelContext.save()
+        print("✅ Cleanup complete. Deleted \(deletedCount) duplicate ShareMetadata records")
+        print("ℹ️ Song and Setlist data were NOT affected")
     }
 
     // MARK: - Error Types

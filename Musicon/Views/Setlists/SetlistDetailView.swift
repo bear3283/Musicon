@@ -484,23 +484,9 @@ struct SetlistDetailView: View {
         defer { isCreatingShare = false }
 
         do {
-            // Check if share already exists, if not create one
-            let existingShare = try await CloudKitSharingService.shared.fetchShare(for: setlist.id, modelContext: modelContext)
-
-            if existingShare == nil {
-                print("📤 Creating new share...")
-                _ = try await CloudKitSharingService.shared.createShareForSetlist(setlist, modelContext: modelContext)
-
-                // Wait for CloudKit server to process the share
-                print("⏳ Waiting for CloudKit server to process share (3 seconds)...")
-                try await Task.sleep(nanoseconds: 3_000_000_000) // 3 seconds
-            } else {
-                print("📋 Share already exists")
-            }
-
-            // Get the share URL (with retry logic built-in)
-            print("🔗 Getting share URL...")
-            let shareURL = try await CloudKitSharingService.shared.getShareURL(for: setlist.id, modelContext: modelContext)
+            // Export setlist to public database (snapshot sharing)
+            print("📤 Exporting setlist snapshot to public database...")
+            let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(setlist: setlist, modelContext: modelContext)
 
             // Present share activity sheet with URL
             shareURLToPresent = shareURL

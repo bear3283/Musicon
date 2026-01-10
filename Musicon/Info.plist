@@ -11,5 +11,18 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.bear3745.Musicon.share</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>musicon</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
