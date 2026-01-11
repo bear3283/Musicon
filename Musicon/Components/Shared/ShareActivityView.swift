@@ -10,12 +10,31 @@ import SwiftUI
 import UIKit
 
 /// SwiftUI wrapper for UIActivityViewController
-/// Presents iOS standard activity/sharing sheet
+/// Presents iOS standard activity/sharing sheet with rich link metadata support
 struct ShareActivityView: UIViewControllerRepresentable {
 
     let activityItems: [Any]
     var applicationActivities: [UIActivity]? = nil
     var onComplete: ((Bool) -> Void)?
+
+    /// Convenience initializer for sharing a URL with custom title
+    /// - Parameters:
+    ///   - url: The URL to share
+    ///   - title: Display title for the shared link
+    ///   - subtitle: Optional subtitle
+    ///   - onComplete: Completion handler
+    init(url: URL, title: String, subtitle: String? = nil, onComplete: ((Bool) -> Void)? = nil) {
+        let itemSource = ShareActivityItemSource(url: url, title: title, subtitle: subtitle)
+        self.activityItems = [itemSource]
+        self.onComplete = onComplete
+    }
+
+    /// Full initializer with custom activity items
+    init(activityItems: [Any], applicationActivities: [UIActivity]? = nil, onComplete: ((Bool) -> Void)? = nil) {
+        self.activityItems = activityItems
+        self.applicationActivities = applicationActivities
+        self.onComplete = onComplete
+    }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(

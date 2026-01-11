@@ -332,7 +332,7 @@ struct SetlistDetailView: View {
         }
         .sheet(isPresented: $showingShareSheet) {
             if let pdfURL = pdfURL {
-                ShareSheet(items: [pdfURL])
+                ShareSheet(url: pdfURL, title: setlist.title, subtitle: "Musicon PDF")
             }
         }
         .alert(LocalizedString.alertPDFExportErrorTitle.localized, isPresented: $showingExportError) {
@@ -343,7 +343,9 @@ struct SetlistDetailView: View {
         .sheet(isPresented: $showingShareActivity) {
             if let shareURL = shareURLToPresent {
                 ShareActivityView(
-                    activityItems: [shareURL],
+                    url: shareURL,
+                    title: setlist.title,
+                    subtitle: "Musicon에서 공유됨",
                     onComplete: { completed in
                         showingShareActivity = false
                         shareURLToPresent = nil

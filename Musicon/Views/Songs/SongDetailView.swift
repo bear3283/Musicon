@@ -78,7 +78,9 @@ struct SongDetailView: View {
         .sheet(isPresented: $showingShareActivity) {
             if let shareURL = shareURLToPresent {
                 ShareActivityView(
-                    activityItems: [shareURL],
+                    url: shareURL,
+                    title: song.title,
+                    subtitle: "Musicon에서 공유됨",
                     onComplete: { completed in
                         showingShareActivity = false
                         shareURLToPresent = nil

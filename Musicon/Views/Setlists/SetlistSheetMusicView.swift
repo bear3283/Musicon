@@ -179,6 +179,8 @@ struct SheetMusicPageView: View {
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
+    @State private var showHeader = true
+    @State private var hideHeaderTask: Task<Void, Never>?
 
     var sortedSections: [SetlistItemSection] {
         (item.sections ?? []).sorted { $0.order < $1.order }
@@ -190,13 +192,70 @@ struct SheetMusicPageView: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let isLandscape = geometry.size.width > geometry.size.height
+
             ZStack {
                 // 배경
                 Color.black.ignoresSafeArea()
 
+                // 악보 이미지 - 전체 화면 사용
+                if let uiImage = UIImage(data: imageData) {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .scaleEffect(scale)
+                        .offset(offset)
+                        .gesture(
+                            MagnificationGesture()
+                                .onChanged { value in
+                                    let delta = value / lastScale
+                                    lastScale = value
+                                    scale = min(max(scale * delta, 1.0), 4.0)
+                                }
+                                .onEnded { _ in
+                                    lastScale = 1.0
+                                    if scale < 1.0 {
+                                        withAnimation(.spring(response: 0.3)) {
+                                            scale = 1.0
+                                            offset = .zero
+                                        }
+                                    }
+                                }
+                        )
+                        .simultaneousGesture(
+                            DragGesture(minimumDistance: scale > 1.0 ? 0 : 1000)
+                                .onChanged { value in
+                                    if scale > 1.0 {
+                                        offset = CGSize(
+                                            width: lastOffset.width + value.translation.width,
+                                            height: lastOffset.height + value.translation.height
+                                        )
+                                    }
+                                }
+                                .onEnded { _ in
+                                    if scale > 1.0 {
+                                        lastOffset = offset
+                                    }
+                                }
+                        )
+                        .onTapGesture(count: 2) {
+                            withAnimation(.spring(response: 0.3)) {
+                                if scale > 1.0 {
+                                    scale = 1.0
+                                    offset = .zero
+                                    lastOffset = .zero
+                                } else {
+                                    scale = 2.0
+                                }
+                            }
+                        }
+                }
+
+                // 헤더 - 오버레이 (가로 모드에서 조건부 표시, 세로 모드에서 항상 표시)
                 VStack(spacing: 0) {
-                    // 곡 정보 헤더 - iPad에서 더 크고 명확하게
-                    VStack(spacing: isIPad ? 12 : 8) {
+                    if showHeader || !isLandscape {
+                        VStack(spacing: isIPad ? 12 : 8) {
                         HStack {
                             Text("\(songOrder).")
                                 .font(isIPad ? .largeTitle : .title3)
@@ -324,63 +383,42 @@ struct SheetMusicPageView: View {
                                 }
                             }
                         }
+                        .padding(.vertical, isIPad ? 16 : 12)
+                        .background(.ultraThinMaterial)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                     }
-                    .padding(.vertical, isIPad ? 16 : 12)
-                    .background(.ultraThinMaterial)
 
-                    // 악보 이미지 - 남은 공간 모두 사용
-                    if let uiImage = UIImage(data: imageData) {
-                        Image(uiImage: uiImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .scaleEffect(scale)
-                            .offset(offset)
-                            .gesture(
-                                MagnificationGesture()
-                                    .onChanged { value in
-                                        let delta = value / lastScale
-                                        lastScale = value
-                                        scale = min(max(scale * delta, 1.0), 4.0)
-                                    }
-                                    .onEnded { _ in
-                                        lastScale = 1.0
-                                        if scale < 1.0 {
-                                            withAnimation(.spring(response: 0.3)) {
-                                                scale = 1.0
-                                                offset = .zero
-                                            }
-                                        }
-                                    }
-                            )
-                            .simultaneousGesture(
-                                DragGesture(minimumDistance: scale > 1.0 ? 0 : 1000)
-                                    .onChanged { value in
-                                        if scale > 1.0 {
-                                            offset = CGSize(
-                                                width: lastOffset.width + value.translation.width,
-                                                height: lastOffset.height + value.translation.height
-                                            )
-                                        }
-                                    }
-                                    .onEnded { _ in
-                                        if scale > 1.0 {
-                                            lastOffset = offset
-                                        }
-                                    }
-                            )
-                            .onTapGesture(count: 2) {
-                                withAnimation(.spring(response: 0.3)) {
-                                    if scale > 1.0 {
-                                        scale = 1.0
-                                        offset = .zero
-                                        lastOffset = .zero
-                                    } else {
-                                        scale = 2.0
-                                    }
-                                }
-                            }
-                    }
+                    Spacer()
+                }
+            }
+            .onAppear {
+                showHeaderTemporarily()
+            }
+            .onTapGesture {
+                // Single tap to show/hide header in landscape mode
+                if isLandscape {
+                    showHeaderTemporarily()
+                }
+            }
+        }
+    }
+
+    private func showHeaderTemporarily() {
+        // Cancel existing hide task
+        hideHeaderTask?.cancel()
+
+        // Show header
+        withAnimation(.easeInOut(duration: 0.3)) {
+            showHeader = true
+        }
+
+        // Hide after delay (iPad: 3 seconds, iPhone: 2 seconds)
+        let hideDelay: UInt64 = isIPad ? 3_000_000_000 : 2_000_000_000
+        hideHeaderTask = Task {
+            try? await Task.sleep(nanoseconds: hideDelay)
+            if !Task.isCancelled {
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    showHeader = false
                 }
             }
         }
