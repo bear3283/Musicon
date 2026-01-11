@@ -52,7 +52,8 @@ struct SetlistItemDetailView: View {
                     .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
 
                     // 악보 섹션 - 전체 너비 사용 (패딩 없음)
-                    SetlistItemSheetMusicSection(item: item, availableHeight: DeviceType.isIPad ? 700 : 520)
+                    // Note: availableHeight is deprecated, using internal dynamic calculation
+                    SetlistItemSheetMusicSection(item: item)
 
                     // 패딩이 필요한 하단 섹션들
                     VStack(alignment: .leading, spacing: Spacing.xl) {
