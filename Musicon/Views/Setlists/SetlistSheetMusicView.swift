@@ -383,6 +383,7 @@ struct SheetMusicPageView: View {
                                 }
                             }
                         }
+                        }
                         .padding(.vertical, isIPad ? 16 : 12)
                         .background(.ultraThinMaterial)
                         .transition(.move(edge: .top).combined(with: .opacity))
