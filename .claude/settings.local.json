@@ -9,7 +9,9 @@
       "Bash(tree:*)",
       "Read(//Users/bear/Library/Mobile Documents/com~apple~CloudDocs/AppleAcademy/Android/**)",
       "Bash(mkdir:*)",
-      "Bash(git rm:*)"
+      "Bash(git rm:*)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs"
     ],
     "deny": [],
     "ask": []
