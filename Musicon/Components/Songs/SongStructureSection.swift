@@ -594,9 +594,9 @@ struct EditSectionLabelView: View {
                         Text("번호 (선택사항)")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        TextField("예: 1, 2, 3...", text: $customLabel)
+                        TextField("예: 1, 2, A, B, x2...", text: $customLabel)
                             .textFieldStyle(.roundedBorder)
-                            .keyboardType(.numberPad)
+                            .autocapitalization(.none)
                     }
 
                     // 삭제 버튼
@@ -668,9 +668,13 @@ struct EditSectionLabelView: View {
                     }
                 }
 
-                Section("번호") {
-                    TextField("번호", text: $customLabel)
-                        .keyboardType(.numberPad)
+                Section {
+                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                        .autocapitalization(.none)
+                } header: {
+                    Text("번호 (선택사항)")
+                } footer: {
+                    Text("숫자나 문자를 입력할 수 있습니다")
                 }
 
                 Section {

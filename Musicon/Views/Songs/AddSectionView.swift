@@ -49,9 +49,13 @@ struct AddSectionView: View {
                     }
                 }
 
-                Section(LocalizedString.sectionLabel.localized) {
-                    TextField(LocalizedString.sectionLabelPlaceholder.localized, text: $customLabel)
-                        .keyboardType(.numberPad)
+                Section {
+                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                        .autocapitalization(.none)
+                } header: {
+                    Text(LocalizedString.sectionLabel.localized)
+                } footer: {
+                    Text("숫자나 문자를 입력할 수 있습니다")
                 }
 
                 Section {
