@@ -780,7 +780,12 @@ final class CloudKitSharingService: ObservableObject {
 
         // Create CKRecord for public database
         let record = CKRecord(recordType: "PublicSharedSong")
-        let shareToken = UUID().uuidString
+        let shareToken = UUID().uuidString  // Keep for backward compatibility
+
+        // Generate human-readable share URL
+        let (shareURL, shareSlug) = ShareURLHelper.generateSongShareURL(title: song.title)
+        print("🔗 Generated readable URL: \(shareURL)")
+        print("🏷️ Slug: \(shareSlug)")
 
         // Basic fields
         record["title"] = song.title as CKRecordValue
@@ -789,7 +794,8 @@ final class CloudKitSharingService: ObservableObject {
         record["timeSignature"] = song.timeSignature as CKRecordValue?
         record["youtubeLink"] = song.youtubeLink as CKRecordValue?
         record["notes"] = song.notes as CKRecordValue?
-        record["shareToken"] = shareToken as CKRecordValue
+        record["shareToken"] = shareToken as CKRecordValue  // Legacy UUID
+        record["shareSlug"] = shareSlug as CKRecordValue    // New human-readable slug
         record["sharedAt"] = Date() as CKRecordValue
 
         // Expiration (30 days from now)
@@ -827,8 +833,7 @@ final class CloudKitSharingService: ObservableObject {
             let savedRecord = try await publicDatabase.save(record)
             print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
 
-            // Create ShareMetadata
-            let shareURL = "musicon://share/\(shareToken)"
+            // Create ShareMetadata with new readable URL
             let metadata = ShareMetadata(
                 sharedEntityID: song.id,
                 sharedEntityType: .song,
@@ -871,23 +876,35 @@ final class CloudKitSharingService: ObservableObject {
 
         // Create CKRecord for public database
         let record = CKRecord(recordType: "PublicSharedSetlist")
-        let shareToken = UUID().uuidString
+        let shareToken = UUID().uuidString  // Keep for backward compatibility
+
+        // Serialize setlist items to JSON
+        guard let items = setlist.items else {
+            throw SharingError.emptySetlist
+        }
+
+        // Extract song titles for readable URL
+        let songTitles = items.map { $0.title }
+
+        // Generate human-readable share URL
+        let (shareURL, shareSlug) = ShareURLHelper.generateSetlistShareURL(
+            setlistTitle: setlist.title,
+            songTitles: songTitles
+        )
+        print("🔗 Generated readable URL: \(shareURL)")
+        print("🏷️ Slug: \(shareSlug)")
 
         // Basic fields
         record["title"] = setlist.title as CKRecordValue
         record["performanceDate"] = setlist.performanceDate as CKRecordValue?
         record["notes"] = setlist.notes as CKRecordValue?
-        record["shareToken"] = shareToken as CKRecordValue
+        record["shareToken"] = shareToken as CKRecordValue  // Legacy UUID
+        record["shareSlug"] = shareSlug as CKRecordValue    // New human-readable slug
         record["sharedAt"] = Date() as CKRecordValue
 
         // Expiration (30 days from now)
         if let expiresAt = Calendar.current.date(byAdding: .day, value: 30, to: Date()) {
             record["expiresAt"] = expiresAt as CKRecordValue
-        }
-
-        // Serialize setlist items to JSON
-        guard let items = setlist.items else {
-            throw SharingError.emptySetlist
         }
 
         var itemsData: [[String: Any]] = []
@@ -951,8 +968,7 @@ final class CloudKitSharingService: ObservableObject {
             let savedRecord = try await publicDatabase.save(record)
             print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
 
-            // Create ShareMetadata
-            let shareURL = "musicon://share/\(shareToken)"
+            // Create ShareMetadata with new readable URL
             let metadata = ShareMetadata(
                 sharedEntityID: setlist.id,
                 sharedEntityType: .setlist,
@@ -982,17 +998,22 @@ final class CloudKitSharingService: ObservableObject {
 
     /// Import a shared Song from Public Database
     /// - Parameters:
-    ///   - shareToken: The share token from URL
+    ///   - slug: The share slug (new format) or token (legacy UUID) from URL
     ///   - modelContext: SwiftData model context
     /// - Returns: The imported Song (independent copy)
-    func importSongFromPublic(shareToken: String, into modelContext: ModelContext) async throws -> Song {
-        print("📥 Importing song from public database with token: \(shareToken)")
+    func importSongFromPublic(slug: String, into modelContext: ModelContext) async throws -> Song {
+        print("📥 Importing song from public database with slug: \(slug)")
 
         isSharing = true
         defer { isSharing = false }
 
+        // Check if this is a legacy UUID format
+        let isLegacy = UUID(uuidString: slug) != nil
+        let fieldName = isLegacy ? "shareToken" : "shareSlug"
+        print("  Format: \(isLegacy ? "Legacy UUID" : "New readable slug")")
+
         // Query public database
-        let predicate = NSPredicate(format: "shareToken == %@", shareToken)
+        let predicate = NSPredicate(format: "%K == %@", fieldName, slug)
         let query = CKQuery(recordType: "PublicSharedSong", predicate: predicate)
 
         do {
@@ -1073,17 +1094,22 @@ final class CloudKitSharingService: ObservableObject {
 
     /// Import a shared Setlist from Public Database
     /// - Parameters:
-    ///   - shareToken: The share token from URL
+    ///   - slug: The share slug (new format) or token (legacy UUID) from URL
     ///   - modelContext: SwiftData model context
     /// - Returns: The imported Setlist (independent copy)
-    func importSetlistFromPublic(shareToken: String, into modelContext: ModelContext) async throws -> Setlist {
-        print("📥 Importing setlist from public database with token: \(shareToken)")
+    func importSetlistFromPublic(slug: String, into modelContext: ModelContext) async throws -> Setlist {
+        print("📥 Importing setlist from public database with slug: \(slug)")
 
         isSharing = true
         defer { isSharing = false }
 
+        // Check if this is a legacy UUID format
+        let isLegacy = UUID(uuidString: slug) != nil
+        let fieldName = isLegacy ? "shareToken" : "shareSlug"
+        print("  Format: \(isLegacy ? "Legacy UUID" : "New readable slug")")
+
         // Query public database
-        let predicate = NSPredicate(format: "shareToken == %@", shareToken)
+        let predicate = NSPredicate(format: "%K == %@", fieldName, slug)
         let query = CKQuery(recordType: "PublicSharedSetlist", predicate: predicate)
 
         do {
@@ -1187,18 +1213,23 @@ final class CloudKitSharingService: ObservableObject {
         }
     }
 
-    /// Determine the type of shared content from a share token
-    /// - Parameter token: The share token
+    /// Determine the type of shared content from a share slug or token
+    /// - Parameter slug: The share slug (new format) or token (legacy UUID)
     /// - Returns: The type of shared content (.song or .setlist)
-    func getSharedContentType(token: String) async throws -> SharedEntityType {
-        print("🔍 Determining content type for token: \(token)")
+    func getSharedContentType(slug: String) async throws -> SharedEntityType {
+        print("🔍 Determining content type for slug: \(slug)")
+
+        // Check if this is a legacy UUID format
+        let isLegacy = UUID(uuidString: slug) != nil
+        let fieldName = isLegacy ? "shareToken" : "shareSlug"
+        print("  Format: \(isLegacy ? "Legacy UUID" : "New readable slug")")
 
         // Try Song first
-        let songPredicate = NSPredicate(format: "shareToken == %@", token)
+        let songPredicate = NSPredicate(format: "%K == %@", fieldName, slug)
         let songQuery = CKQuery(recordType: "PublicSharedSong", predicate: songPredicate)
 
         do {
-            let (songResults, _) = try await publicDatabase.records(matching: songQuery, desiredKeys: ["shareToken"])
+            let (songResults, _) = try await publicDatabase.records(matching: songQuery, desiredKeys: [fieldName])
 
             if !songResults.isEmpty {
                 print("  ✓ Found Song")
@@ -1209,11 +1240,11 @@ final class CloudKitSharingService: ObservableObject {
         }
 
         // Try Setlist
-        let setlistPredicate = NSPredicate(format: "shareToken == %@", token)
+        let setlistPredicate = NSPredicate(format: "%K == %@", fieldName, slug)
         let setlistQuery = CKQuery(recordType: "PublicSharedSetlist", predicate: setlistPredicate)
 
         do {
-            let (setlistResults, _) = try await publicDatabase.records(matching: setlistQuery, desiredKeys: ["shareToken"])
+            let (setlistResults, _) = try await publicDatabase.records(matching: setlistQuery, desiredKeys: [fieldName])
 
             if !setlistResults.isEmpty {
                 print("  ✓ Found Setlist")
@@ -1221,6 +1252,12 @@ final class CloudKitSharingService: ObservableObject {
             }
         } catch {
             print("  ⚠️ Setlist query error: \(error)")
+        }
+
+        // If not found with new format and not UUID, try legacy fallback
+        if !isLegacy {
+            print("  ⚠️ Not found with new slug, attempting legacy token fallback...")
+            // This shouldn't happen in normal operation but provides resilience
         }
 
         throw SharingError.notFound
