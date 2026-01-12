@@ -31,7 +31,8 @@ struct ShareURLHelper {
     /// - Removes or replaces special characters
     /// - Handles Korean and other Unicode characters
     /// - Limits length to prevent overly long URLs
-    static func makeURLSafe(_ string: String, maxLength: Int = 50) -> String {
+    /// - Parameter skipEncoding: If true, returns raw string without percent encoding (for custom URL schemes)
+    static func makeURLSafe(_ string: String, maxLength: Int = 50, skipEncoding: Bool = false) -> String {
         // Remove leading/trailing whitespace
         var cleaned = string.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -61,7 +62,12 @@ struct ShareURLHelper {
         // Remove trailing hyphens
         cleaned = cleaned.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
 
-        // URL encode to handle Korean and special characters
+        // Skip URL encoding for custom URL schemes (iOS handles Korean natively)
+        if skipEncoding {
+            return cleaned
+        }
+
+        // URL encode for web URLs (https://)
         return cleaned.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? cleaned
     }
 
@@ -72,7 +78,7 @@ struct ShareURLHelper {
     /// Example: musicon://share/벚꽃엔딩-a1b2c3
     static func generateSongShareURL(title: String) -> (url: String, slug: String) {
         let shortID = generateShortID()
-        let urlSafeTitle = makeURLSafe(title)
+        let urlSafeTitle = makeURLSafe(title, skipEncoding: true)  // Skip encoding for custom URL scheme
         let slug = "\(urlSafeTitle)-\(shortID)"
         let url = "musicon://share/\(slug)"
 
@@ -86,11 +92,11 @@ struct ShareURLHelper {
     /// Example: musicon://share/크리스마스공연/벚꽃엔딩-좋은날-봄날-a1b2c3
     static func generateSetlistShareURL(setlistTitle: String, songTitles: [String]) -> (url: String, slug: String) {
         let shortID = generateShortID()
-        let urlSafeSetlistTitle = makeURLSafe(setlistTitle)
+        let urlSafeSetlistTitle = makeURLSafe(setlistTitle, skipEncoding: true)  // Skip encoding for custom URL scheme
 
         // Build song titles path component
         // Limit individual song title length to prevent overly long URLs
-        let urlSafeSongTitles = songTitles.map { makeURLSafe($0, maxLength: 20) }
+        let urlSafeSongTitles = songTitles.map { makeURLSafe($0, maxLength: 20, skipEncoding: true) }  // Skip encoding
 
         // Join song titles with hyphens
         var songsPath = urlSafeSongTitles.joined(separator: "-")
@@ -107,7 +113,7 @@ struct ShareURLHelper {
             if let lastHyphenIndex = songsPath.lastIndex(of: "-") {
                 songsPath = String(songsPath[..<lastHyphenIndex])
             }
-            songsPath += "-%EB%8D%94%EB%B3%B4%EA%B8%B0" // URL-encoded "더보기"
+            songsPath += "-더보기"  // Now using raw Korean text instead of percent-encoded
         }
 
         let slug = "\(urlSafeSetlistTitle)/\(songsPath)-\(shortID)"
