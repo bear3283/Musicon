@@ -343,7 +343,10 @@ struct SetlistDetailView: View {
         .sheet(isPresented: $showingShareActivity) {
             if let shareURL = shareURLToPresent {
                 ShareActivityView(
-                    activityItems: [shareURL],
+                    activityItems: [
+                        "📋 \(setlist.title) - Musicon에서 콘티를 공유합니다",  // 표시용 텍스트
+                        shareURL                                                 // 실제 URL
+                    ],
                     onComplete: { completed in
                         showingShareActivity = false
                         shareURLToPresent = nil

@@ -14,7 +14,7 @@ struct MusiconApp: App {
     @State private var shareMetadata: CKShare.Metadata?
     @State private var showingAcceptShare = false
     @State private var showingImportAlert = false
-    @State private var importToken: String?
+    @State private var importSlug: String?  // Changed from importToken to support new readable format
     @State private var importType: SharedEntityType?
     @State private var importError: Error?
     var sharedModelContainer: ModelContainer = {
@@ -118,7 +118,7 @@ struct MusiconApp: App {
                 }
                 .alert("곡 가져오기", isPresented: $showingImportAlert, presenting: importType) { type in
                     Button("취소", role: .cancel) {
-                        importToken = nil
+                        importSlug = nil
                         importType = nil
                     }
                     Button("가져오기") {
@@ -127,7 +127,13 @@ struct MusiconApp: App {
                         }
                     }
                 } message: { type in
-                    Text(type == .song ? "이 곡을 내 라이브러리에 가져오시겠습니까?" : "이 콘티를 내 라이브러리에 가져오시겠습니까?")
+                    // Display readable URL if available
+                    if let slug = importSlug {
+                        let decodedSlug = ShareURLHelper.decodeURLString(slug)
+                        Text("\(type == .song ? "곡" : "콘티"): \(decodedSlug)\n\n내 라이브러리에 가져오시겠습니까?")
+                    } else {
+                        Text(type == .song ? "이 곡을 내 라이브러리에 가져오시겠습니까?" : "이 콘티를 내 라이브러리에 가져오시겠습니까?")
+                    }
                 }
                 .alert("가져오기 오류", isPresented: .constant(importError != nil)) {
                     Button("확인", role: .cancel) {
@@ -171,43 +177,31 @@ struct MusiconApp: App {
         print("   Scheme: \(url.scheme ?? "nil"), Host: \(url.host ?? "nil")")
         print("   Path components: \(url.pathComponents)")
 
-        // Extract token based on URL format
-        let token: String
+        // Use ShareURLHelper to parse the URL
+        let (slug, isLegacy) = ShareURLHelper.parseShareURL(url)
 
-        // Custom scheme: musicon://share/TOKEN
-        if url.scheme == "musicon" && url.host == "share" {
-            let pathComponents = url.pathComponents
-            guard pathComponents.count >= 2 else {
-                print("❌ Invalid custom URL format - missing token")
-                return
-            }
-            token = pathComponents[1]
-            print("🔑 Extracted token from custom scheme: \(token)")
-        }
-        // Universal link: https://musicon.app/share/TOKEN
-        else if url.scheme == "https" && url.host == "musicon.app" {
-            let pathComponents = url.pathComponents
-            guard let tokenIndex = pathComponents.firstIndex(of: "share"),
-                  tokenIndex + 1 < pathComponents.count else {
-                print("❌ Invalid HTTPS URL format - share/token not found")
-                return
-            }
-            token = pathComponents[tokenIndex + 1]
-            print("🔑 Extracted token from universal link: \(token)")
-        }
-        else {
-            print("❌ Unsupported URL format - scheme: \(url.scheme ?? "nil"), host: \(url.host ?? "nil")")
+        guard let slug = slug else {
+            print("❌ Failed to extract slug from URL")
             return
+        }
+
+        print("🔑 Extracted slug: \(slug)")
+        print("📋 Format: \(isLegacy ? "Legacy UUID" : "New readable format")")
+
+        if !isLegacy {
+            // Decode and display readable format for logging
+            let decodedSlug = ShareURLHelper.decodeURLString(slug)
+            print("📖 Readable: \(decodedSlug)")
         }
 
         // Determine content type
         Task { @MainActor in
             do {
-                let contentType = try await CloudKitSharingService.shared.getSharedContentType(token: token)
+                let contentType = try await CloudKitSharingService.shared.getSharedContentType(slug: slug)
                 print("✅ Content type: \(contentType.rawValue)")
 
-                // Store token and type, then show confirmation alert
-                self.importToken = token
+                // Store slug and type, then show confirmation alert
+                self.importSlug = slug
                 self.importType = contentType
                 self.showingImportAlert = true
             } catch {
@@ -219,9 +213,9 @@ struct MusiconApp: App {
 
     @MainActor
     private func importSharedContent() async {
-        guard let token = importToken,
+        guard let slug = importSlug,
               let type = importType else {
-            print("❌ No token or type available")
+            print("❌ No slug or type available")
             return
         }
 
@@ -232,7 +226,7 @@ struct MusiconApp: App {
             case .song:
                 print("📥 Importing song...")
                 let song = try await CloudKitSharingService.shared.importSongFromPublic(
-                    shareToken: token,
+                    slug: slug,
                     into: modelContext
                 )
                 print("✅ Song imported: \(song.title)")
@@ -240,14 +234,14 @@ struct MusiconApp: App {
             case .setlist:
                 print("📥 Importing setlist...")
                 let setlist = try await CloudKitSharingService.shared.importSetlistFromPublic(
-                    shareToken: token,
+                    slug: slug,
                     into: modelContext
                 )
                 print("✅ Setlist imported: \(setlist.title)")
             }
 
             // Reset state
-            importToken = nil
+            importSlug = nil
             importType = nil
 
         } catch {
