@@ -125,10 +125,32 @@ struct ShareURLHelper {
     // MARK: - URL Parsing
 
     /// Parse a share URL and extract the slug
+    /// Supports both custom URL scheme (musicon://) and universal links (https://)
     /// Supports both new format (title-based) and legacy format (UUID)
     /// - Parameter url: The share URL to parse
     /// - Returns: Tuple with slug and whether it's a legacy format
     static func parseShareURL(_ url: URL) -> (slug: String?, isLegacy: Bool) {
+        // Handle Custom URL Scheme (musicon://share/...)
+        if url.scheme == "musicon" {
+            // Host should be "share"
+            guard url.host == "share" else {
+                return (slug: nil, isLegacy: false)
+            }
+
+            // Get path components (excluding leading "/")
+            let pathComponents = url.pathComponents.filter { $0 != "/" }
+            guard !pathComponents.isEmpty else {
+                return (slug: nil, isLegacy: false)
+            }
+
+            // Join with "/" to form slug
+            let slug = pathComponents.joined(separator: "/")
+            let isLegacy = isUUID(slug)
+
+            return (slug: slug, isLegacy: isLegacy)
+        }
+
+        // Handle Universal Link or other schemes (https://example.com/share/...)
         // Extract path components after "share/"
         let pathComponents = url.pathComponents
 
