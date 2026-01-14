@@ -768,50 +768,70 @@ struct AddSetlistItemSectionView: View {
 
     let item: SetlistItem
 
+    @State private var selectedType: SectionType = .verse
     @State private var customLabel: String = ""
     @State private var customName: String = ""
 
     var body: some View {
         NavigationStack {
             Form {
+                // 섹션 타입 선택
+                Section(LocalizedString.sectionType.localized) {
+                    Picker(LocalizedString.sectionType.localized, selection: $selectedType) {
+                        ForEach(SectionType.allCases) { type in
+                            HStack {
+                                Text(type.displayName)
+                                Spacer()
+                                Text("(\(type.rawValue))")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .tag(type)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+
                 // Custom 타입일 때 이름 입력
-                Section("커스텀 이름") {
-                    TextField("예: Drop, Tag, Vamp...", text: $customName)
-                        .autocapitalization(.none)
+                if selectedType == .custom {
+                    Section(LocalizedString.sectionCustomName.localized) {
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
+                            .autocapitalization(.none)
+                    }
                 }
 
                 Section {
                     TextField("예: 1, 2, A, B, x2", text: $customLabel)
                         .autocapitalization(.none)
                 } header: {
-                    Text("번호 (선택사항)")
+                    Text(LocalizedString.sectionLabel.localized)
                 } footer: {
                     Text("숫자나 문자를 입력할 수 있습니다")
                 }
 
                 Section {
                     HStack {
-                        Text("표시될 이름:")
+                        Text(LocalizedString.sectionPreviewName.localized)
                         Spacer()
                         Text(previewLabel)
                             .font(.headline)
                             .foregroundStyle(Color.accentGold)
                     }
                 } header: {
-                    Text("미리보기")
+                    Text(LocalizedString.sectionPreview.localized)
                 }
             }
-            .navigationTitle("섹션 추가")
+            .navigationTitle(LocalizedString.sectionAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("추가") {
+                    Button(LocalizedString.actionAdd.localized) {
                         addSection()
                     }
                 }
@@ -820,7 +840,7 @@ struct AddSetlistItemSectionView: View {
     }
 
     private var previewLabel: String {
-        let baseName = !customName.isEmpty ? customName : "Custom"
+        let baseName = selectedType == .custom && !customName.isEmpty ? customName : selectedType.rawValue
 
         if customLabel.isEmpty {
             return baseName
@@ -836,7 +856,7 @@ struct AddSetlistItemSectionView: View {
         }
 
         let section = SetlistItemSection(
-            type: .custom,
+            type: selectedType,
             order: item.sections?.count ?? 0,
             customLabel: customLabel.isEmpty ? nil : customLabel,
             customName: customName.isEmpty ? nil : customName
@@ -868,19 +888,27 @@ struct EditSetlistItemSectionLabelView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("섹션 타입") {
-                    Picker("타입", selection: $selectedType) {
+                // 섹션 타입 선택
+                Section(LocalizedString.sectionType.localized) {
+                    Picker(LocalizedString.sectionType.localized, selection: $selectedType) {
                         ForEach(SectionType.allCases) { type in
-                            Text("\(type.displayName) (\(type.rawValue))").tag(type)
+                            HStack {
+                                Text(type.displayName)
+                                Spacer()
+                                Text("(\(type.rawValue))")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .tag(type)
                         }
                     }
-                    .pickerStyle(.menu)
+                    .pickerStyle(.inline)
+                    .labelsHidden()
                 }
 
                 // Custom 타입일 때 이름 입력
                 if selectedType == .custom {
-                    Section("커스텀 이름") {
-                        TextField("예: Drop, Tag, Vamp...", text: $customName)
+                    Section(LocalizedString.sectionCustomName.localized) {
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
                             .autocapitalization(.none)
                     }
                 }
@@ -889,21 +917,21 @@ struct EditSetlistItemSectionLabelView: View {
                     TextField("예: 1, 2, A, B, x2", text: $customLabel)
                         .autocapitalization(.none)
                 } header: {
-                    Text("번호 (선택사항)")
+                    Text(LocalizedString.sectionLabel.localized)
                 } footer: {
                     Text("숫자나 문자를 입력할 수 있습니다")
                 }
 
                 Section {
                     HStack {
-                        Text("표시될 이름:")
+                        Text(LocalizedString.sectionPreviewName.localized)
                         Spacer()
                         Text(previewLabel)
                             .font(.headline)
                             .foregroundStyle(Color.accentGold)
                     }
                 } header: {
-                    Text("미리보기")
+                    Text(LocalizedString.sectionPreview.localized)
                 }
 
                 Section {
@@ -913,22 +941,22 @@ struct EditSetlistItemSectionLabelView: View {
                         HStack {
                             Image(systemName: "trash")
                                 .foregroundStyle(.red)
-                            Text("섹션 삭제")
+                            Text(LocalizedString.sectionDelete.localized)
                         }
                     }
                 }
             }
-            .navigationTitle("섹션 수정")
+            .navigationTitle(LocalizedString.sectionEdit.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         saveLabel()
                     }
                 }
