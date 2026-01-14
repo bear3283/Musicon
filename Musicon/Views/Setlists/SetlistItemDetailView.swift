@@ -774,51 +774,102 @@ struct AddSetlistItemSectionView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                // 섹션 타입 선택
-                Section(LocalizedString.sectionType.localized) {
-                    Picker(LocalizedString.sectionType.localized, selection: $selectedType) {
-                        ForEach(SectionType.allCases) { type in
-                            HStack {
-                                Text(type.displayName)
-                                Spacer()
-                                Text("(\(type.rawValue))")
-                                    .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // 큰 프리뷰
+                    VStack(spacing: 12) {
+                        Text(LocalizedString.sectionPreview.localized)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        HStack(spacing: 8) {
+                            let previewColor = selectedType.color(context: modelContext)
+
+                            Image(systemName: selectedType.icon)
+                                .font(.title)
+                                .foregroundStyle(previewColor)
+
+                            Text(previewLabel)
+                                .font(.title2)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(previewColor)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(selectedType.color(context: modelContext).opacity(0.15))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(selectedType.color(context: modelContext).opacity(0.3), lineWidth: 2)
+                                )
+                        )
+                    }
+                    .padding()
+                    .background(Color(.systemGray6).opacity(0.3))
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+
+                    // 편집 폼
+                    VStack(spacing: 24) {
+                        // 섹션 타입
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(LocalizedString.sectionType.localized)
+                                .font(.headline)
+
+                            Menu {
+                                ForEach(SectionType.allCases) { type in
+                                    Button {
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                            selectedType = type
+                                        }
+                                    } label: {
+                                        Label {
+                                            Text(type.displayName)
+                                        } icon: {
+                                            Image(systemName: type.icon)
+                                                .foregroundStyle(type.color(context: modelContext))
+                                        }
+                                    }
+                                }
+                            } label: {
+                                HStack {
+                                    Image(systemName: selectedType.icon)
+                                        .foregroundStyle(selectedType.color(context: modelContext))
+                                    Text(selectedType.displayName)
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
-                            .tag(type)
+                        }
+
+                        // 커스텀 입력
+                        if selectedType == .custom {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(LocalizedString.sectionCustomName.localized)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
+                                    .textFieldStyle(.roundedBorder)
+                                    .autocapitalization(.none)
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(LocalizedString.sectionLabel.localized)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                                .textFieldStyle(.roundedBorder)
+                                .autocapitalization(.none)
                         }
                     }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                }
-
-                // Custom 타입일 때 이름 입력
-                if selectedType == .custom {
-                    Section(LocalizedString.sectionCustomName.localized) {
-                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
-                            .autocapitalization(.none)
-                    }
-                }
-
-                Section {
-                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
-                        .autocapitalization(.none)
-                } header: {
-                    Text(LocalizedString.sectionLabel.localized)
-                } footer: {
-                    Text("숫자나 문자를 입력할 수 있습니다")
-                }
-
-                Section {
-                    HStack {
-                        Text(LocalizedString.sectionPreviewName.localized)
-                        Spacer()
-                        Text(previewLabel)
-                            .font(.headline)
-                            .foregroundStyle(Color.accentGold)
-                    }
-                } header: {
-                    Text(LocalizedString.sectionPreview.localized)
+                    .padding()
                 }
             }
             .navigationTitle(LocalizedString.sectionAdd.localized)
@@ -834,6 +885,8 @@ struct AddSetlistItemSectionView: View {
                     Button(LocalizedString.actionAdd.localized) {
                         addSection()
                     }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.accentGold)
                 }
             }
         }
@@ -887,63 +940,114 @@ struct EditSetlistItemSectionLabelView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                // 섹션 타입 선택
-                Section(LocalizedString.sectionType.localized) {
-                    Picker(LocalizedString.sectionType.localized, selection: $selectedType) {
-                        ForEach(SectionType.allCases) { type in
-                            HStack {
-                                Text(type.displayName)
-                                Spacer()
-                                Text("(\(type.rawValue))")
-                                    .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // 큰 프리뷰
+                    VStack(spacing: 12) {
+                        Text(LocalizedString.sectionPreview.localized)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        HStack(spacing: 8) {
+                            let previewColor = selectedType.color(context: modelContext)
+
+                            Image(systemName: selectedType.icon)
+                                .font(.title)
+                                .foregroundStyle(previewColor)
+
+                            Text(previewLabel)
+                                .font(.title2)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(previewColor)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(selectedType.color(context: modelContext).opacity(0.15))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(selectedType.color(context: modelContext).opacity(0.3), lineWidth: 2)
+                                )
+                        )
+                    }
+                    .padding()
+                    .background(Color(.systemGray6).opacity(0.3))
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+
+                    // 편집 폼
+                    VStack(spacing: 24) {
+                        // 섹션 타입
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(LocalizedString.sectionType.localized)
+                                .font(.headline)
+
+                            Menu {
+                                ForEach(SectionType.allCases) { type in
+                                    Button {
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                            selectedType = type
+                                        }
+                                    } label: {
+                                        Label {
+                                            Text(type.displayName)
+                                        } icon: {
+                                            Image(systemName: type.icon)
+                                                .foregroundStyle(type.color(context: modelContext))
+                                        }
+                                    }
+                                }
+                            } label: {
+                                HStack {
+                                    Image(systemName: selectedType.icon)
+                                        .foregroundStyle(selectedType.color(context: modelContext))
+                                    Text(selectedType.displayName)
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
-                            .tag(type)
                         }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                }
 
-                // Custom 타입일 때 이름 입력
-                if selectedType == .custom {
-                    Section(LocalizedString.sectionCustomName.localized) {
-                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
-                            .autocapitalization(.none)
-                    }
-                }
+                        // 커스텀 입력
+                        if selectedType == .custom {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(LocalizedString.sectionCustomName.localized)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
+                                    .textFieldStyle(.roundedBorder)
+                                    .autocapitalization(.none)
+                            }
+                        }
 
-                Section {
-                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
-                        .autocapitalization(.none)
-                } header: {
-                    Text(LocalizedString.sectionLabel.localized)
-                } footer: {
-                    Text("숫자나 문자를 입력할 수 있습니다")
-                }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(LocalizedString.sectionLabel.localized)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                                .textFieldStyle(.roundedBorder)
+                                .autocapitalization(.none)
+                        }
 
-                Section {
-                    HStack {
-                        Text(LocalizedString.sectionPreviewName.localized)
-                        Spacer()
-                        Text(previewLabel)
-                            .font(.headline)
-                            .foregroundStyle(Color.accentGold)
-                    }
-                } header: {
-                    Text(LocalizedString.sectionPreview.localized)
-                }
-
-                Section {
-                    Button(role: .destructive) {
-                        showingDeleteAlert = true
-                    } label: {
-                        HStack {
-                            Image(systemName: "trash")
+                        // 삭제 버튼
+                        Button(role: .destructive) {
+                            showingDeleteAlert = true
+                        } label: {
+                            Label(LocalizedString.sectionDelete.localized, systemImage: "trash")
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.red.opacity(0.1))
                                 .foregroundStyle(.red)
-                            Text(LocalizedString.sectionDelete.localized)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
                     }
+                    .padding()
                 }
             }
             .navigationTitle(LocalizedString.sectionEdit.localized)
@@ -959,6 +1063,8 @@ struct EditSetlistItemSectionLabelView: View {
                     Button(LocalizedString.actionDone.localized) {
                         saveLabel()
                     }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.accentGold)
                 }
             }
             .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
@@ -970,7 +1076,7 @@ struct EditSetlistItemSectionLabelView: View {
                 Text("이 섹션을 삭제하시겠습니까?")
             }
             .onAppear {
-                selectedType = section.type ?? .verse // 옵셔널 처리
+                selectedType = section.type ?? .verse
                 customLabel = section.customLabel ?? ""
                 customName = section.customName ?? ""
             }
