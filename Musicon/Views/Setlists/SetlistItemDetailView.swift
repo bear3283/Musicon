@@ -780,9 +780,13 @@ struct AddSetlistItemSectionView: View {
                         .autocapitalization(.none)
                 }
 
-                Section("번호 (선택사항)") {
-                    TextField("예: 1, 2, 3...", text: $customLabel)
-                        .keyboardType(.numberPad)
+                Section {
+                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                        .autocapitalization(.none)
+                } header: {
+                    Text("번호 (선택사항)")
+                } footer: {
+                    Text("숫자나 문자를 입력할 수 있습니다")
                 }
 
                 Section {
@@ -881,9 +885,13 @@ struct EditSetlistItemSectionLabelView: View {
                     }
                 }
 
-                Section("번호 (선택사항)") {
-                    TextField("예: 1, 2, 3...", text: $customLabel)
-                        .keyboardType(.numberPad)
+                Section {
+                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                        .autocapitalization(.none)
+                } header: {
+                    Text("번호 (선택사항)")
+                } footer: {
+                    Text("숫자나 문자를 입력할 수 있습니다")
                 }
 
                 Section {
