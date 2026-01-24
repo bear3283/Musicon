@@ -383,7 +383,7 @@ struct SettingsContentView: View {
                     Text("앱 버전")
                         .foregroundStyle(Color.textSecondary)
                     Spacer()
-                    Text("1.2.0")
+                    Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")
                         .foregroundStyle(Color.textPrimary)
                 }
             } header: {
@@ -436,11 +436,12 @@ struct SettingsContentView: View {
     private func sendEmail() {
         let email = "eunkwanbear@gmail.com"
         let subject = "[Musicon] 문의하기"
+        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
         let body = """
 
 
         ---
-        앱 버전: 1.2.0
+        앱 버전: \(appVersion)
         디바이스: \(UIDevice.current.model)
         iOS 버전: \(UIDevice.current.systemVersion)
         """

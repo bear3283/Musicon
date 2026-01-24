@@ -19,6 +19,7 @@ struct SetlistItemDetailView: View {
     let item: SetlistItem
 
     @State private var isEditing = true
+    @State private var showingOriginalSong = false
 
     var sortedItems: [SetlistItem] {
         (item.setlist?.items ?? []).sorted { $0.order < $1.order }
@@ -69,12 +70,32 @@ struct SetlistItemDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .tint(.accentGold)
             .toolbar {
+                // 원곡 바로가기 버튼 (원곡이 있을 때만)
+                if item.originalSong != nil {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showingOriginalSong = true
+                        } label: {
+                            Label("원곡 보기", systemImage: "music.note")
+                                .labelStyle(.titleAndIcon)
+                        }
+                        .foregroundStyle(Color.accentGold)
+                        .accessibilityLabel("원곡 보기")
+                        .accessibilityHint("원본 곡 상세 화면으로 이동합니다")
+                    }
+                }
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(LocalizedString.actionDone.localized) {
                         dismiss()
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.accentGold)
+                }
+            }
+            .navigationDestination(isPresented: $showingOriginalSong) {
+                if let song = item.originalSong {
+                    SongDetailView(song: song)
                 }
             }
         }
