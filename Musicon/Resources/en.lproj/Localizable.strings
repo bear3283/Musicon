@@ -210,3 +210,95 @@
 
 /* Sheet Music View */
 "sheetMusic.page" = "Sheet Music %d/%d";
+
+/* Tag System (Phase 1) */
+"error.emptyTagName" = "Please enter a tag name";
+"error.tagNameTooLong" = "Tag name must be 20 characters or less";
+"error.duplicateTagName" = "A tag with this name already exists";
+
+"tag.management" = "Tag Management";
+"tag.management.description" = "Organize songs and setlists with tags";
+"tag.add" = "Add Tag";
+"tag.edit" = "Edit Tag";
+"tag.delete" = "Delete Tag";
+"tag.name" = "Tag Name";
+"tag.name.placeholder" = "e.g., Gospel, Worship, CCM";
+"tag.color" = "Tag Color";
+"tag.usageCount" = "Usage Count";
+"tag.frequentlyUsed" = "Frequently Used";
+"tag.allTags" = "All Tags";
+"tag.selectTags" = "Select Tags";
+"tag.filterMode" = "Filter Mode";
+"tag.filterMode.any" = "Any (OR)";
+"tag.filterMode.all" = "All (AND)";
+"tag.empty" = "No Tags";
+"tag.empty.description" = "Add tags to organize your songs and setlists";
+"tag.delete.confirm" = "Delete Tag";
+"tag.delete.message" = "Delete '%@' tag? This tag will be removed from all songs and setlists.";
+
+/* Folder System (Phase 2) */
+"error.emptyFolderName" = "Please enter a folder name";
+"error.folderNameTooLong" = "Folder name must be 30 characters or less";
+"error.circularFolderReference" = "A folder cannot contain itself";
+"error.folderDepthExceeded" = "Folders can only be nested up to 2 levels";
+"error.cannotDeleteSystemFolder" = "System folders cannot be deleted";
+"error.folderHasSubfolders" = "Cannot delete folder with subfolders";
+
+"folder.management" = "Folder Management";
+"folder.management.description" = "Organize songs and setlists with folders";
+"folder.add" = "Add Folder";
+"folder.edit" = "Edit Folder";
+"folder.delete" = "Delete Folder";
+"folder.name" = "Folder Name";
+"folder.name.placeholder" = "e.g., Sunday Service, Wednesday, Special Events";
+"folder.icon" = "Icon";
+"folder.color" = "Color";
+"folder.parent" = "Parent Folder";
+"folder.noParent" = "None (Root)";
+"folder.empty" = "No Folders";
+"folder.empty.description" = "Add folders to organize your songs and setlists";
+"folder.delete.confirm" = "Delete Folder";
+"folder.delete.message" = "Delete '%@' folder? Songs and setlists in this folder will not be deleted.";
+"folder.all" = "All Items";
+"folder.selectFolder" = "Select Folder";
+"folder.moveToFolder" = "Move to Folder";
+
+/* Sort Options (Phase 3) */
+"sort.title" = "Sort";
+"sort.created.newest" = "Newest First";
+"sort.created.oldest" = "Oldest First";
+"sort.title.az" = "Title (A-Z)";
+"sort.title.za" = "Title (Z-A)";
+"sort.updated.newest" = "Recently Updated";
+"sort.tempo.low" = "Tempo (Low to High)";
+"sort.tempo.high" = "Tempo (High to Low)";
+"sort.performance.newest" = "Performance Date (Newest)";
+"sort.performance.oldest" = "Performance Date (Oldest)";
+"sort.songCount.high" = "Song Count (Most)";
+"sort.songCount.low" = "Song Count (Least)";
+
+/* Favorites (Phase 3) */
+"favorites.title" = "Favorites";
+"favorites.add" = "Add to Favorites";
+"favorites.remove" = "Remove from Favorites";
+"favorites.only" = "Favorites Only";
+"favorites.empty" = "No Favorites";
+"favorites.empty.description" = "Add frequently used songs and setlists to favorites";
+
+/* Statistics Dashboard (Phase 4) */
+"statistics.title" = "Statistics";
+"statistics.description" = "View song and setlist statistics";
+"statistics.overview" = "Overview";
+"statistics.totalSongs" = "Total Songs";
+"statistics.totalSetlists" = "Total Setlists";
+"statistics.totalTags" = "Total Tags";
+"statistics.favorites" = "Favorites";
+"statistics.songAnalysis" = "Song Analysis";
+"statistics.setlistAnalysis" = "Setlist Analysis";
+"statistics.tempoRange" = "Tempo Range";
+"statistics.keyDistribution" = "Key Distribution";
+"statistics.timeSignature" = "Time Signature";
+"statistics.avgSongs" = "Avg Songs per Setlist";
+"statistics.upcoming" = "Upcoming Performances";
+"statistics.topTags" = "Top Tags";
+"statistics.recentActivity" = "Recent Activity";

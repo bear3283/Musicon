@@ -16,6 +16,84 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                // 태그 관리 (Phase 1)
+                Section {
+                    NavigationLink {
+                        TagManagementView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "tag")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedString.tagManagement.localized)
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text(LocalizedString.tagManagementDescription.localized)
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("곡과 콘티를 태그로 분류하여 쉽게 찾을 수 있습니다")
+                }
+
+                // 폴더 관리 (Phase 2)
+                Section {
+                    NavigationLink {
+                        FolderManagementView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "folder")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedString.folderManagement.localized)
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text(LocalizedString.folderManagementDescription.localized)
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("곡과 콘티를 폴더로 정리하여 체계적으로 관리할 수 있습니다")
+                }
+
+                // 통계 대시보드 (Phase 4)
+                Section {
+                    NavigationLink {
+                        StatisticsView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "chart.bar")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedString.statisticsTitle.localized)
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text(LocalizedString.statisticsDescription.localized)
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("곡과 콘티의 통계를 확인하고 분석할 수 있습니다")
+                }
+
                 // 섹션 관리
                 Section {
                     NavigationLink {

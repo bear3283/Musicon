@@ -7,14 +7,21 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SetlistFilterView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Tag.usageCount, order: .reverse) private var allTags: [Tag]
 
     @Binding var startDate: Date?
     @Binding var endDate: Date?
     @Binding var minSongCount: Int?
     @Binding var maxSongCount: Int?
+
+    // 태그 필터 (Phase 1)
+    @Binding var selectedTagIds: Set<UUID>
+    @Binding var tagFilterMode: TagFilterMode
 
     let onReset: () -> Void
 
@@ -99,6 +106,46 @@ struct SetlistFilterView: View {
                 } header: {
                     Text(LocalizedString.filterSongCount.localized)
                 }
+
+                // 태그 필터 섹션 (Phase 1)
+                if !allTags.isEmpty {
+                    Section {
+                        // 필터 모드 선택
+                        Picker(LocalizedString.tagFilterMode.localized, selection: $tagFilterMode) {
+                            Text(LocalizedString.tagFilterModeAny.localized).tag(TagFilterMode.any)
+                            Text(LocalizedString.tagFilterModeAll.localized).tag(TagFilterMode.all)
+                        }
+                        .pickerStyle(.segmented)
+
+                        // 태그 목록
+                        FlowLayout(spacing: 8) {
+                            ForEach(allTags) { tag in
+                                TagChip(
+                                    tag: tag,
+                                    isSelected: selectedTagIds.contains(tag.id),
+                                    showRemoveButton: false
+                                ) {
+                                    if selectedTagIds.contains(tag.id) {
+                                        selectedTagIds.remove(tag.id)
+                                    } else {
+                                        selectedTagIds.insert(tag.id)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.vertical, Spacing.sm)
+                    } header: {
+                        HStack {
+                            Text(LocalizedString.tagSelectTags.localized)
+                            Spacer()
+                            if !selectedTagIds.isEmpty {
+                                Text("\(selectedTagIds.count)")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.accentGold)
+                            }
+                        }
+                    }
+                }
             }
             .navigationTitle(LocalizedString.filterTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
@@ -118,9 +165,11 @@ struct SetlistFilterView: View {
                         useEndDate = false
                         minSongCountText = ""
                         maxSongCountText = ""
+                        selectedTagIds = []
+                        tagFilterMode = .any
                     }
                     .foregroundStyle(Color.textSecondary)
-                    .disabled(startDate == nil && endDate == nil && minSongCount == nil && maxSongCount == nil)
+                    .disabled(startDate == nil && endDate == nil && minSongCount == nil && maxSongCount == nil && selectedTagIds.isEmpty)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {

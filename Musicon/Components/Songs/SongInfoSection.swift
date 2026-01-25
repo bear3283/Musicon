@@ -10,7 +10,7 @@ import SwiftData
 
 struct SongInfoSection: View {
     @Environment(\.modelContext) private var modelContext
-    let song: Song
+    @Bindable var song: Song
     @Binding var isEditing: Bool
 
     @State private var editedTitle: String = ""
@@ -20,6 +20,10 @@ struct SongInfoSection: View {
     @State private var editedYoutubeLink: String = ""
     @State private var youtubeTitle: String = ""
     @State private var isLoadingTitle = false
+    @State private var showingTagSelection = false
+    @State private var selectedTags: [Tag] = []
+    @State private var showingFolderSelection = false
+    @State private var selectedFolder: Folder?
 
     let keys = [
         "C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"
@@ -177,7 +181,97 @@ struct SongInfoSection: View {
                         Badge(timeSignature, style: .signature)
                     }
                 }
+
+                // 태그 표시 (보기 모드)
+                if let tags = song.tags, !tags.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(tags) { tag in
+                                SimpleTagChip(name: tag.name, colorHex: tag.colorHex)
+                            }
+                        }
+                    }
+                }
             }
+
+            // 태그 섹션 (편집 모드)
+            if isEditing {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("태그")
+                        .font(.labelMedium)
+                        .foregroundStyle(Color.textSecondary)
+
+                    Button {
+                        showingTagSelection = true
+                    } label: {
+                        HStack {
+                            if selectedTags.isEmpty {
+                                Text("태그 추가")
+                                    .font(.bodyMedium)
+                                    .foregroundStyle(Color.textTertiary)
+                            } else {
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 6) {
+                                        ForEach(selectedTags) { tag in
+                                            TagChip(tag: tag, showRemoveButton: false)
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .padding(Spacing.md)
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 폴더 섹션 (편집 모드) - Phase 2
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text(LocalizedString.folderSelectFolder.localized)
+                        .font(.labelMedium)
+                        .foregroundStyle(Color.textSecondary)
+
+                    Button {
+                        showingFolderSelection = true
+                    } label: {
+                        HStack {
+                            if let folder = selectedFolder {
+                                HStack(spacing: 6) {
+                                    Image(systemName: folder.iconName)
+                                        .font(.caption)
+                                        .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                                    Text(folder.name)
+                                        .font(.bodyMedium)
+                                        .foregroundStyle(Color.textPrimary)
+                                }
+                            } else {
+                                Text(LocalizedString.folderNoParent.localized)
+                                    .font(.bodyMedium)
+                                    .foregroundStyle(Color.textTertiary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .padding(Spacing.md)
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .sheet(isPresented: $showingTagSelection) {
+            TagSelectionSheet(selectedTags: $selectedTags)
+        }
+        .sheet(isPresented: $showingFolderSelection) {
+            FolderSelectionSheet(selectedFolder: $selectedFolder)
         }
         .onAppear {
             editedTitle = song.title
@@ -185,6 +279,8 @@ struct SongInfoSection: View {
             editedTempo = song.tempo ?? 120
             editedTimeSignature = song.timeSignature ?? "4/4"
             editedYoutubeLink = song.youtubeLink ?? ""
+            selectedTags = song.tags ?? []
+            selectedFolder = song.folder
 
             // 유튜브 제목 가져오기
             if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
@@ -215,6 +311,17 @@ struct SongInfoSection: View {
 
         let trimmedLink = editedYoutubeLink.trimmingCharacters(in: .whitespacesAndNewlines)
         song.youtubeLink = trimmedLink.isEmpty ? nil : trimmedLink
+
+        // 태그 저장
+        song.tags = selectedTags
+
+        // 태그 사용 횟수 업데이트
+        for tag in selectedTags {
+            tag.updateUsageCount()
+        }
+
+        // 폴더 저장 (Phase 2)
+        song.folder = selectedFolder
 
         song.updatedAt = Date()
 
