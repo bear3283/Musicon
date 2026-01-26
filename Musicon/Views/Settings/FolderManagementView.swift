@@ -98,7 +98,7 @@ struct FolderManagementView: View {
             }
         } message: {
             if let folder = folderToDelete {
-                Text(LocalizedString.folderDeleteMessage.localized.localized(folder.name))
+                Text(LocalizedString.folderDeleteMessage.localized(folder.name))
             }
         }
     }
