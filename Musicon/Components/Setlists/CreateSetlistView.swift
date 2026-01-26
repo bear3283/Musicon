@@ -41,13 +41,6 @@ struct CreateSetlistView: View {
                     .accessibilityHint(LocalizedString.a11ySetlistPerformanceDateHint.localized)
                 }
 
-                Section(LocalizedString.songNotes.localized) {
-                    TextEditor(text: $notes)
-                        .frame(height: 100)
-                        .accessibilityLabel(LocalizedString.a11ySetlistNotes.localized)
-                        .accessibilityHint(LocalizedString.a11ySetlistNotesHint.localized)
-                }
-
                 Section {
                     Button {
                         showingAddSongSheet = true
@@ -94,6 +87,13 @@ struct CreateSetlistView: View {
                     }
                 } header: {
                     Text("곡")
+                }
+
+                Section(LocalizedString.songNotes.localized) {
+                    TextEditor(text: $notes)
+                        .frame(height: 100)
+                        .accessibilityLabel(LocalizedString.a11ySetlistNotes.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistNotesHint.localized)
                 }
             }
             .navigationTitle(LocalizedString.setlistsAdd.localized)

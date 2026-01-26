@@ -10,12 +10,16 @@ import SwiftData
 
 struct SetlistInfoSection: View {
     @Environment(\.modelContext) private var modelContext
-    let setlist: Setlist
+    @Bindable var setlist: Setlist
     @Binding var isEditing: Bool
 
     @State private var editedTitle: String = ""
     @State private var editedDate: Date = Date()
     @State private var editedNotes: String = ""
+    @State private var showingTagSelection = false
+    @State private var selectedTags: [Tag] = []
+    @State private var showingFolderSelection = false
+    @State private var selectedFolder: Folder?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -109,7 +113,88 @@ struct SetlistInfoSection: View {
                             .accessibilityHint("콘티에 대한 메모를 입력하세요")
                     }
                 }
+                // 태그 섹션 (편집 모드)
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text("태그")
+                        .font(.labelMedium)
+                        .foregroundStyle(Color.textSecondary)
+
+                    Button {
+                        showingTagSelection = true
+                    } label: {
+                        HStack {
+                            if selectedTags.isEmpty {
+                                Text("태그 추가")
+                                    .font(.bodyMedium)
+                                    .foregroundStyle(Color.textTertiary)
+                            } else {
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 6) {
+                                        ForEach(selectedTags) { tag in
+                                            TagChip(tag: tag, showRemoveButton: false)
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .padding(Spacing.md)
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 폴더 섹션 (편집 모드) - Phase 2
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text(LocalizedString.folderSelectFolder.localized)
+                        .font(.labelMedium)
+                        .foregroundStyle(Color.textSecondary)
+
+                    Button {
+                        showingFolderSelection = true
+                    } label: {
+                        HStack {
+                            if let folder = selectedFolder {
+                                HStack(spacing: 6) {
+                                    Image(systemName: folder.iconName)
+                                        .font(.caption)
+                                        .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                                    Text(folder.name)
+                                        .font(.bodyMedium)
+                                        .foregroundStyle(Color.textPrimary)
+                                }
+                            } else {
+                                Text(LocalizedString.folderNoParent.localized)
+                                    .font(.bodyMedium)
+                                    .foregroundStyle(Color.textTertiary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .padding(Spacing.md)
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    }
+                    .buttonStyle(.plain)
+                }
             } else {
+                // 보기 모드 - 태그 표시
+                if let tags = setlist.tags, !tags.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(tags) { tag in
+                                SimpleTagChip(name: tag.name, colorHex: tag.colorHex)
+                            }
+                        }
+                    }
+                }
+
                 // 보기 모드 - 메모만 표시 (날짜/곡수는 헤더에)
                 if let notes = setlist.notes, !notes.isEmpty {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -127,10 +212,18 @@ struct SetlistInfoSection: View {
                 }
             }
         }
+        .sheet(isPresented: $showingTagSelection) {
+            TagSelectionSheet(selectedTags: $selectedTags)
+        }
+        .sheet(isPresented: $showingFolderSelection) {
+            FolderSelectionSheet(selectedFolder: $selectedFolder)
+        }
         .onAppear {
             editedTitle = setlist.title
             editedDate = setlist.performanceDate ?? Date()
             editedNotes = setlist.notes ?? ""
+            selectedTags = setlist.tags ?? []
+            selectedFolder = setlist.folder
         }
         .onChange(of: isEditing) { _, newValue in
             if !newValue {
@@ -143,6 +236,18 @@ struct SetlistInfoSection: View {
         setlist.title = editedTitle
         setlist.performanceDate = editedDate
         setlist.notes = editedNotes.isEmpty ? nil : editedNotes
+
+        // 태그 저장
+        setlist.tags = selectedTags
+
+        // 태그 사용 횟수 업데이트
+        for tag in selectedTags {
+            tag.updateUsageCount()
+        }
+
+        // 폴더 저장 (Phase 2)
+        setlist.folder = selectedFolder
+
         setlist.updatedAt = Date()
 
         try? modelContext.save()

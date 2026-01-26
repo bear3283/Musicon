@@ -23,6 +23,14 @@ struct SongListView: View {
     @State private var maxTempo: Int?
     @State private var selectedTimeSignatures: Set<String> = []
 
+    // 태그 필터 상태 (Phase 1)
+    @State private var selectedTagIds: Set<UUID> = []
+    @State private var tagFilterMode: TagFilterMode = .any
+
+    // 정렬 및 즐겨찾기 상태 (Phase 3)
+    @State private var sortOption: SongSortOption = .createdAtDesc
+    @State private var showFavoritesOnly: Bool = false
+
     var filteredSongs: [Song] {
         var result = songs
 
@@ -75,11 +83,44 @@ struct SongListView: View {
             }
         }
 
+        // 태그 필터 (Phase 1)
+        if !selectedTagIds.isEmpty {
+            result = TagFilterHelper.filterSongs(result, byTagIds: selectedTagIds, mode: tagFilterMode)
+        }
+
+        // 즐겨찾기 필터 (Phase 3)
+        if showFavoritesOnly {
+            result = result.filter { $0.isFavorite }
+        }
+
+        // 정렬 적용 (Phase 3)
+        result = sortSongs(result)
+
         return result
     }
 
+    // 정렬 함수 (Phase 3)
+    private func sortSongs(_ songs: [Song]) -> [Song] {
+        switch sortOption {
+        case .createdAtDesc:
+            return songs.sorted { $0.createdAt > $1.createdAt }
+        case .createdAtAsc:
+            return songs.sorted { $0.createdAt < $1.createdAt }
+        case .titleAsc:
+            return songs.sorted { $0.title.localizedCompare($1.title) == .orderedAscending }
+        case .titleDesc:
+            return songs.sorted { $0.title.localizedCompare($1.title) == .orderedDescending }
+        case .updatedAtDesc:
+            return songs.sorted { $0.updatedAt > $1.updatedAt }
+        case .tempoAsc:
+            return songs.sorted { ($0.tempo ?? 0) < ($1.tempo ?? 0) }
+        case .tempoDesc:
+            return songs.sorted { ($0.tempo ?? 0) > ($1.tempo ?? 0) }
+        }
+    }
+
     var hasActiveFilters: Bool {
-        !selectedKeys.isEmpty || minTempo != nil || maxTempo != nil || !selectedTimeSignatures.isEmpty
+        !selectedKeys.isEmpty || minTempo != nil || maxTempo != nil || !selectedTimeSignatures.isEmpty || !selectedTagIds.isEmpty
     }
 
     var availableKeys: [String] {
@@ -123,6 +164,17 @@ struct SongListView: View {
                                     Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                 }
                             }
+                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                Button {
+                                    toggleFavorite(song)
+                                } label: {
+                                    Label(
+                                        song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                        systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
+                                    )
+                                }
+                                .tint(song.isFavorite ? .gray : .yellow)
+                            }
                             .transition(.opacity.combined(with: .move(edge: .trailing)))
                         }
                     }
@@ -137,26 +189,55 @@ struct SongListView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showingFilterSheet = true
-                    } label: {
-                        Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                            .foregroundStyle(Color.accentGold)
+                    HStack(spacing: Spacing.sm) {
+                        // 필터 버튼
+                        Button {
+                            showingFilterSheet = true
+                        } label: {
+                            Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                                .foregroundStyle(Color.accentGold)
+                        }
+                        .accessibilityLabel(LocalizedString.a11yFilter.localized)
+                        .accessibilityHint(hasActiveFilters ? LocalizedString.a11yFilterActive.localized : LocalizedString.a11yFilterInactive.localized)
+
+                        // 즐겨찾기 필터 토글 (Phase 3)
+                        Button {
+                            showFavoritesOnly.toggle()
+                        } label: {
+                            Image(systemName: showFavoritesOnly ? "star.fill" : "star")
+                                .foregroundStyle(showFavoritesOnly ? .yellow : Color.accentGold)
+                        }
+                        .accessibilityLabel(LocalizedString.favoritesOnly.localized)
                     }
-                    .accessibilityLabel(LocalizedString.a11yFilter.localized)
-                    .accessibilityHint(hasActiveFilters ? LocalizedString.a11yFilterActive.localized : LocalizedString.a11yFilterInactive.localized)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingCreateSheet = true
-                    } label: {
-                        Image(systemName: "plus.circle")
-                            .font(.title3)
-                            .foregroundStyle(Color.accentGold)
+                    HStack(spacing: Spacing.sm) {
+                        // 정렬 메뉴 (Phase 3)
+                        Menu {
+                            ForEach(SongSortOption.allCases) { option in
+                                Button {
+                                    sortOption = option
+                                } label: {
+                                    Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down.circle")
+                                .foregroundStyle(Color.accentGold)
+                        }
+
+                        // 추가 버튼
+                        Button {
+                            showingCreateSheet = true
+                        } label: {
+                            Image(systemName: "plus.circle")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                        }
+                        .accessibilityLabel(LocalizedString.a11ySongAdd.localized)
+                        .accessibilityHint(LocalizedString.a11ySongAddHint.localized)
                     }
-                    .accessibilityLabel(LocalizedString.a11ySongAdd.localized)
-                    .accessibilityHint(LocalizedString.a11ySongAddHint.localized)
                 }
             }
             .sheet(isPresented: $showingCreateSheet) {
@@ -168,6 +249,8 @@ struct SongListView: View {
                     minTempo: $minTempo,
                     maxTempo: $maxTempo,
                     selectedTimeSignatures: $selectedTimeSignatures,
+                    selectedTagIds: $selectedTagIds,
+                    tagFilterMode: $tagFilterMode,
                     availableKeys: availableKeys,
                     availableTimeSignatures: availableTimeSignatures,
                     onReset: {
@@ -175,6 +258,8 @@ struct SongListView: View {
                         minTempo = nil
                         maxTempo = nil
                         selectedTimeSignatures.removeAll()
+                        selectedTagIds.removeAll()
+                        tagFilterMode = .any
                     }
                 )
             }
@@ -197,6 +282,13 @@ struct SongListView: View {
                 }
             }
         }
+    }
+
+    // 즐겨찾기 토글 함수 (Phase 3)
+    private func toggleFavorite(_ song: Song) {
+        song.isFavorite.toggle()
+        song.updatedAt = Date()
+        try? modelContext.save()
     }
 }
 
@@ -228,6 +320,13 @@ struct SongRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: 8) {
+                // 즐겨찾기 아이콘 (Phase 3)
+                if song.isFavorite {
+                    Image(systemName: "star.fill")
+                        .font(.caption)
+                        .foregroundStyle(.yellow)
+                }
+
                 Text(song.title)
                     .font(.titleSmall)
                     .foregroundStyle(Color.textPrimary)
@@ -276,6 +375,18 @@ struct SongRowView: View {
 
                 if let timeSignature = song.timeSignature {
                     Badge(timeSignature, style: .signature)
+                }
+
+                // 태그 표시 (Phase 1)
+                if let tags = song.tags, !tags.isEmpty {
+                    ForEach(tags.prefix(3)) { tag in
+                        SimpleTagChip(name: tag.name, colorHex: tag.colorHex)
+                    }
+                    if tags.count > 3 {
+                        Text("+\(tags.count - 3)")
+                            .font(.caption2)
+                            .foregroundStyle(Color.textSecondary)
+                    }
                 }
             }
         }
@@ -1008,6 +1119,12 @@ struct SongFilterView: View {
     @Binding var maxTempo: Int?
     @Binding var selectedTimeSignatures: Set<String>
 
+    // 태그 필터 (Phase 1)
+    @Binding var selectedTagIds: Set<UUID>
+    @Binding var tagFilterMode: TagFilterMode
+    @Query(sort: [SortDescriptor(\Tag.usageCount, order: .reverse), SortDescriptor(\Tag.name)])
+    private var allTags: [Tag]
+
     let availableKeys: [String]
     let availableTimeSignatures: [String]
     let onReset: () -> Void
@@ -1106,6 +1223,47 @@ struct SongFilterView: View {
                         Text(LocalizedString.musicTimeSignature.localized)
                     }
                 }
+
+                // 태그 필터 섹션 (Phase 1)
+                if !allTags.isEmpty {
+                    Section {
+                        // 필터 모드
+                        Picker(LocalizedString.tagFilterMode.localized, selection: $tagFilterMode) {
+                            ForEach(TagFilterMode.allCases, id: \.self) { mode in
+                                Text(mode.displayName).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
+                        // 태그 목록
+                        ForEach(allTags) { tag in
+                            Toggle(isOn: Binding(
+                                get: { selectedTagIds.contains(tag.id) },
+                                set: { isSelected in
+                                    if isSelected {
+                                        selectedTagIds.insert(tag.id)
+                                    } else {
+                                        selectedTagIds.remove(tag.id)
+                                    }
+                                }
+                            )) {
+                                HStack {
+                                    Circle()
+                                        .fill(Color(hex: tag.colorHex) ?? Color.accentGold)
+                                        .frame(width: 12, height: 12)
+                                    Text(tag.name)
+                                        .font(.body)
+                                    Spacer()
+                                    Text("\(tag.totalUsageCount)")
+                                        .font(.caption)
+                                        .foregroundStyle(Color.textSecondary)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text(LocalizedString.tagSelectTags.localized)
+                    }
+                }
             }
             .navigationTitle(LocalizedString.filterTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
@@ -1125,7 +1283,7 @@ struct SongFilterView: View {
                         maxTempoText = ""
                     }
                     .foregroundStyle(Color.textSecondary)
-                    .disabled(selectedKeys.isEmpty && minTempo == nil && maxTempo == nil && selectedTimeSignatures.isEmpty)
+                    .disabled(selectedKeys.isEmpty && minTempo == nil && maxTempo == nil && selectedTimeSignatures.isEmpty && selectedTagIds.isEmpty)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {

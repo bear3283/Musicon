@@ -27,6 +27,14 @@ struct SetlistListView: View {
     @State private var minSongCount: Int?
     @State private var maxSongCount: Int?
 
+    // 태그 필터 상태 (Phase 1)
+    @State private var selectedTagIds: Set<UUID> = []
+    @State private var tagFilterMode: TagFilterMode = .any
+
+    // 정렬 및 즐겨찾기 상태 (Phase 3)
+    @State private var sortOption: SetlistSortOption = .createdAtDesc
+    @State private var showFavoritesOnly: Bool = false
+
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -69,11 +77,46 @@ struct SetlistListView: View {
             result = result.filter { ($0.items ?? []).count <= maxSongCount }
         }
 
+        // 태그 필터 (Phase 1)
+        if !selectedTagIds.isEmpty {
+            result = TagFilterHelper.filterSetlists(result, byTagIds: selectedTagIds, mode: tagFilterMode)
+        }
+
+        // 즐겨찾기 필터 (Phase 3)
+        if showFavoritesOnly {
+            result = result.filter { $0.isFavorite }
+        }
+
+        // 정렬 적용 (Phase 3)
+        result = sortSetlists(result)
+
         return result
     }
 
+    // 정렬 함수 (Phase 3)
+    private func sortSetlists(_ setlists: [Setlist]) -> [Setlist] {
+        switch sortOption {
+        case .createdAtDesc:
+            return setlists.sorted { $0.createdAt > $1.createdAt }
+        case .createdAtAsc:
+            return setlists.sorted { $0.createdAt < $1.createdAt }
+        case .titleAsc:
+            return setlists.sorted { $0.title.localizedCompare($1.title) == .orderedAscending }
+        case .titleDesc:
+            return setlists.sorted { $0.title.localizedCompare($1.title) == .orderedDescending }
+        case .performanceDateDesc:
+            return setlists.sorted { ($0.performanceDate ?? .distantPast) > ($1.performanceDate ?? .distantPast) }
+        case .performanceDateAsc:
+            return setlists.sorted { ($0.performanceDate ?? .distantFuture) < ($1.performanceDate ?? .distantFuture) }
+        case .songCountDesc:
+            return setlists.sorted { ($0.items ?? []).count > ($1.items ?? []).count }
+        case .songCountAsc:
+            return setlists.sorted { ($0.items ?? []).count < ($1.items ?? []).count }
+        }
+    }
+
     var hasActiveFilters: Bool {
-        startDate != nil || endDate != nil || minSongCount != nil || maxSongCount != nil
+        startDate != nil || endDate != nil || minSongCount != nil || maxSongCount != nil || !selectedTagIds.isEmpty
     }
 
     var body: some View {
@@ -109,6 +152,17 @@ struct SetlistListView: View {
                                     Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                 }
                             }
+                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                Button {
+                                    toggleFavorite(setlist)
+                                } label: {
+                                    Label(
+                                        setlist.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                        systemImage: setlist.isFavorite ? "star.slash.fill" : "star.fill"
+                                    )
+                                }
+                                .tint(setlist.isFavorite ? .gray : .yellow)
+                            }
                             .transition(.opacity.combined(with: .move(edge: .trailing)))
                         }
                     }
@@ -126,26 +180,55 @@ struct SetlistListView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showingFilterSheet = true
-                    } label: {
-                        Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                            .foregroundStyle(Color.accentGold)
+                    HStack(spacing: Spacing.sm) {
+                        // 필터 버튼
+                        Button {
+                            showingFilterSheet = true
+                        } label: {
+                            Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                                .foregroundStyle(Color.accentGold)
+                        }
+                        .accessibilityLabel(LocalizedString.a11yFilter.localized)
+                        .accessibilityHint(hasActiveFilters ? LocalizedString.a11yFilterSetlistActive.localized : LocalizedString.a11yFilterSetlistInactive.localized)
+
+                        // 즐겨찾기 필터 토글 (Phase 3)
+                        Button {
+                            showFavoritesOnly.toggle()
+                        } label: {
+                            Image(systemName: showFavoritesOnly ? "star.fill" : "star")
+                                .foregroundStyle(showFavoritesOnly ? .yellow : Color.accentGold)
+                        }
+                        .accessibilityLabel(LocalizedString.favoritesOnly.localized)
                     }
-                    .accessibilityLabel(LocalizedString.a11yFilter.localized)
-                    .accessibilityHint(hasActiveFilters ? LocalizedString.a11yFilterSetlistActive.localized : LocalizedString.a11yFilterSetlistInactive.localized)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingCreateSheet = true
-                    } label: {
-                        Image(systemName: "plus.circle")
-                            .font(.title3)
-                            .foregroundStyle(Color.accentGold)
+                    HStack(spacing: Spacing.sm) {
+                        // 정렬 메뉴 (Phase 3)
+                        Menu {
+                            ForEach(SetlistSortOption.allCases) { option in
+                                Button {
+                                    sortOption = option
+                                } label: {
+                                    Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down.circle")
+                                .foregroundStyle(Color.accentGold)
+                        }
+
+                        // 추가 버튼
+                        Button {
+                            showingCreateSheet = true
+                        } label: {
+                            Image(systemName: "plus.circle")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                        }
+                        .accessibilityLabel(LocalizedString.a11ySetlistAdd.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistAddHint.localized)
                     }
-                    .accessibilityLabel(LocalizedString.a11ySetlistAdd.localized)
-                    .accessibilityHint(LocalizedString.a11ySetlistAddHint.localized)
                 }
             }
             .sheet(isPresented: $showingCreateSheet) {
@@ -157,11 +240,15 @@ struct SetlistListView: View {
                     endDate: $endDate,
                     minSongCount: $minSongCount,
                     maxSongCount: $maxSongCount,
+                    selectedTagIds: $selectedTagIds,
+                    tagFilterMode: $tagFilterMode,
                     onReset: {
                         startDate = nil
                         endDate = nil
                         minSongCount = nil
                         maxSongCount = nil
+                        selectedTagIds = []
+                        tagFilterMode = .any
                     }
                 )
             }
@@ -184,6 +271,13 @@ struct SetlistListView: View {
                 }
             }
         }
+    }
+
+    // 즐겨찾기 토글 함수 (Phase 3)
+    private func toggleFavorite(_ setlist: Setlist) {
+        setlist.isFavorite.toggle()
+        setlist.updatedAt = Date()
+        try? modelContext.save()
     }
 }
 
@@ -209,6 +303,13 @@ struct SetlistRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: 8) {
+                // 즐겨찾기 아이콘 (Phase 3)
+                if setlist.isFavorite {
+                    Image(systemName: "star.fill")
+                        .font(.caption)
+                        .foregroundStyle(.yellow)
+                }
+
                 Text(setlist.title)
                     .font(.titleSmall)
                     .foregroundStyle(Color.textPrimary)
@@ -246,6 +347,20 @@ struct SetlistRowView: View {
                         .font(.labelMedium)
                 }
                 .foregroundStyle(Color.accentGold)
+
+                // 태그 표시 (Phase 1)
+                if let tags = setlist.tags, !tags.isEmpty {
+                    HStack(spacing: 4) {
+                        ForEach(tags.prefix(2)) { tag in
+                            SimpleTagChip(name: tag.name, colorHex: tag.colorHex)
+                        }
+                        if tags.count > 2 {
+                            Text("+\(tags.count - 2)")
+                                .font(.caption2)
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                    }
+                }
 
                 Spacer()
 

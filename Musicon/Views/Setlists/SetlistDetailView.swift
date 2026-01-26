@@ -34,6 +34,8 @@ struct SetlistDetailView: View {
     @State private var shareURLToPresent: URL?
     @State private var isCreatingShare = false
     @State private var sharingError: Error?
+    @State private var showingDuplicateSuccess = false
+    @State private var duplicatedSetlistTitle: String?
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -290,6 +292,21 @@ struct SetlistDetailView: View {
                         .accessibilityHint(LocalizedString.a11ySetlistSheetMusicHint.localized)
                     }
 
+                    // 더보기 메뉴 (복제 등)
+                    Menu {
+                        Button {
+                            duplicateSetlist()
+                        } label: {
+                            Label("콘티 복제", systemImage: "doc.on.doc")
+                        }
+                    } label: {
+                        Label("더보기", systemImage: "ellipsis.circle")
+                            .labelStyle(.iconOnly)
+                    }
+                    .foregroundStyle(Color.accentGold)
+                    .accessibilityLabel("더보기 메뉴")
+                    .accessibilityHint("콘티 복제 등 추가 옵션")
+
                     // 편집 버튼
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
@@ -308,6 +325,13 @@ struct SetlistDetailView: View {
                     .accessibilityLabel(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized)
                     .accessibilityHint(isEditing ? LocalizedString.a11ySetlistEditHintEnabled.localized : LocalizedString.a11ySetlistEditHintDisabled.localized)
                 }
+            }
+        }
+        .alert("콘티 복제 완료", isPresented: $showingDuplicateSuccess) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            if let title = duplicatedSetlistTitle {
+                Text("'\(title)' 콘티가 생성되었습니다.\n콘티 목록에서 확인하세요.")
             }
         }
         .sheet(isPresented: $showingAddSong) {
@@ -476,6 +500,67 @@ struct SetlistDetailView: View {
                 print("❌ PDF generation failed, showing error alert")
                 showingExportError = true
             }
+        }
+    }
+
+    // MARK: - Duplication Methods
+
+    private func duplicateSetlist() {
+        // 새 제목 생성 (원본 제목 + " 복사본")
+        let newTitle = "\(setlist.title) 복사본"
+
+        // 새 세트리스트 생성
+        let newSetlist = Setlist(
+            title: newTitle,
+            performanceDate: setlist.performanceDate,
+            notes: setlist.notes
+        )
+
+        // 세트리스트 아이템들 복제
+        var newItems: [SetlistItem] = []
+        for item in sortedItems {
+            let newItem = SetlistItem(
+                order: item.order,
+                title: item.title,
+                key: item.key,
+                tempo: item.tempo,
+                timeSignature: item.timeSignature,
+                notes: item.notes,
+                youtubeLink: item.youtubeLink,
+                sheetMusicImages: item.sheetMusicImages
+            )
+            newItem.originalSong = item.originalSong
+            newItem.setlist = newSetlist
+
+            // 섹션들 복제
+            var newSections: [SetlistItemSection] = []
+            for section in (item.sections ?? []).sorted(by: { $0.order < $1.order }) {
+                let newSection = SetlistItemSection(
+                    type: section.type ?? .verse,
+                    order: section.order,
+                    customLabel: section.customLabel,
+                    customName: section.customName
+                )
+                newSection.setlistItem = newItem
+                newSections.append(newSection)
+                modelContext.insert(newSection)
+            }
+            newItem.sections = newSections
+
+            newItems.append(newItem)
+            modelContext.insert(newItem)
+        }
+
+        newSetlist.items = newItems
+        modelContext.insert(newSetlist)
+
+        do {
+            try modelContext.save()
+            duplicatedSetlistTitle = newTitle
+            showingDuplicateSuccess = true
+            print("✅ 콘티 복제 완료: \(newTitle)")
+        } catch {
+            print("❌ 콘티 복제 실패: \(error.localizedDescription)")
         }
     }
 

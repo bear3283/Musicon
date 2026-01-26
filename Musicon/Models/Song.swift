@@ -44,6 +44,20 @@ final class Song {
     // 관계 (SetlistItem에서 inverse 관리) - CloudKit 호환: 관계는 옵셔널 배열로
     var setlistItems: [SetlistItem]?
 
+    // MARK: - Tag System (Phase 1)
+    // 태그 관계 - CloudKit 호환: deleteRule .nullify로 태그 삭제 시 관계만 해제
+    @Relationship(deleteRule: .nullify)
+    var tags: [Tag]?
+
+    // MARK: - Folder System (Phase 2)
+    // 폴더 관계 - CloudKit 호환: deleteRule .nullify로 폴더 삭제 시 관계만 해제
+    @Relationship(deleteRule: .nullify)
+    var folder: Folder?
+
+    // MARK: - Favorites System (Phase 3)
+    // 즐겨찾기 상태
+    var isFavorite: Bool = false
+
     init(
         id: UUID = UUID(),
         title: String,

@@ -46,7 +46,10 @@ struct MusiconApp: App {
             SectionTemplate.self,
             TemplateSectionItem.self,
             // MARK: - CloudKit Sharing
-            ShareMetadata.self  // Track shared items metadata
+            ShareMetadata.self,  // Track shared items metadata
+            // MARK: - Organization & Management (Phase 1-2)
+            Tag.self,  // 태그 시스템
+            Folder.self  // 폴더 시스템 (Phase 2)
             // MARK: - Annotation System (moved to feature/annotation-system branch)
             // SheetMusicAnnotation.self,  // 섹션 스티커 배치 정보
             // SectionSticker.self          // 섹션 스티커
