@@ -3,7 +3,7 @@
 //  Musicon
 //
 //  Extracted on 2025-11-01
-//  UIKit UIActivityViewController wrapper for sharing
+//  UIKit UIActivityViewController wrapper for sharing with rich metadata support
 //
 
 import SwiftUI
@@ -11,6 +11,21 @@ import UIKit
 
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
+
+    /// Convenience initializer for sharing a URL with custom title
+    /// - Parameters:
+    ///   - url: The URL to share
+    ///   - title: Display title for the shared link
+    ///   - subtitle: Optional subtitle
+    init(url: URL, title: String, subtitle: String? = nil) {
+        let itemSource = ShareActivityItemSource(url: url, title: title, subtitle: subtitle)
+        self.items = [itemSource]
+    }
+
+    /// Full initializer with custom items
+    init(items: [Any]) {
+        self.items = items
+    }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         print("📤 Creating UIActivityViewController with \(items.count) items")
