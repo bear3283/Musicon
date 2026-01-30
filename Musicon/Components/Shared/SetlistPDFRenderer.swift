@@ -232,30 +232,79 @@ class SetlistPDFRenderer {
                 currentY += 18
             }
 
-            // 2행: 곡 구조 (자동 줄바꿈)
+            // 2행: 곡 순서 (색상 박스)
             if settings.includeSongStructure {
                 let sortedSections = (item.sections ?? []).sorted { $0.order < $1.order }
                 if !sortedSections.isEmpty {
-                    let structureText = "구조: " + sortedSections.map { $0.displayLabel }.joined(separator: " → ")
-                    let structureAttributes: [NSAttributedString.Key: Any] = [
+                    // "순서:" 라벨
+                    let labelText = "순서: "
+                    let labelAttributes: [NSAttributedString.Key: Any] = [
                         .font: captionFont,
                         .foregroundColor: UIColor.darkGray
                     ]
+                    let labelSize = (labelText as NSString).size(withAttributes: labelAttributes)
+                    (labelText as NSString).draw(at: CGPoint(x: x, y: currentY), withAttributes: labelAttributes)
 
-                    // 텍스트가 컬럼 너비 안에서 필요한 높이 계산
-                    let boundingRect = (structureText as NSString).boundingRect(
-                        with: CGSize(width: width, height: .greatestFiniteMagnitude),
-                        options: [.usesLineFragmentOrigin, .usesFontLeading],
-                        attributes: structureAttributes,
-                        context: nil
-                    )
+                    // 색상 박스로 섹션 표시
+                    var boxX = x + labelSize.width
+                    let boxHeight: CGFloat = 16
+                    let boxPadding: CGFloat = 6
+                    let boxSpacing: CGFloat = 4
+                    let arrowSpacing: CGFloat = 4
+                    let maxWidth = width - labelSize.width
+                    var currentRowY = currentY
+                    var rowStartX = boxX
 
-                    // 컬럼 너비 안에서 자동 줄바꿈되도록 그리기
-                    let structureRect = CGRect(x: x, y: currentY, width: width, height: boundingRect.height)
-                    (structureText as NSString).draw(in: structureRect, withAttributes: structureAttributes)
+                    for (index, section) in sortedSections.enumerated() {
+                        let sectionText = section.displayLabel
+                        let textAttributes: [NSAttributedString.Key: Any] = [
+                            .font: UIFont.systemFont(ofSize: 10, weight: .semibold),
+                            .foregroundColor: UIColor.white
+                        ]
+                        let textSize = (sectionText as NSString).size(withAttributes: textAttributes)
+                        let boxWidth = textSize.width + boxPadding * 2
 
-                    // 실제 텍스트 높이만큼 currentY 업데이트
-                    currentY += boundingRect.height + 2
+                        // 화살표 너비 계산
+                        let arrowWidth: CGFloat = index < sortedSections.count - 1 ? 12 : 0
+                        let totalItemWidth = boxWidth + arrowSpacing + arrowWidth + arrowSpacing
+
+                        // 줄바꿈 필요 여부 확인
+                        if boxX + totalItemWidth > x + width && boxX > rowStartX {
+                            currentRowY += boxHeight + 4
+                            boxX = x + labelSize.width
+                        }
+
+                        // 섹션 색상 가져오기
+                        let sectionColor = self.getSectionUIColor(for: section)
+
+                        // 박스 그리기
+                        let boxRect = CGRect(x: boxX, y: currentRowY, width: boxWidth, height: boxHeight)
+                        let boxPath = UIBezierPath(roundedRect: boxRect, cornerRadius: 4)
+                        sectionColor.setFill()
+                        boxPath.fill()
+
+                        // 텍스트 그리기 (박스 중앙)
+                        let textX = boxX + boxPadding
+                        let textY = currentRowY + (boxHeight - textSize.height) / 2
+                        (sectionText as NSString).draw(at: CGPoint(x: textX, y: textY), withAttributes: textAttributes)
+
+                        boxX += boxWidth + arrowSpacing
+
+                        // 화살표 그리기 (마지막 아닌 경우)
+                        if index < sortedSections.count - 1 {
+                            let arrowAttributes: [NSAttributedString.Key: Any] = [
+                                .font: UIFont.systemFont(ofSize: 10, weight: .medium),
+                                .foregroundColor: UIColor.gray
+                            ]
+                            let arrowText = "→"
+                            let arrowY = currentRowY + (boxHeight - 12) / 2
+                            (arrowText as NSString).draw(at: CGPoint(x: boxX, y: arrowY), withAttributes: arrowAttributes)
+                            boxX += arrowWidth + arrowSpacing
+                        }
+                    }
+
+                    // 실제 높이만큼 currentY 업데이트
+                    currentY = currentRowY + boxHeight + 4
                 }
             }
 
@@ -357,5 +406,14 @@ class SetlistPDFRenderer {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         return formatter.string(from: date)
+    }
+
+    /// 섹션의 UIColor 가져오기
+    private func getSectionUIColor(for section: SetlistItemSection) -> UIColor {
+        let sectionType = section.type ?? .verse
+
+        // SwiftUI Color를 UIColor로 변환
+        let swiftUIColor = sectionType.color
+        return UIColor(swiftUIColor)
     }
 }
