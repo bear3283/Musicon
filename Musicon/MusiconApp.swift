@@ -119,7 +119,7 @@ struct MusiconApp: App {
                         AcceptShareView(metadata: metadata)
                     }
                 }
-                .alert("곡 가져오기", isPresented: $showingImportAlert, presenting: importType) { type in
+                .alert(importAlertTitle, isPresented: $showingImportAlert, presenting: importType) { type in
                     Button("취소", role: .cancel) {
                         importSlug = nil
                         importType = nil
@@ -133,9 +133,9 @@ struct MusiconApp: App {
                     // Display readable URL if available
                     if let slug = importSlug {
                         let decodedSlug = ShareURLHelper.decodeURLString(slug)
-                        Text("\(type == .song ? "곡" : "콘티"): \(decodedSlug)\n\n내 라이브러리에 가져오시겠습니까?")
+                        Text("\(importTypeDisplayName(type)): \(decodedSlug)\n\n내 라이브러리에 가져오시겠습니까?")
                     } else {
-                        Text(type == .song ? "이 곡을 내 라이브러리에 가져오시겠습니까?" : "이 콘티를 내 라이브러리에 가져오시겠습니까?")
+                        Text("이 \(importTypeDisplayName(type))을(를) 내 라이브러리에 가져오시겠습니까?")
                     }
                 }
                 .alert("가져오기 오류", isPresented: .constant(importError != nil)) {
@@ -214,6 +214,32 @@ struct MusiconApp: App {
         }
     }
 
+    // MARK: - Import Helpers
+
+    private var importAlertTitle: String {
+        switch importType {
+        case .song:
+            return "곡 가져오기"
+        case .setlist:
+            return "콘티 가져오기"
+        case .songBundle:
+            return "곡 모음 가져오기"
+        case .none:
+            return "가져오기"
+        }
+    }
+
+    private func importTypeDisplayName(_ type: SharedEntityType) -> String {
+        switch type {
+        case .song:
+            return "곡"
+        case .setlist:
+            return "콘티"
+        case .songBundle:
+            return "곡 모음"
+        }
+    }
+
     @MainActor
     private func importSharedContent() async {
         guard let slug = importSlug,
@@ -241,6 +267,14 @@ struct MusiconApp: App {
                     into: modelContext
                 )
                 print("✅ Setlist imported: \(setlist.title)")
+
+            case .songBundle:
+                print("📥 Importing song bundle...")
+                let songs = try await CloudKitSharingService.shared.importSongBundleFromPublic(
+                    slug: slug,
+                    into: modelContext
+                )
+                print("✅ Song bundle imported: \(songs.count) songs")
             }
 
             // Reset state

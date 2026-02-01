@@ -43,4 +43,5 @@ final class ShareMetadata {
 enum SharedEntityType: String, Codable {
     case song
     case setlist
+    case songBundle  // 다중 곡 공유
 }

@@ -206,6 +206,55 @@ struct ShareURLHelper {
         return urlString.removingPercentEncoding ?? urlString
     }
 
+    // MARK: - Song Bundle Share URL Generation
+
+    /// Generate a human-readable share URL for multiple songs (bundle)
+    /// Format: musicon://share/bundle/{song1}-{song2}-{song3}-{shortID}
+    /// Example: musicon://share/bundle/벚꽃엔딩-좋은날-봄날-a1b2c3
+    static func generateSongBundleShareURL(songTitles: [String]) -> (url: String, slug: String) {
+        let shortID = generateShortID()
+
+        // Build song titles path component
+        // Limit individual song title length to prevent overly long URLs
+        let urlSafeSongTitles = songTitles.map { makeURLSafe($0, maxLength: 15, skipEncoding: true) }
+
+        // Join song titles with hyphens
+        var songsPath = urlSafeSongTitles.joined(separator: "-")
+
+        // Calculate available length
+        let prefixPart = "bundle/"
+        let idPart = "-\(shortID)"
+        let availableLength = maxURLLength - "musicon://share/".count - prefixPart.count - idPart.count
+
+        if songsPath.count > availableLength {
+            let truncatedLength = max(20, availableLength - 10)
+            songsPath = String(songsPath.prefix(truncatedLength))
+            // Remove partial last song title
+            if let lastHyphenIndex = songsPath.lastIndex(of: "-") {
+                songsPath = String(songsPath[..<lastHyphenIndex])
+            }
+            songsPath += "-외\(songTitles.count)곡"
+        }
+
+        let slug = "bundle/\(songsPath)-\(shortID)"
+        let url = "musicon://share/\(slug)"
+
+        return (url: url, slug: slug)
+    }
+
+    /// Check if a slug is a bundle share
+    static func isBundleSlug(_ slug: String) -> Bool {
+        return slug.hasPrefix("bundle/")
+    }
+
+    /// Extract the actual slug from a bundle slug (removes "bundle/" prefix)
+    static func extractBundleSlug(_ slug: String) -> String {
+        if slug.hasPrefix("bundle/") {
+            return String(slug.dropFirst("bundle/".count))
+        }
+        return slug
+    }
+
     // MARK: - Debug Helpers
 
     /// Extract readable title from slug for debugging/display

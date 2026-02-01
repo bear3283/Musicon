@@ -31,6 +31,13 @@ struct SongListView: View {
     @State private var sortOption: SongSortOption = .createdAtDesc
     @State private var showFavoritesOnly: Bool = false
 
+    // 다중 선택 모드 (Multi-Select Share)
+    @State private var isSelectionMode: Bool = false
+    @State private var selectedSongIds: Set<UUID> = []
+    @State private var isExportingBundle: Bool = false
+    @State private var showingShareActivity: Bool = false
+    @State private var bundleShareURL: URL?
+
     var filteredSongs: [Song] {
         var result = songs
 
@@ -152,32 +159,39 @@ struct SongListView: View {
                         }
                     }
                 } else {
-                    List {
+                    List(selection: isSelectionMode ? $selectedSongIds : .constant(Set<UUID>())) {
                         ForEach(filteredSongs) { song in
-                            NavigationLink(value: song) {
+                            if isSelectionMode {
+                                // 선택 모드: 체크박스 표시
                                 SongRowView(song: song)
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) {
-                                    songToDelete = song
-                                } label: {
-                                    Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                                    .tag(song.id)
+                            } else {
+                                // 일반 모드: NavigationLink
+                                NavigationLink(value: song) {
+                                    SongRowView(song: song)
+                                }
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    Button(role: .destructive) {
+                                        songToDelete = song
+                                    } label: {
+                                        Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                                    }
+                                }
+                                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                    Button {
+                                        toggleFavorite(song)
+                                    } label: {
+                                        Label(
+                                            song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                            systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
+                                        )
+                                    }
+                                    .tint(song.isFavorite ? .gray : .yellow)
                                 }
                             }
-                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button {
-                                    toggleFavorite(song)
-                                } label: {
-                                    Label(
-                                        song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
-                                        systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
-                                    )
-                                }
-                                .tint(song.isFavorite ? .gray : .yellow)
-                            }
-                            .transition(.opacity.combined(with: .move(edge: .trailing)))
                         }
                     }
+                    .environment(\.editMode, isSelectionMode ? .constant(.active) : .constant(.inactive))
                     .animation(.easeInOut(duration: 0.3), value: filteredSongs.count)
                 }
             }
@@ -213,30 +227,46 @@ struct SongListView: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: Spacing.sm) {
-                        // 정렬 메뉴 (Phase 3)
-                        Menu {
-                            ForEach(SongSortOption.allCases) { option in
-                                Button {
-                                    sortOption = option
-                                } label: {
-                                    Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
+                        // 선택 모드 토글 버튼
+                        Button {
+                            withAnimation {
+                                isSelectionMode.toggle()
+                                if !isSelectionMode {
+                                    selectedSongIds.removeAll()
                                 }
                             }
                         } label: {
-                            Image(systemName: "arrow.up.arrow.down.circle")
-                                .foregroundStyle(Color.accentGold)
+                            Image(systemName: isSelectionMode ? "xmark.circle.fill" : "checkmark.circle")
+                                .foregroundStyle(isSelectionMode ? .red : Color.accentGold)
                         }
+                        .accessibilityLabel(isSelectionMode ? "선택 취소" : "곡 선택")
 
-                        // 추가 버튼
-                        Button {
-                            showingCreateSheet = true
-                        } label: {
-                            Image(systemName: "plus.circle")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
+                        if !isSelectionMode {
+                            // 정렬 메뉴 (Phase 3)
+                            Menu {
+                                ForEach(SongSortOption.allCases) { option in
+                                    Button {
+                                        sortOption = option
+                                    } label: {
+                                        Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
+                                    }
+                                }
+                            } label: {
+                                Image(systemName: "arrow.up.arrow.down.circle")
+                                    .foregroundStyle(Color.accentGold)
+                            }
+
+                            // 추가 버튼
+                            Button {
+                                showingCreateSheet = true
+                            } label: {
+                                Image(systemName: "plus.circle")
+                                    .font(.title3)
+                                    .foregroundStyle(Color.accentGold)
+                            }
+                            .accessibilityLabel(LocalizedString.a11ySongAdd.localized)
+                            .accessibilityHint(LocalizedString.a11ySongAddHint.localized)
                         }
-                        .accessibilityLabel(LocalizedString.a11ySongAdd.localized)
-                        .accessibilityHint(LocalizedString.a11ySongAddHint.localized)
                     }
                 }
             }
@@ -281,6 +311,108 @@ struct SongListView: View {
                     Text(String(format: LocalizedString.alertDeleteSongMessage.localized, song.title))
                 }
             }
+            // 선택 모드 하단 액션 바
+            .safeAreaInset(edge: .bottom) {
+                if isSelectionMode && !selectedSongIds.isEmpty {
+                    selectionActionBar
+                }
+            }
+            .sheet(isPresented: $showingShareActivity) {
+                if let shareURL = bundleShareURL {
+                    let selectedSongs = songs.filter { selectedSongIds.contains($0.id) }
+                    let titles = selectedSongs.map { $0.title }.joined(separator: ", ")
+                    ShareActivityView(
+                        url: shareURL,
+                        title: "\(selectedSongs.count)곡 공유",
+                        subtitle: titles,
+                        onComplete: { completed in
+                            showingShareActivity = false
+                            bundleShareURL = nil
+                            if completed {
+                                // 공유 완료 후 선택 모드 종료
+                                withAnimation {
+                                    isSelectionMode = false
+                                    selectedSongIds.removeAll()
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    // MARK: - Selection Action Bar
+
+    private var selectionActionBar: some View {
+        HStack(spacing: 20) {
+            // 선택 개수
+            Text("\(selectedSongIds.count)곡 선택됨")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Spacer()
+
+            // 전체 선택/해제
+            Button {
+                if selectedSongIds.count == filteredSongs.count {
+                    selectedSongIds.removeAll()
+                } else {
+                    selectedSongIds = Set(filteredSongs.map { $0.id })
+                }
+            } label: {
+                Text(selectedSongIds.count == filteredSongs.count ? "전체 해제" : "전체 선택")
+                    .font(.subheadline)
+            }
+
+            // 공유 버튼
+            Button {
+                Task {
+                    await shareSelectedSongs()
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    if isExportingBundle {
+                        ProgressView()
+                            .scaleEffect(0.8)
+                    } else {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    Text("공유")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Color.accentGold)
+                .clipShape(Capsule())
+            }
+            .disabled(isExportingBundle || selectedSongIds.isEmpty)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial)
+    }
+
+    // MARK: - Share Selected Songs
+
+    @MainActor
+    private func shareSelectedSongs() async {
+        let selectedSongs = songs.filter { selectedSongIds.contains($0.id) }
+        guard !selectedSongs.isEmpty else { return }
+
+        isExportingBundle = true
+        defer { isExportingBundle = false }
+
+        do {
+            let shareURL = try await CloudKitSharingService.shared.exportSongBundleToPublic(
+                songs: selectedSongs,
+                modelContext: modelContext
+            )
+            bundleShareURL = shareURL
+            showingShareActivity = true
+        } catch {
+            print("❌ Failed to export song bundle: \(error.localizedDescription)")
         }
     }
 

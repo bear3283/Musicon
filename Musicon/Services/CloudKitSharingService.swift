@@ -994,6 +994,131 @@ final class CloudKitSharingService: ObservableObject {
         }
     }
 
+    // MARK: - Multiple Songs Export (Bundle)
+
+    /// Export multiple Songs to Public Database as a bundle
+    /// - Parameters:
+    ///   - songs: Array of Songs to share
+    ///   - modelContext: SwiftData model context
+    /// - Returns: Universal Link URL for sharing
+    func exportSongBundleToPublic(songs: [Song], modelContext: ModelContext) async throws -> URL {
+        print("📤 Exporting \(songs.count) songs as bundle to public database")
+
+        guard !songs.isEmpty else {
+            throw SharingError.invalidData(reason: "공유할 곡이 없습니다")
+        }
+
+        isSharing = true
+        defer { isSharing = false }
+
+        // Validate prerequisites
+        try await validateSharingPrerequisites()
+
+        // Validate all songs
+        for song in songs {
+            try validateSong(song)
+        }
+
+        // Create CKRecord for public database
+        let record = CKRecord(recordType: "PublicSharedSongBundle")
+        let shareToken = UUID().uuidString
+
+        // Extract song titles for readable URL
+        let songTitles = songs.map { $0.title }
+
+        // Generate human-readable share URL
+        let (shareURL, shareSlug) = ShareURLHelper.generateSongBundleShareURL(songTitles: songTitles)
+        print("🔗 Generated readable URL: \(shareURL)")
+        print("🏷️ Slug: \(shareSlug)")
+
+        // Basic fields
+        record["songCount"] = songs.count as CKRecordValue
+        record["shareToken"] = shareToken as CKRecordValue
+        record["shareSlug"] = shareSlug as CKRecordValue
+        record["sharedAt"] = Date() as CKRecordValue
+
+        // Expiration (30 days from now)
+        if let expiresAt = Calendar.current.date(byAdding: .day, value: 30, to: Date()) {
+            record["expiresAt"] = expiresAt as CKRecordValue
+        }
+
+        // Serialize songs to JSON
+        var songsData: [[String: Any]] = []
+        var allSheetMusicImages: [Data] = []
+
+        for song in songs {
+            var songDict: [String: Any] = [
+                "title": song.title,
+                "tempo": song.tempo as Any,
+                "key": song.key as Any,
+                "timeSignature": song.timeSignature as Any,
+                "notes": song.notes as Any,
+                "youtubeLink": song.youtubeLink as Any,
+                "sheetMusicCount": song.sheetMusicImages.count
+            ]
+
+            // Add sections
+            if let sections = song.sections, !sections.isEmpty {
+                let sectionsData = sections.compactMap { section -> [String: Any]? in
+                    guard let type = section.type else { return nil }
+                    return [
+                        "type": type.rawValue,
+                        "order": section.order,
+                        "customLabel": section.customLabel as Any,
+                        "customName": section.customName as Any
+                    ]
+                }
+                songDict["sections"] = sectionsData
+            }
+
+            songsData.append(songDict)
+            allSheetMusicImages.append(contentsOf: song.sheetMusicImages)
+        }
+
+        // Save songs JSON
+        do {
+            let songsJSON = try JSONSerialization.data(withJSONObject: songsData)
+            record["songsJSON"] = songsJSON as CKRecordValue
+            print("  ✓ Serialized \(songs.count) songs")
+        } catch {
+            print("  ❌ Failed to serialize songs: \(error)")
+            throw SharingError.conversionFailed
+        }
+
+        // Sheet music images as CKAssets
+        if !allSheetMusicImages.isEmpty {
+            do {
+                let assets = try createAssets(from: allSheetMusicImages)
+                record["sheetMusicAssets"] = assets as CKRecordValue
+                print("  ✓ Created \(assets.count) total sheet music assets")
+            } catch {
+                print("  ⚠️ Failed to create assets: \(error)")
+                // Continue without assets
+            }
+        }
+
+        // Save to public database
+        do {
+            print("📤 Saving bundle to public database...")
+            let savedRecord = try await publicDatabase.save(record)
+            print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
+
+            // We don't create ShareMetadata for bundles since they contain multiple songs
+            // Each imported song will be independent
+
+            print("✅ Song bundle exported successfully")
+            print("🔗 Share URL: \(shareURL)")
+
+            return URL(string: shareURL)!
+
+        } catch {
+            print("❌ Failed to export song bundle: \(error.localizedDescription)")
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
+        }
+    }
+
     // MARK: - Import Methods
 
     /// Import a shared Song from Public Database
@@ -1213,11 +1338,139 @@ final class CloudKitSharingService: ObservableObject {
         }
     }
 
+    /// Import a shared Song Bundle from Public Database
+    /// - Parameters:
+    ///   - slug: The share slug (with "bundle/" prefix)
+    ///   - modelContext: SwiftData model context
+    /// - Returns: Array of imported Songs (independent copies)
+    func importSongBundleFromPublic(slug: String, into modelContext: ModelContext) async throws -> [Song] {
+        // Extract actual slug from bundle path
+        let actualSlug = ShareURLHelper.extractBundleSlug(slug)
+        print("📥 Importing song bundle from public database with slug: \(actualSlug)")
+
+        isSharing = true
+        defer { isSharing = false }
+
+        // Query public database
+        let predicate = NSPredicate(format: "shareSlug == %@", slug)
+        let query = CKQuery(recordType: "PublicSharedSongBundle", predicate: predicate)
+
+        do {
+            let (results, _) = try await publicDatabase.records(matching: query)
+
+            guard let firstResult = results.first,
+                  case .success(let record) = firstResult.1 else {
+                throw SharingError.notFound
+            }
+
+            // Check expiration
+            if let expiresAt = record["expiresAt"] as? Date,
+               expiresAt < Date() {
+                throw SharingError.invalidData(reason: "공유 링크가 만료되었습니다")
+            }
+
+            // Deserialize songs
+            guard let songsJSON = record["songsJSON"] as? Data else {
+                throw SharingError.conversionFailed
+            }
+
+            let songsArray = try JSONSerialization.jsonObject(with: songsJSON) as? [[String: Any]] ?? []
+            print("  📋 Found \(songsArray.count) songs to import")
+
+            // Load all sheet music images
+            var allImages: [Data] = []
+            if let assets = record["sheetMusicAssets"] as? [CKAsset] {
+                do {
+                    allImages = try loadImages(from: assets)
+                    print("  ✓ Loaded \(allImages.count) total sheet music images")
+                } catch {
+                    print("  ⚠️ Failed to load images: \(error)")
+                }
+            }
+
+            var imageIndex = 0
+            var importedSongs: [Song] = []
+
+            // Create Songs
+            for songDict in songsArray {
+                let song = Song(
+                    title: songDict["title"] as? String ?? "Untitled",
+                    tempo: songDict["tempo"] as? Int,
+                    key: songDict["key"] as? String,
+                    timeSignature: songDict["timeSignature"] as? String,
+                    youtubeLink: songDict["youtubeLink"] as? String
+                )
+                song.notes = songDict["notes"] as? String
+
+                // Assign sheet music images
+                let sheetMusicCount = songDict["sheetMusicCount"] as? Int ?? 0
+                if sheetMusicCount > 0 && imageIndex + sheetMusicCount <= allImages.count {
+                    song.sheetMusicImages = Array(allImages[imageIndex..<imageIndex + sheetMusicCount])
+                    imageIndex += sheetMusicCount
+                }
+
+                modelContext.insert(song)
+
+                // Restore sections
+                if let sectionsData = songDict["sections"] as? [[String: Any]] {
+                    for sectionDict in sectionsData {
+                        guard let typeString = sectionDict["type"] as? String,
+                              let sectionType = SectionType(rawValue: typeString),
+                              let order = sectionDict["order"] as? Int else {
+                            continue
+                        }
+
+                        let section = SongSection(
+                            type: sectionType,
+                            order: order,
+                            customLabel: sectionDict["customLabel"] as? String,
+                            customName: sectionDict["customName"] as? String
+                        )
+                        section.song = song
+                        modelContext.insert(section)
+                    }
+                }
+
+                importedSongs.append(song)
+            }
+
+            try modelContext.save()
+            print("✅ Song bundle imported successfully: \(importedSongs.count) songs")
+
+            return importedSongs
+
+        } catch {
+            print("❌ Failed to import song bundle: \(error.localizedDescription)")
+            let handledError = handleCloudKitError(error)
+            sharingError = handledError
+            throw handledError
+        }
+    }
+
     /// Determine the type of shared content from a share slug or token
     /// - Parameter slug: The share slug (new format) or token (legacy UUID)
-    /// - Returns: The type of shared content (.song or .setlist)
+    /// - Returns: The type of shared content (.song, .setlist, or .songBundle)
     func getSharedContentType(slug: String) async throws -> SharedEntityType {
         print("🔍 Determining content type for slug: \(slug)")
+
+        // Check if this is a song bundle
+        if ShareURLHelper.isBundleSlug(slug) {
+            print("  📦 Detected bundle format")
+            // Verify bundle exists
+            let predicate = NSPredicate(format: "shareSlug == %@", slug)
+            let query = CKQuery(recordType: "PublicSharedSongBundle", predicate: predicate)
+
+            do {
+                let (bundleResults, _) = try await publicDatabase.records(matching: query, desiredKeys: ["shareSlug"])
+
+                if !bundleResults.isEmpty {
+                    print("  ✓ Found Song Bundle")
+                    return .songBundle
+                }
+            } catch {
+                print("  ⚠️ Bundle query error: \(error)")
+            }
+        }
 
         // Check if this is a legacy UUID format
         let isLegacy = UUID(uuidString: slug) != nil
@@ -1257,7 +1510,6 @@ final class CloudKitSharingService: ObservableObject {
         // If not found with new format and not UUID, try legacy fallback
         if !isLegacy {
             print("  ⚠️ Not found with new slug, attempting legacy token fallback...")
-            // This shouldn't happen in normal operation but provides resilience
         }
 
         throw SharingError.notFound
