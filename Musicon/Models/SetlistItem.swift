@@ -43,11 +43,6 @@ final class SetlistItem: Identifiable {
     @Relationship(deleteRule: .cascade)
     var sections: [SetlistItemSection]?
 
-    // MARK: - Annotation System (moved to feature/annotation-system branch)
-    // 악보 주석 데이터 (섹션 스티커 배치 정보)
-    // @Relationship(deleteRule: .cascade, inverse: \SheetMusicAnnotation.parentSetlistItem)
-    // var annotations: [SheetMusicAnnotation]?
-
     init(
         id: UUID = UUID(),
         order: Int,
@@ -60,7 +55,6 @@ final class SetlistItem: Identifiable {
         youtubeLink: String? = nil,
         sheetMusicImages: [Data] = [],
         sections: [SetlistItemSection]? = nil
-        // annotations: [SheetMusicAnnotation]? = nil  // Moved to feature/annotation-system branch
     ) {
         self.id = id
         self.order = order
@@ -73,7 +67,6 @@ final class SetlistItem: Identifiable {
         self.youtubeLink = youtubeLink
         self.sheetMusicImages = sheetMusicImages
         self.sections = sections
-        // self.annotations = annotations  // Moved to feature/annotation-system branch
     }
 
     // Song으로부터 복제하는 편의 생성자
