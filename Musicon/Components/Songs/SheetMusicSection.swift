@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import PDFKit
 
 struct SheetMusicSection: View {
     @Environment(\.modelContext) private var modelContext
@@ -150,14 +151,14 @@ struct SheetMusicSection: View {
                 .accessibilityLabel(isLoadingImages ? "이미지 로딩 중" : "사진에서 추가")
                 .accessibilityHint(isLoadingImages ? "이미지를 불러오고 있습니다" : "사진 라이브러리에서 악보 이미지를 선택합니다")
 
-                // 파일 선택 버튼
+                // 파일 선택 버튼 (이미지 + PDF 지원)
                 Button {
                     isNotesFocused = false
                     showFileImporter = true
                 } label: {
                     HStack {
-                        Image(systemName: "folder")
-                        Text("파일")
+                        Image(systemName: "doc")
+                        Text("파일/PDF")
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -167,7 +168,7 @@ struct SheetMusicSection: View {
                 }
                 .disabled(isLoadingImages)
                 .accessibilityLabel("파일에서 추가")
-                .accessibilityHint("파일 앱에서 악보 이미지를 선택합니다")
+                .accessibilityHint("파일 앱에서 악보 이미지 또는 PDF를 선택합니다")
             }
 
             // 메모 섹션
@@ -250,7 +251,7 @@ struct SheetMusicSection: View {
         }
         .fileImporter(
             isPresented: $showFileImporter,
-            allowedContentTypes: [.image],
+            allowedContentTypes: [.image, .pdf],
             allowsMultipleSelection: true
         ) { result in
             Task {
@@ -288,13 +289,12 @@ struct SheetMusicSection: View {
 
         for url in urls {
             // Check limit before adding
-            await MainActor.run {
-                if song.sheetMusicImages.count >= 10 {
-                    limitExceeded = true
-                }
+            let currentCount = await MainActor.run {
+                return song.sheetMusicImages.count
             }
 
-            if limitExceeded {
+            if currentCount >= 10 {
+                limitExceeded = true
                 break
             }
 
@@ -302,11 +302,33 @@ struct SheetMusicSection: View {
             guard url.startAccessingSecurityScopedResource() else { continue }
             defer { url.stopAccessingSecurityScopedResource() }
 
-            // Load image data
-            if let data = try? Data(contentsOf: url) {
-                await MainActor.run {
-                    song.sheetMusicImages.append(data)
-                    addedCount += 1
+            // Check if it's a PDF file
+            if url.pathExtension.lowercased() == "pdf" {
+                // Convert PDF pages to images
+                let pdfImages = convertPDFToImages(url: url)
+
+                for imageData in pdfImages {
+                    let count = await MainActor.run {
+                        return song.sheetMusicImages.count
+                    }
+
+                    if count >= 10 {
+                        limitExceeded = true
+                        break
+                    }
+
+                    await MainActor.run {
+                        song.sheetMusicImages.append(imageData)
+                        addedCount += 1
+                    }
+                }
+            } else {
+                // Load regular image data
+                if let data = try? Data(contentsOf: url) {
+                    await MainActor.run {
+                        song.sheetMusicImages.append(data)
+                        addedCount += 1
+                    }
                 }
             }
         }
@@ -319,6 +341,46 @@ struct SheetMusicSection: View {
             try? modelContext.save()
             isLoadingImages = false
         }
+    }
+
+    /// PDF 파일을 고해상도 이미지로 변환
+    private func convertPDFToImages(url: URL) -> [Data] {
+        guard let document = PDFDocument(url: url) else { return [] }
+
+        var images: [Data] = []
+        let scale: CGFloat = 2.0 // 고해상도를 위한 스케일 (Retina 대응)
+
+        for i in 0..<document.pageCount {
+            guard let page = document.page(at: i) else { continue }
+
+            let pageRect = page.bounds(for: .mediaBox)
+            let scaledSize = CGSize(
+                width: pageRect.width * scale,
+                height: pageRect.height * scale
+            )
+
+            let renderer = UIGraphicsImageRenderer(size: scaledSize)
+
+            let image = renderer.image { ctx in
+                // 흰색 배경
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: scaledSize))
+
+                // PDF 페이지 렌더링
+                ctx.cgContext.scaleBy(x: scale, y: scale)
+                ctx.cgContext.translateBy(x: 0, y: pageRect.height)
+                ctx.cgContext.scaleBy(x: 1, y: -1)
+
+                page.draw(with: .mediaBox, to: ctx.cgContext)
+            }
+
+            // JPEG로 변환 (용량 최적화)
+            if let jpegData = image.jpegData(compressionQuality: 0.85) {
+                images.append(jpegData)
+            }
+        }
+
+        return images
     }
 
     private func loadImagesFromPhotos(from items: [PhotosPickerItem]) async {
