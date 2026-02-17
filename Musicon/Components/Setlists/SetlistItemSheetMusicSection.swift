@@ -14,19 +14,31 @@ struct SetlistItemSheetMusicSection: View {
 
     @State private var selectedImageIndex: Int? = nil
 
+    private var calculatedHeight: CGFloat {
+        let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
+        let screenWidth = UIScreen.main.bounds.width
+        let actualImageWidth = screenWidth - (paddingOffset * 2)
+
+        let aspectRatio: CGFloat
+        if let firstImageData = item.sheetMusicImages.first,
+           let firstImage = UIImage(data: firstImageData) {
+            aspectRatio = firstImage.size.height / firstImage.size.width
+        } else {
+            aspectRatio = 1.5
+        }
+
+        let naturalHeight = actualImageWidth * aspectRatio
+        return max(min(naturalHeight, 700), 300)
+    }
+
     var body: some View {
-        GeometryReader { containerGeometry in
-            let containerWidth = containerGeometry.size.width
-            let containerHeight = containerGeometry.size.height
-            let isLandscape = containerWidth > containerHeight
+        VStack(alignment: .leading, spacing: 12) {
+            // 헤더
+            Text("악보")
+                .font(.headline)
+                .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
 
-            VStack(alignment: .leading, spacing: 12) {
-                // 헤더
-                Text("악보")
-                    .font(.headline)
-                    .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-
-                if item.sheetMusicImages.isEmpty {
+            if item.sheetMusicImages.isEmpty {
                 // 빈 상태
                 VStack(spacing: 12) {
                     Image(systemName: "music.note.list")
@@ -48,40 +60,8 @@ struct SetlistItemSheetMusicSection: View {
             } else {
                 // 악보 이미지 ScrollView
                 let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
-
-                // 정확한 높이 계산 (컨테이너 크기 기반)
-                let calculatedHeight: CGFloat = {
-                    // 1. 실제 이미지 표시 너비
-                    let actualImageWidth = containerWidth - (paddingOffset * 2)
-
-                    // 2. Aspect ratio 계산
-                    let aspectRatio: CGFloat
-                    if let firstImageData = item.sheetMusicImages.first,
-                       let firstImage = UIImage(data: firstImageData) {
-                        aspectRatio = firstImage.size.height / firstImage.size.width
-                    } else {
-                        aspectRatio = 1.5  // 기본값: 세로가 더 긴 악보
-                    }
-
-                    // 3. 자연스러운 높이
-                    let naturalHeight = actualImageWidth * aspectRatio
-
-                    // 4. 최대 높이 제한 (동적 - 방향에 따라 다름)
-                    let maxHeightLimit: CGFloat
-                    if isLandscape {
-                        // 가로 모드: 컨테이너 높이의 50% 또는 450pt 중 작은 값
-                        maxHeightLimit = min(containerHeight * 0.5, 450)
-                    } else {
-                        // 세로 모드: 컨테이너 높이의 70% 또는 700pt 중 작은 값
-                        maxHeightLimit = min(containerHeight * 0.7, 700)
-                    }
-
-                    // 5. 최종 높이 (최소 300pt 보장)
-                    return max(min(naturalHeight, maxHeightLimit), 300)
-                }()
-
-                // 이미지 표시 영역
-                let actualImageWidth = containerWidth - (paddingOffset * 2)
+                let screenWidth = UIScreen.main.bounds.width
+                let actualImageWidth = screenWidth - (paddingOffset * 2)
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 16) {
@@ -93,7 +73,7 @@ struct SetlistItemSheetMusicSection: View {
                                     Image(uiImage: uiImage)
                                         .resizable()
                                         .scaledToFit()
-                                        .frame(width: actualImageWidth)
+                                        .containerRelativeFrame(.horizontal)
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
                                 }
                                 .buttonStyle(.plain)
@@ -112,8 +92,7 @@ struct SetlistItemSheetMusicSection: View {
                 .scrollTargetBehavior(.viewAligned)
                 .frame(height: calculatedHeight)
             }
-            }  // VStack 닫기
-        }  // GeometryReader 닫기
+        }
         .background {
             if DeviceType.isIPad {
                 // iPad: 전체화면 모달

@@ -177,59 +177,60 @@ struct SetlistDetailView: View {
                         Spacer()
                     }
                 } else {
-                    // 곡이 있는 경우: 헤더 + TabView 함께 스크롤
-                    ScrollView(.vertical, showsIndicators: true) {
+                    // 곡이 있는 경우: 고정 헤더 + TabView가 나머지 공간 채움
+                    VStack(spacing: 0) {
+                        // 고정 헤더
                         VStack(alignment: .leading, spacing: 16) {
-                            // 헤더
                             SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
                             Divider()
                             Text(LocalizedString.setlistSongs.localized)
                                 .font(.headline)
+                        }
+                        .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                        .padding(.top, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                        .padding(.bottom, Spacing.sm)
 
-                            // TabView (컨텐츠 높이에 맞춰 자동 조정)
-                            TabView(selection: $currentSongIndex) {
-                                ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                                    SetlistSongDetailCard(
-                                        index: index + 1,
-                                        item: item,
-                                        isEditing: isEditing,
-                                        onDelete: {
-                                            deleteItem(item)
-                                        },
-                                        isIPad: DeviceType.isIPad
-                                    )
-                                    .frame(maxHeight: .infinity, alignment: .top)
-                                    .tag(index)
-                                }
-                            }
-                            .tabViewStyle(.page(indexDisplayMode: .never))
-                            .frame(height: DeviceType.isIPad ? 1000 : 850)
-                            .onChange(of: currentSongIndex) { _, _ in
-                                showIndicatorTemporarily()
-                            }
-                            .onAppear {
-                                showIndicatorTemporarily()
-                            }
-                            .overlay(alignment: .bottom) {
-                                // 커스텀 페이지 인디케이터
-                                if showPageIndicator && sortedItems.count > 1 {
-                                    HStack(spacing: 8) {
-                                        ForEach(0..<sortedItems.count, id: \.self) { index in
-                                            Circle()
-                                                .fill(index == currentSongIndex ? Color.white : Color.white.opacity(0.5))
-                                                .frame(width: 8, height: 8)
-                                        }
-                                    }
-                                    .padding(.vertical, 12)
-                                    .padding(.horizontal, 16)
-                                    .background(Color.black.opacity(0.5))
-                                    .clipShape(Capsule())
-                                    .padding(.bottom, 20)
-                                    .transition(.opacity)
-                                }
+                        // TabView가 나머지 공간 채움
+                        TabView(selection: $currentSongIndex) {
+                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
+                                SetlistSongDetailCard(
+                                    index: index + 1,
+                                    item: item,
+                                    isEditing: isEditing,
+                                    onDelete: {
+                                        deleteItem(item)
+                                    },
+                                    isIPad: DeviceType.isIPad
+                                )
+                                .frame(maxHeight: .infinity, alignment: .top)
+                                .tag(index)
                             }
                         }
-                        .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                        .tabViewStyle(.page(indexDisplayMode: .never))
+                        .onChange(of: currentSongIndex) { _, _ in
+                            showIndicatorTemporarily()
+                        }
+                        .onAppear {
+                            showIndicatorTemporarily()
+                        }
+                        .overlay(alignment: .bottom) {
+                            // 커스텀 페이지 인디케이터
+                            if showPageIndicator && sortedItems.count > 1 {
+                                HStack(spacing: 8) {
+                                    ForEach(0..<sortedItems.count, id: \.self) { index in
+                                        Circle()
+                                            .fill(index == currentSongIndex ? Color.white : Color.white.opacity(0.5))
+                                            .frame(width: 8, height: 8)
+                                    }
+                                }
+                                .padding(.vertical, 12)
+                                .padding(.horizontal, 16)
+                                .background(Color.black.opacity(0.5))
+                                .clipShape(Capsule())
+                                .padding(.bottom, 20)
+                                .transition(.opacity)
+                            }
+                        }
                     }
                 }
             }
