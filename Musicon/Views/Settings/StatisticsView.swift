@@ -117,7 +117,8 @@ struct SongStatisticsSection: View {
     let songs: [Song]
 
     private var keyDistribution: [(key: String, count: Int)] {
-        let grouped = Dictionary(grouping: songs.filter { $0.key != nil }) { $0.key! }
+        let keyed = songs.compactMap { $0.key.map { (key: $0, song: ()) } }
+        let grouped = Dictionary(grouping: keyed) { $0.key }
         return grouped.map { (key: $0.key, count: $0.value.count) }
             .sorted { $0.count > $1.count }
             .prefix(8)
@@ -134,7 +135,8 @@ struct SongStatisticsSection: View {
     }
 
     private var timeSignatureDistribution: [(signature: String, count: Int)] {
-        let grouped = Dictionary(grouping: songs.filter { $0.timeSignature != nil }) { $0.timeSignature! }
+        let signatures = songs.compactMap { $0.timeSignature.map { (sig: $0, song: ()) } }
+        let grouped = Dictionary(grouping: signatures) { $0.sig }
         return grouped.map { (signature: $0.key, count: $0.value.count) }
             .sorted { $0.count > $1.count }
     }

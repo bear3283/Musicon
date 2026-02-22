@@ -10,7 +10,6 @@ import SwiftUI
 
 struct SetlistItemSheetMusicSection: View {
     let item: SetlistItem
-    var availableHeight: CGFloat? = nil  // Deprecated: kept for backward compatibility
 
     @State private var selectedImageIndex: Int? = nil
 

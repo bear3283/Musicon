@@ -81,8 +81,9 @@ struct AddSongToSetlistView: View {
 
                 HStack(spacing: Spacing.sm) {
                     // 유튜브 링크 아이콘 (링크가 있을 때만)
-                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
-                        Link(destination: URL(string: youtubeLink) ?? URL(string: "https://youtube.com")!) {
+                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
+                       let youtubeURL = URL(string: youtubeLink) {
+                        Link(destination: youtubeURL) {
                             Image(systemName: "play.circle.fill")
                                 .font(.callout)
                                 .foregroundStyle(.red)

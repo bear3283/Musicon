@@ -192,7 +192,7 @@ struct AddEditSectionTemplateView: View {
     private func sectionItemRow(_ item: TemplateSectionItem) -> some View {
         HStack(spacing: Spacing.md) {
             // 순서 번호
-            Text("\(items.firstIndex(where: { $0.id == item.id })! + 1)")
+            Text("\((items.firstIndex(where: { $0.id == item.id }) ?? 0) + 1)")
                 .font(.caption)
                 .foregroundStyle(Color.textSecondary)
                 .frame(width: 24)

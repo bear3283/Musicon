@@ -849,7 +849,10 @@ final class CloudKitSharingService: ObservableObject {
             print("✅ Song exported successfully")
             print("🔗 Share URL: \(shareURL)")
 
-            return URL(string: shareURL)!
+            guard let url = URL(string: shareURL) else {
+                throw CloudKitSharingError.invalidData(reason: "Invalid share URL: \(shareURL)")
+            }
+            return url
 
         } catch {
             print("❌ Failed to export song: \(error.localizedDescription)")
@@ -984,7 +987,10 @@ final class CloudKitSharingService: ObservableObject {
             print("✅ Setlist exported successfully")
             print("🔗 Share URL: \(shareURL)")
 
-            return URL(string: shareURL)!
+            guard let url = URL(string: shareURL) else {
+                throw CloudKitSharingError.invalidData(reason: "Invalid share URL: \(shareURL)")
+            }
+            return url
 
         } catch {
             print("❌ Failed to export setlist: \(error.localizedDescription)")
@@ -1109,7 +1115,10 @@ final class CloudKitSharingService: ObservableObject {
             print("✅ Song bundle exported successfully")
             print("🔗 Share URL: \(shareURL)")
 
-            return URL(string: shareURL)!
+            guard let url = URL(string: shareURL) else {
+                throw CloudKitSharingError.invalidData(reason: "Invalid share URL: \(shareURL)")
+            }
+            return url
 
         } catch {
             print("❌ Failed to export song bundle: \(error.localizedDescription)")

@@ -238,8 +238,9 @@ class SetlistPDFRenderer {
                 if !sortedSections.isEmpty {
                     // "순서:" 라벨
                     let labelText = "순서: "
+                    let structureLabelFont = UIFont.systemFont(ofSize: 13, weight: .medium)
                     let labelAttributes: [NSAttributedString.Key: Any] = [
-                        .font: captionFont,
+                        .font: structureLabelFont,
                         .foregroundColor: UIColor.darkGray
                     ]
                     let labelSize = (labelText as NSString).size(withAttributes: labelAttributes)
@@ -247,10 +248,10 @@ class SetlistPDFRenderer {
 
                     // 색상 박스로 섹션 표시
                     var boxX = x + labelSize.width
-                    let boxHeight: CGFloat = 16
-                    let boxPadding: CGFloat = 6
-                    let boxSpacing: CGFloat = 4
-                    let arrowSpacing: CGFloat = 4
+                    let boxHeight: CGFloat = 22
+                    let boxPadding: CGFloat = 8
+                    let boxSpacing: CGFloat = 5
+                    let arrowSpacing: CGFloat = 5
                     let maxWidth = width - labelSize.width
                     var currentRowY = currentY
                     var rowStartX = boxX
@@ -258,7 +259,7 @@ class SetlistPDFRenderer {
                     for (index, section) in sortedSections.enumerated() {
                         let sectionText = section.displayLabel
                         let textAttributes: [NSAttributedString.Key: Any] = [
-                            .font: UIFont.systemFont(ofSize: 10, weight: .semibold),
+                            .font: UIFont.systemFont(ofSize: 13, weight: .semibold),
                             .foregroundColor: UIColor.white
                         ]
                         let textSize = (sectionText as NSString).size(withAttributes: textAttributes)
@@ -270,7 +271,7 @@ class SetlistPDFRenderer {
 
                         // 줄바꿈 필요 여부 확인
                         if boxX + totalItemWidth > x + width && boxX > rowStartX {
-                            currentRowY += boxHeight + 4
+                            currentRowY += boxHeight + 5
                             boxX = x + labelSize.width
                         }
 
@@ -279,7 +280,7 @@ class SetlistPDFRenderer {
 
                         // 박스 그리기
                         let boxRect = CGRect(x: boxX, y: currentRowY, width: boxWidth, height: boxHeight)
-                        let boxPath = UIBezierPath(roundedRect: boxRect, cornerRadius: 4)
+                        let boxPath = UIBezierPath(roundedRect: boxRect, cornerRadius: 5)
                         sectionColor.setFill()
                         boxPath.fill()
 
@@ -293,18 +294,18 @@ class SetlistPDFRenderer {
                         // 화살표 그리기 (마지막 아닌 경우)
                         if index < sortedSections.count - 1 {
                             let arrowAttributes: [NSAttributedString.Key: Any] = [
-                                .font: UIFont.systemFont(ofSize: 10, weight: .medium),
+                                .font: UIFont.systemFont(ofSize: 13, weight: .medium),
                                 .foregroundColor: UIColor.gray
                             ]
                             let arrowText = "→"
-                            let arrowY = currentRowY + (boxHeight - 12) / 2
+                            let arrowY = currentRowY + (boxHeight - 15) / 2
                             (arrowText as NSString).draw(at: CGPoint(x: boxX, y: arrowY), withAttributes: arrowAttributes)
                             boxX += arrowWidth + arrowSpacing
                         }
                     }
 
                     // 실제 높이만큼 currentY 업데이트
-                    currentY = currentRowY + boxHeight + 4
+                    currentY = currentRowY + boxHeight + 6
                 }
             }
 
@@ -408,12 +409,19 @@ class SetlistPDFRenderer {
         return formatter.string(from: date)
     }
 
-    /// 섹션의 UIColor 가져오기
+    /// 섹션의 UIColor 가져오기 (SwiftUI Color 변환 없이 직접 UIColor 사용)
     private func getSectionUIColor(for section: SetlistItemSection) -> UIColor {
         let sectionType = section.type ?? .verse
 
-        // SwiftUI Color를 UIColor로 변환
-        let swiftUIColor = sectionType.color
-        return UIColor(swiftUIColor)
+        switch sectionType {
+        case .verse:        return UIColor(red: 0.2, green: 0.6, blue: 0.8, alpha: 1.0)
+        case .chorus:       return UIColor(red: 0.9, green: 0.7, blue: 0.2, alpha: 1.0)
+        case .preChorus:    return UIColor(red: 0.9, green: 0.3, blue: 0.5, alpha: 1.0)
+        case .bridge:       return UIColor(red: 0.9, green: 0.5, blue: 0.2, alpha: 1.0)
+        case .intro:        return UIColor(red: 0.2, green: 0.4, blue: 0.9, alpha: 1.0)
+        case .outro:        return UIColor(red: 0.2, green: 0.7, blue: 0.4, alpha: 1.0)
+        case .instrumental: return UIColor(red: 0.6, green: 0.2, blue: 0.8, alpha: 1.0)
+        case .custom:       return UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0)
+        }
     }
 }
