@@ -56,11 +56,9 @@ struct MusiconApp: App {
         #if DEBUG
         // Development 환경 (시뮬레이터/디버그 빌드)
         let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .automatic
-        print("🔧 개발 모드: CloudKit Development 환경 사용")
         #else
         // Production 환경 (TestFlight/App Store)
         let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .automatic
-        print("🚀 프로덕션 모드: CloudKit Production 환경 사용")
         #endif
 
         let modelConfiguration = ModelConfiguration(
@@ -72,12 +70,9 @@ struct MusiconApp: App {
 
         do {
             let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
-            print("✅ ModelContainer 생성 성공 (CloudKit 활성화)")
             return container
         } catch {
             // CloudKit 초기화 실패 시 로컬 전용으로 폴백
-            print("⚠️ CloudKit 초기화 실패. 로컬 전용 모드로 실행합니다.")
-            print("에러: \(error.localizedDescription)")
 
             let fallbackConfig = ModelConfiguration(
                 schema: schema,
@@ -88,11 +83,8 @@ struct MusiconApp: App {
 
             do {
                 let container = try ModelContainer(for: schema, configurations: [fallbackConfig])
-                print("✅ ModelContainer 생성 성공 (로컬 전용 모드)")
                 return container
             } catch {
-                print("❌ 로컬 ModelContainer도 생성 실패:")
-                print("에러: \(error.localizedDescription)")
                 fatalError("Could not create ModelContainer: \(error)")
             }
         }
@@ -108,7 +100,6 @@ struct MusiconApp: App {
                     }
                 }
                 .onOpenURL { url in
-                    print("📨 Received URL: \(url.absoluteString)")
                     handleIncomingURL(url)
                 }
                 .sheet(isPresented: $showingAcceptShare) {
@@ -151,7 +142,6 @@ struct MusiconApp: App {
     // MARK: - URL Handling
 
     private func handleIncomingURL(_ url: URL) {
-        print("📨 Processing URL: \(url.absoluteString)")
 
         // Check if this is a Public Database share URL (musicon://share/TOKEN or https://musicon.app/share/TOKEN)
         if (url.scheme == "musicon" || url.scheme == "https") &&
@@ -167,45 +157,35 @@ struct MusiconApp: App {
             return
         }
 
-        print("⚠️ Unknown URL format")
     }
 
     // MARK: - Public Database Share Handling
 
     private func handlePublicShareURL(_ url: URL) {
-        print("🔗 Processing Public Database share URL...")
-        print("   Scheme: \(url.scheme ?? "nil"), Host: \(url.host ?? "nil")")
-        print("   Path components: \(url.pathComponents)")
 
         // Use ShareURLHelper to parse the URL
         let (slug, isLegacy) = ShareURLHelper.parseShareURL(url)
 
         guard let slug = slug else {
-            print("❌ Failed to extract slug from URL")
             return
         }
 
-        print("🔑 Extracted slug: \(slug)")
-        print("📋 Format: \(isLegacy ? "Legacy UUID" : "New readable format")")
 
         if !isLegacy {
             // Decode and display readable format for logging
             let decodedSlug = ShareURLHelper.decodeURLString(slug)
-            print("📖 Readable: \(decodedSlug)")
         }
 
         // Determine content type
         Task { @MainActor in
             do {
                 let contentType = try await CloudKitSharingService.shared.getSharedContentType(slug: slug)
-                print("✅ Content type: \(contentType.rawValue)")
 
                 // Store slug and type, then show confirmation alert
                 self.importSlug = slug
                 self.importType = contentType
                 self.showingImportAlert = true
             } catch {
-                print("❌ Failed to determine content type: \(error.localizedDescription)")
                 self.importError = error
             }
         }
@@ -241,7 +221,6 @@ struct MusiconApp: App {
     private func importSharedContent() async {
         guard let slug = importSlug,
               let type = importType else {
-            print("❌ No slug or type available")
             return
         }
 
@@ -250,28 +229,22 @@ struct MusiconApp: App {
 
             switch type {
             case .song:
-                print("📥 Importing song...")
                 let song = try await CloudKitSharingService.shared.importSongFromPublic(
                     slug: slug,
                     into: modelContext
                 )
-                print("✅ Song imported: \(song.title)")
 
             case .setlist:
-                print("📥 Importing setlist...")
                 let setlist = try await CloudKitSharingService.shared.importSetlistFromPublic(
                     slug: slug,
                     into: modelContext
                 )
-                print("✅ Setlist imported: \(setlist.title)")
 
             case .songBundle:
-                print("📥 Importing song bundle...")
                 let songs = try await CloudKitSharingService.shared.importSongBundleFromPublic(
                     slug: slug,
                     into: modelContext
                 )
-                print("✅ Song bundle imported: \(songs.count) songs")
             }
 
             // Reset state
@@ -279,7 +252,6 @@ struct MusiconApp: App {
             importType = nil
 
         } catch {
-            print("❌ Import failed: \(error.localizedDescription)")
             importError = error
         }
     }
@@ -287,22 +259,17 @@ struct MusiconApp: App {
     // MARK: - Legacy CloudKit Share Handling (CKShare)
 
     private func handleCloudKitShareURL(_ url: URL) {
-        print("🔗 Processing legacy CloudKit share URL...")
 
         let container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
         container.fetchShareMetadata(with: url) { metadata, error in
             if let error = error {
-                print("❌ Failed to fetch share metadata: \(error.localizedDescription)")
                 return
             }
 
             guard let metadata = metadata else {
-                print("❌ No metadata returned")
                 return
             }
 
-            print("✅ Share metadata fetched successfully")
-            print("📦 Share type: \(metadata.rootRecordID.recordName)")
 
             Task { @MainActor in
                 self.shareMetadata = metadata

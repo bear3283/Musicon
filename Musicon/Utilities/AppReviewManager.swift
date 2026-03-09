@@ -49,8 +49,6 @@ final class AppReviewManager {
 
     /// Manually request review (for testing or manual triggers)
     func requestReview() {
-        print("✅ Requesting App Store review")
-
         if #available(iOS 18.0, *) {
             if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                 AppStore.requestReview(in: windowScene)
@@ -68,31 +66,17 @@ final class AppReviewManager {
 
     private func incrementCount(for key: String) {
         let currentCount = UserDefaults.standard.integer(forKey: key)
-        let newCount = currentCount + 1
-        UserDefaults.standard.set(newCount, forKey: key)
-
-        print("📊 \(key): \(newCount)")
+        UserDefaults.standard.set(currentCount + 1, forKey: key)
     }
 
     private func checkAndRequestReview() {
-        // Check if already requested
-        guard !hasRequestedReview() else {
-            print("ℹ️ Review already requested, skipping")
-            return
-        }
+        guard !hasRequestedReview() else { return }
 
-        // Get current counts
         let pdfCount = UserDefaults.standard.integer(forKey: Keys.pdfExportCount)
         let setlistCount = UserDefaults.standard.integer(forKey: Keys.setlistCreationCount)
 
-        // Check if either threshold is met
-        let shouldRequest = pdfCount >= pdfExportThreshold || setlistCount >= setlistCreationThreshold
-
-        if shouldRequest {
-            print("🎯 Review threshold met! PDF: \(pdfCount), Setlist: \(setlistCount)")
+        if pdfCount >= pdfExportThreshold || setlistCount >= setlistCreationThreshold {
             requestReview()
-        } else {
-            print("📈 Progress - PDF: \(pdfCount)/\(pdfExportThreshold), Setlist: \(setlistCount)/\(setlistCreationThreshold)")
         }
     }
 
@@ -103,7 +87,6 @@ final class AppReviewManager {
     private func markReviewAsRequested() {
         UserDefaults.standard.set(true, forKey: Keys.hasRequestedReview)
         UserDefaults.standard.set(Date(), forKey: Keys.lastReviewRequestDate)
-        print("✅ Marked review as requested")
     }
 
     // MARK: - Debug Methods
@@ -115,7 +98,6 @@ final class AppReviewManager {
         UserDefaults.standard.removeObject(forKey: Keys.setlistCreationCount)
         UserDefaults.standard.removeObject(forKey: Keys.hasRequestedReview)
         UserDefaults.standard.removeObject(forKey: Keys.lastReviewRequestDate)
-        print("🔄 Reset all review tracking data")
     }
 
     /// Get current status (for testing only)

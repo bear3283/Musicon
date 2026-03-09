@@ -40,15 +40,11 @@ final class CloudKitManager: ObservableObject {
 
             accountStatus = status
 
-            print("📱 iCloud 계정 상태: \(statusDescription(status))")
-
-            // 계정 사용 불가 시 알림 표시
             if status != .available {
                 showingAccountAlert = true
             }
 
         } catch {
-            print("❌ iCloud 계정 상태 확인 실패: \(error.localizedDescription)")
             accountStatus = .couldNotDetermine
         }
     }
@@ -127,6 +123,5 @@ final class CloudKitManager: ObservableObject {
     /// 마지막 동기화 시간 업데이트 (수동)
     func updateLastSyncDate() {
         lastSyncDate = Date()
-        print("🔄 동기화 시간 업데이트: \(Date())")
     }
 }

@@ -376,12 +376,9 @@ struct SetlistDetailView: View {
                     url: shareURL,
                     title: setlistShareTitle,
                     subtitle: "Musicon에서 공유됨",
-                    onComplete: { completed in
+                    onComplete: { _ in
                         showingShareActivity = false
                         shareURLToPresent = nil
-                        if completed {
-                            print("✅ 공유 완료")
-                        }
                     }
                 )
             }
@@ -481,13 +478,8 @@ struct SetlistDetailView: View {
     }
 
     private func exportToPDF(layout: PDFLayout) {
-        print("📤 Export to PDF button tapped")
-        print("📄 Selected layout: \(layout.displayName)")
-
-        // 로딩 시작
         isExportingPDF = true
 
-        // 비동기로 PDF 생성
         Task { @MainActor in
             let pdfRenderer = SetlistPDFRenderer(setlist: setlist)
             let url = pdfRenderer.generatePDF(layout: layout)
@@ -495,14 +487,10 @@ struct SetlistDetailView: View {
             isExportingPDF = false
 
             if let url = url {
-                print("✅ PDF generated, showing share sheet")
                 pdfURL = url
                 showingShareSheet = true
-
-                // 앱 평가 요청 트리거
                 AppReviewManager.shared.didExportPDF()
             } else {
-                print("❌ PDF generation failed, showing error alert")
                 showingExportError = true
             }
         }
@@ -563,9 +551,8 @@ struct SetlistDetailView: View {
             try modelContext.save()
             duplicatedSetlistTitle = newTitle
             showingDuplicateSuccess = true
-            print("✅ 콘티 복제 완료: \(newTitle)")
         } catch {
-            print("❌ 콘티 복제 실패: \(error.localizedDescription)")
+            // 복제 실패 시 조용히 처리 (UI 피드백 없음)
         }
     }
 
@@ -577,22 +564,10 @@ struct SetlistDetailView: View {
         defer { isCreatingShare = false }
 
         do {
-            // Export setlist to public database (snapshot sharing)
-            print("📤 Exporting setlist snapshot to public database...")
             let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(setlist: setlist, modelContext: modelContext)
-
-            // Present share activity sheet with URL
             shareURLToPresent = shareURL
             showingShareActivity = true
-            print("✅ Presenting share activity with URL: \(shareURL.absoluteString)")
         } catch {
-            print("❌ Sharing failed:")
-            print("  Error type: \(type(of: error))")
-            print("  Error description: \(error.localizedDescription)")
-            print("  Error: \(error)")
-            if let cloudKitError = error as? CloudKitSharingService.SharingError {
-                print("  CloudKit error: \(cloudKitError)")
-            }
             sharingError = error
         }
     }

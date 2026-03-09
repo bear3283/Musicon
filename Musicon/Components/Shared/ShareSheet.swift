@@ -28,12 +28,10 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        print("📤 Creating UIActivityViewController with \(items.count) items")
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
 
         // iPad에서 popover 설정
         if let popoverController = controller.popoverPresentationController {
-            print("📤 Configuring popover for iPad")
             popoverController.sourceView = UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
                 .flatMap { $0.windows }
@@ -46,7 +44,6 @@ struct ShareSheet: UIViewControllerRepresentable {
             )
             popoverController.permittedArrowDirections = []
         } else {
-            print("📤 No popover configuration needed (iPhone)")
         }
 
         return controller

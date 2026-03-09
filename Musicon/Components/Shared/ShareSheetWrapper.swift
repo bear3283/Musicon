@@ -41,7 +41,6 @@ struct ShareSheetWrapper: UIViewControllerRepresentable {
         }
 
         func cloudSharingController(_ csc: UICloudSharingController, failedToSaveShareWithError error: Error) {
-            print("❌ Failed to save share: \(error.localizedDescription)")
         }
 
         func itemTitle(for csc: UICloudSharingController) -> String? {
@@ -49,12 +48,10 @@ struct ShareSheetWrapper: UIViewControllerRepresentable {
         }
 
         func cloudSharingControllerDidStopSharing(_ csc: UICloudSharingController) {
-            print("⚠️ User stopped sharing")
             onDismiss?()
         }
 
         func cloudSharingControllerDidSaveShare(_ csc: UICloudSharingController) {
-            print("✅ Share saved successfully")
         }
     }
 }

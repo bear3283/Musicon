@@ -13,7 +13,17 @@
       "mcp__context7__resolve-library-id",
       "mcp__context7__query-docs",
       "Bash(git commit:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(for branch in feature/annotation-system backup/annotation-system-working-20251226-2142 backup/annotation-system-20251223)",
+      "Bash(do echo '=== $branch ===')",
+      "Bash(done)",
+      "Bash(git branch -D feature/annotation-system backup/annotation-system-working-20251226-2142 backup/annotation-system-20251223)",
+      "Bash(grep:*)",
+      "Bash(git stash:*)",
+      "Bash(git checkout:*)",
+      "Bash(wc:*)",
+      "Bash(find:*)",
+      "Bash(git branch:*)"
     ],
     "deny": [],
     "ask": []

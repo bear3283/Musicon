@@ -24,7 +24,6 @@ class DemoDataProvider {
         // 이미 데이터가 있으면 중복 생성 방지
         guard !hasDemoData(context: context) else { return }
 
-        print("📝 데모 데이터 생성 시작...")
 
         // 샘플 곡 생성
         let songs = createDemoSongs(context: context)
@@ -35,7 +34,6 @@ class DemoDataProvider {
         // 변경사항 저장
         try? context.save()
 
-        print("✅ 데모 데이터 생성 완료!")
     }
 
     // MARK: - Demo Songs

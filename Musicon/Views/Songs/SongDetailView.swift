@@ -84,9 +84,6 @@ struct SongDetailView: View {
                     onComplete: { completed in
                         showingShareActivity = false
                         shareURLToPresent = nil
-                        if completed {
-                            print("✅ 공유 완료")
-                        }
                     }
                 )
             }
@@ -117,22 +114,10 @@ struct SongDetailView: View {
         defer { isCreatingShare = false }
 
         do {
-            // Export song to public database (snapshot sharing)
-            print("📤 Exporting song snapshot to public database...")
             let shareURL = try await CloudKitSharingService.shared.exportSongToPublic(song: song, modelContext: modelContext)
-
-            // Present share activity sheet with URL
             shareURLToPresent = shareURL
             showingShareActivity = true
-            print("✅ Presenting share activity with URL: \(shareURL.absoluteString)")
         } catch {
-            print("❌ Sharing failed:")
-            print("  Error type: \(type(of: error))")
-            print("  Error description: \(error.localizedDescription)")
-            print("  Error: \(error)")
-            if let cloudKitError = error as? CloudKitSharingService.SharingError {
-                print("  CloudKit error: \(cloudKitError)")
-            }
             sharingError = error
         }
     }

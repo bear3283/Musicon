@@ -83,7 +83,6 @@ struct CloudKitRecordConverter {
                     try imageData.write(to: tempURL)
                     return CKAsset(fileURL: tempURL)
                 } catch {
-                    print("❌ Failed to create CKAsset: \(error)")
                     return nil
                 }
             }
@@ -234,7 +233,6 @@ struct CloudKitRecordConverter {
                         try imageData.write(to: tempURL)
                         return CKAsset(fileURL: tempURL)
                     } catch {
-                        print("❌ Failed to create CKAsset: \(error)")
                         return nil
                     }
                 }

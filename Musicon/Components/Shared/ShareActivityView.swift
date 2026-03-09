@@ -60,17 +60,7 @@ struct ShareActivityView: UIViewControllerRepresentable {
         // 카카오톡이 자동으로 포함됩니다
         // 메시지, 메일, 복사, Safari로 열기 등도 자동 포함
 
-        controller.completionWithItemsHandler = { activityType, completed, returnedItems, error in
-            if let error = error {
-                print("❌ Share activity error: \(error.localizedDescription)")
-            }
-
-            if completed {
-                print("✅ Share completed via: \(activityType?.rawValue ?? "unknown")")
-            } else {
-                print("⚠️ Share cancelled")
-            }
-
+        controller.completionWithItemsHandler = { _, completed, _, _ in
             onComplete?(completed)
         }
 

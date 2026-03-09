@@ -54,7 +54,6 @@ final class CloudKitSharingService: ObservableObject {
         // production schema 에러 감지: CKError 여부와 무관하게 먼저 확인
         let errorDescription = error.localizedDescription
         if errorDescription.contains("production schema") || errorDescription.contains("PublicSharedSetlist") {
-            print("⚠️ CloudKit production schema error detected - record type not deployed")
             return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
         }
 
@@ -62,12 +61,10 @@ final class CloudKitSharingService: ObservableObject {
             return error
         }
 
-        print("🔍 CloudKit Error Code: \(ckError.code.rawValue)")
 
         // CKError userInfo에서 production schema 에러 메시지 추가 확인
         if let errorString = ckError.userInfo[NSLocalizedDescriptionKey] as? String,
            (errorString.contains("production schema") || errorString.contains("PublicSharedSetlist")) {
-            print("⚠️ CloudKit production schema error in userInfo")
             return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
         }
 
@@ -125,7 +122,6 @@ final class CloudKitSharingService: ObservableObject {
 
         // Warning for songs without sheet music (not blocking)
         if song.sheetMusicImages.isEmpty {
-            print("⚠️ Warning: Sharing song without sheet music")
         }
     }
 
@@ -144,7 +140,6 @@ final class CloudKitSharingService: ObservableObject {
         // Warning for items without sheet music
         let itemsWithoutSheets = items.filter { $0.sheetMusicImages.isEmpty }
         if !itemsWithoutSheets.isEmpty {
-            print("⚠️ Warning: \(itemsWithoutSheets.count) items without sheet music")
         }
     }
 
@@ -156,7 +151,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - modelContext: SwiftData model context
     /// - Returns: CKShare and root CKRecord for UICloudSharingController
     func createShareForSong(_ song: Song, modelContext: ModelContext) async throws -> (CKShare, CKRecord) {
-        print("📤 Creating share for song: \(song.title)")
 
         isSharing = true
         defer { isSharing = false }
@@ -173,7 +167,6 @@ final class CloudKitSharingService: ObservableObject {
         // Create CKShare with rootRecord
         // Apple requirement: rootRecord and CKShare must be saved in the SAME operation
         // Source: https://developer.apple.com/videos/play/tech-talks/10874/
-        print("📤 Creating CKShare and saving with rootRecord in single operation...")
         do {
             let share = CKShare(rootRecord: record)
 
@@ -187,27 +180,21 @@ final class CloudKitSharingService: ObservableObject {
                 deleting: []
             )
 
-            print("  - Save result count: \(savedRecords.count)")
 
             // Extract the saved root record
             guard let savedRecordResult = savedRecords[record.recordID],
                   case .success(let savedRecord) = savedRecordResult else {
-                print("  ✗ Failed to save rootRecord")
                 throw SharingError.saveFailed
             }
 
-            print("  ✓ RootRecord saved: \(savedRecord.recordID.recordName)")
 
             // Extract the saved share
             guard let savedShareResult = savedRecords[share.recordID],
                   case .success(let savedShare) = savedShareResult,
                   let ckShare = savedShare as? CKShare else {
-                print("  ✗ Failed to save CKShare")
                 throw SharingError.saveFailed
             }
 
-            print("  ✓ CKShare saved: \(ckShare.recordID.recordName)")
-            print("📦 Single-operation save completed successfully")
 
             // Track share metadata (with duplicate prevention)
             let allMetadata = try modelContext.fetch(FetchDescriptor<ShareMetadata>())
@@ -225,13 +212,11 @@ final class CloudKitSharingService: ObservableObject {
                     isOwner: true
                 )
                 modelContext.insert(shareMetadata)
-                print("✅ Created new ShareMetadata for song: \(song.id)")
             } else {
                 // Update existing metadata
                 if let existing = existingMetadata.first {
                     existing.shareURL = ckShare.url?.absoluteString
                     existing.shareRecordName = ckShare.recordID.recordName
-                    print("ℹ️ Updated existing ShareMetadata for song: \(song.id)")
                 }
             }
 
@@ -240,11 +225,9 @@ final class CloudKitSharingService: ObservableObject {
 
             try modelContext.save()
 
-            print("✅ Share created successfully for song: \(song.title)")
             return (ckShare, savedRecord)
 
         } catch {
-            print("❌ Failed to create share: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -257,7 +240,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - modelContext: SwiftData model context
     /// - Returns: CKShare and root CKRecord for UICloudSharingController
     func createShareForSetlist(_ setlist: Setlist, modelContext: ModelContext) async throws -> (CKShare, CKRecord) {
-        print("📤 Creating share for setlist: \(setlist.title)")
 
         isSharing = true
         defer { isSharing = false }
@@ -275,8 +257,6 @@ final class CloudKitSharingService: ObservableObject {
         // Create CKShare with setlist rootRecord
         // Apple requirement: rootRecord and CKShare must be saved in the SAME operation
         // Source: https://developer.apple.com/videos/play/tech-talks/10874/
-        print("📤 Creating CKShare and saving with setlist + items in single operation...")
-        print("  - Total records to save (setlist + items + share): \(records.count + 1)")
         do {
             let share = CKShare(rootRecord: setlistRecord)
 
@@ -291,7 +271,6 @@ final class CloudKitSharingService: ObservableObject {
                 deleting: []
             )
 
-            print("  - Save result count: \(savedRecords.count)")
 
             // Extract saved records
             var successfulRecords: [CKRecord] = []
@@ -299,14 +278,11 @@ final class CloudKitSharingService: ObservableObject {
                 switch result {
                 case .success(let record):
                     successfulRecords.append(record)
-                    print("  ✓ Saved: \(type(of: record)) - \(recordID.recordName)")
                 case .failure(let error):
-                    print("  ✗ Failed: \(recordID.recordName) - \(error.localizedDescription)")
                 }
             }
 
             guard let savedSetlistRecord = successfulRecords.first(where: { $0.recordID == setlistRecord.recordID }) else {
-                print("  ✗ Failed to save setlist rootRecord")
                 throw SharingError.saveFailed
             }
 
@@ -314,12 +290,9 @@ final class CloudKitSharingService: ObservableObject {
             guard let savedShareResult = savedRecords[share.recordID],
                   case .success(let savedShare) = savedShareResult,
                   let ckShare = savedShare as? CKShare else {
-                print("  ✗ Failed to save CKShare")
                 throw SharingError.saveFailed
             }
 
-            print("  ✓ CKShare saved: \(ckShare.recordID.recordName)")
-            print("📦 Single-operation save completed successfully")
 
             // Track share metadata (with duplicate prevention)
             let allMetadata = try modelContext.fetch(FetchDescriptor<ShareMetadata>())
@@ -337,13 +310,11 @@ final class CloudKitSharingService: ObservableObject {
                     isOwner: true
                 )
                 modelContext.insert(shareMetadata)
-                print("✅ Created new ShareMetadata for setlist: \(setlist.id)")
             } else {
                 // Update existing metadata
                 if let existing = existingMetadata.first {
                     existing.shareURL = ckShare.url?.absoluteString
                     existing.shareRecordName = ckShare.recordID.recordName
-                    print("ℹ️ Updated existing ShareMetadata for setlist: \(setlist.id)")
                 }
             }
 
@@ -352,11 +323,9 @@ final class CloudKitSharingService: ObservableObject {
 
             try modelContext.save()
 
-            print("✅ Share created successfully for setlist: \(setlist.title)")
             return (ckShare, savedSetlistRecord)
 
         } catch {
-            print("❌ Failed to create share: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -370,7 +339,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - shareMetadata: CKShare.Metadata from accepted share
     ///   - modelContext: SwiftData model context
     func acceptShare(_ shareMetadata: CKShare.Metadata, modelContext: ModelContext) async throws {
-        print("📥 Accepting share...")
 
         isSharing = true
         defer { isSharing = false }
@@ -398,10 +366,8 @@ final class CloudKitSharingService: ObservableObject {
                 throw SharingError.unsupportedRecordType
             }
 
-            print("✅ Share accepted successfully")
 
         } catch {
-            print("❌ Failed to accept share: \(error.localizedDescription)")
             sharingError = error
             throw error
         }
@@ -470,7 +436,6 @@ final class CloudKitSharingService: ObservableObject {
         modelContext.insert(metadata)
         try modelContext.save()
 
-        print("✅ Imported shared song: \(song.title)")
     }
 
     /// Import a shared Setlist into local database
@@ -564,7 +529,6 @@ final class CloudKitSharingService: ObservableObject {
         modelContext.insert(metadata)
         try modelContext.save()
 
-        print("✅ Imported shared setlist: \(setlist.title)")
     }
 
     // MARK: - Share Management
@@ -574,7 +538,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - shareRecordName: The CKShare record name
     ///   - modelContext: SwiftData model context
     func deleteShare(shareRecordName: String, modelContext: ModelContext) async throws {
-        print("🗑️ Deleting share: \(shareRecordName)")
 
         isSharing = true
         defer { isSharing = false }
@@ -594,10 +557,8 @@ final class CloudKitSharingService: ObservableObject {
                 try modelContext.save()
             }
 
-            print("✅ Share deleted successfully")
 
         } catch {
-            print("❌ Failed to delete share: \(error.localizedDescription)")
             sharingError = error
             throw error
         }
@@ -618,7 +579,6 @@ final class CloudKitSharingService: ObservableObject {
         }
 
         guard let shareRecordName = metadata.shareRecordName else {
-            print("⚠️ Share record name is nil")
             return nil
         }
 
@@ -628,7 +588,6 @@ final class CloudKitSharingService: ObservableObject {
             let record = try await privateDatabase.record(for: recordID)
             return record as? CKShare
         } catch {
-            print("⚠️ Share record not found: \(error.localizedDescription)")
             return nil
         }
     }
@@ -640,39 +599,26 @@ final class CloudKitSharingService: ObservableObject {
     /// - Returns: The CloudKit share URL that can be used for sharing
     /// - Throws: SharingError if the share doesn't exist or URL cannot be obtained
     func getShareURL(for entityID: UUID, modelContext: ModelContext) async throws -> URL {
-        print("🔗 Getting share URL for entity: \(entityID)")
 
         // Get ShareMetadata
-        print("📋 Fetching ShareMetadata from database...")
         let descriptor = FetchDescriptor<ShareMetadata>(
             predicate: #Predicate { $0.sharedEntityID == entityID && $0.isOwner == true }
         )
 
         let results = try modelContext.fetch(descriptor)
-        print("📊 Fetch results count: \(results.count)")
 
         guard let metadata = results.first else {
-            print("❌ No ShareMetadata found for entityID: \(entityID)")
             throw SharingError.notFound
         }
 
-        print("✅ Found ShareMetadata:")
-        print("  - id: \(metadata.id)")
-        print("  - sharedEntityID: \(metadata.sharedEntityID?.uuidString ?? "nil")")
-        print("  - sharedEntityType: \(metadata.sharedEntityType?.rawValue ?? "nil")")
-        print("  - shareRecordName: \(metadata.shareRecordName ?? "nil")")
-        print("  - shareURL: \(metadata.shareURL ?? "nil")")
-        print("  - isOwner: \(metadata.isOwner)")
 
         // If we already have the URL cached, return it
         if let cachedURL = metadata.shareURL, let url = URL(string: cachedURL) {
-            print("✅ Using cached share URL")
             return url
         }
 
         // Validate shareRecordName exists
         guard let shareRecordName = metadata.shareRecordName else {
-            print("❌ Share record name is nil")
             throw SharingError.invalidData(reason: "공유 레코드 이름이 없습니다")
         }
 
@@ -680,44 +626,32 @@ final class CloudKitSharingService: ObservableObject {
         let recordID = CKRecord.ID(recordName: shareRecordName)
 
         // Try up to 5 times with delays, as CloudKit may need time to generate URL
-        print("🔄 Attempting to fetch CKShare from CloudKit...")
         for attempt in 1...5 {
             do {
-                print("  Attempt \(attempt)/5: Fetching record \(shareRecordName)...")
                 let record = try await privateDatabase.record(for: recordID)
-                print("  ✓ Record fetched successfully: \(type(of: record))")
 
                 guard let share = record as? CKShare else {
-                    print("  ❌ Record is not CKShare: \(type(of: record))")
                     throw SharingError.unsupportedRecordType
                 }
 
                 if let shareURL = share.url {
                     // Cache the URL in metadata
                     metadata.shareURL = shareURL.absoluteString
-                    print("✅ Share URL obtained: \(shareURL.absoluteString)")
                     return shareURL
                 } else if attempt < 5 {
                     // URL not ready yet, wait and retry
-                    print("⏳ Share URL not ready, retrying (attempt \(attempt)/5) in 2 seconds...")
                     try await Task.sleep(nanoseconds: 2_000_000_000) // 2 seconds
                     continue
                 } else {
                     // URL still nil after retries
-                    print("❌ Share URL still nil after 5 attempts")
                     throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
                 }
             } catch let fetchError {
-                print("  ⚠️ Fetch error on attempt \(attempt): \(fetchError)")
-                print("     Error type: \(type(of: fetchError))")
-                print("     Error description: \(fetchError.localizedDescription)")
 
                 if attempt == 5 {
-                    print("❌ Failed after 5 attempts, throwing networkError")
                     throw SharingError.networkError
                 }
                 // Retry on error with longer delay
-                print("  ⏳ Retrying in 2 seconds...")
                 try await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
@@ -790,7 +724,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - modelContext: SwiftData model context
     /// - Returns: Universal Link URL for sharing
     func exportSongToPublic(song: Song, modelContext: ModelContext) async throws -> URL {
-        print("📤 Exporting song to public database: \(song.title)")
 
         isSharing = true
         defer { isSharing = false }
@@ -805,8 +738,6 @@ final class CloudKitSharingService: ObservableObject {
 
         // Generate human-readable share URL
         let (shareURL, shareSlug) = ShareURLHelper.generateSongShareURL(title: song.title)
-        print("🔗 Generated readable URL: \(shareURL)")
-        print("🏷️ Slug: \(shareSlug)")
 
         // Basic fields
         record["title"] = song.title as CKRecordValue
@@ -829,9 +760,7 @@ final class CloudKitSharingService: ObservableObject {
             do {
                 let assets = try createAssets(from: song.sheetMusicImages)
                 record["sheetMusicAssets"] = assets as CKRecordValue
-                print("  ✓ Created \(assets.count) sheet music assets")
             } catch {
-                print("  ⚠️ Failed to create assets: \(error)")
                 // Continue without assets
             }
         }
@@ -841,18 +770,14 @@ final class CloudKitSharingService: ObservableObject {
             do {
                 let sectionsJSON = try serializeSections(sections)
                 record["sectionsJSON"] = sectionsJSON as CKRecordValue
-                print("  ✓ Serialized \(sections.count) sections")
             } catch {
-                print("  ⚠️ Failed to serialize sections: \(error)")
                 // Continue without sections
             }
         }
 
         // Save to public database
         do {
-            print("📤 Saving to public database...")
             let savedRecord = try await publicDatabase.save(record)
-            print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
 
             // Create ShareMetadata with new readable URL
             let metadata = ShareMetadata(
@@ -867,8 +792,6 @@ final class CloudKitSharingService: ObservableObject {
             modelContext.insert(metadata)
             try modelContext.save()
 
-            print("✅ Song exported successfully")
-            print("🔗 Share URL: \(shareURL)")
 
             guard let url = URL(string: shareURL) else {
                 throw SharingError.invalidData(reason:"Invalid share URL: \(shareURL)")
@@ -876,7 +799,6 @@ final class CloudKitSharingService: ObservableObject {
             return url
 
         } catch {
-            print("❌ Failed to export song: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -889,7 +811,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - modelContext: SwiftData model context
     /// - Returns: Universal Link URL for sharing
     func exportSetlistToPublic(setlist: Setlist, modelContext: ModelContext) async throws -> URL {
-        print("📤 Exporting setlist to public database: \(setlist.title)")
 
         isSharing = true
         defer { isSharing = false }
@@ -915,8 +836,6 @@ final class CloudKitSharingService: ObservableObject {
             setlistTitle: setlist.title,
             songTitles: songTitles
         )
-        print("🔗 Generated readable URL: \(shareURL)")
-        print("🏷️ Slug: \(shareSlug)")
 
         // Basic fields
         record["title"] = setlist.title as CKRecordValue
@@ -968,9 +887,7 @@ final class CloudKitSharingService: ObservableObject {
         do {
             let itemsJSON = try JSONSerialization.data(withJSONObject: itemsData)
             record["itemsJSON"] = itemsJSON as CKRecordValue
-            print("  ✓ Serialized \(items.count) items")
         } catch {
-            print("  ❌ Failed to serialize items: \(error)")
             throw SharingError.conversionFailed
         }
 
@@ -979,18 +896,14 @@ final class CloudKitSharingService: ObservableObject {
             do {
                 let assets = try createAssets(from: allSheetMusicImages)
                 record["sheetMusicAssets"] = assets as CKRecordValue
-                print("  ✓ Created \(assets.count) total sheet music assets")
             } catch {
-                print("  ⚠️ Failed to create assets: \(error)")
                 // Continue without assets
             }
         }
 
         // Save to public database
         do {
-            print("📤 Saving to public database...")
             let savedRecord = try await publicDatabase.save(record)
-            print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
 
             // Create ShareMetadata with new readable URL
             let metadata = ShareMetadata(
@@ -1005,8 +918,6 @@ final class CloudKitSharingService: ObservableObject {
             modelContext.insert(metadata)
             try modelContext.save()
 
-            print("✅ Setlist exported successfully")
-            print("🔗 Share URL: \(shareURL)")
 
             guard let url = URL(string: shareURL) else {
                 throw SharingError.invalidData(reason:"Invalid share URL: \(shareURL)")
@@ -1014,7 +925,6 @@ final class CloudKitSharingService: ObservableObject {
             return url
 
         } catch {
-            print("❌ Failed to export setlist: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -1029,7 +939,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - modelContext: SwiftData model context
     /// - Returns: Universal Link URL for sharing
     func exportSongBundleToPublic(songs: [Song], modelContext: ModelContext) async throws -> URL {
-        print("📤 Exporting \(songs.count) songs as bundle to public database")
 
         guard !songs.isEmpty else {
             throw SharingError.invalidData(reason: "공유할 곡이 없습니다")
@@ -1055,8 +964,6 @@ final class CloudKitSharingService: ObservableObject {
 
         // Generate human-readable share URL
         let (shareURL, shareSlug) = ShareURLHelper.generateSongBundleShareURL(songTitles: songTitles)
-        print("🔗 Generated readable URL: \(shareURL)")
-        print("🏷️ Slug: \(shareSlug)")
 
         // Basic fields
         record["songCount"] = songs.count as CKRecordValue
@@ -1106,9 +1013,7 @@ final class CloudKitSharingService: ObservableObject {
         do {
             let songsJSON = try JSONSerialization.data(withJSONObject: songsData)
             record["songsJSON"] = songsJSON as CKRecordValue
-            print("  ✓ Serialized \(songs.count) songs")
         } catch {
-            print("  ❌ Failed to serialize songs: \(error)")
             throw SharingError.conversionFailed
         }
 
@@ -1117,24 +1022,18 @@ final class CloudKitSharingService: ObservableObject {
             do {
                 let assets = try createAssets(from: allSheetMusicImages)
                 record["sheetMusicAssets"] = assets as CKRecordValue
-                print("  ✓ Created \(assets.count) total sheet music assets")
             } catch {
-                print("  ⚠️ Failed to create assets: \(error)")
                 // Continue without assets
             }
         }
 
         // Save to public database
         do {
-            print("📤 Saving bundle to public database...")
             let savedRecord = try await publicDatabase.save(record)
-            print("✅ Saved to public database: \(savedRecord.recordID.recordName)")
 
             // We don't create ShareMetadata for bundles since they contain multiple songs
             // Each imported song will be independent
 
-            print("✅ Song bundle exported successfully")
-            print("🔗 Share URL: \(shareURL)")
 
             guard let url = URL(string: shareURL) else {
                 throw SharingError.invalidData(reason:"Invalid share URL: \(shareURL)")
@@ -1142,7 +1041,6 @@ final class CloudKitSharingService: ObservableObject {
             return url
 
         } catch {
-            print("❌ Failed to export song bundle: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -1157,7 +1055,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - modelContext: SwiftData model context
     /// - Returns: The imported Song (independent copy)
     func importSongFromPublic(slug: String, into modelContext: ModelContext) async throws -> Song {
-        print("📥 Importing song from public database with slug: \(slug)")
 
         isSharing = true
         defer { isSharing = false }
@@ -1165,7 +1062,6 @@ final class CloudKitSharingService: ObservableObject {
         // Check if this is a legacy UUID format
         let isLegacy = UUID(uuidString: slug) != nil
         let fieldName = isLegacy ? "shareToken" : "shareSlug"
-        print("  Format: \(isLegacy ? "Legacy UUID" : "New readable slug")")
 
         // Query public database
         let predicate = NSPredicate(format: "%K == %@", fieldName, slug)
@@ -1199,9 +1095,7 @@ final class CloudKitSharingService: ObservableObject {
             if let assets = record["sheetMusicAssets"] as? [CKAsset] {
                 do {
                     song.sheetMusicImages = try loadImages(from: assets)
-                    print("  ✓ Loaded \(song.sheetMusicImages.count) sheet music images")
                 } catch {
-                    print("  ⚠️ Failed to load images: \(error)")
                 }
             }
 
@@ -1228,19 +1122,15 @@ final class CloudKitSharingService: ObservableObject {
                         section.song = song
                         modelContext.insert(section)
                     }
-                    print("  ✓ Restored \(sectionsArray.count) sections")
                 } catch {
-                    print("  ⚠️ Failed to restore sections: \(error)")
                 }
             }
 
             try modelContext.save()
-            print("✅ Song imported successfully: \(song.title)")
 
             return song
 
         } catch {
-            print("❌ Failed to import song: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -1253,7 +1143,6 @@ final class CloudKitSharingService: ObservableObject {
     ///   - modelContext: SwiftData model context
     /// - Returns: The imported Setlist (independent copy)
     func importSetlistFromPublic(slug: String, into modelContext: ModelContext) async throws -> Setlist {
-        print("📥 Importing setlist from public database with slug: \(slug)")
 
         isSharing = true
         defer { isSharing = false }
@@ -1261,7 +1150,6 @@ final class CloudKitSharingService: ObservableObject {
         // Check if this is a legacy UUID format
         let isLegacy = UUID(uuidString: slug) != nil
         let fieldName = isLegacy ? "shareToken" : "shareSlug"
-        print("  Format: \(isLegacy ? "Legacy UUID" : "New readable slug")")
 
         // Query public database
         let predicate = NSPredicate(format: "%K == %@", fieldName, slug)
@@ -1297,16 +1185,13 @@ final class CloudKitSharingService: ObservableObject {
             }
 
             let itemsArray = try JSONSerialization.jsonObject(with: itemsJSON) as? [[String: Any]] ?? []
-            print("  📋 Found \(itemsArray.count) items to restore")
 
             // Load all sheet music images
             var allImages: [Data] = []
             if let assets = record["sheetMusicAssets"] as? [CKAsset] {
                 do {
                     allImages = try loadImages(from: assets)
-                    print("  ✓ Loaded \(allImages.count) total sheet music images")
                 } catch {
-                    print("  ⚠️ Failed to load images: \(error)")
                 }
             }
 
@@ -1356,12 +1241,10 @@ final class CloudKitSharingService: ObservableObject {
             }
 
             try modelContext.save()
-            print("✅ Setlist imported successfully: \(setlist.title)")
 
             return setlist
 
         } catch {
-            print("❌ Failed to import setlist: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -1376,7 +1259,6 @@ final class CloudKitSharingService: ObservableObject {
     func importSongBundleFromPublic(slug: String, into modelContext: ModelContext) async throws -> [Song] {
         // Extract actual slug from bundle path
         let actualSlug = ShareURLHelper.extractBundleSlug(slug)
-        print("📥 Importing song bundle from public database with slug: \(actualSlug)")
 
         isSharing = true
         defer { isSharing = false }
@@ -1405,16 +1287,13 @@ final class CloudKitSharingService: ObservableObject {
             }
 
             let songsArray = try JSONSerialization.jsonObject(with: songsJSON) as? [[String: Any]] ?? []
-            print("  📋 Found \(songsArray.count) songs to import")
 
             // Load all sheet music images
             var allImages: [Data] = []
             if let assets = record["sheetMusicAssets"] as? [CKAsset] {
                 do {
                     allImages = try loadImages(from: assets)
-                    print("  ✓ Loaded \(allImages.count) total sheet music images")
                 } catch {
-                    print("  ⚠️ Failed to load images: \(error)")
                 }
             }
 
@@ -1465,12 +1344,10 @@ final class CloudKitSharingService: ObservableObject {
             }
 
             try modelContext.save()
-            print("✅ Song bundle imported successfully: \(importedSongs.count) songs")
 
             return importedSongs
 
         } catch {
-            print("❌ Failed to import song bundle: \(error.localizedDescription)")
             let handledError = handleCloudKitError(error)
             sharingError = handledError
             throw handledError
@@ -1481,11 +1358,9 @@ final class CloudKitSharingService: ObservableObject {
     /// - Parameter slug: The share slug (new format) or token (legacy UUID)
     /// - Returns: The type of shared content (.song, .setlist, or .songBundle)
     func getSharedContentType(slug: String) async throws -> SharedEntityType {
-        print("🔍 Determining content type for slug: \(slug)")
 
         // Check if this is a song bundle
         if ShareURLHelper.isBundleSlug(slug) {
-            print("  📦 Detected bundle format")
             // Verify bundle exists
             let predicate = NSPredicate(format: "shareSlug == %@", slug)
             let query = CKQuery(recordType: "PublicSharedSongBundle", predicate: predicate)
@@ -1494,18 +1369,15 @@ final class CloudKitSharingService: ObservableObject {
                 let (bundleResults, _) = try await publicDatabase.records(matching: query, desiredKeys: ["shareSlug"])
 
                 if !bundleResults.isEmpty {
-                    print("  ✓ Found Song Bundle")
                     return .songBundle
                 }
             } catch {
-                print("  ⚠️ Bundle query error: \(error)")
             }
         }
 
         // Check if this is a legacy UUID format
         let isLegacy = UUID(uuidString: slug) != nil
         let fieldName = isLegacy ? "shareToken" : "shareSlug"
-        print("  Format: \(isLegacy ? "Legacy UUID" : "New readable slug")")
 
         // Try Song first
         let songPredicate = NSPredicate(format: "%K == %@", fieldName, slug)
@@ -1515,11 +1387,9 @@ final class CloudKitSharingService: ObservableObject {
             let (songResults, _) = try await publicDatabase.records(matching: songQuery, desiredKeys: [fieldName])
 
             if !songResults.isEmpty {
-                print("  ✓ Found Song")
                 return .song
             }
         } catch {
-            print("  ⚠️ Song query error: \(error)")
         }
 
         // Try Setlist
@@ -1530,16 +1400,13 @@ final class CloudKitSharingService: ObservableObject {
             let (setlistResults, _) = try await publicDatabase.records(matching: setlistQuery, desiredKeys: [fieldName])
 
             if !setlistResults.isEmpty {
-                print("  ✓ Found Setlist")
                 return .setlist
             }
         } catch {
-            print("  ⚠️ Setlist query error: \(error)")
         }
 
         // If not found with new format and not UUID, try legacy fallback
         if !isLegacy {
-            print("  ⚠️ Not found with new slug, attempting legacy token fallback...")
         }
 
         throw SharingError.notFound
@@ -1551,11 +1418,9 @@ final class CloudKitSharingService: ObservableObject {
     /// SAFE: Only affects ShareMetadata, does NOT touch Song or Setlist data
     /// - Parameter modelContext: SwiftData model context
     func cleanupDuplicateShareMetadata(modelContext: ModelContext) async throws {
-        print("🧹 Starting ShareMetadata cleanup...")
 
         // Fetch ALL ShareMetadata (NOT Song or Setlist)
         let allMetadata = try modelContext.fetch(FetchDescriptor<ShareMetadata>())
-        print("📊 Total ShareMetadata count: \(allMetadata.count)")
 
         // Group by (entityID, isOwner) using String key
         let grouped = Dictionary(grouping: allMetadata) { metadata -> String in
@@ -1570,23 +1435,18 @@ final class CloudKitSharingService: ObservableObject {
         for (_, metadatas) in grouped where metadatas.count > 1 {
             let entityID = metadatas.first?.sharedEntityID
             let isOwner = metadatas.first?.isOwner ?? false
-            print("  Found \(metadatas.count) duplicates for entity: \(entityID?.uuidString ?? "unknown"), isOwner: \(isOwner)")
 
             // Keep the most recent one (by receivedAt)
             let sorted = metadatas.sorted { $0.receivedAt > $1.receivedAt }
-            print("  Keeping most recent: \(sorted.first?.receivedAt ?? Date())")
 
             // Delete all others
             for duplicate in sorted.dropFirst() {
-                print("  Deleting duplicate: \(duplicate.receivedAt)")
                 modelContext.delete(duplicate)
                 deletedCount += 1
             }
         }
 
         try modelContext.save()
-        print("✅ Cleanup complete. Deleted \(deletedCount) duplicate ShareMetadata records")
-        print("ℹ️ Song and Setlist data were NOT affected")
     }
 
     // MARK: - Error Types

@@ -19,8 +19,6 @@ class SetlistPDFRenderer {
 
     @MainActor
     func generatePDF(layout: PDFLayout = .landscape2Column) -> URL? {
-        print("📄 Starting PDF generation for setlist: \(setlist.title)")
-        print("📄 Layout: \(layout.displayName)")
 
         let pdfMetaData = [
             kCGPDFContextCreator: "Musicon",
@@ -158,15 +156,11 @@ class SetlistPDFRenderer {
         let fileName = "\(setlist.title).pdf"
         let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
 
-        print("📄 PDF data size: \(data.count) bytes")
-        print("📄 Attempting to save to: \(tempURL.path)")
 
         do {
             try data.write(to: tempURL)
-            print("✅ PDF saved successfully at: \(tempURL.path)")
             return tempURL
         } catch {
-            print("❌ PDF 저장 실패: \(error.localizedDescription)")
             return nil
         }
     }

@@ -412,7 +412,6 @@ struct SongListView: View {
             bundleShareURL = shareURL
             showingShareActivity = true
         } catch {
-            print("❌ Failed to export song bundle: \(error.localizedDescription)")
         }
     }
 

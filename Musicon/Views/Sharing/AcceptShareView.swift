@@ -163,16 +163,13 @@ struct AcceptShareView: View {
 
     @MainActor
     private func acceptShare() async {
-        print("📥 Accepting share from \(senderName)...")
         isAccepting = true
 
         do {
             try await CloudKitSharingService.shared.acceptShare(metadata, modelContext: modelContext)
-            print("✅ Share accepted successfully")
             isAccepting = false
             acceptSuccess = true
         } catch {
-            print("❌ Failed to accept share: \(error.localizedDescription)")
             self.error = error
             isAccepting = false
             showingError = true

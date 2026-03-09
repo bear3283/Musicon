@@ -22,7 +22,6 @@ extension Setlist {
             // Filter by type in Swift since the enum comparison doesn't work in predicates
             return results.contains { $0.sharedEntityType == .setlist }
         } catch {
-            print("⚠️ Failed to check share status: \(error.localizedDescription)")
             return false
         }
     }
@@ -39,7 +38,6 @@ extension Setlist {
             // Filter by type in Swift since the enum comparison doesn't work in predicates
             return results.first { $0.sharedEntityType == .setlist }
         } catch {
-            print("⚠️ Failed to fetch share metadata: \(error.localizedDescription)")
             return nil
         }
     }
