@@ -42,6 +42,21 @@ struct ShareActivityView: UIViewControllerRepresentable {
             applicationActivities: applicationActivities
         )
 
+        // iPad에서 popover 설정 필수 (없으면 크래시 또는 화면 미표시)
+        if let popover = controller.popoverPresentationController {
+            popover.sourceView = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap { $0.windows }
+                .first { $0.isKeyWindow }?.rootViewController?.view
+            popover.sourceRect = CGRect(
+                x: UIScreen.main.bounds.width / 2,
+                y: UIScreen.main.bounds.height / 4,
+                width: 0,
+                height: 0
+            )
+            popover.permittedArrowDirections = []
+        }
+
         // 카카오톡이 자동으로 포함됩니다
         // 메시지, 메일, 복사, Safari로 열기 등도 자동 포함
 

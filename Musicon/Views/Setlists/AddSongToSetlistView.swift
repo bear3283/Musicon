@@ -54,23 +54,28 @@ struct AddSongToSetlistView: View {
     }
 
     private var songListView: some View {
-        List {
-            ForEach(filteredSongs) { song in
-                songRowButton(for: song)
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(filteredSongs) { song in
+                    songRowContent(for: song)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(.systemBackground))
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            toggleSongSelection(song)
+                        }
+                        .accessibilityLabel(accessibilityLabel(for: song))
+                        .accessibilityHint(selectedSongs.contains(song.id) ? LocalizedString.addSongDeselect.localized : LocalizedString.addSongSelect.localized)
+                        .accessibilityAddTraits(selectedSongs.contains(song.id) ? [.isSelected] : [])
+
+                    Divider()
+                        .padding(.leading, 16)
+                }
             }
         }
-    }
-
-    private func songRowButton(for song: Song) -> some View {
-        Button {
-            toggleSongSelection(song)
-        } label: {
-            songRowContent(for: song)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel(for: song))
-        .accessibilityHint(selectedSongs.contains(song.id) ? LocalizedString.addSongDeselect.localized : LocalizedString.addSongSelect.localized)
-        .accessibilityAddTraits(selectedSongs.contains(song.id) ? [.isSelected] : [])
+        .background(Color(.systemBackground))
     }
 
     private func songRowContent(for song: Song) -> some View {

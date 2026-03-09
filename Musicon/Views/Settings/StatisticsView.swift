@@ -44,6 +44,11 @@ struct StatisticsView: View {
                     TagStatisticsSection(tags: tags)
                 }
 
+                // 콘티에 많이 등록된 찬양
+                if !setlists.isEmpty {
+                    TopSongsInSetlistsSection(setlists: setlists)
+                }
+
                 // 최근 활동
                 RecentActivitySection(songs: songs, setlists: setlists)
             }
@@ -69,47 +74,48 @@ struct SummaryCardsSection: View {
                 .font(.titleMedium)
                 .foregroundStyle(Color.textPrimary)
 
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Spacing.md) {
-                StatCard(title: LocalizedString.statisticsTotalSongs.localized, value: "\(songCount)", icon: "music.note", color: .accentGold)
-                StatCard(title: LocalizedString.statisticsTotalSetlists.localized, value: "\(setlistCount)", icon: "music.note.list", color: .blue)
-                StatCard(title: LocalizedString.statisticsTotalTags.localized, value: "\(tagCount)", icon: "tag", color: .purple)
-                StatCard(title: LocalizedString.statisticsFavorites.localized, value: "\(favoriteCount)", icon: "star.fill", color: .yellow)
+            HStack(spacing: 0) {
+                SummaryStatItem(value: "\(songCount)", label: LocalizedString.statisticsTotalSongs.localized, icon: "music.note", color: .accentGold)
+                Divider().frame(height: 40)
+                SummaryStatItem(value: "\(setlistCount)", label: LocalizedString.statisticsTotalSetlists.localized, icon: "music.note.list", color: .blue)
+                Divider().frame(height: 40)
+                SummaryStatItem(value: "\(tagCount)", label: LocalizedString.statisticsTotalTags.localized, icon: "tag", color: .purple)
+                Divider().frame(height: 40)
+                SummaryStatItem(value: "\(favoriteCount)", label: LocalizedString.statisticsFavorites.localized, icon: "star.fill", color: .yellow)
             }
+            .padding(.vertical, Spacing.md)
+            .background(Color(.systemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
+            .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
         }
     }
 }
 
-// MARK: - Stat Card
-
-struct StatCard: View {
-    let title: String
+struct SummaryStatItem: View {
     let value: String
+    let label: String
     let icon: String
     let color: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundStyle(color)
-                Spacer()
-            }
-
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.caption)
+                .foregroundStyle(color)
             Text(value)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: 22, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.textPrimary)
-
-            Text(title)
-                .font(.labelMedium)
+            Text(label)
+                .font(.system(size: 10))
                 .foregroundStyle(Color.textSecondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
         }
-        .padding()
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
-        .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
     }
 }
+
 
 // MARK: - Song Statistics Section
 
@@ -337,6 +343,81 @@ struct TagStatisticsSection: View {
             .padding()
             .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+        }
+    }
+}
+
+// MARK: - Top Songs In Setlists Section
+
+struct TopSongsInSetlistsSection: View {
+    let setlists: [Setlist]
+
+    private var topSongs: [(title: String, count: Int)] {
+        var countMap: [String: Int] = [:]
+        for setlist in setlists {
+            for item in (setlist.items ?? []) {
+                let title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !title.isEmpty else { continue }
+                countMap[title, default: 0] += 1
+            }
+        }
+        return countMap
+            .map { (title: $0.key, count: $0.value) }
+            .sorted { $0.count > $1.count }
+            .prefix(10)
+            .map { $0 }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("콘티에 많이 등록된 찬양")
+                .font(.titleMedium)
+                .foregroundStyle(Color.textPrimary)
+
+            if topSongs.isEmpty {
+                Text("콘티에 등록된 찬양이 없습니다")
+                    .font(.bodyMedium)
+                    .foregroundStyle(Color.textSecondary)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.systemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(topSongs.enumerated()), id: \.element.title) { index, item in
+                        HStack(spacing: Spacing.md) {
+                            Text("\(index + 1)")
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .foregroundStyle(index < 3 ? Color.accentGold : Color.textTertiary)
+                                .frame(width: 20, alignment: .center)
+
+                            Text(item.title)
+                                .font(.bodyMedium)
+                                .foregroundStyle(Color.textPrimary)
+                                .lineLimit(1)
+
+                            Spacer()
+
+                            HStack(spacing: 4) {
+                                Image(systemName: "music.note.list")
+                                    .font(.caption2)
+                                    .foregroundStyle(Color.accentGold)
+                                Text("\(item.count)회")
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                        .padding(.vertical, Spacing.sm)
+                        .padding(.horizontal, Spacing.md)
+
+                        if index < topSongs.count - 1 {
+                            Divider().padding(.leading, 44)
+                        }
+                    }
+                }
+                .background(Color(.systemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+            }
         }
     }
 }

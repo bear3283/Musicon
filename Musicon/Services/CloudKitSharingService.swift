@@ -51,11 +51,25 @@ final class CloudKitSharingService: ObservableObject {
 
     /// Convert CloudKit error to user-friendly SharingError
     private func handleCloudKitError(_ error: Error) -> Error {
+        // production schema 에러 감지: CKError 여부와 무관하게 먼저 확인
+        let errorDescription = error.localizedDescription
+        if errorDescription.contains("production schema") || errorDescription.contains("PublicSharedSetlist") {
+            print("⚠️ CloudKit production schema error detected - record type not deployed")
+            return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
+        }
+
         guard let ckError = error as? CKError else {
             return error
         }
 
         print("🔍 CloudKit Error Code: \(ckError.code.rawValue)")
+
+        // CKError userInfo에서 production schema 에러 메시지 추가 확인
+        if let errorString = ckError.userInfo[NSLocalizedDescriptionKey] as? String,
+           (errorString.contains("production schema") || errorString.contains("PublicSharedSetlist")) {
+            print("⚠️ CloudKit production schema error in userInfo")
+            return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
+        }
 
         switch ckError.code {
         case .networkUnavailable, .networkFailure:
@@ -65,11 +79,15 @@ final class CloudKitSharingService: ObservableObject {
         case .quotaExceeded:
             return SharingError.invalidData(reason: "iCloud 저장 공간이 부족합니다")
         case .serverResponseLost:
+            // serverResponseLost may also indicate schema issues in some cases
             return SharingError.networkError
         case .serviceUnavailable:
             return SharingError.iCloudTemporarilyUnavailable
         case .requestRateLimited:
             return SharingError.iCloudTemporarilyUnavailable
+        case .unknownItem, .invalidArguments:
+            // These codes can indicate a missing record type in production schema
+            return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
         default:
             return error
         }
@@ -362,8 +380,11 @@ final class CloudKitSharingService: ObservableObject {
             let share = try await container.accept(shareMetadata)
 
             // Fetch the shared records
-            let rootRecordID = shareMetadata.rootRecordID
-            let record = try await sharedDatabase.record(for: rootRecordID)
+            let rootRecordID = shareMetadata.hierarchicalRootRecordID ?? shareMetadata.rootRecord?.recordID
+            guard let recordID = rootRecordID else {
+                throw SharingError.invalidData(reason: "공유 레코드 ID를 찾을 수 없습니다")
+            }
+            let record = try await sharedDatabase.record(for: recordID)
 
             // Determine type and import data
             switch record.recordType {
@@ -371,7 +392,7 @@ final class CloudKitSharingService: ObservableObject {
                 try await importSharedSong(record, share: share, modelContext: modelContext)
 
             case CloudKitRecordConverter.RecordType.setlist.rawValue:
-                try await importSharedSetlist(rootRecordID, share: share, modelContext: modelContext)
+                try await importSharedSetlist(recordID, share: share, modelContext: modelContext)
 
             default:
                 throw SharingError.unsupportedRecordType
@@ -850,7 +871,7 @@ final class CloudKitSharingService: ObservableObject {
             print("🔗 Share URL: \(shareURL)")
 
             guard let url = URL(string: shareURL) else {
-                throw CloudKitSharingError.invalidData(reason: "Invalid share URL: \(shareURL)")
+                throw SharingError.invalidData(reason:"Invalid share URL: \(shareURL)")
             }
             return url
 
@@ -988,7 +1009,7 @@ final class CloudKitSharingService: ObservableObject {
             print("🔗 Share URL: \(shareURL)")
 
             guard let url = URL(string: shareURL) else {
-                throw CloudKitSharingError.invalidData(reason: "Invalid share URL: \(shareURL)")
+                throw SharingError.invalidData(reason:"Invalid share URL: \(shareURL)")
             }
             return url
 
@@ -1116,7 +1137,7 @@ final class CloudKitSharingService: ObservableObject {
             print("🔗 Share URL: \(shareURL)")
 
             guard let url = URL(string: shareURL) else {
-                throw CloudKitSharingError.invalidData(reason: "Invalid share URL: \(shareURL)")
+                throw SharingError.invalidData(reason:"Invalid share URL: \(shareURL)")
             }
             return url
 

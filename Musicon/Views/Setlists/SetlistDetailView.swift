@@ -41,6 +41,17 @@ struct SetlistDetailView: View {
         (setlist.items ?? []).sorted { $0.order < $1.order }
     }
 
+    // 공유 시 표시할 제목: "콘티제목 (날짜)" 형식
+    var setlistShareTitle: String {
+        if let date = setlist.performanceDate {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "M/d"
+            formatter.locale = Locale(identifier: "ko_KR")
+            return "\(setlist.title) (\(formatter.string(from: date)))"
+        }
+        return setlist.title
+    }
+
     // 악보가 있는지 확인
     var hasSheetMusic: Bool {
         sortedItems.contains { !$0.sheetMusicImages.isEmpty }
@@ -240,91 +251,85 @@ struct SetlistDetailView: View {
         .tint(Color.accentGold)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 12) {
-                    // CloudKit 공유 버튼
-                    Button {
-                        Task {
-                            await createOrPresentShare()
-                        }
-                    } label: {
-                        if isCreatingShare {
-                            ProgressView()
-                                .scaleEffect(0.8)
-                        } else {
-                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
-                                .labelStyle(.iconOnly)
-                        }
-                    }
-                    .disabled(isCreatingShare)
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.a11ySetlistShareCloudKit.localized)
-                    .accessibilityHint(LocalizedString.a11ySetlistShareCloudKitHint.localized)
-
-                    // PDF 내보내기 버튼 (Menu)
-                    Menu {
+                Group {
+                    if isEditing {
+                        // 편집 모드: 완료 버튼 직접 표시
                         Button {
-                            exportToPDF(layout: .landscape2Column)
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                isEditing = false
+                            }
                         } label: {
-                            Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
-                        }
-                        Button {
-                            exportToPDF(layout: .portrait1Column)
-                        } label: {
-                            Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-                        }
-                    } label: {
-                        Label(LocalizedString.actionExportPDF.localized, systemImage: "arrow.down.doc")
-                            .labelStyle(.iconOnly)
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.a11ySetlistExportPDF.localized)
-                    .accessibilityHint(LocalizedString.a11ySetlistExportPDFHint.localized)
-
-                    // 악보 보기 버튼 (악보가 있을 때만)
-                    if hasSheetMusic {
-                        Button {
-                            showingSheetMusicView = true
-                        } label: {
-                            Label(LocalizedString.setlistSheetMusicView.localized, systemImage: "music.note.list")
-                                .labelStyle(.iconOnly)
-                        }
-                        .foregroundStyle(Color.accentGold)
-                        .accessibilityLabel(LocalizedString.a11ySetlistSheetMusic.localized)
-                        .accessibilityHint(LocalizedString.a11ySetlistSheetMusicHint.localized)
-                    }
-
-                    // 더보기 메뉴 (복제 등)
-                    Menu {
-                        Button {
-                            duplicateSetlist()
-                        } label: {
-                            Label("콘티 복제", systemImage: "doc.on.doc")
-                        }
-                    } label: {
-                        Label("더보기", systemImage: "ellipsis.circle")
-                            .labelStyle(.iconOnly)
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel("더보기 메뉴")
-                    .accessibilityHint("콘티 복제 등 추가 옵션")
-
-                    // 편집 버튼
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            isEditing.toggle()
-                        }
-                    } label: {
-                        if isEditing {
                             Text(LocalizedString.actionDone.localized)
                                 .fontWeight(.semibold)
-                        } else {
-                            Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
-                                .labelStyle(.iconOnly)
+                                .foregroundStyle(Color.accentGold)
                         }
+                        .accessibilityLabel(LocalizedString.actionDone.localized)
+                        .accessibilityHint(LocalizedString.a11ySetlistEditHintEnabled.localized)
+                    } else if isCreatingShare || isExportingPDF {
+                        // 로딩 중: 스피너 표시
+                        ProgressView()
+                            .scaleEffect(0.8)
+                            .tint(Color.accentGold)
+                    } else {
+                        // 기본 상태: 모든 액션을 하나의 메뉴로
+                        Menu {
+                            // 공유
+                            Button {
+                                Task { await createOrPresentShare() }
+                            } label: {
+                                Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                            }
+
+                            // PDF 내보내기 (서브메뉴)
+                            Menu {
+                                Button {
+                                    exportToPDF(layout: .landscape2Column)
+                                } label: {
+                                    Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+                                }
+                                Button {
+                                    exportToPDF(layout: .portrait1Column)
+                                } label: {
+                                    Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+                                }
+                            } label: {
+                                Label(LocalizedString.actionExportPDF.localized, systemImage: "arrow.down.doc")
+                            }
+
+                            // 악보 보기 (악보가 있을 때만)
+                            if hasSheetMusic {
+                                Button {
+                                    showingSheetMusicView = true
+                                } label: {
+                                    Label(LocalizedString.setlistSheetMusicView.localized, systemImage: "music.note.list")
+                                }
+                            }
+
+                            Divider()
+
+                            // 콘티 복제
+                            Button {
+                                duplicateSetlist()
+                            } label: {
+                                Label("콘티 복제", systemImage: "doc.on.doc")
+                            }
+
+                            // 수정
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                    isEditing = true
+                                }
+                            } label: {
+                                Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
+                            }
+                        } label: {
+                            Label("더보기", systemImage: "ellipsis.circle")
+                                .labelStyle(.iconOnly)
+                                .foregroundStyle(Color.accentGold)
+                        }
+                        .accessibilityLabel("더보기 메뉴")
+                        .accessibilityHint("공유, PDF, 악보보기, 복제, 수정 옵션")
                     }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized)
-                    .accessibilityHint(isEditing ? LocalizedString.a11ySetlistEditHintEnabled.localized : LocalizedString.a11ySetlistEditHintDisabled.localized)
                 }
             }
         }
@@ -369,7 +374,7 @@ struct SetlistDetailView: View {
             if let shareURL = shareURLToPresent {
                 ShareActivityView(
                     url: shareURL,
-                    title: setlist.title,
+                    title: setlistShareTitle,
                     subtitle: "Musicon에서 공유됨",
                     onComplete: { completed in
                         showingShareActivity = false

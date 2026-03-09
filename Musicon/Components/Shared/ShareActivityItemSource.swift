@@ -42,7 +42,26 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
         _ activityViewController: UIActivityViewController,
         itemForActivityType activityType: UIActivity.ActivityType?
     ) -> Any? {
-        return url
+        // URL의 percent-encoding을 제거하여 한국어가 그대로 보이도록 디코딩
+        let decodedURLString = url.absoluteString.removingPercentEncoding ?? url.absoluteString
+
+        // 메시징/소셜 앱: 읽기 쉬운 텍스트 형식으로 전달
+        // KakaoTalk, Messages, Telegram, Line 등에서 제목이 표시됨
+        if let activityType = activityType {
+            let isMessaging = activityType.rawValue.lowercased().contains("kakao")
+                || activityType == .message
+                || activityType.rawValue.lowercased().contains("telegram")
+                || activityType.rawValue.lowercased().contains("line")
+                || activityType.rawValue.lowercased().contains("whatsapp")
+                || activityType == .mail
+
+            if isMessaging {
+                return "\(title)\n\(decodedURLString)"
+            }
+        }
+
+        // 복사 등 나머지: 디코딩된 URL 문자열 반환
+        return decodedURLString
     }
 
     /// Rich link metadata for preview

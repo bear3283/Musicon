@@ -16,7 +16,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                // 태그 관리 (Phase 1)
+                // 라이브러리 관리
                 Section {
                     NavigationLink {
                         TagManagementView()
@@ -38,12 +38,7 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } footer: {
-                    Text("곡과 콘티를 태그로 분류하여 쉽게 찾을 수 있습니다")
-                }
 
-                // 폴더 관리 (Phase 2)
-                Section {
                     NavigationLink {
                         FolderManagementView()
                     } label: {
@@ -64,12 +59,7 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } footer: {
-                    Text("곡과 콘티를 폴더로 정리하여 체계적으로 관리할 수 있습니다")
-                }
 
-                // 통계 대시보드 (Phase 4)
-                Section {
                     NavigationLink {
                         StatisticsView()
                     } label: {
@@ -90,12 +80,7 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } footer: {
-                    Text("곡과 콘티의 통계를 확인하고 분석할 수 있습니다")
-                }
 
-                // 섹션 관리
-                Section {
                     NavigationLink {
                         UnifiedSectionManagementView()
                     } label: {
@@ -137,12 +122,7 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } footer: {
-                    Text("섹션 타입과 자주 사용하는 섹션 구조 세트를 관리할 수 있습니다")
-                }
 
-                // PDF 내보내기 설정
-                Section {
                     NavigationLink {
                         PDFExportSettingsView()
                     } label: {
@@ -163,8 +143,6 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } footer: {
-                    Text("콘티를 PDF로 내보낼 때 포함할 정보를 설정할 수 있습니다")
                 }
 
                 // iCloud 동기화 섹션
