@@ -23,7 +23,8 @@ struct SetlistSongDetailCard: View {
     @Query private var customSections: [CustomSectionType]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
                 // 헤더: 번호, 제목, 삭제 버튼
             HStack(alignment: .center, spacing: Spacing.md) {
                 // 번호
@@ -205,6 +206,7 @@ struct SetlistSongDetailCard: View {
             .padding()
             .background(Color(.systemGray6))
             .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
         .background {
             if DeviceType.isIPad {
                 // iPad: 전체화면 모달
