@@ -220,7 +220,7 @@ struct SetlistDetailView: View {
                                     }
                                 }
                                 .tabViewStyle(.page(indexDisplayMode: .never))
-                                .frame(height: geometry.size.height)
+                                .frame(minHeight: geometry.size.height)
                                 .onChange(of: currentSongIndex) { _, _ in
                                     showIndicatorTemporarily()
                                 }
