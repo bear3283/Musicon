@@ -188,58 +188,62 @@ struct SetlistDetailView: View {
                         Spacer()
                     }
                 } else {
-                    // 곡이 있는 경우: 고정 헤더 + TabView가 나머지 공간 채움
-                    VStack(spacing: 0) {
-                        // 고정 헤더
-                        VStack(alignment: .leading, spacing: 16) {
-                            SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
-                            Divider()
-                            Text(LocalizedString.setlistSongs.localized)
-                                .font(.headline)
-                        }
-                        .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-                        .padding(.top, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-                        .padding(.bottom, Spacing.sm)
+                    // 곡이 있는 경우: 헤더 스크롤 가능 + TabView는 화면 높이 확보
+                    GeometryReader { geometry in
+                        ScrollView(.vertical, showsIndicators: false) {
+                            VStack(spacing: 0) {
+                                // 스크롤로 올릴 수 있는 헤더
+                                VStack(alignment: .leading, spacing: 16) {
+                                    SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                                    Divider()
+                                    Text(LocalizedString.setlistSongs.localized)
+                                        .font(.headline)
+                                }
+                                .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                                .padding(.top, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                                .padding(.bottom, Spacing.sm)
 
-                        // TabView가 나머지 공간 채움
-                        TabView(selection: $currentSongIndex) {
-                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                                SetlistSongDetailCard(
-                                    index: index + 1,
-                                    item: item,
-                                    isEditing: isEditing,
-                                    onDelete: {
-                                        deleteItem(item)
-                                    },
-                                    isIPad: DeviceType.isIPad
-                                )
-                                .frame(maxHeight: .infinity, alignment: .top)
-                                .tag(index)
-                            }
-                        }
-                        .tabViewStyle(.page(indexDisplayMode: .never))
-                        .onChange(of: currentSongIndex) { _, _ in
-                            showIndicatorTemporarily()
-                        }
-                        .onAppear {
-                            showIndicatorTemporarily()
-                        }
-                        .overlay(alignment: .bottom) {
-                            // 커스텀 페이지 인디케이터
-                            if showPageIndicator && sortedItems.count > 1 {
-                                HStack(spacing: 8) {
-                                    ForEach(0..<sortedItems.count, id: \.self) { index in
-                                        Circle()
-                                            .fill(index == currentSongIndex ? Color.white : Color.white.opacity(0.5))
-                                            .frame(width: 8, height: 8)
+                                // TabView - 화면 전체 높이를 차지
+                                TabView(selection: $currentSongIndex) {
+                                    ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
+                                        SetlistSongDetailCard(
+                                            index: index + 1,
+                                            item: item,
+                                            isEditing: isEditing,
+                                            onDelete: {
+                                                deleteItem(item)
+                                            },
+                                            isIPad: DeviceType.isIPad
+                                        )
+                                        .frame(maxHeight: .infinity, alignment: .top)
+                                        .tag(index)
                                     }
                                 }
-                                .padding(.vertical, 12)
-                                .padding(.horizontal, 16)
-                                .background(Color.black.opacity(0.5))
-                                .clipShape(Capsule())
-                                .padding(.bottom, 20)
-                                .transition(.opacity)
+                                .tabViewStyle(.page(indexDisplayMode: .never))
+                                .frame(height: geometry.size.height)
+                                .onChange(of: currentSongIndex) { _, _ in
+                                    showIndicatorTemporarily()
+                                }
+                                .onAppear {
+                                    showIndicatorTemporarily()
+                                }
+                                .overlay(alignment: .bottom) {
+                                    if showPageIndicator && sortedItems.count > 1 {
+                                        HStack(spacing: 8) {
+                                            ForEach(0..<sortedItems.count, id: \.self) { index in
+                                                Circle()
+                                                    .fill(index == currentSongIndex ? Color.white : Color.white.opacity(0.5))
+                                                    .frame(width: 8, height: 8)
+                                            }
+                                        }
+                                        .padding(.vertical, 12)
+                                        .padding(.horizontal, 16)
+                                        .background(Color.black.opacity(0.5))
+                                        .clipShape(Capsule())
+                                        .padding(.bottom, 20)
+                                        .transition(.opacity)
+                                    }
+                                }
                             }
                         }
                     }
