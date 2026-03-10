@@ -244,11 +244,9 @@ class SetlistPDFRenderer {
                     var boxX = x + labelSize.width
                     let boxHeight: CGFloat = 22
                     let boxPadding: CGFloat = 8
-                    let boxSpacing: CGFloat = 5
                     let arrowSpacing: CGFloat = 5
-                    let maxWidth = width - labelSize.width
                     var currentRowY = currentY
-                    var rowStartX = boxX
+                    let rowStartX = boxX
 
                     for (index, section) in sortedSections.enumerated() {
                         let sectionText = section.displayLabel
