@@ -22,10 +22,22 @@ struct SetlistSongDetailCard: View {
 
     @Query private var customSections: [CustomSectionType]
 
+    // 첫 번째 악보 이미지 비율로 높이 동적 계산
+    private var sheetMusicDisplayHeight: CGFloat {
+        guard let firstData = item.sheetMusicImages.first,
+              let uiImage = UIImage(data: firstData) else { return 300 }
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let screenWidth = scene?.screen.bounds.width ?? 390
+        let cardPadding: CGFloat = 32 // .padding() = 16 each side
+        let paddingOffset: CGFloat = isIPad ? Spacing.xxl : Spacing.lg
+        let imageWidth = screenWidth - cardPadding - (paddingOffset * 2)
+        let aspectRatio = uiImage.size.width / uiImage.size.height
+        return imageWidth / aspectRatio
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                // 헤더: 번호, 제목, 삭제 버튼
+        VStack(alignment: .leading, spacing: Spacing.lg) {
+            // 헤더: 번호, 제목, 삭제 버튼
             HStack(alignment: .center, spacing: Spacing.md) {
                 // 번호
                 Text("\(index)")
@@ -73,7 +85,6 @@ struct SetlistSongDetailCard: View {
 
             // 곡 정보
             HStack(spacing: Spacing.sm) {
-                // 유튜브 링크 아이콘 (링크가 있을 때만)
                 if let youtubeLink = item.youtubeLink, !youtubeLink.isEmpty,
                    let youtubeURL = URL(string: youtubeLink) {
                     Link(destination: youtubeURL) {
@@ -179,7 +190,7 @@ struct SetlistSongDetailCard: View {
                         }
                         .scrollTargetBehavior(.viewAligned)
                     }
-                    .frame(height: isIPad ? 650 : 550)
+                    .frame(height: sheetMusicDisplayHeight)
 
                     // 메모 (악보 바로 아래)
                     if let notes = item.notes, !notes.isEmpty {
@@ -202,20 +213,17 @@ struct SetlistSongDetailCard: View {
                     }
                 }
             }
-            }
-            .padding()
-            .background(Color(.systemGray6))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
+        .padding()
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .background {
             if DeviceType.isIPad {
-                // iPad: 전체화면 모달
                 Color.clear
                     .fullScreenCover(isPresented: $showingItemDetail) {
                         SetlistItemDetailView(item: item)
                     }
             } else {
-                // iPhone: sheet
                 Color.clear
                     .sheet(isPresented: $showingItemDetail) {
                         SetlistItemDetailView(item: item)
@@ -246,7 +254,6 @@ struct SetlistSongDetailCard: View {
            let customSection = customSections.first(where: { $0.name == customName }) {
             return Color(hex: customSection.colorHex) ?? .accentGold
         }
-        // 기본 섹션 타입의 경우 SectionDefault를 고려한 색상 사용
         return (section.type ?? .verse).color(context: modelContext)
     }
 }

@@ -26,6 +26,7 @@ struct SetlistDetailView: View {
     @State private var showingShareSheet = false
     @State private var showingShareActivity = false
     @State private var currentSongIndex = 0
+    @State private var scrollPosition: Int? = 0
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
     @State private var pdfURL: URL?
@@ -36,7 +37,6 @@ struct SetlistDetailView: View {
     @State private var sharingError: Error?
     @State private var showingDuplicateSuccess = false
     @State private var duplicatedSetlistTitle: String?
-    @State private var isHeaderCollapsed = false
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -98,181 +98,11 @@ struct SetlistDetailView: View {
     var body: some View {
         Group {
             if isEditing {
-                // 편집 모드: 전체 스크롤 가능한 리스트
-                List {
-                    // 콘티 정보 섹션
-                    Section {
-                        SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
-                    }
-                    .listRowInsets(EdgeInsets(top: 0, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: 0, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-
-                    // 구분선
-                    Section {
-                        Divider()
-                    }
-                    .listRowInsets(EdgeInsets(top: Spacing.md, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: Spacing.md, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-
-                    // 곡 목록 헤더
-                    Section {
-                        Text(LocalizedString.setlistSongs.localized)
-                            .font(.headline)
-                    }
-                    .listRowInsets(EdgeInsets(top: 0, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: DeviceType.isIPad ? 4 : Spacing.md, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-
-                    // 곡 목록 (드래그 가능)
-                    if sortedItems.isEmpty {
-                        Section {
-                            emptyStateView
-                        }
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                    } else {
-                        Section {
-                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                                SetlistSongSimpleCard(
-                                    index: index + 1,
-                                    item: item,
-                                    onDelete: {
-                                        deleteItem(item)
-                                    }
-                                )
-                                .listRowInsets(EdgeInsets(top: Spacing.xs, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: Spacing.xs, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                            }
-                            .onMove { from, to in
-                                withAnimation(.easeInOut(duration: 0.3)) {
-                                    moveItem(from: from, to: to)
-                                }
-                            }
-                        }
-                    }
-
-                    // 곡 추가 버튼
-                    Section {
-                        addSongButton
-                    }
-                    .listRowInsets(EdgeInsets(top: Spacing.xs, leading: DeviceType.isIPad ? Spacing.xxl : Spacing.lg, bottom: Spacing.xs, trailing: DeviceType.isIPad ? Spacing.xxl : Spacing.lg))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                .scrollDismissesKeyboard(.interactively)
+                editingListView
+            } else if sortedItems.isEmpty {
+                emptyContentView
             } else {
-                // 일반 모드: 전체 페이지 스크롤
-                if sortedItems.isEmpty {
-                    // 빈 상태
-                    VStack {
-                        Spacer()
-
-                        VStack(alignment: .leading, spacing: 24) {
-                            SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
-                            Divider()
-                            Text(LocalizedString.setlistSongs.localized)
-                                .font(.headline)
-                        }
-                        .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-
-                        emptyStateView
-
-                        addSongButton
-                            .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-
-                        Spacer()
-                    }
-                } else {
-                    // 곡이 있는 경우: 접기 가능한 헤더 + TabView
-                    VStack(spacing: 0) {
-                        // 접기/펼치기 가능한 헤더
-                        if !isHeaderCollapsed {
-                            VStack(alignment: .leading, spacing: 16) {
-                                SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
-                                Divider()
-                                HStack {
-                                    Text(LocalizedString.setlistSongs.localized)
-                                        .font(.headline)
-                                    Spacer()
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.25)) {
-                                            isHeaderCollapsed = true
-                                        }
-                                    } label: {
-                                        Image(systemName: "chevron.up")
-                                            .font(.caption)
-                                            .foregroundStyle(Color.textSecondary)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-                            .padding(.top, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-                            .padding(.bottom, Spacing.sm)
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                        } else {
-                            // 헤더 접힌 상태: 펼치기 버튼
-                            Button {
-                                withAnimation(.easeInOut(duration: 0.25)) {
-                                    isHeaderCollapsed = false
-                                }
-                            } label: {
-                                Image(systemName: "chevron.down")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.textSecondary)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 6)
-                            }
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-
-                        // TabView가 나머지 공간 채움
-                        TabView(selection: $currentSongIndex) {
-                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                                SetlistSongDetailCard(
-                                    index: index + 1,
-                                    item: item,
-                                    isEditing: isEditing,
-                                    onDelete: {
-                                        deleteItem(item)
-                                    },
-                                    isIPad: DeviceType.isIPad
-                                )
-                                .frame(maxHeight: .infinity, alignment: .top)
-                                .tag(index)
-                            }
-                        }
-                        .tabViewStyle(.page(indexDisplayMode: .never))
-                        .onChange(of: currentSongIndex) { _, _ in
-                            showIndicatorTemporarily()
-                        }
-                        .onAppear {
-                            showIndicatorTemporarily()
-                        }
-                        .overlay(alignment: .bottom) {
-                            if showPageIndicator && sortedItems.count > 1 {
-                                HStack(spacing: 8) {
-                                    ForEach(0..<sortedItems.count, id: \.self) { index in
-                                        Circle()
-                                            .fill(index == currentSongIndex ? Color.white : Color.white.opacity(0.5))
-                                            .frame(width: 8, height: 8)
-                                    }
-                                }
-                                .padding(.vertical, 12)
-                                .padding(.horizontal, 16)
-                                .background(Color.black.opacity(0.5))
-                                .clipShape(Capsule())
-                                .padding(.bottom, 20)
-                                .transition(.opacity)
-                            }
-                        }
-                    }
-                }
+                songPagerView
             }
         }
         .navigationTitle(setlist.title)
@@ -456,6 +286,156 @@ struct SetlistDetailView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: isExportingPDF)
         .environment(\.editMode, isEditing ? .constant(.active) : .constant(.inactive))
+    }
+
+    // MARK: - Sub Views
+
+    private var editingListView: some View {
+        List {
+            SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+
+            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
+                SetlistSongSimpleCard(
+                    index: index + 1,
+                    item: item,
+                    onDelete: { deleteItem(item) }
+                )
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+            .onMove(perform: moveItem)
+
+            addSongButton
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+        }
+        .listStyle(.plain)
+    }
+
+    private var emptyContentView: some View {
+        ScrollView {
+            VStack(spacing: Spacing.lg) {
+                SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                Divider()
+                emptyStateView
+                addSongButton
+            }
+            .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+        }
+    }
+
+    private var songPagerView: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 0).id("scrollTop")
+
+                    VStack(spacing: Spacing.lg) {
+                        SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                        Divider()
+                        Text("곡 목록")
+                            .font(.titleSmall)
+                            .foregroundStyle(Color.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                    .padding(.top, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 0) {
+                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
+                                SetlistSongDetailCard(
+                                    index: index + 1,
+                                    item: item,
+                                    isEditing: isEditing,
+                                    onDelete: { deleteItem(item) },
+                                    isIPad: DeviceType.isIPad
+                                )
+                                .frame(width: pageWidth)
+                                .id(index)
+                            }
+                        }
+                        .scrollTargetLayout()
+                    }
+                    .scrollTargetBehavior(.paging)
+                    .scrollPosition(id: $scrollPosition)
+                    .frame(height: estimatedCardHeight(for: sortedItems.indices.contains(currentSongIndex) ? sortedItems[currentSongIndex] : nil))
+                    .onAppear { showIndicatorTemporarily() }
+                    .onChange(of: scrollPosition) { _, newIndex in
+                        if let idx = newIndex {
+                            currentSongIndex = idx
+                            showIndicatorTemporarily()
+                            proxy.scrollTo("scrollTop", anchor: .top)
+                        }
+                    }
+                    .overlay(alignment: .bottom) {
+                        if showPageIndicator && sortedItems.count > 1 {
+                            HStack(spacing: 6) {
+                                ForEach(0..<sortedItems.count, id: \.self) { i in
+                                    Circle()
+                                        .fill(i == currentSongIndex ? Color.accentGold : Color.accentGold.opacity(0.3))
+                                        .frame(
+                                            width: i == currentSongIndex ? 8 : 6,
+                                            height: i == currentSongIndex ? 8 : 6
+                                        )
+                                }
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .padding(.bottom, 8)
+                            .transition(.opacity)
+                        }
+                    }
+                    .animation(.easeInOut(duration: 0.3), value: showPageIndicator)
+                }
+            }
+        }
+    }
+
+    // MARK: - Layout Helpers
+
+    private var pageWidth: CGFloat {
+        (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
+    }
+
+    private func estimatedCardHeight(for item: SetlistItem?) -> CGFloat {
+        guard let item = item else { return 400 }
+        let cardPadding: CGFloat = 32
+        let sectionSpacing = Spacing.lg
+        var height: CGFloat = cardPadding
+
+        // 제목 행
+        height += 50 + sectionSpacing
+        // 배지 행
+        height += 30 + sectionSpacing
+
+        // 구조
+        if !(item.sections ?? []).isEmpty {
+            height += 70 + sectionSpacing
+        }
+
+        // 악보
+        if !item.sheetMusicImages.isEmpty,
+           let firstData = item.sheetMusicImages.first,
+           let uiImage = UIImage(data: firstData) {
+            let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
+            let imageWidth = pageWidth - cardPadding - (paddingOffset * 2)
+            let aspectRatio = uiImage.size.width / uiImage.size.height
+            height += 28 + Spacing.sm + (imageWidth / aspectRatio) + sectionSpacing
+
+            // 메모 (악보 블록 안)
+            if let notes = item.notes, !notes.isEmpty {
+                height += 28 + 60 + sectionSpacing
+            }
+        }
+
+        return height
     }
 
     private func moveItem(from: IndexSet, to: Int) {
