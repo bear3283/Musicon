@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UIKit
+import CloudKit
 
 struct SettingsContentView: View {
     @StateObject private var cloudKitManager = CloudKitManager.shared
