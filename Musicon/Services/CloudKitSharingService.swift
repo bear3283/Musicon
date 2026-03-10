@@ -274,7 +274,7 @@ final class CloudKitSharingService: ObservableObject {
 
             // Extract saved records
             var successfulRecords: [CKRecord] = []
-            for (recordID, result) in savedRecords {
+            for (_, result) in savedRecords {
                 switch result {
                 case .success(let record):
                     successfulRecords.append(record)
@@ -647,7 +647,7 @@ final class CloudKitSharingService: ObservableObject {
                     // URL still nil after retries
                     throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
                 }
-            } catch let fetchError {
+            } catch {
 
                 if attempt == 5 {
                     throw SharingError.networkError
@@ -1030,7 +1030,7 @@ final class CloudKitSharingService: ObservableObject {
 
         // Save to public database
         do {
-            let savedRecord = try await publicDatabase.save(record)
+            _ = try await publicDatabase.save(record)
 
             // We don't create ShareMetadata for bundles since they contain multiple songs
             // Each imported song will be independent
@@ -1265,7 +1265,7 @@ final class CloudKitSharingService: ObservableObject {
         defer { isSharing = false }
 
         // Query public database
-        let predicate = NSPredicate(format: "shareSlug == %@", slug)
+        let predicate = NSPredicate(format: "shareSlug == %@", actualSlug)
         let query = CKQuery(recordType: "PublicSharedSongBundle", predicate: predicate)
 
         do {
@@ -1434,9 +1434,6 @@ final class CloudKitSharingService: ObservableObject {
 
         // For each group with duplicates
         for (_, metadatas) in grouped where metadatas.count > 1 {
-            let entityID = metadatas.first?.sharedEntityID
-            let isOwner = metadatas.first?.isOwner ?? false
-
             // Keep the most recent one (by receivedAt)
             let sorted = metadatas.sorted { $0.receivedAt > $1.receivedAt }
 

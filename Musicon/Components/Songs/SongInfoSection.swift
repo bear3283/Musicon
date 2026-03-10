@@ -330,7 +330,7 @@ struct SongInfoSection: View {
     }
 
     private func fetchYoutubeTitle(from urlString: String) {
-        guard let url = URL(string: urlString) else { return }
+        guard URL(string: urlString) != nil else { return }
 
         // YouTube oEmbed API 사용
         let oembedURLString = "https://www.youtube.com/oembed?url=\(urlString)&format=json"

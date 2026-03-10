@@ -293,8 +293,6 @@ struct SheetMusicPageView: View {
 
     @ViewBuilder
     private func headerView(geometry: GeometryProxy, isLandscape: Bool) -> some View {
-        let isPortrait = !isLandscape
-
         VStack(spacing: isIPad ? 12 : 8) {
             HStack {
                 Text("\(songOrder).")

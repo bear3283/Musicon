@@ -172,8 +172,7 @@ struct MusiconApp: App {
 
 
         if !isLegacy {
-            // Decode and display readable format for logging
-            let decodedSlug = ShareURLHelper.decodeURLString(slug)
+            // URL is valid for processing
         }
 
         // Determine content type
@@ -229,19 +228,19 @@ struct MusiconApp: App {
 
             switch type {
             case .song:
-                let song = try await CloudKitSharingService.shared.importSongFromPublic(
+                _ = try await CloudKitSharingService.shared.importSongFromPublic(
                     slug: slug,
                     into: modelContext
                 )
 
             case .setlist:
-                let setlist = try await CloudKitSharingService.shared.importSetlistFromPublic(
+                _ = try await CloudKitSharingService.shared.importSetlistFromPublic(
                     slug: slug,
                     into: modelContext
                 )
 
             case .songBundle:
-                let songs = try await CloudKitSharingService.shared.importSongBundleFromPublic(
+                _ = try await CloudKitSharingService.shared.importSongBundleFromPublic(
                     slug: slug,
                     into: modelContext
                 )
@@ -261,8 +260,8 @@ struct MusiconApp: App {
     private func handleCloudKitShareURL(_ url: URL) {
 
         let container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
-        container.fetchShareMetadata(with: url) { metadata, error in
-            if let error = error {
+        container.fetchShareMetadata(with: url) { metadata, fetchError in
+            if fetchError != nil {
                 return
             }
 
