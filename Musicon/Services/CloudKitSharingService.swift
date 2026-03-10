@@ -278,7 +278,8 @@ final class CloudKitSharingService: ObservableObject {
                 switch result {
                 case .success(let record):
                     successfulRecords.append(record)
-                case .failure(let error):
+                case .failure:
+                    break
                 }
             }
 
