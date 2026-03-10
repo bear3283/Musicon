@@ -36,9 +36,10 @@ struct ShareSheet: UIViewControllerRepresentable {
                 .compactMap { $0 as? UIWindowScene }
                 .flatMap { $0.windows }
                 .first { $0.isKeyWindow }?.rootViewController?.view
+            let screenBounds = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds ?? CGRect(x: 0, y: 0, width: 390, height: 844)
             popoverController.sourceRect = CGRect(
-                x: UIScreen.main.bounds.width / 2,
-                y: UIScreen.main.bounds.height / 2,
+                x: screenBounds.width / 2,
+                y: screenBounds.height / 2,
                 width: 0,
                 height: 0
             )

@@ -140,8 +140,9 @@ struct SongInfoSection: View {
                     Spacer()
 
                     // 유튜브 아이콘 (링크가 있을 때만)
-                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
-                        Link(destination: URL(string: youtubeLink) ?? URL(string: "https://youtube.com")!) {
+                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
+                       let youtubeURL = URL(string: youtubeLink) {
+                        Link(destination: youtubeURL) {
                             HStack(spacing: 4) {
                                 Image(systemName: "play.circle.fill")
                                     .font(.callout)

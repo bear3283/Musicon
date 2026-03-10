@@ -22,7 +22,7 @@ struct ShareURLHelper {
     /// - Returns: 6-character string (e.g., "a1b2c3")
     static func generateShortID() -> String {
         let characters = "abcdefghijklmnopqrstuvwxyz0123456789"
-        return String((0..<shortIDLength).map { _ in characters.randomElement()! })
+        return String((0..<shortIDLength).compactMap { _ in characters.randomElement() })
     }
 
     // MARK: - URL-Safe String Conversion

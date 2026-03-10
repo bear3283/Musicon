@@ -313,7 +313,7 @@ class SetlistPDFRenderer {
             let imageData = item.sheetMusicImages[sheetIndex]
             if let uiImage = UIImage(data: imageData) {
                 // 곡 메모를 위한 공간 예약 (메모가 있고 설정이 켜져 있을 경우)
-                let notesHeight: CGFloat = (settings.includeSongNotes && item.notes != nil && !item.notes!.isEmpty) ? 40 : 0
+                let notesHeight: CGFloat = (settings.includeSongNotes && !(item.notes ?? "").isEmpty) ? 40 : 0
                 let availableHeight = y + height - currentY - notesHeight
                 let imageRect = CGRect(x: x, y: currentY, width: width, height: availableHeight)
 

@@ -13,10 +13,9 @@ struct SetlistItemSheetMusicSection: View {
 
     @State private var selectedImageIndex: Int? = nil
 
-    private var calculatedHeight: CGFloat {
+    private func calculatedHeight(for availableWidth: CGFloat) -> CGFloat {
         let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
-        let screenWidth = UIScreen.main.bounds.width
-        let actualImageWidth = screenWidth - (paddingOffset * 2)
+        let actualImageWidth = availableWidth - (paddingOffset * 2)
 
         let aspectRatio: CGFloat
         if let firstImageData = item.sheetMusicImages.first,
@@ -59,37 +58,40 @@ struct SetlistItemSheetMusicSection: View {
             } else {
                 // 악보 이미지 ScrollView
                 let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
-                let screenWidth = UIScreen.main.bounds.width
-                let actualImageWidth = screenWidth - (paddingOffset * 2)
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 16) {
-                        ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                            if let uiImage = UIImage(data: imageData) {
-                                Button {
-                                    selectedImageIndex = index
-                                } label: {
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .containerRelativeFrame(.horizontal)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel("악보 이미지 \(index + 1)")
-                                .accessibilityHint("크게 보려면 누르세요")
-                                .scrollTransition { content, phase in
-                                    content
-                                        .scaleEffect(phase.isIdentity ? 1 : 0.95)
+                GeometryReader { geometry in
+                    let height = calculatedHeight(for: geometry.size.width)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 16) {
+                            ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                                if let uiImage = UIImage(data: imageData) {
+                                    Button {
+                                        selectedImageIndex = index
+                                    } label: {
+                                        Image(uiImage: uiImage)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .containerRelativeFrame(.horizontal)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("악보 이미지 \(index + 1)")
+                                    .accessibilityHint("크게 보려면 누르세요")
+                                    .scrollTransition { content, phase in
+                                        content
+                                            .scaleEffect(phase.isIdentity ? 1 : 0.95)
+                                    }
                                 }
                             }
                         }
+                        .padding(.horizontal, paddingOffset)
+                        .scrollTargetLayout()
                     }
-                    .padding(.horizontal, paddingOffset)
-                    .scrollTargetLayout()
+                    .scrollTargetBehavior(.viewAligned)
+                    .frame(height: height)
                 }
-                .scrollTargetBehavior(.viewAligned)
-                .frame(height: calculatedHeight)
+                .frame(height: calculatedHeight(for: (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390))
             }
         }
         .background {
