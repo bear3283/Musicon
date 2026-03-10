@@ -221,7 +221,7 @@ struct SetlistDetailView: View {
         }
         .sheet(isPresented: $showingShareSheet) {
             if let pdfURL = pdfURL {
-                ShareSheet(url: pdfURL, title: setlist.title, subtitle: "Musicon PDF")
+                ShareSheet(items: [pdfURL])
             }
         }
         .alert(LocalizedString.alertPDFExportErrorTitle.localized, isPresented: $showingExportError) {

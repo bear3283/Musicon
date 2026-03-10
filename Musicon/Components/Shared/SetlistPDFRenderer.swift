@@ -152,8 +152,11 @@ class SetlistPDFRenderer {
             }
         }
 
-        // 임시 파일로 저장
-        let fileName = "\(setlist.title).pdf"
+        // 임시 파일로 저장 (파일시스템에서 사용 불가한 문자 제거)
+        let safeTitle = setlist.title
+            .components(separatedBy: CharacterSet(charactersIn: "/\\:*?\"<>|"))
+            .joined(separator: "-")
+        let fileName = "\(safeTitle).pdf"
         let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
 
 
