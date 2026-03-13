@@ -177,7 +177,7 @@ struct SongStructureSection: View {
                     // FlowLayout으로 자동 줄바꿈
                     let sectionWidth: CGFloat = 55
                     let sectionHeight: CGFloat = 44
-                    let dropZoneWidth: CGFloat = 32
+                    let dropZoneWidth: CGFloat = 44
                     let itemSpacing: CGFloat = 6
                     let lineSpacing: CGFloat = 16
 

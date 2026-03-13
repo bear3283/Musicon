@@ -138,6 +138,27 @@ struct CreateSongStructureSection: View {
                         .accessibilityHint("새로운 섹션을 자유롭게 추가합니다")
                     }
                 }
+
+                // 순서 변경 토글 버튼 (섹션이 2개 이상일 때만 표시)
+                if sortedSections.count >= 2 {
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            isEditing.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditing ? "checkmark" : "arrow.up.arrow.down")
+                            .font(DeviceType.isIPad ? .body : .callout)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(isEditing ? Color.accentGold : .secondary)
+                            .padding(.horizontal, DeviceType.isIPad ? 12 : 8)
+                            .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                            .background(isEditing ? Color.accentGold.opacity(0.15) : Color(.systemGray5))
+                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(isEditing ? "순서 변경 완료" : "순서 변경")
+                    .accessibilityHint(isEditing ? "순서 변경 모드를 종료합니다" : "섹션 순서를 드래그로 변경합니다")
+                }
             }
 
             if sortedSections.isEmpty {
@@ -175,7 +196,7 @@ struct CreateSongStructureSection: View {
                     // FlowLayout으로 자동 줄바꿈
                     let sectionWidth: CGFloat = 55
                     let sectionHeight: CGFloat = 44
-                    let dropZoneWidth: CGFloat = 32
+                    let dropZoneWidth: CGFloat = 44
                     let itemSpacing: CGFloat = 6
                     let lineSpacing: CGFloat = 16
 
