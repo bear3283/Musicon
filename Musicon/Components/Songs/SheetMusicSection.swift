@@ -297,9 +297,8 @@ struct SheetMusicSection: View {
                 break
             }
 
-            // Start accessing security-scoped resource
-            guard url.startAccessingSecurityScopedResource() else { continue }
-            defer { url.stopAccessingSecurityScopedResource() }
+            // startAccessingSecurityScopedResource: returns false when no scope needed — proceed anyway
+            let needsScope = url.startAccessingSecurityScopedResource()
 
             // Check if it's a PDF file
             if url.pathExtension.lowercased() == "pdf" {
@@ -329,6 +328,10 @@ struct SheetMusicSection: View {
                         addedCount += 1
                     }
                 }
+            }
+
+            if needsScope {
+                url.stopAccessingSecurityScopedResource()
             }
         }
 
@@ -365,11 +368,11 @@ struct SheetMusicSection: View {
                 UIColor.white.setFill()
                 ctx.fill(CGRect(origin: .zero, size: scaledSize))
 
-                // PDF 페이지 렌더링
-                ctx.cgContext.scaleBy(x: scale, y: scale)
-                ctx.cgContext.translateBy(x: 0, y: pageRect.height)
-                ctx.cgContext.scaleBy(x: 1, y: -1)
-
+                // PDF → UIKit 좌표계 변환:
+                // PDF는 좌하단 원점(Y↑), UIGraphicsImageRenderer는 좌상단 원점(Y↓)
+                // translateBy(0, scaledSize.height) 후 scaleBy(scale, -scale) 로 정확히 매핑
+                ctx.cgContext.translateBy(x: 0, y: scaledSize.height)
+                ctx.cgContext.scaleBy(x: scale, y: -scale)
                 page.draw(with: .mediaBox, to: ctx.cgContext)
             }
 
@@ -436,6 +439,7 @@ struct ImageIndex: Identifiable {
 
 struct ImageViewer: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     let song: Song
     let images: [Data]
     @State var currentIndex: Int
@@ -467,57 +471,56 @@ struct ImageViewer: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if !sortedSections.isEmpty {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("구조")
-                                .font(.caption)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.secondary)
-
-                            FlowLayout(spacing: 6) {
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 0) {
+                    // 곡 구조 오버레이 (섹션이 있을 때)
+                    if !sortedSections.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
                                 ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                    HStack(spacing: 3) {
-                                        Text(section.displayLabel)
-                                            .font(.caption)
-                                            .fontWeight(.medium)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(Color(.systemGray5))
-                                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                                    HStack(spacing: 4) {
+                                        let sectionColor = section.color(context: modelContext)
+                                        Text(section.displayLabel(context: modelContext))
+                                            .font(.callout)
+                                            .fontWeight(.semibold)
+                                            .foregroundStyle(sectionColor)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 6)
+                                            .background(sectionColor.opacity(0.2))
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
 
                                         if index < sortedSections.count - 1 {
                                             Image(systemName: "arrow.right")
                                                 .font(.caption)
-                                                .foregroundStyle(.secondary)
+                                                .foregroundStyle(.white.opacity(0.5))
                                         }
                                     }
                                 }
                             }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
                         }
-                        .padding()
+                        .background(.ultraThinMaterial)
                     }
-                    .frame(maxHeight: 120)
-                    .background(Color(.systemBackground).opacity(0.95))
-                }
-            }
-            .overlay(alignment: .bottom) {
-                if showPageIndicator {
-                    HStack(spacing: 8) {
-                        ForEach(0..<images.count, id: \.self) { index in
-                            Circle()
-                                .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
-                                .frame(width: 8, height: 8)
+
+                    // 페이지 인디케이터
+                    if showPageIndicator && images.count > 1 {
+                        HStack(spacing: 8) {
+                            ForEach(0..<images.count, id: \.self) { index in
+                                Circle()
+                                    .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
+                                    .frame(width: 8, height: 8)
+                            }
                         }
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .background(Color.black.opacity(0.45))
+                        .clipShape(Capsule())
+                        .padding(.vertical, 8)
+                        .transition(.opacity)
                     }
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 16)
-                    .background(Color.black.opacity(0.5))
-                    .clipShape(Capsule())
-                    .padding(.bottom, 20)
-                    .transition(.opacity)
                 }
+                .padding(.bottom, 8)
             }
             .onChange(of: currentIndex) { _, _ in
                 showIndicatorTemporarily()

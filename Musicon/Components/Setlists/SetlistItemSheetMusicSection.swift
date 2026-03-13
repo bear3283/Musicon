@@ -172,57 +172,56 @@ struct SetlistItemImageViewer: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if !sortedSections.isEmpty {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("구조")
-                                .font(.caption)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.secondary)
-
-                            FlowLayout(spacing: 6) {
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 0) {
+                    // 곡 구조 오버레이 (섹션이 있을 때)
+                    if !sortedSections.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
                                 ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                    HStack(spacing: 3) {
+                                    HStack(spacing: 4) {
+                                        let sectionColor = section.type?.color ?? .secondary
                                         Text(section.displayLabel)
-                                            .font(.caption)
-                                            .fontWeight(.medium)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(Color(.systemGray5))
-                                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                                            .font(.callout)
+                                            .fontWeight(.semibold)
+                                            .foregroundStyle(sectionColor)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 6)
+                                            .background(sectionColor.opacity(0.2))
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
 
                                         if index < sortedSections.count - 1 {
                                             Image(systemName: "arrow.right")
                                                 .font(.caption)
-                                                .foregroundStyle(.secondary)
+                                                .foregroundStyle(.white.opacity(0.5))
                                         }
                                     }
                                 }
                             }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
                         }
-                        .padding()
+                        .background(.ultraThinMaterial)
                     }
-                    .frame(maxHeight: 120)
-                    .background(Color(.systemBackground).opacity(0.95))
-                }
-            }
-            .overlay(alignment: .bottom) {
-                if showPageIndicator {
-                    HStack(spacing: 8) {
-                        ForEach(0..<images.count, id: \.self) { index in
-                            Circle()
-                                .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
-                                .frame(width: 8, height: 8)
+
+                    // 페이지 인디케이터
+                    if showPageIndicator && images.count > 1 {
+                        HStack(spacing: 8) {
+                            ForEach(0..<images.count, id: \.self) { index in
+                                Circle()
+                                    .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
+                                    .frame(width: 8, height: 8)
+                            }
                         }
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 16)
+                        .background(Color.black.opacity(0.45))
+                        .clipShape(Capsule())
+                        .padding(.vertical, 8)
+                        .transition(.opacity)
                     }
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 16)
-                    .background(Color.black.opacity(0.5))
-                    .clipShape(Capsule())
-                    .padding(.bottom, 20)
-                    .transition(.opacity)
                 }
+                .padding(.bottom, 8)
             }
             .onChange(of: currentIndex) { _, _ in
                 showIndicatorTemporarily()
