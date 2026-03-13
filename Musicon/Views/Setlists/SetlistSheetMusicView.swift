@@ -199,8 +199,8 @@ struct SheetMusicPageView: View {
                 // 배경
                 Color.black.ignoresSafeArea()
 
-                if isPortrait && !isIPad {
-                    // iPhone 세로 모드: 헤더와 악보가 겹치지 않도록 VStack 구조
+                if isPortrait {
+                    // 세로 모드 (iPhone/iPad): 헤더와 악보가 겹치지 않도록 VStack 구조
                     VStack(spacing: 0) {
                         // 헤더 섹션
                         headerView(geometry: geometry, isLandscape: isLandscape)
@@ -209,13 +209,13 @@ struct SheetMusicPageView: View {
                         sheetMusicImageView()
                     }
                 } else {
-                    // iPad 또는 가로 모드: 기존 오버레이 방식
+                    // 가로 모드: 오버레이 방식 (탭으로 헤더 표시/숨김)
                     sheetMusicImageView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                     // 헤더 - 오버레이
                     VStack(spacing: 0) {
-                        if showHeader || isPortrait {
+                        if showHeader {
                             headerView(geometry: geometry, isLandscape: isLandscape)
                                 .transition(.move(edge: .top).combined(with: .opacity))
                         }
