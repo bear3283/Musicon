@@ -1,0 +1,72 @@
+default_platform(:ios)
+
+platform :ios do
+
+  # ── 스크린샷 자동 촬영 ─────────────────────────────────────
+  desc "App Store 스크린샷 자동 촬영 (fastlane snapshot)"
+  lane :screenshots do
+    capture_screenshots(
+      workspace: "Musicon.xcworkspace",
+      scheme: "MusiconUITests",
+      output_directory: "./fastlane/screenshots",
+      clear_previous_screenshots: true
+    )
+    # 프레임 씌우기 (선택)
+    # frame_screenshots(white: true)
+  end
+
+  # ── App Store 메타데이터 업로드 ────────────────────────────
+  desc "스크린샷 + 메타데이터 App Store Connect 업로드"
+  lane :upload_metadata do
+    deliver(
+      app_identifier: "com.bear3745.Musicon",
+      submit_for_review: false,
+      force: true,
+      metadata_path: "./fastlane/metadata",
+      screenshots_path: "./fastlane/screenshots",
+      skip_binary_upload: true,
+      overwrite_screenshots: true
+    )
+  end
+
+  # ── TestFlight 배포 ────────────────────────────────────────
+  desc "TestFlight 빌드 업로드"
+  lane :beta do
+    build_app(
+      workspace: "Musicon.xcworkspace",
+      scheme: "Musicon",
+      configuration: "Release",
+      export_method: "app-store"
+    )
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  # ── App Store 제출 ─────────────────────────────────────────
+  desc "App Store 심사 제출"
+  lane :release do
+    build_app(
+      workspace: "Musicon.xcworkspace",
+      scheme: "Musicon",
+      configuration: "Release",
+      export_method: "app-store"
+    )
+    deliver(
+      app_identifier: "com.bear3745.Musicon",
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      metadata_path: "./fastlane/metadata",
+      screenshots_path: "./fastlane/screenshots"
+    )
+  end
+
+  # ── 스크린샷 + 업로드 한 번에 ──────────────────────────────
+  desc "스크린샷 촬영 → App Store Connect 업로드 전체 실행"
+  lane :screenshots_and_upload do
+    screenshots
+    upload_metadata
+  end
+
+end

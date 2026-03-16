@@ -1,6 +1,6 @@
 # Musicon 제품 로드맵
 
-> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-16 | 기준 버전: v1.14.0
+> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-17 | 기준 버전: v1.15.0
 > 개발전문가 · UX전문가 · 기획전문가 · 비즈니스전문가 종합 분석 기반
 > 실사용자 피드백 반영 (콘티곰 피드백.pdf)
 
@@ -91,7 +91,7 @@ SetlistItem의 Snapshot Clone 패턴이 핵심 기술적 차별점:
 
 - 총 Swift 파일: 84개 / 총 코드: 20,746줄
 - 외부 의존성: 없음 (순수 Apple 프레임워크)
-- 로컬라이제이션: 한국어/영어 완전 지원
+- 로컬라이제이션: 한국어/영어/스페인어/브라질 포르투갈어 지원 (v1.15.0)
 - 데이터 모델: 12개+ SwiftData 모델
 
 ---
@@ -274,15 +274,25 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
   - 하드코딩된 한국어 문자열 발굴 및 목록화
   - `LocalizedStringResource` 적용 시작 (신규 코드부터)
 
+**v1.15.0에서 완료된 UX 작업**
+- [x] **[완료]** **첫 실행 온보딩** (3단계) ✅ 2026-03-17 — `OnboardingView.swift` 구현 완료
+  - 곡 라이브러리 소개, 셋리스트 제작, 악보 보기 모드 3단계
+  - 한국어/영어/스페인어/포르투갈어 완전 현지화
+  - 샘플 데이터 포함
+- [x] **[완료]** **공연 모드 UX 개선** ✅ 2026-03-17
+  - 야간 공연용 퍼포먼스 다크 모드 — 순수 검정 배경, 달(moon) 버튼으로 토글
+  - 화면 자동 꺼짐 방지 (`UIApplication.shared.isIdleTimerDisabled = true`) 악보 화면 진입/퇴장 시 자동 관리
+  - `@AppStorage("performanceDarkMode")`로 앱 재시작 후에도 상태 유지
+
 #### UX 작업
 
-- [ ] **첫 실행 온보딩** (3단계)
+- [x] **[완료]** **첫 실행 온보딩** (3단계) ✅ v1.15.0
   1. "곡 추가하기" — 첫 곡 등록 가이드
   2. "콘티 만들기" — 콘티 개념 설명
   3. "악보보기 모드" — 공연 모드 소개
   - 샘플 콘티 자동 생성 옵션 포함
-- [ ] **공연 모드 UX 개선**
-  - 야간 공연용 초고대비 다크 테마 (배경 #000, 글자 #FFF, 섹션 밝게)
+- [x] **[완료]** **공연 모드 UX 개선** ✅ v1.15.0
+  - 야간 공연용 퍼포먼스 다크 모드 (순수 검정 배경, 달 버튼 토글)
   - 화면 자동 꺼짐 방지 (`UIApplication.shared.isIdleTimerDisabled = true`)
   - 악보보기 모드 진입 시 자동 활성화, 종료 시 복구
 
@@ -290,11 +300,16 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
 
 - [ ] App Store 리뷰 데이터 수집 및 분류
 - [ ] 핵심 사용자 5명 인터뷰 (찬양팀 리더 중심)
-- [ ] App Store 스크린샷 갱신 (iPad 세로 모드 포함)
-- [ ] **영어권 ASO 키워드 전략 수립**
-  - 현재 한국어 키워드 중심 → 글로벌 병행 전략으로 전환
-  - 영어 App Store 제목/부제목에 "Setlist Maker" 또는 "Band Sheet Music" 키워드 배치
-  - 영어권 국가별 스크린샷 현지화 (설명 텍스트 영어로 오버레이)
+- [x] **[완료]** App Store 스크린샷 인프라 구축 ✅ v1.15.0
+  - fastlane Snapfile, MusiconUITests/MusiconScreenshots.swift, SnapshotHelper.swift 생성
+  - 5개 기기 × 4개 언어 자동 촬영 설정 완료
+- [x] **[완료]** **ASO 키워드 전략 적용** ✅ v1.15.0
+  - 영어: setlist maker, sheet music, band, worship, gig planner, worship song manager
+  - 한국어: 찬양콘티, 악보앱, 셋리스트, 밴드세트리스트
+  - 스페인어: lista de canciones, hoja de música, alabanza
+  - 포르투갈어: lista de músicas, app de louvor, louvor
+- [x] **[완료]** App Store 다국어 메타데이터 완성 ✅ v1.15.0
+  - ko/en/es-ES/pt-BR 4개 언어 name, subtitle, description, keywords, promotional_text, release_notes 완비
 
 #### 성공 지표
 
@@ -324,18 +339,17 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
   }
   ```
   - **바이럴 루프**: 팀원이 SNS에서 미리보기 확인 → 링크 클릭 → 앱 설치 → 자연 유입
-- [ ] **다국어 처리(Localization) 완결** ⭐ 글로벌 확장 필수
-  - Phase 1에서 준비한 String Catalogs를 앱 전체에 완전 적용
-  - 하드코딩된 한국어 문자열 100% 제거
-  - **1차 현지화 완성**: 영어 (현재 부분 지원 → 완전 지원)
-  - **2차 현지화 타겟**: 스페인어 (예배 음악 시장 거대), 포르투갈어-브라질 (남미 최대 교회 시장)
-  - 앱 스토어 지역별 메타데이터도 현지화 (스크린샷, 설명문)
+- [x] **[완료]** **다국어 처리(Localization) 완결** ⭐ v1.15.0 조기 완료
+  - 스페인어/브라질 포르투갈어 전체 UI 번역 (200+ 키)
+  - 온보딩 뷰 완전 현지화 완료
+  - 악보 섹션 배지 현지화 완료
+  - App Store 메타데이터 4개 언어 완비
   ```
-  지원 예정 언어:
-  ko (한국어) — 현재 ✅
-  en (영어)   — 부분 → 완결
-  es (스페인어) — 신규
-  pt-BR (포르투갈어-브라질) — 신규
+  지원 언어 현황:
+  ko (한국어) ✅ 완료
+  en (영어)   ✅ 완료
+  es (스페인어) ✅ v1.15.0 완료
+  pt-BR (포르투갈어-브라질) ✅ v1.15.0 완료
   ```
 
 - [ ] **[피드백 5-1] PDF/악보 위 직접 필기** ⭐ 경쟁 유지 필수
@@ -673,3 +687,4 @@ class SongListViewModel {
 | 2026-03-14 | 1.3 | CloudKit 프로덕션 스키마 완료 확인 (PublicSharedSetlist/Song 배포됨, CD_SheetMusicAnnotation 존재 확인) — 완료 처리 |
 | 2026-03-14 | 1.4 | 드래그 히트 영역 확장 완료 (피드백 1b/2) — dropZoneWidth 32→44pt, CreateSongStructureSection 순서 변경 토글 버튼 추가 |
 | 2026-03-16 | 1.5 | 신규 기획 항목 5개 추가 — OG Image 공유 시각화(Phase 2), Localization 완결(Phase 1 기반+Phase 2 완결), Massive View 분리 강화(Phase 2), PDF 렌더링 최적화(Phase 3), 글로벌 ASO/리브랜딩 전략(섹션 1+섹션 9) |
+| 2026-03-17 | 1.6 | v1.15.0 완료 반영 — 퍼포먼스 다크 모드, 화면 꺼짐 방지, 온보딩 3단계, 스페인어/포르투갈어 지원, ASO 키워드 4개 언어 전략 적용, App Store 메타데이터 완비, fastlane 스크린샷 인프라 구축 |

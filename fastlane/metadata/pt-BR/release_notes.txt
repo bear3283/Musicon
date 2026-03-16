@@ -1,0 +1,8 @@
+v1.15.0 — Multilíngue e Modo Performance
+
+• NOVO: Suporte em espanhol e português do Brasil — tradução completa da interface
+• NOVO: Modo Escuro de Performance — fundo preto puro para apresentações noturnas (botão lua na visualização de partituras)
+• NOVO: Tela sempre ativa — a tela nunca apaga enquanto as partituras estão abertas no palco
+• NOVO: Introdução no primeiro uso — guia de 3 etapas com dados de exemplo
+• MELHORADO: Localização de badges de seção em partituras
+• MELHORADO: Botões de introdução e conteúdo das páginas totalmente localizados
