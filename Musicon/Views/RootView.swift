@@ -37,15 +37,24 @@ enum MainTab: Int, CaseIterable {
 }
 
 struct RootView: View {
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var selectedTab: SidebarTab? = nil
     @State private var navigationPath = NavigationPath()
     @State private var currentTab: MainTab = .songs
 
     var body: some View {
-        if DeviceType.isIPad {
-            iPadLayout()
-        } else {
-            iPhoneLayout()
+        Group {
+            if DeviceType.isIPad {
+                iPadLayout()
+            } else {
+                iPhoneLayout()
+            }
+        }
+        .fullScreenCover(isPresented: .init(
+            get: { !hasCompletedOnboarding },
+            set: { if !$0 { hasCompletedOnboarding = true } }
+        )) {
+            OnboardingView()
         }
     }
 
