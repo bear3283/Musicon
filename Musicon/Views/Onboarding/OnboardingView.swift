@@ -3,7 +3,7 @@
 //  Musicon
 //
 //  Created by Claude Code on 2026-03-16.
-//  First-launch onboarding flow (3 steps)
+//  First-launch onboarding flow (3 steps) — adaptive iPhone/iPad layouts
 //
 
 import SwiftUI
@@ -43,8 +43,150 @@ struct OnboardingView: View {
     ]
 
     var body: some View {
+        if DeviceType.isIPad {
+            iPadBody
+        } else {
+            iPhoneBody
+        }
+    }
+
+    // MARK: - iPad Layout (2-column)
+
+    private var iPadBody: some View {
+        HStack(spacing: 0) {
+            // Left panel — animated gradient + large icon
+            ZStack {
+                LinearGradient(
+                    colors: pages[currentPage].accentGradient,
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 0.4), value: currentPage)
+
+                VStack(spacing: 32) {
+                    Image(systemName: pages[currentPage].icon)
+                        .font(.system(size: 120, weight: .regular))
+                        .foregroundStyle(.white)
+                        .symbolRenderingMode(.hierarchical)
+                        .animation(.easeInOut(duration: 0.4), value: currentPage)
+
+                    Text("Musicon")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            // Right panel — content + controls
+            ZStack {
+                Color.backgroundPrimary
+                    .ignoresSafeArea()
+
+                VStack(alignment: .leading, spacing: 0) {
+                    Spacer()
+
+                    // Page content (tab-switched)
+                    TabView(selection: $currentPage) {
+                        ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+                            iPadPageContent(page: page)
+                                .tag(index)
+                        }
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    .animation(.easeInOut, value: currentPage)
+                    .frame(maxHeight: 320)
+
+                    Spacer()
+
+                    // Controls
+                    VStack(spacing: 20) {
+                        // Page dots
+                        HStack(spacing: 8) {
+                            ForEach(0..<pages.count, id: \.self) { index in
+                                Circle()
+                                    .fill(index == currentPage ? Color.accentGold : Color.textTertiary)
+                                    .frame(width: index == currentPage ? 10 : 7,
+                                           height: index == currentPage ? 10 : 7)
+                                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: currentPage)
+                            }
+                        }
+
+                        // Action button
+                        Button {
+                            if currentPage < pages.count - 1 {
+                                withAnimation(.easeInOut(duration: 0.4)) {
+                                    currentPage += 1
+                                }
+                            } else {
+                                DemoDataProvider.createDemoData(context: modelContext)
+                                hasCompletedOnboarding = true
+                                dismiss()
+                            }
+                        } label: {
+                            ZStack {
+                                HStack(spacing: 8) {
+                                    Text("다음").font(.headline)
+                                    Image(systemName: "chevron.right").font(.subheadline.weight(.semibold))
+                                }
+                                .opacity(currentPage < pages.count - 1 ? 1 : 0)
+
+                                Text("시작하기").font(.headline)
+                                    .opacity(currentPage < pages.count - 1 ? 0 : 1)
+                            }
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 56)
+                            .background(Color.accentGold)
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                        }
+                        .animation(.easeInOut(duration: 0.3), value: currentPage)
+
+                        // Skip button
+                        Button("건너뛰기") {
+                            DemoDataProvider.createDemoData(context: modelContext)
+                            hasCompletedOnboarding = true
+                            dismiss()
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(Color.textSecondary)
+                        .frame(height: 24)
+                        .opacity(currentPage < pages.count - 1 ? 1 : 0)
+                        .animation(.easeInOut(duration: 0.3), value: currentPage)
+                        .disabled(currentPage >= pages.count - 1)
+                    }
+                    .padding(.bottom, 56)
+                }
+                .padding(.horizontal, 56)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func iPadPageContent(page: OnboardingPage) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(page.subtitle)
+                .font(.title3)
+                .foregroundStyle(page.iconColor)
+                .fontWeight(.semibold)
+
+            Text(page.title)
+                .font(.system(size: 44, weight: .bold))
+                .foregroundStyle(Color.textPrimary)
+
+            Text(page.description)
+                .font(.title3)
+                .foregroundStyle(Color.textSecondary)
+                .lineSpacing(6)
+                .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - iPhone Layout (single column with page TabView)
+
+    private var iPhoneBody: some View {
         ZStack {
-            // Background
             Color.backgroundPrimary
                 .ignoresSafeArea()
 
@@ -136,7 +278,7 @@ struct OnboardingPage {
     let accentGradient: [Color]
 }
 
-// MARK: - Single Page View
+// MARK: - Single Page View (iPhone)
 
 struct OnboardingPageView: View {
     let page: OnboardingPage

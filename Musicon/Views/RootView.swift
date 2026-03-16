@@ -38,7 +38,7 @@ enum MainTab: Int, CaseIterable {
 
 struct RootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
-    @State private var selectedTab: SidebarTab? = nil
+    @State private var selectedTab: SidebarTab? = .songs
     @State private var navigationPath = NavigationPath()
     @State private var currentTab: MainTab = .songs
 

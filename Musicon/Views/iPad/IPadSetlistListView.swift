@@ -204,6 +204,7 @@ struct SetlistListContentView: View {
         }
         .sheet(isPresented: $showingCreateSheet) {
             CreateSetlistView()
+                .presentationDetents([.large])
         }
         .sheet(isPresented: $showingFilterSheet) {
             SetlistFilterView(
@@ -222,6 +223,7 @@ struct SetlistListContentView: View {
                     tagFilterMode = .any
                 }
             )
+            .presentationDetents([.medium, .large])
         }
         .alert(LocalizedString.alertDeleteSetlistTitle.localized, isPresented: Binding(
             get: { setlistToDelete != nil },
