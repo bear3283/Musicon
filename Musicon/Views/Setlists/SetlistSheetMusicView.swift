@@ -24,6 +24,7 @@ struct SetlistSheetMusicView: View {
     @State private var currentPage = 0
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
+    @AppStorage("performanceDarkMode") private var performanceDarkMode: Bool = false
 
     // 모든 악보 이미지를 순서대로 수집
     var allSheetMusicData: [SheetMusicPageData] {
@@ -67,7 +68,8 @@ struct SetlistSheetMusicView: View {
                             totalImagesInSong: data.item.sheetMusicImages.count,
                             imageData: data.imageData,
                             currentPage: index + 1,
-                            totalPages: allSheetMusicData.count
+                            totalPages: allSheetMusicData.count,
+                            isDarkMode: performanceDarkMode
                         )
                         .tag(index)
                     }
@@ -78,7 +80,11 @@ struct SetlistSheetMusicView: View {
                     showIndicatorTemporarily()
                 }
                 .onAppear {
+                    UIApplication.shared.isIdleTimerDisabled = true
                     showIndicatorTemporarily()
+                }
+                .onDisappear {
+                    UIApplication.shared.isIdleTimerDisabled = false
                 }
                 .overlay(alignment: .bottom) {
                     // 페이지 인디케이터
@@ -133,6 +139,15 @@ struct SetlistSheetMusicView: View {
                 .navigationTitle(LocalizedString.setlistSheetMusicView.localized)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            performanceDarkMode.toggle()
+                        } label: {
+                            Image(systemName: performanceDarkMode ? "moon.fill" : "moon")
+                                .foregroundStyle(performanceDarkMode ? .yellow : Color.accentGold)
+                        }
+                        .accessibilityLabel(performanceDarkMode ? LocalizedString.performanceDarkModeOn.localized : LocalizedString.performanceDarkModeOff.localized)
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(LocalizedString.actionDone.localized) {
                             dismiss()
@@ -174,6 +189,7 @@ struct SheetMusicPageView: View {
     let imageData: Data
     let currentPage: Int
     let totalPages: Int
+    let isDarkMode: Bool
 
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
@@ -308,7 +324,7 @@ struct SheetMusicPageView: View {
                 Spacer()
 
                 if totalImagesInSong > 1 {
-                    Text("악보 \(imageIndex + 1)/\(totalImagesInSong)")
+                    Text(String(format: LocalizedString.sheetMusicImageOf.localized, imageIndex + 1, totalImagesInSong))
                         .font(isIPad ? .body : .caption)
                         .foregroundStyle(.white.opacity(0.8))
                         .padding(.horizontal, isIPad ? 12 : 8)
@@ -328,7 +344,7 @@ struct SheetMusicPageView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, isIPad ? 16 : 8)
                         .padding(.vertical, isIPad ? 8 : 4)
-                        .background(.blue.opacity(0.4))
+                        .background(.blue.opacity(isDarkMode ? 0.7 : 0.4))
                         .clipShape(Capsule())
                 }
 
@@ -339,7 +355,7 @@ struct SheetMusicPageView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, isIPad ? 16 : 8)
                         .padding(.vertical, isIPad ? 8 : 4)
-                        .background(.green.opacity(0.4))
+                        .background(.green.opacity(isDarkMode ? 0.7 : 0.4))
                         .clipShape(Capsule())
                 }
 
@@ -350,7 +366,7 @@ struct SheetMusicPageView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, isIPad ? 16 : 8)
                         .padding(.vertical, isIPad ? 8 : 4)
-                        .background(.orange.opacity(0.4))
+                        .background(.orange.opacity(isDarkMode ? 0.7 : 0.4))
                         .clipShape(Capsule())
                 }
 
@@ -361,7 +377,7 @@ struct SheetMusicPageView: View {
             // 곡 순서 - 가로 모드는 가로 스크롤, 세로 모드는 여러 줄로
             if !sortedSections.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("순서")
+                    Text(LocalizedString.sheetMusicOrder.localized)
                         .font(isIPad ? .headline : .caption)
                         .foregroundStyle(.white.opacity(0.8))
                         .padding(.horizontal, isIPad ? 32 : 16)
@@ -420,7 +436,13 @@ struct SheetMusicPageView: View {
             }
         }
         .padding(.vertical, isIPad ? 16 : 12)
-        .background(.ultraThinMaterial)
+        .background {
+            if isDarkMode {
+                Color.black.opacity(0.95)
+            } else {
+                Rectangle().fill(.ultraThinMaterial)
+            }
+        }
     }
 
     private func showHeaderTemporarily() {

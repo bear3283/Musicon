@@ -19,25 +19,25 @@ struct OnboardingView: View {
         OnboardingPage(
             icon: "music.note",
             iconColor: Color.accentGold,
-            title: "곡 추가하기",
-            subtitle: "나만의 곡 라이브러리를",
-            description: "제목, 코드, 템포, 박자, 구조를 기록하고\n악보 이미지도 함께 저장하세요.\n핀으로 중요한 구간을 표시할 수 있어요.",
+            title: LocalizedString.onboardingPage1Title.localized,
+            subtitle: LocalizedString.onboardingPage1Subtitle.localized,
+            description: LocalizedString.onboardingPage1Description.localized,
             accentGradient: [Color.accentGold.opacity(0.8), Color.accentGold.opacity(0.3)]
         ),
         OnboardingPage(
             icon: "music.note.list",
             iconColor: .blue,
-            title: "콘티 만들기",
-            subtitle: "공연을 완벽하게 준비하세요",
-            description: "곡들을 원하는 순서로 모아 콘티를 만드세요.\n날짜, 메모를 기록하고 PDF로 내보내\n팀원들과 공유할 수 있어요.",
+            title: LocalizedString.onboardingPage2Title.localized,
+            subtitle: LocalizedString.onboardingPage2Subtitle.localized,
+            description: LocalizedString.onboardingPage2Description.localized,
             accentGradient: [Color.blue.opacity(0.8), Color.blue.opacity(0.3)]
         ),
         OnboardingPage(
             icon: "guitars",
             iconColor: .green,
-            title: "악보 보기 모드",
-            subtitle: "무대 위에서 집중하세요",
-            description: "공연 중 악보를 탭하면 전체화면으로 볼 수 있어요.\n핀 배지로 섹션을 한눈에 파악하고\n두 손가락으로 확대·축소도 가능해요.",
+            title: LocalizedString.onboardingPage3Title.localized,
+            subtitle: LocalizedString.onboardingPage3Subtitle.localized,
+            description: LocalizedString.onboardingPage3Description.localized,
             accentGradient: [Color.green.opacity(0.8), Color.green.opacity(0.3)]
         )
     ]
@@ -126,12 +126,12 @@ struct OnboardingView: View {
                         } label: {
                             ZStack {
                                 HStack(spacing: 8) {
-                                    Text("다음").font(.headline)
+                                    Text(LocalizedString.onboardingNext.localized).font(.headline)
                                     Image(systemName: "chevron.right").font(.subheadline.weight(.semibold))
                                 }
                                 .opacity(currentPage < pages.count - 1 ? 1 : 0)
 
-                                Text("시작하기").font(.headline)
+                                Text(LocalizedString.onboardingStart.localized).font(.headline)
                                     .opacity(currentPage < pages.count - 1 ? 0 : 1)
                             }
                             .foregroundStyle(.black)
@@ -143,7 +143,7 @@ struct OnboardingView: View {
                         .animation(.easeInOut(duration: 0.3), value: currentPage)
 
                         // Skip button
-                        Button("건너뛰기") {
+                        Button(LocalizedString.onboardingSkip.localized) {
                             DemoDataProvider.createDemoData(context: modelContext)
                             hasCompletedOnboarding = true
                             dismiss()
@@ -227,14 +227,14 @@ struct OnboardingView: View {
                     } label: {
                         ZStack {
                             HStack(spacing: 8) {
-                                Text("다음")
+                                Text(LocalizedString.onboardingNext.localized)
                                     .font(.headline)
                                 Image(systemName: "chevron.right")
                                     .font(.subheadline.weight(.semibold))
                             }
                             .opacity(currentPage < pages.count - 1 ? 1 : 0)
 
-                            Text("시작하기")
+                            Text(LocalizedString.onboardingStart.localized)
                                 .font(.headline)
                                 .opacity(currentPage < pages.count - 1 ? 0 : 1)
                         }
@@ -247,7 +247,7 @@ struct OnboardingView: View {
                     .animation(.easeInOut(duration: 0.3), value: currentPage)
 
                     // Skip button — always present, fades out on last page
-                    Button("건너뛰기") {
+                    Button(LocalizedString.onboardingSkip.localized) {
                         DemoDataProvider.createDemoData(context: modelContext)
                         hasCompletedOnboarding = true
                         dismiss()

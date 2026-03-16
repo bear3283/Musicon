@@ -330,4 +330,24 @@ enum LocalizedString {
 
     // MARK: - Sheet Music View
     static let sheetMusicPage = "sheetMusic.page"
+    static let sheetMusicImageOf = "sheetMusic.imageOf"
+    static let sheetMusicOrder = "sheetMusic.order"
+
+    // MARK: - Performance Mode
+    static let performanceDarkModeOn = "performance.darkMode.on"
+    static let performanceDarkModeOff = "performance.darkMode.off"
+
+    // MARK: - Onboarding
+    static let onboardingNext = "onboarding.next"
+    static let onboardingStart = "onboarding.start"
+    static let onboardingSkip = "onboarding.skip"
+    static let onboardingPage1Title = "onboarding.page1.title"
+    static let onboardingPage1Subtitle = "onboarding.page1.subtitle"
+    static let onboardingPage1Description = "onboarding.page1.description"
+    static let onboardingPage2Title = "onboarding.page2.title"
+    static let onboardingPage2Subtitle = "onboarding.page2.subtitle"
+    static let onboardingPage2Description = "onboarding.page2.description"
+    static let onboardingPage3Title = "onboarding.page3.title"
+    static let onboardingPage3Subtitle = "onboarding.page3.subtitle"
+    static let onboardingPage3Description = "onboarding.page3.description"
 }

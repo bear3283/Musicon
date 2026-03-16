@@ -302,3 +302,25 @@
 "statistics.upcoming" = "Upcoming Performances";
 "statistics.topTags" = "Top Tags";
 "statistics.recentActivity" = "Recent Activity";
+
+/* Sheet Music View */
+"sheetMusic.imageOf" = "Sheet %d/%d";
+"sheetMusic.order" = "Order";
+
+/* Performance Mode */
+"performance.darkMode.on" = "Performance Mode On";
+"performance.darkMode.off" = "Performance Mode Off";
+
+/* Onboarding */
+"onboarding.next" = "Next";
+"onboarding.start" = "Get Started";
+"onboarding.skip" = "Skip";
+"onboarding.page1.title" = "Add Songs";
+"onboarding.page1.subtitle" = "Build your song library";
+"onboarding.page1.description" = "Record title, key, tempo, time signature, and structure.\nSave sheet music images alongside.\nMark important sections with pins.";
+"onboarding.page2.title" = "Create Setlists";
+"onboarding.page2.subtitle" = "Prepare your performance perfectly";
+"onboarding.page2.description" = "Gather songs in any order to build a setlist.\nRecord dates and notes, then export as PDF\nto share with your team.";
+"onboarding.page3.title" = "Sheet Music Mode";
+"onboarding.page3.subtitle" = "Stay focused on stage";
+"onboarding.page3.description" = "Tap sheet music during a performance to go full screen.\nUse section badges for at-a-glance overview,\nand pinch to zoom in or out.";

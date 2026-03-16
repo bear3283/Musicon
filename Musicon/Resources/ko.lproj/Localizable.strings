@@ -302,3 +302,25 @@
 "statistics.upcoming" = "예정된 공연";
 "statistics.topTags" = "인기 태그";
 "statistics.recentActivity" = "최근 활동";
+
+/* Sheet Music View */
+"sheetMusic.imageOf" = "악보 %d/%d";
+"sheetMusic.order" = "순서";
+
+/* Performance Mode */
+"performance.darkMode.on" = "공연 모드 켜짐";
+"performance.darkMode.off" = "공연 모드 꺼짐";
+
+/* Onboarding */
+"onboarding.next" = "다음";
+"onboarding.start" = "시작하기";
+"onboarding.skip" = "건너뛰기";
+"onboarding.page1.title" = "곡 추가하기";
+"onboarding.page1.subtitle" = "나만의 곡 라이브러리를";
+"onboarding.page1.description" = "제목, 코드, 템포, 박자, 구조를 기록하고\n악보 이미지도 함께 저장하세요.\n핀으로 중요한 구간을 표시할 수 있어요.";
+"onboarding.page2.title" = "콘티 만들기";
+"onboarding.page2.subtitle" = "공연을 완벽하게 준비하세요";
+"onboarding.page2.description" = "곡들을 원하는 순서로 모아 콘티를 만드세요.\n날짜, 메모를 기록하고 PDF로 내보내\n팀원들과 공유할 수 있어요.";
+"onboarding.page3.title" = "악보 보기 모드";
+"onboarding.page3.subtitle" = "무대 위에서 집중하세요";
+"onboarding.page3.description" = "공연 중 악보를 탭하면 전체화면으로 볼 수 있어요.\n핀 배지로 섹션을 한눈에 파악하고\n두 손가락으로 확대·축소도 가능해요.";
