@@ -175,6 +175,22 @@ struct SetlistSongDetailCard: View {
                                                 .resizable()
                                                 .scaledToFit()
                                                 .frame(width: displaySize.width, height: displaySize.height)
+                                                .overlay {
+                                                    let imagePins = item.pins(forImageIndex: index)
+                                                    if !imagePins.isEmpty {
+                                                        GeometryReader { geo in
+                                                            let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+                                                            ForEach(imagePins) { pin in
+                                                                PinBadgeView(pin: pin, baseScale: 0.7)
+                                                                    .position(
+                                                                        x: rect.minX + pin.normalizedX * rect.width,
+                                                                        y: rect.minY + pin.normalizedY * rect.height
+                                                                    )
+                                                                    .allowsHitTesting(false)
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                         }
                                         .frame(width: displaySize.width, height: displaySize.height)

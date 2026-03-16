@@ -260,10 +260,10 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
 - [x] **[완료]** **[피드백 1b/2]** 구조 섹션 드래그 히트 영역 확장 ✅ 2026-03-14 (branch: feature/drag-hit-area-improvement)
   - `dropZoneWidth`: 32pt → 44pt (HIG 최소 터치 타겟 충족)
   - `CreateSongStructureSection.swift`: 순서 변경 토글 버튼 추가 (섹션 ≥2개일 때 표시)
-- [ ] **[피드백 4]** 악보 뷰어 섹션 배지 크기 조정 설정
-  - 설정 화면에 뷰어 배지 크기 옵션 추가 (소/보통/크게/매우 크게)
-  - `@AppStorage("sectionBadgeSizeMultiplier")` — 0.8x / 1.0x / 1.3x / 1.6x
-  - `SetlistSheetMusicView.swift` headerView에 배율 적용
+- [x] **[완료]** **[피드백 4]** 악보 뷰어 섹션 배지 크기 조정 ✅ 2026-03-16 — 핀(SectionPin) 시스템으로 대체 구현
+  - 악보 위 핀 배지: 크기 조절 슬라이더 + 개별 scale 저장 (`SectionPin.scale`)
+  - PDF 내보내기 핀 크기 설정 (`PDFExportSettings.pinSizeMultiplier`) 추가
+  - 구조 헤더 배지: `.subheadline` 폰트로 확대 적용
 
 **코드 품질**
 - [ ] `SongListView.swift` 파일 분리 리팩토링
