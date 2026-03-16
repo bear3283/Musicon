@@ -89,6 +89,22 @@ struct SheetMusicSection: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: imageWidth)
+                                            .overlay {
+                                                let imagePins = song.pins(forImageIndex: index)
+                                                if !imagePins.isEmpty {
+                                                    GeometryReader { geo in
+                                                        let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+                                                        ForEach(imagePins) { pin in
+                                                            PinBadgeView(pin: pin, baseScale: 0.6)
+                                                                .position(
+                                                                    x: rect.minX + pin.normalizedX * rect.width,
+                                                                    y: rect.minY + pin.normalizedY * rect.height
+                                                                )
+                                                                .allowsHitTesting(false)
+                                                        }
+                                                    }
+                                                }
+                                            }
                                             .clipShape(RoundedRectangle(cornerRadius: 8))
                                         .overlay(alignment: .topTrailing) {
                                             Button {
@@ -433,7 +449,8 @@ struct SheetMusicSection: View {
 }
 
 struct ImageIndex: Identifiable {
-    let id = UUID()
+    // 안정적인 id: UUID() 사용 시 song 변경 → 부모 재렌더링 → 새 UUID → sheet dismiss 버그
+    var id: Int { value }
     let value: Int
 }
 
@@ -445,18 +462,34 @@ struct ImageViewer: View {
     @State var currentIndex: Int
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
-
-    var sortedSections: [SongSection] {
-        (song.sections ?? []).sorted { $0.order < $1.order }
-    }
+    @State private var isEditingPins = false
+    @State private var activePinLabel: String = ""
+    @State private var activePinColorHex: String = "#808080"
+    @State private var editBuffer = PinEditBuffer()  // 편집 세션 동안 핀 누적 (SwiftUI 재렌더링 없음)
+    @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
 
     var body: some View {
         NavigationStack {
             TabView(selection: $currentIndex) {
                 ForEach(Array(images.enumerated()), id: \.offset) { index, imageData in
                     if let uiImage = UIImage(data: imageData) {
-                        ZoomableImageView(image: uiImage)
+                        if isEditingPins {
+                            PinEditPageView(
+                                image: uiImage,
+                                imageIndex: index,
+                                selectedLabel: activePinLabel,
+                                selectedColorHex: activePinColorHex,
+                                pinSize: $pinSize,
+                                editBuffer: editBuffer
+                            )
                             .tag(index)
+                        } else {
+                            ZoomableImageView(
+                                image: uiImage,
+                                pins: song.pins(forImageIndex: index)
+                            )
+                            .tag(index)
+                        }
                     }
                 }
             }
@@ -467,60 +500,65 @@ struct ImageViewer: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("완료") {
+                        if isEditingPins {
+                            song.sectionPins = editBuffer.pins
+                            song.updatedAt = Date()
+                            try? modelContext.save()
+                        }
                         dismiss()
                     }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        if !isEditingPins {
+                            // 버퍼를 toggle 이전에 로드 → PinEditPageView.init()이 올바른 핀을 읽음
+                            editBuffer.pins = song.sectionPins
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isEditingPins.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
+                            .foregroundStyle(isEditingPins ? Color.accentGold : .secondary)
+                    }
+                    .accessibilityLabel(isEditingPins ? "핀 편집 완료" : "악보에 섹션 핀 추가")
+                }
+            }
+            .onChange(of: isEditingPins) { _, newValue in
+                if !newValue {
+                    // 편집 모드 종료: 버퍼 → SwiftData 저장 (한 번만)
+                    song.sectionPins = editBuffer.pins
+                    song.updatedAt = Date()
+                    try? modelContext.save()
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if isEditingPins {
+                    PinTypePicker(
+                        activePinLabel: $activePinLabel,
+                        activePinColorHex: $activePinColorHex,
+                        pinSize: $pinSize
+                    )
+                } else if let sections = song.sections, !sections.isEmpty {
+                    SectionStructureHeader(sections: sections, modelContext: modelContext)
+                }
             }
             .overlay(alignment: .bottom) {
-                VStack(spacing: 0) {
-                    // 곡 구조 오버레이 (섹션이 있을 때)
-                    if !sortedSections.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 6) {
-                                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                    HStack(spacing: 4) {
-                                        let sectionColor = section.color(context: modelContext)
-                                        Text(section.displayLabel(context: modelContext))
-                                            .font(.callout)
-                                            .fontWeight(.semibold)
-                                            .foregroundStyle(sectionColor)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 6)
-                                            .background(sectionColor.opacity(0.2))
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                                        if index < sortedSections.count - 1 {
-                                            Image(systemName: "arrow.right")
-                                                .font(.caption)
-                                                .foregroundStyle(.white.opacity(0.5))
-                                        }
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                if showPageIndicator && !isEditingPins && images.count > 1 {
+                    HStack(spacing: 8) {
+                        ForEach(0..<images.count, id: \.self) { index in
+                            Circle()
+                                .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
+                                .frame(width: 8, height: 8)
                         }
-                        .background(.ultraThinMaterial)
                     }
-
-                    // 페이지 인디케이터
-                    if showPageIndicator && images.count > 1 {
-                        HStack(spacing: 8) {
-                            ForEach(0..<images.count, id: \.self) { index in
-                                Circle()
-                                    .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
-                                    .frame(width: 8, height: 8)
-                            }
-                        }
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 16)
-                        .background(Color.black.opacity(0.45))
-                        .clipShape(Capsule())
-                        .padding(.vertical, 8)
-                        .transition(.opacity)
-                    }
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 16)
+                    .background(Color.black.opacity(0.45))
+                    .clipShape(Capsule())
+                    .padding(.bottom, 16)
+                    .transition(.opacity)
                 }
-                .padding(.bottom, 8)
             }
             .onChange(of: currentIndex) { _, _ in
                 showIndicatorTemporarily()
@@ -532,28 +570,62 @@ struct ImageViewer: View {
     }
 
     private func showIndicatorTemporarily() {
-        // Cancel existing hide task
         hideTask?.cancel()
-
-        // Show indicator
-        withAnimation {
-            showPageIndicator = true
-        }
-
-        // Hide after 2 seconds
+        withAnimation { showPageIndicator = true }
         hideTask = Task {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             if !Task.isCancelled {
-                withAnimation {
-                    showPageIndicator = false
-                }
+                withAnimation { showPageIndicator = false }
             }
         }
     }
 }
 
+// MARK: - Section Structure Header
+// 악보 뷰어 상단에 곡의 구조(순서)를 FlowLayout으로 줄바꿈해서 표시
+// isEditingPins가 false일 때 safeAreaInset(top)에 노출됨
+struct SectionStructureHeader: View {
+    let sections: [SongSection]
+    let modelContext: ModelContext
+
+    private var sortedSections: [SongSection] {
+        sections.sorted { $0.order < $1.order }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FlowLayout(spacing: 6, lineSpacing: 6) {
+                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { idx, section in
+                    HStack(spacing: 4) {
+                        let color = section.color(context: modelContext)
+                        Text(section.displayLabel)
+                            .font(.subheadline)
+                            .fontWeight(.bold)
+                            .foregroundStyle(color)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 7)
+                            .background(color.opacity(0.2))
+                            .clipShape(RoundedRectangle(cornerRadius: 9))
+
+                        if idx < sortedSections.count - 1 {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.secondary.opacity(0.7))
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            Divider().opacity(0.3)
+        }
+        .background(.ultraThinMaterial)
+    }
+}
+
 struct ZoomableImageView: View {
     let image: UIImage
+    var pins: [SectionPin] = []
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
@@ -561,59 +633,83 @@ struct ZoomableImageView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: geometry.size.width * max(1, scale),
-                       height: geometry.size.height * max(1, scale))
-                .offset(offset)
-                .gesture(
-                    MagnificationGesture()
-                        .onChanged { value in
-                            let delta = value / lastScale
-                            lastScale = value
-                            scale = min(max(scale * delta, 1), 4)
-                        }
-                        .onEnded { _ in
-                            lastScale = 1.0
-                            if scale < 1 {
-                                withAnimation(.spring()) {
-                                    scale = 1
-                                    offset = .zero
+            ZStack {
+                Color.black
+
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: geometry.size.width * max(1, scale),
+                           height: geometry.size.height * max(1, scale))
+                    .offset(offset)
+                    .gesture(
+                        MagnificationGesture()
+                            .onChanged { value in
+                                let delta = value / lastScale
+                                lastScale = value
+                                scale = min(max(scale * delta, 1), 4)
+                            }
+                            .onEnded { _ in
+                                lastScale = 1.0
+                                if scale < 1 {
+                                    withAnimation(.spring()) {
+                                        scale = 1
+                                        offset = .zero
+                                    }
                                 }
                             }
-                        }
-                )
-                .gesture(
-                    DragGesture(minimumDistance: scale > 1 ? 0 : 50)
-                        .onChanged { value in
-                            if scale > 1 {
-                                offset = CGSize(
-                                    width: lastOffset.width + value.translation.width,
-                                    height: lastOffset.height + value.translation.height
-                                )
+                    )
+                    .gesture(
+                        DragGesture(minimumDistance: scale > 1 ? 0 : 50)
+                            .onChanged { value in
+                                if scale > 1 {
+                                    offset = CGSize(
+                                        width: lastOffset.width + value.translation.width,
+                                        height: lastOffset.height + value.translation.height
+                                    )
+                                }
                             }
-                        }
-                        .onEnded { _ in
-                            if scale > 1 {
-                                lastOffset = offset
+                            .onEnded { _ in
+                                if scale > 1 {
+                                    lastOffset = offset
+                                }
                             }
-                        }
-                )
-                .onTapGesture(count: 2) {
-                    withAnimation(.spring()) {
-                        if scale > 1.0 {
-                            scale = 1.0
-                            offset = .zero
-                            lastOffset = .zero
-                        } else {
-                            scale = 2.0
+                    )
+                    .onTapGesture(count: 2) {
+                        withAnimation(.spring()) {
+                            if scale > 1.0 {
+                                scale = 1.0
+                                offset = .zero
+                                lastOffset = .zero
+                            } else {
+                                scale = 2.0
+                            }
                         }
                     }
+                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+
+                // 핀 오버레이 — scale/offset에 맞춰 이미지와 함께 이동
+                if !pins.isEmpty {
+                    let containerSize = CGSize(
+                        width: geometry.size.width * max(1, scale),
+                        height: geometry.size.height * max(1, scale)
+                    )
+                    let imageRect = renderedImageRect(imageSize: image.size, in: containerSize)
+                    let centerX = geometry.size.width / 2 + offset.width
+                    let centerY = geometry.size.height / 2 + offset.height
+                    let frameTLX = centerX - containerSize.width / 2
+                    let frameTLY = centerY - containerSize.height / 2
+
+                    ForEach(pins) { pin in
+                        let pinX = frameTLX + imageRect.minX + pin.normalizedX * imageRect.width
+                        let pinY = frameTLY + imageRect.minY + pin.normalizedY * imageRect.height
+                        PinBadgeView(pin: pin)
+                            .position(x: pinX, y: pinY)
+                            .allowsHitTesting(false)
+                    }
                 }
-                .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+            }
         }
-        .background(Color.black)
     }
 }
 

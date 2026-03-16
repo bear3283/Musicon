@@ -33,6 +33,7 @@ class PDFExportSettings: ObservableObject {
         static let includeTimeSignature = "pdf_include_time_signature"
         static let includeSongStructure = "pdf_include_song_structure"
         static let includeSongNotes = "pdf_include_song_notes"
+        static let pinSizeMultiplier = "pdf_pin_size_multiplier"
     }
 
     // MARK: - Published Properties
@@ -87,6 +88,11 @@ class PDFExportSettings: ObservableObject {
         didSet { saveSettings() }
     }
 
+    /// PDF 핀 크기 배율 (0.5 ~ 2.0, 기본 1.0)
+    @Published var pinSizeMultiplier: Double = 1.0 {
+        didSet { saveSettings() }
+    }
+
     // MARK: - Settings Management
 
     /// UserDefaults에서 설정 로드
@@ -103,6 +109,7 @@ class PDFExportSettings: ObservableObject {
         includeTimeSignature = defaults.object(forKey: Keys.includeTimeSignature) as? Bool ?? true
         includeSongStructure = defaults.object(forKey: Keys.includeSongStructure) as? Bool ?? true
         includeSongNotes = defaults.object(forKey: Keys.includeSongNotes) as? Bool ?? true
+        pinSizeMultiplier = defaults.object(forKey: Keys.pinSizeMultiplier) as? Double ?? 1.0
     }
 
     /// UserDefaults에 설정 저장
@@ -119,6 +126,7 @@ class PDFExportSettings: ObservableObject {
         defaults.set(includeTimeSignature, forKey: Keys.includeTimeSignature)
         defaults.set(includeSongStructure, forKey: Keys.includeSongStructure)
         defaults.set(includeSongNotes, forKey: Keys.includeSongNotes)
+        defaults.set(pinSizeMultiplier, forKey: Keys.pinSizeMultiplier)
     }
 
     /// 모든 설정 초기화
@@ -133,5 +141,6 @@ class PDFExportSettings: ObservableObject {
         includeTimeSignature = true
         includeSongStructure = true
         includeSongNotes = true
+        pinSizeMultiplier = 1.0
     }
 }

@@ -43,6 +43,9 @@ final class SetlistItem: Identifiable {
     @Relationship(deleteRule: .cascade)
     var sections: [SetlistItemSection]?
 
+    // 악보 이미지 위 섹션 핀 위치 (JSON 직렬화)
+    var sectionPinsJSON: String? = nil
+
     init(
         id: UUID = UUID(),
         order: Int,
@@ -86,5 +89,6 @@ final class SetlistItem: Identifiable {
             sheetMusicImages: song.sheetMusicImages,
             sections: clonedSections
         )
+        self.sectionPinsJSON = song.sectionPinsJSON
     }
 }

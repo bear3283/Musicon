@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SetlistItemSheetMusicSection: View {
     let item: SetlistItem
@@ -69,11 +70,27 @@ struct SetlistItemSheetMusicSection: View {
                                     Button {
                                         selectedImageIndex = index
                                     } label: {
-                                        Image(uiImage: uiImage)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .containerRelativeFrame(.horizontal)
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        ZStack(alignment: .topLeading) {
+                                            Image(uiImage: uiImage)
+                                                .resizable()
+                                                .scaledToFit()
+
+                                            // 핀 오버레이
+                                            let pins = item.pins(forImageIndex: index)
+                                            if !pins.isEmpty {
+                                                GeometryReader { imageGeo in
+                                                    let imageRect = renderedImageRect(imageSize: uiImage.size, in: imageGeo.size)
+                                                    ForEach(pins) { pin in
+                                                        let px = imageRect.minX + pin.normalizedX * imageRect.width
+                                                        let py = imageRect.minY + pin.normalizedY * imageRect.height
+                                                        PinBadgeView(pin: pin, baseScale: 0.75)
+                                                            .position(x: px, y: py)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        .containerRelativeFrame(.horizontal)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("악보 이미지 \(index + 1)")
@@ -134,18 +151,25 @@ struct SetlistItemSheetMusicSection: View {
 
 // Helper struct for sheet presentation
 struct SheetMusicEditIndex: Identifiable {
-    let id = UUID()
+    // 안정적인 id: UUID() 사용 시 item 변경 → 부모 재렌더링 → 새 UUID → sheet dismiss 버그
+    var id: Int { index }
     let index: Int
 }
 
-// iPhone용 이미지 뷰어 (보기만 가능)
+// SetlistItem용 이미지 뷰어
 struct SetlistItemImageViewer: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     let item: SetlistItem
     let images: [Data]
     @State var currentIndex: Int
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
+    @State private var isEditingPins = false
+    @State private var activePinLabel: String = ""
+    @State private var activePinColorHex: String = "#808080"
+    @State private var editBuffer = PinEditBuffer()  // 편집 세션 동안 핀 누적 (SwiftUI 재렌더링 없음)
+    @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
 
     var sortedSections: [SetlistItemSection] {
         (item.sections ?? []).sorted { $0.order < $1.order }
@@ -156,8 +180,23 @@ struct SetlistItemImageViewer: View {
             TabView(selection: $currentIndex) {
                 ForEach(Array(images.enumerated()), id: \.offset) { index, imageData in
                     if let uiImage = UIImage(data: imageData) {
-                        ZoomableImageView(image: uiImage)
+                        if isEditingPins {
+                            PinEditPageView(
+                                image: uiImage,
+                                imageIndex: index,
+                                selectedLabel: activePinLabel,
+                                selectedColorHex: activePinColorHex,
+                                pinSize: $pinSize,
+                                editBuffer: editBuffer
+                            )
                             .tag(index)
+                        } else {
+                            ZoomableImageView(
+                                image: uiImage,
+                                pins: item.pins(forImageIndex: index)
+                            )
+                            .tag(index)
+                        }
                     }
                 }
             }
@@ -168,83 +207,142 @@ struct SetlistItemImageViewer: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("완료") {
+                        if isEditingPins {
+                            item.sectionPins = editBuffer.pins
+                            try? modelContext.save()
+                        }
                         dismiss()
                     }
                 }
-            }
-            .overlay(alignment: .bottom) {
-                VStack(spacing: 0) {
-                    // 곡 구조 오버레이 (섹션이 있을 때)
-                    if !sortedSections.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 6) {
-                                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                    HStack(spacing: 4) {
-                                        let sectionColor = section.type?.color ?? .secondary
-                                        Text(section.displayLabel)
-                                            .font(.callout)
-                                            .fontWeight(.semibold)
-                                            .foregroundStyle(sectionColor)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 6)
-                                            .background(sectionColor.opacity(0.2))
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                                        if index < sortedSections.count - 1 {
-                                            Image(systemName: "arrow.right")
-                                                .font(.caption)
-                                                .foregroundStyle(.white.opacity(0.5))
-                                        }
-                                    }
-                                }
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(spacing: 12) {
+                        // 원곡 핀 가져오기 (원곡에 핀이 있고 현재 아이템에 없을 때)
+                        if let original = item.originalSong,
+                           !original.sectionPins.isEmpty,
+                           item.sectionPins.isEmpty {
+                            Button {
+                                item.sectionPinsJSON = original.sectionPinsJSON
+                                try? modelContext.save()
+                            } label: {
+                                Image(systemName: "square.and.arrow.down")
+                                    .foregroundStyle(Color.accentGold)
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                            .accessibilityLabel("원곡에서 핀 가져오기")
                         }
-                        .background(.ultraThinMaterial)
-                    }
-
-                    // 페이지 인디케이터
-                    if showPageIndicator && images.count > 1 {
-                        HStack(spacing: 8) {
-                            ForEach(0..<images.count, id: \.self) { index in
-                                Circle()
-                                    .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
-                                    .frame(width: 8, height: 8)
+                        Button {
+                            if !isEditingPins {
+                                // 버퍼를 toggle 이전에 로드 → PinEditPageView.init()이 올바른 핀을 읽음
+                                editBuffer.pins = item.sectionPins
                             }
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                isEditingPins.toggle()
+                            }
+                        } label: {
+                            Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
+                                .foregroundStyle(isEditingPins ? Color.accentGold : .secondary)
                         }
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 16)
-                        .background(Color.black.opacity(0.45))
-                        .clipShape(Capsule())
-                        .padding(.vertical, 8)
-                        .transition(.opacity)
+                        .accessibilityLabel(isEditingPins ? "핀 편집 완료" : "악보에 섹션 핀 추가")
                     }
                 }
-                .padding(.bottom, 8)
             }
-            .onChange(of: currentIndex) { _, _ in
-                showIndicatorTemporarily()
+            .onChange(of: isEditingPins) { _, newValue in
+                if !newValue {
+                    // 편집 모드 종료: 버퍼 → SwiftData 저장 (한 번만)
+                    item.sectionPins = editBuffer.pins
+                    try? modelContext.save()
+                }
             }
-            .onAppear {
-                showIndicatorTemporarily()
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if isEditingPins {
+                    PinTypePicker(
+                        activePinLabel: $activePinLabel,
+                        activePinColorHex: $activePinColorHex,
+                        pinSize: $pinSize
+                    )
+                } else if let sections = item.sections, !sections.isEmpty {
+                    SetlistItemSectionStructureHeader(sections: sections)
+                }
             }
+            .overlay(alignment: .bottom) {
+                if showPageIndicator && !isEditingPins && images.count > 1 {
+                    HStack(spacing: 8) {
+                        ForEach(0..<images.count, id: \.self) { index in
+                            Circle()
+                                .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
+                                .frame(width: 8, height: 8)
+                        }
+                    }
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 16)
+                    .background(Color.black.opacity(0.45))
+                    .clipShape(Capsule())
+                    .padding(.bottom, 16)
+                    .transition(.opacity)
+                }
+            }
+            .onChange(of: currentIndex) { _, _ in showIndicatorTemporarily() }
+            .onAppear { showIndicatorTemporarily() }
         }
     }
 
     private func showIndicatorTemporarily() {
         hideTask?.cancel()
-        withAnimation {
-            showPageIndicator = true
-        }
+        withAnimation { showPageIndicator = true }
         hideTask = Task {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            if !Task.isCancelled {
-                withAnimation {
-                    showPageIndicator = false
+            if !Task.isCancelled { withAnimation { showPageIndicator = false } }
+        }
+    }
+}
+
+// MARK: - SetlistItem Section Structure Header
+// SetlistItemImageViewer 상단에 콘티 곡의 구조(순서)를 FlowLayout으로 줄바꿈해서 표시
+struct SetlistItemSectionStructureHeader: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \CustomSectionType.order) private var customSectionTypes: [CustomSectionType]
+
+    let sections: [SetlistItemSection]
+
+    private var sortedSections: [SetlistItemSection] {
+        sections.sorted { $0.order < $1.order }
+    }
+
+    private func sectionColor(for section: SetlistItemSection) -> Color {
+        if section.type == .custom, let name = section.customName,
+           let custom = customSectionTypes.first(where: { $0.name == name }) {
+            return Color(hex: custom.colorHex) ?? .accentGold
+        }
+        return (section.type ?? .verse).color(context: modelContext)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FlowLayout(spacing: 6, lineSpacing: 6) {
+                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { idx, section in
+                    HStack(spacing: 4) {
+                        let color = sectionColor(for: section)
+                        Text(section.displayLabel)
+                            .font(.subheadline)
+                            .fontWeight(.bold)
+                            .foregroundStyle(color)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 7)
+                            .background(color.opacity(0.2))
+                            .clipShape(RoundedRectangle(cornerRadius: 9))
+
+                        if idx < sortedSections.count - 1 {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.secondary.opacity(0.7))
+                        }
+                    }
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            Divider().opacity(0.3)
         }
+        .background(.ultraThinMaterial)
     }
 }
 

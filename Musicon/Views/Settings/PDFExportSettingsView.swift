@@ -94,6 +94,42 @@ struct PDFExportSettingsView: View {
                 Text("각 곡의 추가 정보입니다")
             }
 
+            // 핀 크기 섹션
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("핀 크기")
+                                .font(.bodyLarge)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("PDF에 출력되는 핀 배지 크기")
+                                .font(.labelSmall)
+                                .foregroundStyle(Color.textSecondary)
+                        }
+                        Spacer()
+                        Text(pinSizeLabel(settings.pinSizeMultiplier))
+                            .font(.subheadline)
+                            .foregroundStyle(Color.accentGold)
+                            .frame(minWidth: 72, alignment: .trailing)
+                    }
+                    HStack(spacing: 10) {
+                        Image(systemName: "textformat.size.smaller")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Slider(value: $settings.pinSizeMultiplier, in: 0.5...2.0, step: 0.25)
+                            .tint(Color.accentGold)
+                        Image(systemName: "textformat.size.larger")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text("악보 핀")
+            } footer: {
+                Text("각 핀 고유의 크기(배율)에 곱해서 최종 크기가 결정됩니다")
+            }
+
             // 초기화 섹션
             Section {
                 Button(role: .destructive) {
@@ -111,6 +147,17 @@ struct PDFExportSettingsView: View {
         }
         .navigationTitle("PDF 내보내기 설정")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func pinSizeLabel(_ value: Double) -> String {
+        switch value {
+        case ..<0.75: return "아주 작게"
+        case ..<1.0:  return "작게"
+        case 1.0:     return "보통"
+        case ..<1.5:  return "크게"
+        case ..<2.0:  return "아주 크게"
+        default:      return "최대"
+        }
     }
 }
 
