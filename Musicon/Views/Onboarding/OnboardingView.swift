@@ -71,53 +71,51 @@ struct OnboardingView: View {
                         }
                     }
 
-                    // Action button
-                    if currentPage < pages.count - 1 {
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.3)) {
+                    // Action button — always present, label animates between 다음 / 시작하기
+                    Button {
+                        if currentPage < pages.count - 1 {
+                            withAnimation(.easeInOut(duration: 0.4)) {
                                 currentPage += 1
                             }
-                        } label: {
+                        } else {
+                            DemoDataProvider.createDemoData(context: modelContext)
+                            hasCompletedOnboarding = true
+                            dismiss()
+                        }
+                    } label: {
+                        ZStack {
                             HStack(spacing: 8) {
                                 Text("다음")
                                     .font(.headline)
                                 Image(systemName: "chevron.right")
                                     .font(.subheadline.weight(.semibold))
                             }
-                            .foregroundStyle(.black)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 52)
-                            .background(Color.accentGold)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                        }
-                    } else {
-                        Button {
-                            DemoDataProvider.createDemoData(context: modelContext)
-                            hasCompletedOnboarding = true
-                            dismiss()
-                        } label: {
+                            .opacity(currentPage < pages.count - 1 ? 1 : 0)
+
                             Text("시작하기")
                                 .font(.headline)
-                                .foregroundStyle(.black)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 52)
-                                .background(Color.accentGold)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .opacity(currentPage < pages.count - 1 ? 0 : 1)
                         }
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .background(Color.accentGold)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
+                    .animation(.easeInOut(duration: 0.3), value: currentPage)
 
-                    // Skip button (only on first two pages)
-                    if currentPage < pages.count - 1 {
-                        Button("건너뛰기") {
-                            DemoDataProvider.createDemoData(context: modelContext)
-                            hasCompletedOnboarding = true
-                            dismiss()
-                        }
-                        .font(.subheadline)
-                        .foregroundStyle(Color.textSecondary)
-                    } else {
-                        Color.clear.frame(height: 20)
+                    // Skip button — always present, fades out on last page
+                    Button("건너뛰기") {
+                        DemoDataProvider.createDemoData(context: modelContext)
+                        hasCompletedOnboarding = true
+                        dismiss()
                     }
+                    .font(.subheadline)
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(height: 20)
+                    .opacity(currentPage < pages.count - 1 ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.3), value: currentPage)
+                    .disabled(currentPage >= pages.count - 1)
                 }
                 .padding(.horizontal, 28)
                 .padding(.bottom, 40)
