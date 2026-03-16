@@ -7,9 +7,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct OnboardingView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var currentPage: Int = 0
 
@@ -90,6 +92,7 @@ struct OnboardingView: View {
                         }
                     } else {
                         Button {
+                            DemoDataProvider.createDemoData(context: modelContext)
                             hasCompletedOnboarding = true
                             dismiss()
                         } label: {
@@ -106,6 +109,7 @@ struct OnboardingView: View {
                     // Skip button (only on first two pages)
                     if currentPage < pages.count - 1 {
                         Button("건너뛰기") {
+                            DemoDataProvider.createDemoData(context: modelContext)
                             hasCompletedOnboarding = true
                             dismiss()
                         }
