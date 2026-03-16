@@ -9,6 +9,7 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    @Environment(\.dismiss) private var dismiss
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var currentPage: Int = 0
 
@@ -90,6 +91,7 @@ struct OnboardingView: View {
                     } else {
                         Button {
                             hasCompletedOnboarding = true
+                            dismiss()
                         } label: {
                             Text("시작하기")
                                 .font(.headline)
@@ -105,6 +107,7 @@ struct OnboardingView: View {
                     if currentPage < pages.count - 1 {
                         Button("건너뛰기") {
                             hasCompletedOnboarding = true
+                            dismiss()
                         }
                         .font(.subheadline)
                         .foregroundStyle(Color.textSecondary)

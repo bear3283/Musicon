@@ -11,6 +11,8 @@ import CloudKit
 
 struct SettingsContentView: View {
     @StateObject private var cloudKitManager = CloudKitManager.shared
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+    @State private var showOnboarding = false
 
     var body: some View {
         List {
@@ -180,6 +182,21 @@ struct SettingsContentView: View {
 
             // 앱 정보 섹션
             Section {
+                Button {
+                    showOnboarding = true
+                } label: {
+                    HStack {
+                        Label("사용법 설명", systemImage: "questionmark.circle")
+                            .foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
                 HStack {
                     Text("앱 버전")
                         .foregroundStyle(Color.textSecondary)
@@ -189,6 +206,9 @@ struct SettingsContentView: View {
                 }
             } header: {
                 Text("앱 정보")
+            }
+            .sheet(isPresented: $showOnboarding) {
+                OnboardingView()
             }
 
             // 문의하기 섹션
