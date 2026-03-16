@@ -22,10 +22,10 @@ struct AcceptShareView: View {
     @State private var acceptSuccess = false
 
     private var shareType: String {
-        switch metadata.hierarchicalRootRecordID?.recordName ?? metadata.rootRecordID.recordName {
-        case let name where name.contains("Song"):
+        switch metadata.hierarchicalRootRecordID?.recordName {
+        case let name? where name.contains("Song"):
             return "곡"
-        case let name where name.contains("Setlist"):
+        case let name? where name.contains("Setlist"):
             return "콘티"
         default:
             return "항목"
