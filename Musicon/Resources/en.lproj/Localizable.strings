@@ -18,6 +18,7 @@
 "action.reset" = "Reset";
 "action.confirm" = "OK";
 "action.share" = "Share";
+"setlist.shareAction" = "Share Setlist";
 "action.exportPDF" = "Export PDF";
 
 /* Song List */
@@ -563,6 +564,7 @@
 "share.acceptSuccessTitle" = "Share Accepted";
 "share.acceptSuccessMessage" = "%@ was successfully added";
 "share.otherUser" = "Another User";
+"share.itemGeneric" = "Item";
 "import.song" = "Import Song";
 "import.setlist" = "Import Setlist";
 "import.songBundle" = "Import Song Bundle";

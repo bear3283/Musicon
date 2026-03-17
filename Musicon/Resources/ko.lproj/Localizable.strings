@@ -18,6 +18,7 @@
 "action.reset" = "초기화";
 "action.confirm" = "확인";
 "action.share" = "공유";
+"setlist.shareAction" = "콘티 공유";
 "action.exportPDF" = "PDF 내보내기";
 
 /* Song List */
@@ -563,6 +564,7 @@
 "share.acceptSuccessTitle" = "공유 수락 완료";
 "share.acceptSuccessMessage" = "%@이(가) 성공적으로 추가되었습니다";
 "share.otherUser" = "다른 사용자";
+"share.itemGeneric" = "항목";
 "import.song" = "곡 가져오기";
 "import.setlist" = "콘티 가져오기";
 "import.songBundle" = "곡 모음 가져오기";

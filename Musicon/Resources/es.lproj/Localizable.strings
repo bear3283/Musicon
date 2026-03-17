@@ -18,6 +18,7 @@
 "action.reset" = "Restablecer";
 "action.confirm" = "Aceptar";
 "action.share" = "Compartir";
+"setlist.shareAction" = "Compartir lista";
 "action.exportPDF" = "Exportar PDF";
 
 /* Song List */
@@ -561,6 +562,7 @@
 "share.acceptSuccessTitle" = "Compartido aceptado";
 "share.acceptSuccessMessage" = "%@ fue agregado exitosamente";
 "share.otherUser" = "Otro usuario";
+"share.itemGeneric" = "Elemento";
 "import.song" = "Importar canción";
 "import.setlist" = "Importar lista";
 "import.songBundle" = "Importar paquete de canciones";

@@ -44,6 +44,7 @@ enum LocalizedString {
     static let actionReset = "action.reset"
     static let actionConfirm = "action.confirm"
     static let actionShare = "action.share"
+    static let setlistShareAction = "setlist.shareAction"
     static let actionExportPDF = "action.exportPDF"
 
     // MARK: - Song List
@@ -589,6 +590,7 @@ enum LocalizedString {
     static let shareAcceptSuccessTitle = "share.acceptSuccessTitle"
     static let shareAcceptSuccessMessage = "share.acceptSuccessMessage"
     static let shareOtherUser = "share.otherUser"
+    static let shareItemGeneric = "share.itemGeneric"
     static let importSong = "import.song"
     static let importSetlist = "import.setlist"
     static let importSongBundle = "import.songBundle"
@@ -695,7 +697,6 @@ enum LocalizedString {
     static let chipRemoveTagHint = "chip.removeTagHint"
 
     // MARK: - Tag Selection Search
-    static let tagSearchResults = "tag.searchResults.header"
     static let tagSearchNoResultsText = "tag.searchNoResultsText"
 
     // MARK: - Song Classification (Create)

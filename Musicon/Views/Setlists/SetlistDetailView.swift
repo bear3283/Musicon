@@ -25,14 +25,12 @@ struct SetlistDetailView: View {
     @State private var showingSheetMusicView = false
     @State private var showingShareSheet = false
     @State private var showingShareActivity = false
-    @State private var currentSongIndex = 0
-    @State private var scrollPosition: Int? = 0
-    @State private var showPageIndicator = true
-    @State private var hideTask: Task<Void, Never>?
     @State private var pdfURL: URL?
     @State private var showingExportError = false
     @State private var isExportingPDF = false
     @State private var shareURLToPresent: URL?
+    @State private var shareCardImage: UIImage?      // LPLinkMetadata 미리보기용 (OG 카드)
+    @State private var shareDetailImage: UIImage?    // activityItems 전송용 (상세 카드)
     @State private var isCreatingShare = false
     @State private var sharingError: Error?
     @State private var showingDuplicateSuccess = false
@@ -136,7 +134,7 @@ struct SetlistDetailView: View {
                             Button {
                                 Task { await createOrPresentShare() }
                             } label: {
-                                Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                                Label(LocalizedString.setlistShareAction.localized, systemImage: "square.and.arrow.up")
                             }
 
                             // PDF 내보내기 (서브메뉴)
@@ -235,9 +233,13 @@ struct SetlistDetailView: View {
                     url: shareURL,
                     title: setlistShareTitle,
                     subtitle: LocalizedString.setlistShareFromApp.localized,
+                    previewImage: shareCardImage,
+                    detailImage: shareDetailImage,
                     onComplete: { _ in
                         showingShareActivity = false
                         shareURLToPresent = nil
+                        shareCardImage = nil
+                        shareDetailImage = nil
                     }
                 )
             }
@@ -330,112 +332,12 @@ struct SetlistDetailView: View {
     }
 
     private var songPagerView: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: 0).id("scrollTop")
-
-                    VStack(spacing: Spacing.lg) {
-                        SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
-                        Divider()
-                        Text(LocalizedString.setlistSongListSectionHeader.localized)
-                            .font(.titleSmall)
-                            .foregroundStyle(Color.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-                    .padding(.top, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(spacing: 0) {
-                            ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                                SetlistSongDetailCard(
-                                    index: index + 1,
-                                    item: item,
-                                    isEditing: isEditing,
-                                    onDelete: { deleteItem(item) },
-                                    isIPad: DeviceType.isIPad
-                                )
-                                .frame(width: pageWidth)
-                                .id(index)
-                            }
-                        }
-                        .scrollTargetLayout()
-                    }
-                    .scrollTargetBehavior(.paging)
-                    .scrollPosition(id: $scrollPosition)
-                    .frame(height: estimatedCardHeight(for: sortedItems.indices.contains(currentSongIndex) ? sortedItems[currentSongIndex] : nil))
-                    .onAppear { showIndicatorTemporarily() }
-                    .onChange(of: scrollPosition) { _, newIndex in
-                        if let idx = newIndex {
-                            currentSongIndex = idx
-                            showIndicatorTemporarily()
-                            proxy.scrollTo("scrollTop", anchor: .top)
-                        }
-                    }
-                    .overlay(alignment: .bottom) {
-                        if showPageIndicator && sortedItems.count > 1 {
-                            HStack(spacing: 6) {
-                                ForEach(0..<sortedItems.count, id: \.self) { i in
-                                    Circle()
-                                        .fill(i == currentSongIndex ? Color.accentGold : Color.accentGold.opacity(0.3))
-                                        .frame(
-                                            width: i == currentSongIndex ? 8 : 6,
-                                            height: i == currentSongIndex ? 8 : 6
-                                        )
-                                }
-                            }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .padding(.bottom, 8)
-                            .transition(.opacity)
-                        }
-                    }
-                    .animation(.easeInOut(duration: 0.3), value: showPageIndicator)
-                }
-            }
-        }
-    }
-
-    // MARK: - Layout Helpers
-
-    private var pageWidth: CGFloat {
-        (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
-    }
-
-    private func estimatedCardHeight(for item: SetlistItem?) -> CGFloat {
-        guard let item = item else { return 400 }
-        let cardPadding: CGFloat = 32
-        let sectionSpacing = Spacing.lg
-        var height: CGFloat = cardPadding
-
-        // 제목 행
-        height += 50 + sectionSpacing
-        // 배지 행
-        height += 30 + sectionSpacing
-
-        // 구조
-        if !(item.sections ?? []).isEmpty {
-            height += 70 + sectionSpacing
-        }
-
-        // 악보
-        if !item.sheetMusicImages.isEmpty,
-           let firstData = item.sheetMusicImages.first,
-           let uiImage = UIImage(data: firstData) {
-            let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
-            let imageWidth = pageWidth - cardPadding - (paddingOffset * 2)
-            let aspectRatio = uiImage.size.width / uiImage.size.height
-            height += 28 + Spacing.sm + (imageWidth / aspectRatio) + sectionSpacing
-
-            // 메모 (악보 블록 안)
-            if let notes = item.notes, !notes.isEmpty {
-                height += 28 + 60 + sectionSpacing
-            }
-        }
-
-        return height
+        SetlistSongPagerView(
+            setlist: setlist,
+            sortedItems: sortedItems,
+            isEditing: $isEditing,
+            onDeleteItem: { deleteItem($0) }
+        )
     }
 
     private func moveItem(from: IndexSet, to: Int) {
@@ -463,26 +365,6 @@ struct SetlistDetailView: View {
 
             setlist.updatedAt = Date()
             try? modelContext.save()
-        }
-    }
-
-    private func showIndicatorTemporarily() {
-        // 기존 타이머 취소
-        hideTask?.cancel()
-
-        // 인디케이터 표시
-        withAnimation {
-            showPageIndicator = true
-        }
-
-        // 2초 후 숨기기
-        hideTask = Task {
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            if !Task.isCancelled {
-                withAnimation {
-                    showPageIndicator = false
-                }
-            }
         }
     }
 
@@ -568,13 +450,32 @@ struct SetlistDetailView: View {
     // MARK: - Sharing Methods
 
     @MainActor
+    private func generateShareImages() -> (preview: UIImage?, detail: UIImage?) {
+        let previewRenderer = ImageRenderer(content:
+            SetlistShareCardView(setlist: setlist, sortedItems: sortedItems)
+        )
+        previewRenderer.scale = 2.0
+
+        let detailRenderer = ImageRenderer(content:
+            SetlistShareDetailView(setlist: setlist, sortedItems: sortedItems)
+        )
+        detailRenderer.scale = 2.0
+
+        return (previewRenderer.uiImage, detailRenderer.uiImage)
+    }
+
+    @MainActor
     private func createOrPresentShare() async {
         isCreatingShare = true
         defer { isCreatingShare = false }
 
+        let images = generateShareImages()
+
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(setlist: setlist, modelContext: modelContext)
             shareURLToPresent = shareURL
+            shareCardImage = images.preview
+            shareDetailImage = images.detail
             showingShareActivity = true
         } catch {
             sharingError = error
