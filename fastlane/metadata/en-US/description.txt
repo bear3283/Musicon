@@ -10,7 +10,7 @@ Build setlists in seconds by selecting songs from your library. Each song in a s
 Swipe through sheet music full-screen during a performance. The screen never sleeps while you're on stage. Switch to High-Contrast Dark Mode for night performances — pitch-black background, bright text, vivid section badges.
 
 ── EXPORT & SHARE ──
-Export any setlist as a polished PDF with one tap. Share songs and setlists as links — recipients get an independent copy they can freely edit.
+Export any setlist as a polished PDF with one tap. When sharing a setlist, a detailed image card is automatically generated — showing each song's number, key, tempo, section structure, sheet music, and notes. Opens directly in Messages, KakaoTalk, and more. Share songs and setlists as links — recipients get an independent copy they can freely edit.
 
 ── iPHONE + iPAD ──
 Fully adaptive layout. iPhone uses a familiar tab interface; iPad uses a sidebar split view for maximum screen real estate.

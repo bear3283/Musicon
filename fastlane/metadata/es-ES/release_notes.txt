@@ -1,8 +1,3 @@
-v1.15.0 — Multilingüe y Modo Actuación
+v1.17.0
 
-• NUEVO: Soporte en español y portugués de Brasil — traducción completa de la interfaz
-• NUEVO: Modo Oscuro de Actuación — fondo negro puro para actuaciones nocturnas (botón luna en la vista de partituras)
-• NUEVO: Pantalla siempre encendida — la pantalla nunca se apaga mientras las partituras están abiertas en el escenario
-• NUEVO: Introducción al primer inicio — guía de 3 pasos con datos de ejemplo
-• MEJORADO: Localización de insignias de sección en partituras
-• MEJORADO: Botones de introducción y contenido de páginas completamente localizados
+• Mejorado: Los marcadores de pines en partituras ahora se ajustan exactamente al texto. El botón de eliminar flota en la esquina superior derecha sin afectar el tamaño del marcador.

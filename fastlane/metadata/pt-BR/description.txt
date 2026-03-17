@@ -10,7 +10,7 @@ Crie setlists em segundos selecionando músicas da sua biblioteca. Cada música 
 Deslize pelas partituras em tela cheia durante uma apresentação. A tela nunca apaga enquanto você está no palco. Alterne para o Modo Escuro de Alto Contraste para apresentações noturnas — fundo preto puro, texto brilhante e badges de seção vibrantes.
 
 ── EXPORTAR E COMPARTILHAR ──
-Exporte qualquer setlist como um PDF elegante com um toque. Compartilhe músicas e setlists como links — os destinatários recebem uma cópia independente que podem editar livremente.
+Exporte qualquer setlist como um PDF elegante com um toque. Ao compartilhar um setlist, um cartão de imagem detalhado é gerado automaticamente — mostrando o número, tom, andamento, estrutura de seção, partitura e notas de cada música. Abre diretamente no WhatsApp, Telegram e mais. Compartilhe músicas e setlists como links — os destinatários recebem uma cópia independente que podem editar livremente.
 
 ── iPHONE + iPAD ──
 Layout totalmente adaptativo. iPhone usa uma interface de abas familiar; iPad usa uma visualização dividida com barra lateral para maximizar o espaço de tela.

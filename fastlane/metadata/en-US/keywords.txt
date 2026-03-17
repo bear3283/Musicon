@@ -1,1 +1,1 @@
-setlist maker,sheet music,band,worship,gig planner,band sheet music,worship song manager,song list,music notes,performance
+worship,band,chord chart,gig planner,rehearsal,song manager,worship leader,performance,set list,music

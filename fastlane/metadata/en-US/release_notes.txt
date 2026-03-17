@@ -1,8 +1,3 @@
-v1.15.0 — Multilingual & Performance Mode
+v1.17.0
 
-• NEW: Spanish and Brazilian Portuguese support — full UI translation across all screens
-• NEW: Performance Dark Mode — pure black background for night performances (moon button in sheet music view)
-• NEW: Screen stays on — display never sleeps while sheet music is open on stage
-• NEW: First-launch onboarding — guided 3-step introduction with sample data
-• IMPROVED: Sheet music view section badge localization
-• IMPROVED: Onboarding buttons and page content now fully localized
+• Improved: Sheet music pin badges now fit the label text exactly. The delete button floats at the top-right corner without affecting the badge size, reducing accidental taps.
