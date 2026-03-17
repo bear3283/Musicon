@@ -24,7 +24,7 @@ struct SetlistSheetMusicView: View {
     @State private var currentPage = 0
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
-    @AppStorage("performanceDarkMode") private var performanceDarkMode: Bool = false
+    // @AppStorage("performanceDarkMode") private var performanceDarkMode: Bool = false
 
     // 모든 악보 이미지를 순서대로 수집
     var allSheetMusicData: [SheetMusicPageData] {
@@ -69,7 +69,7 @@ struct SetlistSheetMusicView: View {
                             imageData: data.imageData,
                             currentPage: index + 1,
                             totalPages: allSheetMusicData.count,
-                            isDarkMode: performanceDarkMode
+                            isDarkMode: false // performanceDarkMode
                         )
                         .tag(index)
                     }
@@ -139,15 +139,15 @@ struct SetlistSheetMusicView: View {
                 .navigationTitle(LocalizedString.setlistSheetMusicView.localized)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            performanceDarkMode.toggle()
-                        } label: {
-                            Image(systemName: performanceDarkMode ? "moon.fill" : "moon")
-                                .foregroundStyle(performanceDarkMode ? .yellow : Color.accentGold)
-                        }
-                        .accessibilityLabel(performanceDarkMode ? LocalizedString.performanceDarkModeOn.localized : LocalizedString.performanceDarkModeOff.localized)
-                    }
+                    // ToolbarItem(placement: .topBarLeading) {
+                    //     Button {
+                    //         performanceDarkMode.toggle()
+                    //     } label: {
+                    //         Image(systemName: performanceDarkMode ? "moon.fill" : "moon")
+                    //             .foregroundStyle(performanceDarkMode ? .yellow : Color.accentGold)
+                    //     }
+                    //     .accessibilityLabel(performanceDarkMode ? LocalizedString.performanceDarkModeOn.localized : LocalizedString.performanceDarkModeOff.localized)
+                    // }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(LocalizedString.actionDone.localized) {
                             dismiss()
