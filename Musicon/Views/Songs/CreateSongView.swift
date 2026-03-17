@@ -135,10 +135,10 @@ struct CreateSongView: View {
 
                     // YouTube 링크
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        Text("YouTube 링크")
+                        Text(LocalizedString.songYoutubeLink.localized)
                             .font(.titleMedium)
 
-                        TextField("이곳에 링크를 넣어주세요", text: $youtubeLink)
+                        TextField(LocalizedString.songYoutubePlaceholder.localized, text: $youtubeLink)
                             .keyboardType(.URL)
                             .autocapitalization(.none)
                             .textFieldStyle(.roundedBorder)
@@ -205,12 +205,12 @@ struct CreateSongView: View {
 
     var tagAndFolderSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("분류")
+            Text(LocalizedString.songClassify.localized)
                 .font(.titleMedium)
 
             // 태그 선택
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("태그")
+                Text(LocalizedString.songTagLabel.localized)
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
 
@@ -219,7 +219,7 @@ struct CreateSongView: View {
                 } label: {
                     HStack {
                         if selectedTags.isEmpty {
-                            Text("태그 추가")
+                            Text(LocalizedString.songTagAdd.localized)
                                 .font(.bodyMedium)
                                 .foregroundStyle(Color.textTertiary)
                         } else {
@@ -360,7 +360,7 @@ struct CreateSongView: View {
                 .disabled(isLoadingImages)
                 .buttonStyle(.plain)
                 .accessibilityLabel(isLoadingImages ? LocalizedString.songSheetMusicLoading.localized : LocalizedString.photoSelectFrom.localized)
-                .accessibilityHint(isLoadingImages ? "이미지를 불러오고 있습니다" : "사진 라이브러리에서 악보 이미지를 선택합니다")
+                .accessibilityHint(isLoadingImages ? LocalizedString.songSheetMusicLoadingHint.localized : LocalizedString.songSheetMusicPhotoHint.localized)
 
                 // 파일 선택 버튼
                 Button {
@@ -378,7 +378,7 @@ struct CreateSongView: View {
                 }
                 .disabled(isLoadingImages)
                 .accessibilityLabel(LocalizedString.photoFileSelect.localized)
-                .accessibilityHint("파일 앱에서 악보 이미지를 선택합니다")
+                .accessibilityHint(LocalizedString.songSheetMusicFileHint.localized)
             }
         }
         .onChange(of: selectedItems) { _, newItems in
@@ -570,12 +570,12 @@ struct CreateSectionView: View {
                 }
 
                 Section {
-                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                    TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
                         .autocapitalization(.none)
                 } header: {
                     Text(LocalizedString.sectionLabel.localized)
                 } footer: {
-                    Text("숫자나 문자를 입력할 수 있습니다")
+                    Text(LocalizedString.sectionLabelInputFooter.localized)
                 }
 
                 Section {
@@ -657,12 +657,12 @@ struct EditTempSectionView: View {
                 }
 
                 Section {
-                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                    TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
                         .autocapitalization(.none)
                 } header: {
                     Text(LocalizedString.sectionLabel.localized)
                 } footer: {
-                    Text("숫자나 문자를 입력할 수 있습니다")
+                    Text(LocalizedString.sectionLabelInputFooter.localized)
                 }
 
                 Section {

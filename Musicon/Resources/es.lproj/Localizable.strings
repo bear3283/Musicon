@@ -38,6 +38,9 @@
 "song.sheetMusic.empty" = "Puedes agregar imágenes de partitura";
 "song.sheetMusic.add" = "Agregar partitura";
 "song.sheetMusic.loading" = "Cargando imágenes...";
+"song.sheetMusic.loadingHint" = "Se están cargando las imágenes";
+"song.sheetMusic.photoHint" = "Selecciona imágenes de partituras de tu biblioteca de fotos";
+"song.sheetMusic.fileHint" = "Selecciona imágenes de partituras desde la app Archivos";
 "song.notes" = "Notas";
 
 /* Music Properties */
@@ -574,3 +577,153 @@
 
 /* Section Label Input */
 "section.labelInput.footer" = "Puedes ingresar números o letras";
+
+/* Section Edit View */
+"section.edit.title" = "Editar sección";
+"section.number.optional" = "Número (opcional)";
+"section.number.placeholder" = "ej: 1, 2, A, B, x2...";
+"section.number.footer" = "Puedes ingresar números o letras";
+"section.delete.confirmMessage" = "¿Eliminar esta sección?";
+"section.type.picker" = "Tipo";
+"section.customName.input" = "Nombre";
+
+/* Section Templates (Apply) */
+"template.applySet.title" = "Aplicar conjunto de secciones";
+"template.set.empty" = "No hay conjuntos de secciones";
+"template.set.emptyHint" = "Guarda estructuras de secciones frecuentes como conjuntos en Ajustes";
+"template.set.selectHeader" = "Seleccionar conjunto de secciones";
+"template.set.selectFooter" = "Toca un conjunto para aplicar a la canción actual";
+"template.set.saveFirst" = "Por favor crea un conjunto de secciones primero";
+
+/* Setlist Info */
+"setlist.info.titleHeader" = "Info de lista";
+"setlist.info.titlePlaceholder" = "Título de lista";
+"setlist.info.performanceDateHeader" = "Fecha de actuación";
+"setlist.info.notesHeader" = "Notas";
+"setlist.info.notesPlaceholder" = "Introduce notas";
+"setlist.info.tagHeader" = "Etiquetas";
+"setlist.info.tagAdd" = "Añadir etiqueta";
+
+/* Setlist Songs */
+"setlist.songList.header" = "Lista de canciones";
+"setlist.songList.empty" = "Sin canciones";
+"setlist.songList.emptyHint" = "Añade canciones para construir tu lista";
+"setlist.songAdd.button" = "Añadir canción";
+"setlist.songSelect.title" = "Seleccionar canción";
+
+/* Setlist Detail Actions */
+"setlist.duplicate.action" = "Duplicar lista";
+"setlist.moreMenu.label" = "Más";
+"setlist.moreMenu.a11yHint" = "Opciones de compartir, PDF, partitura, duplicar, editar";
+"setlist.duplicate.alert.title" = "Lista duplicada";
+"setlist.duplicate.alert.confirm" = "OK";
+"setlist.duplicate.suffix" = " Copia";
+"setlist.share.fromApp" = "Compartido desde Musicon";
+"setlist.share.errorTitle" = "Error al compartir";
+"setlist.songListSection.header" = "Lista de canciones";
+
+/* Setlist Song Card Actions */
+"setlist.song.editLabel" = "Editar canción";
+"setlist.song.editHint" = "Modificar tonalidad, tempo, estructura y notas";
+"setlist.song.deleteLabel" = "Eliminar canción";
+"setlist.song.deleteConfirmMessage" = "¿Eliminar esta canción de la lista?";
+
+/* Setlist Item Detail */
+"setlistItem.originalSong.view" = "Ver original";
+"setlistItem.originalSong.hintNav" = "Ir a la pantalla de detalle de la canción original";
+
+/* Structure Section (Setlist Item) */
+"structure.clearAll" = "Borrar todas las secciones";
+"structure.clearAll.hint" = "Eliminar todas las secciones de una vez";
+"structure.clearAll.alert.title" = "Borrar todas las secciones";
+"structure.clearAll.alert.message" = "¿Eliminar todas las secciones? Esta acción no se puede deshacer.";
+"structure.clearAll.alert.action" = "Eliminar todo";
+"structure.drag.hintMessage" = "Arrastra para reordenar";
+"structure.freeSection.add" = "Añadir sección personalizada";
+"structure.freeSection.add.hint" = "Añadir una nueva sección libremente";
+"structure.section.delete.a11y" = "Eliminar sección";
+
+/* Sheet Music (Setlist Item) */
+"sheetMusic.empty" = "Sin imágenes de partitura";
+"sheetMusic.empty.fromOriginal" = "Por favor añade la partitura desde la canción original";
+"sheetMusic.image.a11y" = "Imagen de partitura %d";
+"sheetMusic.image.zoomHint" = "Toca para ver más grande";
+"sheetMusic.viewer.title" = "Partitura %d/%d";
+"sheetMusic.importPin.a11y" = "Importar marcadores de la canción original";
+"sheetMusic.pinEditDone.a11y" = "Terminar edición de marcadores";
+"sheetMusic.pinAdd.a11y" = "Añadir marcador de sección a la partitura";
+
+/* Pin Edit */
+"pin.edit.hint" = "Toca → Añadir  ·  Toca marcador → Tamaño  ·  X → Eliminar  ·  Arrastra → Mover";
+"pin.directInput.placeholder" = "Entrada directa (menciones, letras, etc.)";
+"pin.delete.a11y" = "Eliminar marcador";
+"pin.deleteConfirmMessage" = "¿Eliminar este marcador?";
+
+/* Tag & Folder Chips Accessibility */
+"chip.folder.a11yLabel" = "carpeta %@";
+"chip.tag.a11yLabel" = "etiqueta %@";
+"chip.select.hint" = "Toca para cambiar selección";
+"chip.removeFolderHint" = "Toca para eliminar carpeta";
+"chip.removeTagHint" = "Toca para eliminar etiqueta";
+
+/* Tag Selection Search */
+"tag.searchResults.header" = "Resultados de búsqueda";
+"tag.searchNoResultsText" = "Sin resultados de búsqueda";
+
+/* Song Classification (Create) */
+"song.classify.header" = "Categoría";
+"song.tag.header" = "Etiquetas";
+"song.tag.addButton" = "Añadir etiqueta";
+"song.youtubeLink.header" = "Enlace de YouTube";
+"song.youtubeLink.placeholder" = "Pega el enlace aquí";
+"sheetMusic.loading.hint" = "Cargando imágenes";
+"sheetMusic.select.hint" = "Selecciona imágenes de partitura de la biblioteca de fotos";
+"sheetMusic.fileSelect.hint" = "Selecciona imágenes de partitura de la app Archivos";
+
+/* Song List Selection Mode */
+"songList.selectCancel" = "Cancelar selección";
+"songList.selectToggle" = "Seleccionar canciones";
+"songList.selectedCountLabel" = "%d canciones seleccionadas";
+"songList.selectAllLabel" = "Seleccionar todo";
+"songList.deselectAllLabel" = "Deseleccionar todo";
+"songList.shareLabel" = "Compartir";
+"songList.shareCountTitle" = "Compartir %d canciones";
+
+/* Accept Share View */
+"share.invite.typeTitle" = "Invitación a compartir %@";
+"share.invite.senderMessage" = "%@ compartió un(a) %@ contigo";
+"share.accepting.progress" = "Aceptando...";
+"share.accept.action" = "Aceptar";
+"share.decline.action" = "Rechazar";
+"share.fail.title" = "Error al aceptar";
+"share.success.addedMessage" = "%@ se añadió correctamente";
+
+/* Import Alert */
+"import.alert.title.song" = "Importar canción";
+"import.alert.title.setlist" = "Importar lista";
+"import.alert.title.bundle" = "Importar paquete de canciones";
+"import.alert.title" = "Importar";
+"import.alert.message" = "¿Importar a mi biblioteca?";
+"import.alert.message.single" = "¿Importar este(a) %@ a mi biblioteca?";
+"import.error.alert.title" = "Error de importación";
+"import.displayName.song" = "canción";
+"import.displayName.setlist" = "lista";
+"import.displayName.bundle" = "paquete de canciones";
+"import.confirm.action" = "Importar";
+"import.error.confirm" = "OK";
+
+/* iPad Settings */
+"settings.sectionManage.label" = "Gestión de secciones";
+"settings.sectionManageDesc.label" = "Gestionar secciones predeterminadas y personalizadas";
+"settings.sectionTemplate.label" = "Conjuntos de secciones";
+"settings.sectionTemplateDesc.label" = "Gestionar estructuras de secciones frecuentes";
+"settings.pdfExport.label" = "Ajustes de exportación PDF";
+"settings.pdfExportDesc.label" = "Elige elementos a incluir en el PDF";
+"settings.icloudSync.label" = "Sincronización iCloud";
+"settings.howToUse.label" = "Cómo usar";
+"settings.appVersion.label" = "Versión de la app";
+"settings.appInfo.header" = "Info de la app";
+"settings.emailContact.label" = "Contacto por email";
+"settings.appStoreReview.label" = "Escribir reseña en App Store";
+"settings.support.header" = "Soporte";
+"settings.support.footerText" = "Contáctanos en cualquier momento con preguntas o sugerencias";

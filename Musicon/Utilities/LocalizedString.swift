@@ -64,6 +64,9 @@ enum LocalizedString {
     static let songSheetMusicEmpty = "song.sheetMusic.empty"
     static let songSheetMusicAdd = "song.sheetMusic.add"
     static let songSheetMusicLoading = "song.sheetMusic.loading"
+    static let songSheetMusicLoadingHint = "song.sheetMusic.loadingHint"
+    static let songSheetMusicPhotoHint = "song.sheetMusic.photoHint"
+    static let songSheetMusicFileHint = "song.sheetMusic.fileHint"
     static let songNotes = "song.notes"
 
     // MARK: - Music Properties
@@ -602,4 +605,154 @@ enum LocalizedString {
 
     // MARK: - Section Label Input
     static let sectionLabelInputFooter = "section.labelInput.footer"
+
+    // MARK: - Section Edit View
+    static let sectionEditTitle = "section.edit.title"
+    static let sectionNumberOptional = "section.number.optional"
+    static let sectionNumberPlaceholder = "section.number.placeholder"
+    static let sectionNumberFooter = "section.number.footer"
+    static let sectionDeleteConfirmMessage = "section.delete.confirmMessage"
+    static let sectionTypePicker = "section.type.picker"
+    static let sectionCustomNameInput = "section.customName.input"
+
+    // MARK: - Section Templates (Apply)
+    static let templateApplySetTitle = "template.applySet.title"
+    static let templateSetEmpty = "template.set.empty"
+    static let templateSetEmptyHint = "template.set.emptyHint"
+    static let templateSetSelectHeader = "template.set.selectHeader"
+    static let templateSetSelectFooter = "template.set.selectFooter"
+    static let templateSetSaveFirst = "template.set.saveFirst"
+
+    // MARK: - Setlist Info
+    static let setlistInfoTitleHeader = "setlist.info.titleHeader"
+    static let setlistInfoTitlePlaceholderInput = "setlist.info.titlePlaceholder"
+    static let setlistInfoPerformanceDateHeader = "setlist.info.performanceDateHeader"
+    static let setlistInfoNotesHeader = "setlist.info.notesHeader"
+    static let setlistInfoNotesPlaceholderInput = "setlist.info.notesPlaceholder"
+    static let setlistInfoTagHeader = "setlist.info.tagHeader"
+    static let setlistInfoTagAdd = "setlist.info.tagAdd"
+
+    // MARK: - Setlist Songs
+    static let setlistSongListHeader = "setlist.songList.header"
+    static let setlistSongListEmpty = "setlist.songList.empty"
+    static let setlistSongListEmptyHint = "setlist.songList.emptyHint"
+    static let setlistSongAddButton = "setlist.songAdd.button"
+    static let setlistSongSelectTitle = "setlist.songSelect.title"
+
+    // MARK: - Setlist Detail Actions
+    static let setlistDuplicateAction = "setlist.duplicate.action"
+    static let setlistMoreMenuLabel = "setlist.moreMenu.label"
+    static let setlistMoreMenuA11yHint = "setlist.moreMenu.a11yHint"
+    static let setlistDuplicateAlertTitle = "setlist.duplicate.alert.title"
+    static let setlistDuplicateAlertConfirm = "setlist.duplicate.alert.confirm"
+    static let setlistDuplicateSuffix = "setlist.duplicate.suffix"
+    static let setlistShareFromApp = "setlist.share.fromApp"
+    static let setlistShareErrorTitle = "setlist.share.errorTitle"
+    static let setlistSongListSectionHeader = "setlist.songListSection.header"
+
+    // MARK: - Setlist Song Card Actions
+    static let setlistSongEditLabel = "setlist.song.editLabel"
+    static let setlistSongEditHint = "setlist.song.editHint"
+    static let setlistSongDeleteLabel = "setlist.song.deleteLabel"
+    static let setlistSongDeleteConfirmMessage = "setlist.song.deleteConfirmMessage"
+
+    // MARK: - Setlist Item Detail
+    static let setlistItemOriginalSongView = "setlistItem.originalSong.view"
+    static let setlistItemOriginalSongHintNav = "setlistItem.originalSong.hintNav"
+
+    // MARK: - Structure Section (Setlist Item)
+    static let structureClearAll = "structure.clearAll"
+    static let structureClearAllHint = "structure.clearAll.hint"
+    static let structureClearAllAlertTitle = "structure.clearAll.alert.title"
+    static let structureClearAllAlertMessage = "structure.clearAll.alert.message"
+    static let structureClearAllAlertAction = "structure.clearAll.alert.action"
+    static let structureDragHintMessage = "structure.drag.hintMessage"
+    static let structureFreeSectionAdd = "structure.freeSection.add"
+    static let structureFreeSectionAddHint = "structure.freeSection.add.hint"
+    static let structureSectionDeleteA11y = "structure.section.delete.a11y"
+
+    // MARK: - Sheet Music (Setlist Item)
+    static let sheetMusicEmpty = "sheetMusic.empty"
+    static let sheetMusicEmptyFromOriginal = "sheetMusic.empty.fromOriginal"
+    static let sheetMusicImageA11y = "sheetMusic.image.a11y"
+    static let sheetMusicImageZoomHint = "sheetMusic.image.zoomHint"
+    static let sheetMusicViewerTitle = "sheetMusic.viewer.title"
+    static let sheetMusicImportPinA11y = "sheetMusic.importPin.a11y"
+    static let sheetMusicPinEditDoneA11y = "sheetMusic.pinEditDone.a11y"
+    static let sheetMusicPinAddA11y = "sheetMusic.pinAdd.a11y"
+
+    // MARK: - Pin Edit
+    static let pinEditHint = "pin.edit.hint"
+    static let pinDirectInputPlaceholder = "pin.directInput.placeholder"
+    static let pinDeleteA11y = "pin.delete.a11y"
+    static let pinDeleteConfirmMessage = "pin.deleteConfirmMessage"
+
+    // MARK: - Tag & Folder Chips Accessibility
+    static let chipFolderA11yLabel = "chip.folder.a11yLabel"
+    static let chipTagA11yLabel = "chip.tag.a11yLabel"
+    static let chipSelectHint = "chip.select.hint"
+    static let chipRemoveFolderHint = "chip.removeFolderHint"
+    static let chipRemoveTagHint = "chip.removeTagHint"
+
+    // MARK: - Tag Selection Search
+    static let tagSearchResults = "tag.searchResults.header"
+    static let tagSearchNoResultsText = "tag.searchNoResultsText"
+
+    // MARK: - Song Classification (Create)
+    static let songClassifyHeader = "song.classify.header"
+    static let songTagHeader = "song.tag.header"
+    static let songTagAddButton = "song.tag.addButton"
+    static let songYoutubeLinkHeader = "song.youtubeLink.header"
+    static let songYoutubePlaceholderInput = "song.youtubeLink.placeholder"
+    static let sheetMusicLoadingHint = "sheetMusic.loading.hint"
+    static let sheetMusicSelectHint = "sheetMusic.select.hint"
+    static let sheetMusicFileSelectHint = "sheetMusic.fileSelect.hint"
+
+    // MARK: - Song List Selection Mode
+    static let songListSelectCancel = "songList.selectCancel"
+    static let songListSelectToggle = "songList.selectToggle"
+    static let songListSelectedCountLabel = "songList.selectedCountLabel"
+    static let songListSelectAllLabel = "songList.selectAllLabel"
+    static let songListDeselectAllLabel = "songList.deselectAllLabel"
+    static let songListShareLabel = "songList.shareLabel"
+    static let songListShareCountTitle = "songList.shareCountTitle"
+
+    // MARK: - Accept Share View
+    static let shareInviteTypeTitle = "share.invite.typeTitle"
+    static let shareInviteSenderMessage = "share.invite.senderMessage"
+    static let shareAcceptingProgress = "share.accepting.progress"
+    static let shareAcceptAction = "share.accept.action"
+    static let shareDeclineAction = "share.decline.action"
+    static let shareFailTitle = "share.fail.title"
+    static let shareSuccessAddedMessage = "share.success.addedMessage"
+
+    // MARK: - Import Alert
+    static let importAlertTitleSong = "import.alert.title.song"
+    static let importAlertTitleSetlist = "import.alert.title.setlist"
+    static let importAlertTitleBundle = "import.alert.title.bundle"
+    static let importAlertTitle = "import.alert.title"
+    static let importAlertMessage = "import.alert.message"
+    static let importAlertMessageSingle = "import.alert.message.single"
+    static let importErrorAlertTitle = "import.error.alert.title"
+    static let importDisplayNameSong = "import.displayName.song"
+    static let importDisplayNameSetlist = "import.displayName.setlist"
+    static let importDisplayNameBundle = "import.displayName.bundle"
+    static let importConfirmAction = "import.confirm.action"
+    static let importErrorConfirm = "import.error.confirm"
+
+    // MARK: - iPad Settings
+    static let settingsSectionManageLabel = "settings.sectionManage.label"
+    static let settingsSectionManageDescLabel = "settings.sectionManageDesc.label"
+    static let settingsSectionTemplateLabel = "settings.sectionTemplate.label"
+    static let settingsSectionTemplateDescLabel = "settings.sectionTemplateDesc.label"
+    static let settingsPDFExportLabel = "settings.pdfExport.label"
+    static let settingsPDFExportDescLabel = "settings.pdfExportDesc.label"
+    static let settingsIcloudSyncLabel = "settings.icloudSync.label"
+    static let settingsHowToUseLabel = "settings.howToUse.label"
+    static let settingsAppVersionLabel = "settings.appVersion.label"
+    static let settingsAppInfoHeader = "settings.appInfo.header"
+    static let settingsEmailContactLabel = "settings.emailContact.label"
+    static let settingsAppStoreReviewLabel = "settings.appStoreReview.label"
+    static let settingsSupportHeader = "settings.support.header"
+    static let settingsSupportFooterText = "settings.support.footerText"
 }

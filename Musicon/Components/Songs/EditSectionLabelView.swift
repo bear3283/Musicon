@@ -40,7 +40,7 @@ struct EditSectionLabelView: View {
             VStack(alignment: .leading, spacing: 20) {
                 // 큰 프리뷰
                 VStack(spacing: 12) {
-                    Text("미리보기")
+                    Text(LocalizedString.sectionPreview.localized)
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
@@ -75,7 +75,7 @@ struct EditSectionLabelView: View {
                 VStack(spacing: 24) {
                     // 섹션 타입
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("섹션 타입")
+                        Text(LocalizedString.sectionType.localized)
                             .font(.headline)
 
                         Menu {
@@ -113,20 +113,20 @@ struct EditSectionLabelView: View {
                     // 커스텀 입력
                     if selectedType == .custom {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("커스텀 이름")
+                            Text(LocalizedString.sectionCustomName.localized)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
-                            TextField("예: Drop, Tag, Vamp...", text: $customName)
+                            TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
                                 .textFieldStyle(.roundedBorder)
                                 .autocapitalization(.none)
                         }
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("번호 (선택사항)")
+                        Text(LocalizedString.sectionNumberOptional.localized)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        TextField("예: 1, 2, A, B, x2...", text: $customLabel)
+                        TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
                             .textFieldStyle(.roundedBorder)
                             .autocapitalization(.none)
                     }
@@ -135,7 +135,7 @@ struct EditSectionLabelView: View {
                     Button(role: .destructive) {
                         showingDeleteAlert = true
                     } label: {
-                        Label("섹션 삭제", systemImage: "trash")
+                        Label(LocalizedString.sectionDelete.localized, systemImage: "trash")
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(Color.red.opacity(0.1))
@@ -146,30 +146,30 @@ struct EditSectionLabelView: View {
                 .padding()
             }
         }
-        .navigationTitle("섹션 수정")
+        .navigationTitle(LocalizedString.sectionEdit.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("취소") {
+                Button(LocalizedString.actionCancel.localized) {
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button("완료") {
+                Button(LocalizedString.actionDone.localized) {
                     saveLabel()
                 }
                 .fontWeight(.semibold)
                 .foregroundStyle(Color.accentGold)
             }
         }
-        .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
-            Button("취소", role: .cancel) { }
-            Button("삭제", role: .destructive) {
+        .alert(LocalizedString.sectionDelete.localized, isPresented: $showingDeleteAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 deleteSection()
             }
         } message: {
-            Text("이 섹션을 삭제하시겠습니까?")
+            Text(LocalizedString.sectionDeleteConfirm.localized)
         }
     }
 
@@ -178,8 +178,8 @@ struct EditSectionLabelView: View {
         HStack(spacing: 0) {
             // 왼쪽: 편집 폼
             Form {
-                Section("섹션 타입") {
-                    Picker("타입", selection: $selectedType) {
+                Section(LocalizedString.sectionType.localized) {
+                    Picker(LocalizedString.sectionTypePicker.localized, selection: $selectedType) {
                         ForEach(SectionType.allCases) { type in
                             Label {
                                 Text(type.displayName)
@@ -194,26 +194,26 @@ struct EditSectionLabelView: View {
                 }
 
                 if selectedType == .custom {
-                    Section("커스텀 이름") {
-                        TextField("이름", text: $customName)
+                    Section(LocalizedString.sectionCustomName.localized) {
+                        TextField(LocalizedString.sectionCustomNameInput.localized, text: $customName)
                             .autocapitalization(.none)
                     }
                 }
 
                 Section {
-                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                    TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
                         .autocapitalization(.none)
                 } header: {
-                    Text("번호 (선택사항)")
+                    Text(LocalizedString.sectionNumberOptional.localized)
                 } footer: {
-                    Text("숫자나 문자를 입력할 수 있습니다")
+                    Text(LocalizedString.sectionLabelInputFooter.localized)
                 }
 
                 Section {
                     Button(role: .destructive) {
                         showingDeleteAlert = true
                     } label: {
-                        Label("섹션 삭제", systemImage: "trash")
+                        Label(LocalizedString.sectionDelete.localized, systemImage: "trash")
                     }
                 }
             }
@@ -223,7 +223,7 @@ struct EditSectionLabelView: View {
 
             // 오른쪽: 실시간 미리보기
             VStack {
-                Text("미리보기")
+                Text(LocalizedString.sectionPreview.localized)
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -251,30 +251,30 @@ struct EditSectionLabelView: View {
             .frame(maxWidth: .infinity)
             .background(Color(.systemGray6).opacity(0.3))
         }
-        .navigationTitle("섹션 수정")
+        .navigationTitle(LocalizedString.sectionEdit.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("취소") {
+                Button(LocalizedString.actionCancel.localized) {
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button("완료") {
+                Button(LocalizedString.actionDone.localized) {
                     saveLabel()
                 }
                 .fontWeight(.semibold)
                 .foregroundStyle(Color.accentGold)
             }
         }
-        .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
-            Button("취소", role: .cancel) { }
-            Button("삭제", role: .destructive) {
+        .alert(LocalizedString.sectionDelete.localized, isPresented: $showingDeleteAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 deleteSection()
             }
         } message: {
-            Text("이 섹션을 삭제하시겠습니까?")
+            Text(LocalizedString.sectionDeleteConfirm.localized)
         }
     }
 

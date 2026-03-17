@@ -38,6 +38,9 @@
 "song.sheetMusic.empty" = "악보 이미지를 추가할 수 있습니다";
 "song.sheetMusic.add" = "악보 추가";
 "song.sheetMusic.loading" = "이미지 로딩 중...";
+"song.sheetMusic.loadingHint" = "이미지를 불러오고 있습니다";
+"song.sheetMusic.photoHint" = "사진 라이브러리에서 악보 이미지를 선택합니다";
+"song.sheetMusic.fileHint" = "파일 앱에서 악보 이미지를 선택합니다";
 "song.notes" = "메모";
 
 /* Music Properties */
@@ -576,3 +579,153 @@
 
 /* Section Label Input */
 "section.labelInput.footer" = "숫자나 문자를 입력할 수 있습니다";
+
+/* Section Edit View */
+"section.edit.title" = "섹션 수정";
+"section.number.optional" = "번호 (선택사항)";
+"section.number.placeholder" = "예: 1, 2, A, B, x2...";
+"section.number.footer" = "숫자나 문자를 입력할 수 있습니다";
+"section.delete.confirmMessage" = "이 섹션을 삭제하시겠습니까?";
+"section.type.picker" = "타입";
+"section.customName.input" = "이름";
+
+/* Section Templates (Apply) */
+"template.applySet.title" = "섹션 세트 적용";
+"template.set.empty" = "섹션 세트가 없습니다";
+"template.set.emptyHint" = "설정에서 자주 사용하는 섹션 구조를 세트로 저장해보세요";
+"template.set.selectHeader" = "섹션 세트 선택";
+"template.set.selectFooter" = "세트를 탭하여 현재 곡에 적용";
+"template.set.saveFirst" = "섹션 세트를 먼저 생성해주세요";
+
+/* Setlist Info */
+"setlist.info.titleHeader" = "콘티 정보";
+"setlist.info.titlePlaceholder" = "콘티 제목";
+"setlist.info.performanceDateHeader" = "공연 날짜";
+"setlist.info.notesHeader" = "메모";
+"setlist.info.notesPlaceholder" = "메모를 입력하세요";
+"setlist.info.tagHeader" = "태그";
+"setlist.info.tagAdd" = "태그 추가";
+
+/* Setlist Songs */
+"setlist.songList.header" = "곡 목록";
+"setlist.songList.empty" = "곡이 없습니다";
+"setlist.songList.emptyHint" = "곡을 추가하여 콘티를 구성하세요";
+"setlist.songAdd.button" = "곡 추가";
+"setlist.songSelect.title" = "곡 선택";
+
+/* Setlist Detail Actions */
+"setlist.duplicate.action" = "콘티 복제";
+"setlist.moreMenu.label" = "더보기";
+"setlist.moreMenu.a11yHint" = "공유, PDF, 악보보기, 복제, 수정 옵션";
+"setlist.duplicate.alert.title" = "콘티 복제 완료";
+"setlist.duplicate.alert.confirm" = "확인";
+"setlist.duplicate.suffix" = " 복사본";
+"setlist.share.fromApp" = "Musicon에서 공유됨";
+"setlist.share.errorTitle" = "공유 오류";
+"setlist.songListSection.header" = "곡 목록";
+
+/* Setlist Song Card Actions */
+"setlist.song.editLabel" = "곡 편집";
+"setlist.song.editHint" = "코드, 템포, 구조, 메모를 변경할 수 있습니다";
+"setlist.song.deleteLabel" = "곡 삭제";
+"setlist.song.deleteConfirmMessage" = "이 곡을 콘티에서 삭제하시겠습니까?";
+
+/* Setlist Item Detail */
+"setlistItem.originalSong.view" = "원곡 보기";
+"setlistItem.originalSong.hintNav" = "원본 곡 상세 화면으로 이동합니다";
+
+/* Structure Section (Setlist Item) */
+"structure.clearAll" = "모든 섹션 초기화";
+"structure.clearAll.hint" = "모든 섹션을 한번에 삭제합니다";
+"structure.clearAll.alert.title" = "모든 섹션 초기화";
+"structure.clearAll.alert.message" = "모든 섹션을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.";
+"structure.clearAll.alert.action" = "모두 삭제";
+"structure.drag.hintMessage" = "드래그하여 순서를 변경하세요";
+"structure.freeSection.add" = "자율 섹션 추가";
+"structure.freeSection.add.hint" = "새로운 섹션을 자유롭게 추가합니다";
+"structure.section.delete.a11y" = "섹션 삭제";
+
+/* Sheet Music (Setlist Item) */
+"sheetMusic.empty" = "악보 이미지가 없습니다";
+"sheetMusic.empty.fromOriginal" = "원본 곡에서 악보를 추가해주세요";
+"sheetMusic.image.a11y" = "악보 이미지 %d";
+"sheetMusic.image.zoomHint" = "크게 보려면 누르세요";
+"sheetMusic.viewer.title" = "악보 %d/%d";
+"sheetMusic.importPin.a11y" = "원곡에서 핀 가져오기";
+"sheetMusic.pinEditDone.a11y" = "핀 편집 완료";
+"sheetMusic.pinAdd.a11y" = "악보에 섹션 핀 추가";
+
+/* Pin Edit */
+"pin.edit.hint" = "탭 → 추가  ·  핀 탭 → 크기  ·  X → 삭제  ·  드래그 → 이동";
+"pin.directInput.placeholder" = "직접 입력 (멘트, 가사 등)";
+"pin.delete.a11y" = "핀 삭제";
+"pin.deleteConfirmMessage" = "핀을 삭제하시겠습니까?";
+
+/* Tag & Folder Chips Accessibility */
+"chip.folder.a11yLabel" = "%@ 폴더";
+"chip.tag.a11yLabel" = "%@ 태그";
+"chip.select.hint" = "탭하여 선택 변경";
+"chip.removeFolderHint" = "탭하여 폴더 제거";
+"chip.removeTagHint" = "탭하여 태그 제거";
+
+/* Tag Selection Search */
+"tag.searchResults.header" = "검색 결과";
+"tag.searchNoResultsText" = "검색 결과가 없습니다";
+
+/* Song Classification (Create) */
+"song.classify.header" = "분류";
+"song.tag.header" = "태그";
+"song.tag.addButton" = "태그 추가";
+"song.youtubeLink.header" = "YouTube 링크";
+"song.youtubeLink.placeholder" = "이곳에 링크를 넣어주세요";
+"sheetMusic.loading.hint" = "이미지를 불러오고 있습니다";
+"sheetMusic.select.hint" = "사진 라이브러리에서 악보 이미지를 선택합니다";
+"sheetMusic.fileSelect.hint" = "파일 앱에서 악보 이미지를 선택합니다";
+
+/* Song List Selection Mode */
+"songList.selectCancel" = "선택 취소";
+"songList.selectToggle" = "곡 선택";
+"songList.selectedCountLabel" = "%d곡 선택됨";
+"songList.selectAllLabel" = "전체 선택";
+"songList.deselectAllLabel" = "전체 해제";
+"songList.shareLabel" = "공유";
+"songList.shareCountTitle" = "%d곡 공유";
+
+/* Accept Share View */
+"share.invite.typeTitle" = "%@ 공유 초대";
+"share.invite.senderMessage" = "%@님이 %@을 공유했습니다";
+"share.accepting.progress" = "수락 중...";
+"share.accept.action" = "수락";
+"share.decline.action" = "거절";
+"share.fail.title" = "공유 수락 실패";
+"share.success.addedMessage" = "%@이(가) 성공적으로 추가되었습니다";
+
+/* Import Alert */
+"import.alert.title.song" = "곡 가져오기";
+"import.alert.title.setlist" = "콘티 가져오기";
+"import.alert.title.bundle" = "곡 모음 가져오기";
+"import.alert.title" = "가져오기";
+"import.alert.message" = "내 라이브러리에 가져오시겠습니까?";
+"import.alert.message.single" = "이 %@을(를) 내 라이브러리에 가져오시겠습니까?";
+"import.error.alert.title" = "가져오기 오류";
+"import.displayName.song" = "곡";
+"import.displayName.setlist" = "콘티";
+"import.displayName.bundle" = "곡 모음";
+"import.confirm.action" = "가져오기";
+"import.error.confirm" = "확인";
+
+/* iPad Settings */
+"settings.sectionManage.label" = "섹션 관리";
+"settings.sectionManageDesc.label" = "기본 섹션 및 커스텀 섹션 관리";
+"settings.sectionTemplate.label" = "섹션 세트";
+"settings.sectionTemplateDesc.label" = "자주 사용하는 섹션 구조 관리";
+"settings.pdfExport.label" = "PDF 내보내기 설정";
+"settings.pdfExportDesc.label" = "PDF에 포함할 항목 선택";
+"settings.icloudSync.label" = "iCloud 동기화";
+"settings.howToUse.label" = "사용법 설명";
+"settings.appVersion.label" = "앱 버전";
+"settings.appInfo.header" = "앱 정보";
+"settings.emailContact.label" = "이메일 문의";
+"settings.appStoreReview.label" = "App Store 리뷰 작성";
+"settings.support.header" = "지원";
+"settings.support.footerText" = "문의사항이나 개선 제안이 있으시면 언제든지 연락주세요";
