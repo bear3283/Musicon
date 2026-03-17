@@ -1,0 +1,462 @@
+//
+//  SectionPin.swift
+//  Musicon
+//
+//  Normalized pin placement for sheet music images.
+//  Coordinates stored as 0.0–1.0 fractions of image dimensions
+//  so they remain correct across all device sizes and orientations.
+//
+
+import SwiftUI
+import SwiftData
+import Foundation
+
+// MARK: - SectionPin Model
+
+struct SectionPin: Codable, Identifiable {
+    var id: UUID = UUID()
+    var imageIndex: Int
+    var label: String
+    var colorHex: String
+    var normalizedX: Double  // 0.0 ~ 1.0 (이미지 너비 기준)
+    var normalizedY: Double  // 0.0 ~ 1.0 (이미지 높이 기준)
+    var scale: Double = 1.0  // 핀 개별 크기 (1.0 기본)
+}
+
+// MARK: - Geometry Helper
+
+/// scaledToFit으로 표시할 때 이미지의 실제 렌더링 rect 계산 (컨테이너 좌상단 기준)
+func renderedImageRect(imageSize: CGSize, in containerSize: CGSize) -> CGRect {
+    guard imageSize.width > 0, imageSize.height > 0,
+          containerSize.width > 0, containerSize.height > 0 else {
+        return CGRect(origin: .zero, size: containerSize)
+    }
+    let imageRatio = imageSize.width / imageSize.height
+    let containerRatio = containerSize.width / containerSize.height
+    let renderedWidth: CGFloat
+    let renderedHeight: CGFloat
+    if imageRatio > containerRatio {
+        renderedWidth = containerSize.width
+        renderedHeight = containerSize.width / imageRatio
+    } else {
+        renderedHeight = containerSize.height
+        renderedWidth = containerSize.height * imageRatio
+    }
+    return CGRect(
+        x: (containerSize.width - renderedWidth) / 2,
+        y: (containerSize.height - renderedHeight) / 2,
+        width: renderedWidth,
+        height: renderedHeight
+    )
+}
+
+// MARK: - Pin Edit Buffer
+//
+// 편집 세션 동안 핀 변경사항을 누적하는 순수 클래스.
+// ObservableObject/@Published가 아니므로 SwiftUI 재렌더링을 유발하지 않음.
+// PinEditPageView가 @State displayPins로 UI를 관리하고,
+// editBuffer는 모든 페이지의 변경사항을 누적했다가 완료 시 한 번에 저장함.
+final class PinEditBuffer {
+    var pins: [SectionPin]
+    init(pins: [SectionPin] = []) {
+        self.pins = pins
+    }
+}
+
+// MARK: - Song Pin Helpers
+
+extension Song {
+    var sectionPins: [SectionPin] {
+        get {
+            guard let json = sectionPinsJSON,
+                  let data = json.data(using: .utf8),
+                  let pins = try? JSONDecoder().decode([SectionPin].self, from: data) else {
+                return []
+            }
+            return pins
+        }
+        set {
+            if newValue.isEmpty {
+                sectionPinsJSON = nil
+                return
+            }
+            guard let data = try? JSONEncoder().encode(newValue),
+                  let json = String(data: data, encoding: .utf8) else { return }
+            sectionPinsJSON = json
+        }
+    }
+
+    func pins(forImageIndex index: Int) -> [SectionPin] {
+        sectionPins.filter { $0.imageIndex == index }
+    }
+}
+
+// MARK: - SetlistItem Pin Helpers
+
+extension SetlistItem {
+    var sectionPins: [SectionPin] {
+        get {
+            guard let json = sectionPinsJSON,
+                  let data = json.data(using: .utf8),
+                  let pins = try? JSONDecoder().decode([SectionPin].self, from: data) else {
+                return []
+            }
+            return pins
+        }
+        set {
+            if newValue.isEmpty {
+                sectionPinsJSON = nil
+                return
+            }
+            guard let data = try? JSONEncoder().encode(newValue),
+                  let json = String(data: data, encoding: .utf8) else { return }
+            sectionPinsJSON = json
+        }
+    }
+
+    func pins(forImageIndex index: Int) -> [SectionPin] {
+        sectionPins.filter { $0.imageIndex == index }
+    }
+}
+
+// MARK: - Pin Badge View
+
+struct PinBadgeView: View {
+    let pin: SectionPin
+    var isEditing: Bool = false
+    var isSelected: Bool = false
+    /// 썸네일 등 추가 축소 배율 (1.0 = 그대로, 0.6 = 썸네일용 소형)
+    var baseScale: CGFloat = 1.0
+    /// 삭제 콜백 — isEditing일 때 X 버튼에 연결
+    var onDelete: (() -> Void)? = nil
+
+    private var color: Color {
+        Color(hex: pin.colorHex) ?? .accentGold
+    }
+
+    private var effectiveScale: CGFloat {
+        CGFloat(pin.scale) * baseScale
+    }
+
+    @State private var showDeleteConfirm = false
+
+    var body: some View {
+        HStack(spacing: 4 * effectiveScale) {
+            Text(pin.label)
+                .font(.system(size: max(8, 12 * effectiveScale), weight: .bold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .lineLimit(nil)
+
+            if isEditing {
+                Button {
+                    showDeleteConfirm = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 14 * effectiveScale))
+                        .foregroundStyle(.white)
+                        .background(Circle().fill(Color.red.opacity(0.85)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(LocalizedString.pinDeleteA11y.localized)
+            }
+        }
+        .padding(.horizontal, 8 * effectiveScale)
+        .padding(.vertical, 4 * effectiveScale)
+        .background(color.opacity(0.9))
+        .clipShape(RoundedRectangle(cornerRadius: 6 * effectiveScale))
+        .overlay(
+            RoundedRectangle(cornerRadius: 6 * effectiveScale)
+                .stroke(Color.white, lineWidth: isSelected ? 2 * effectiveScale : 0)
+        )
+        .shadow(
+            color: isSelected ? Color.white.opacity(0.6) : .black.opacity(0.4),
+            radius: isSelected ? 4 : 2,
+            x: 0, y: isSelected ? 0 : 1
+        )
+        .frame(maxWidth: 180 * effectiveScale)
+        .confirmationDialog(LocalizedString.pinDeleteConfirmMessage.localized, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                onDelete?()
+            }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+        }
+    }
+}
+
+// MARK: - Pin Type Picker
+//
+// 프리셋 + 커스텀 섹션 타입 선택 + 텍스트 입력
+// ImageViewer / SetlistItemImageViewer 양쪽에서 공유
+
+struct PinTypePicker: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \CustomSectionType.order) private var customSectionTypes: [CustomSectionType]
+
+    @Binding var activePinLabel: String
+    @Binding var activePinColorHex: String
+    @Binding var pinSize: Double
+    @State private var selectedTypeId: String = ""
+
+    private let presetTypes: [SectionType] = [
+        .verse, .preChorus, .chorus, .bridge, .intro, .outro, .instrumental
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // ① 힌트 텍스트 (상단 고정)
+            Text(LocalizedString.pinEditHint.localized)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .padding(.top, 7)
+                .padding(.bottom, 3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.ultraThinMaterial)
+
+            // ② 섹션 타입 (가로 스크롤 한 줄)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    // 프리셋
+                    ForEach(presetTypes, id: \.self) { type in
+                        let typeColor = type.color(context: modelContext)
+                        let isSelected = selectedTypeId == type.rawValue
+                        Button {
+                            selectedTypeId = type.rawValue
+                            activePinLabel = type.rawValue
+                            activePinColorHex = typeColor.hexString
+                        } label: {
+                            Text(type.rawValue)
+                                .font(.callout.bold())
+                                .foregroundStyle(isSelected ? .white : typeColor)
+                                .frame(minWidth: 44)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(isSelected ? typeColor : typeColor.opacity(0.2))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(isSelected ? Color.clear : typeColor.opacity(0.5), lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    // 커스텀
+                    ForEach(customSectionTypes) { type in
+                        let typeColor = type.color
+                        let isSelected = selectedTypeId == type.id.uuidString
+                        Button {
+                            selectedTypeId = type.id.uuidString
+                            activePinLabel = type.buttonText ?? type.name
+                            activePinColorHex = type.colorHex
+                        } label: {
+                            Text(type.buttonText ?? type.name)
+                                .font(.callout.bold())
+                                .foregroundStyle(isSelected ? .white : typeColor)
+                                .frame(minWidth: 44)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(isSelected ? typeColor : typeColor.opacity(0.2))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(isSelected ? Color.clear : typeColor.opacity(0.5), lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+            .background(.ultraThinMaterial)
+
+            // ③ 텍스트 입력 (레이블 직접 입력 / 멘트)
+            HStack(spacing: 8) {
+                Image(systemName: "pencil")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField(LocalizedString.pinDirectInputPlaceholder.localized, text: $activePinLabel)
+                    .font(.subheadline)
+                    .submitLabel(.done)
+                if !activePinLabel.isEmpty {
+                    Button {
+                        activePinLabel = ""
+                        selectedTypeId = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial)
+
+            // ④ 핀 크기 슬라이더
+            HStack(spacing: 10) {
+                Image(systemName: "textformat.size.smaller")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Slider(value: $pinSize, in: 0.6...2.0, step: 0.1)
+                    .tint(.accentGold)
+                Image(systemName: "textformat.size.larger")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial)
+        }
+    }
+}
+
+// MARK: - Pin Edit Page View
+//
+// 설계 원칙:
+// - @State displayPins: 이 뷰 내부에서만 관리 → 핀 조작 시 PinEditPageView만 재렌더링
+// - editBuffer: ImageViewer와 공유하는 클래스 참조 → SwiftUI 재렌더링 없이 누적
+// - ImageViewer는 완료 시에만 editBuffer.pins를 SwiftData에 저장 (1회)
+// - 핀 탭 → 선택(크기 슬라이더 동기화), X 버튼 → 즉시 삭제
+struct PinEditPageView: View {
+    let image: UIImage
+    let imageIndex: Int
+    let selectedLabel: String
+    let selectedColorHex: String
+    @Binding var pinSize: Double   // 부모 @AppStorage와 양방향 동기화
+    let editBuffer: PinEditBuffer
+
+    // 이 뷰만의 로컬 표시 상태 — 변경 시 ImageViewer 재렌더링 없음
+    @State private var displayPins: [SectionPin]
+    @State private var draggingPinId: UUID? = nil
+    @State private var dragOffset: CGSize = .zero
+    @State private var selectedPinId: UUID? = nil  // 선택된 핀 (크기 조절용)
+
+    init(
+        image: UIImage,
+        imageIndex: Int,
+        selectedLabel: String,
+        selectedColorHex: String,
+        pinSize: Binding<Double>,
+        editBuffer: PinEditBuffer
+    ) {
+        self.image = image
+        self.imageIndex = imageIndex
+        self.selectedLabel = selectedLabel
+        self.selectedColorHex = selectedColorHex
+        self._pinSize = pinSize
+        self.editBuffer = editBuffer
+        // 이 페이지의 핀만 초기화 (뷰가 재생성될 때도 버퍼에서 최신 상태 복원)
+        self._displayPins = State(initialValue: editBuffer.pins.filter { $0.imageIndex == imageIndex })
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let imageRect = renderedImageRect(imageSize: image.size, in: geometry.size)
+
+            ZStack {
+                Color.black
+                Image(uiImage: image).resizable().scaledToFit()
+
+                // ① 빈 영역 탭 — 선택 핀 있으면 선택 해제, 없으면 새 핀 추가
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { location in
+                        guard imageRect.contains(location) else { return }
+                        let hitRadius: CGFloat = 22 * CGFloat(pinSize)
+                        for pin in displayPins {
+                            let px = imageRect.minX + pin.normalizedX * imageRect.width
+                            let py = imageRect.minY + pin.normalizedY * imageRect.height
+                            if hypot(location.x - px, location.y - py) < hitRadius { return }
+                        }
+                        if selectedPinId != nil {
+                            // 핀 근처가 아닌 빈 곳 탭 → 선택 해제
+                            selectedPinId = nil
+                        } else if !selectedLabel.isEmpty {
+                            // 새 핀 추가
+                            let nx = max(0, min(1, (location.x - imageRect.minX) / imageRect.width))
+                            let ny = max(0, min(1, (location.y - imageRect.minY) / imageRect.height))
+                            let pin = SectionPin(
+                                imageIndex: imageIndex,
+                                label: selectedLabel,
+                                colorHex: selectedColorHex,
+                                normalizedX: nx,
+                                normalizedY: ny,
+                                scale: pinSize
+                            )
+                            displayPins.append(pin)
+                            editBuffer.pins.append(pin)
+                        }
+                    }
+
+                // ② 핀들 (탭 레이어 위에 위치 → 탭 우선 수신)
+                ForEach(displayPins) { pin in
+                    let isDragging = draggingPinId == pin.id
+                    let isSelected = selectedPinId == pin.id
+                    let baseX = imageRect.minX + pin.normalizedX * imageRect.width
+                    let baseY = imageRect.minY + pin.normalizedY * imageRect.height
+                    let displayX = isDragging ? baseX + dragOffset.width : baseX
+                    let displayY = isDragging ? baseY + dragOffset.height : baseY
+
+                    PinBadgeView(
+                        pin: pin,
+                        isEditing: true,
+                        isSelected: isSelected,
+                        onDelete: {
+                            displayPins.removeAll { $0.id == pin.id }
+                            editBuffer.pins.removeAll { $0.id == pin.id }
+                            if selectedPinId == pin.id { selectedPinId = nil }
+                        }
+                    )
+                    .scaleEffect(isDragging ? 1.2 : 1.0)
+                    .animation(.spring(response: 0.2), value: isDragging)
+                    .animation(.spring(response: 0.2), value: isSelected)
+                    .position(x: displayX, y: displayY)
+                    // 핀 탭 → 선택/해제, 슬라이더를 해당 핀 크기로 동기화
+                    .onTapGesture {
+                        if isSelected {
+                            selectedPinId = nil
+                        } else {
+                            selectedPinId = pin.id
+                            pinSize = pin.scale  // 슬라이더 동기화
+                        }
+                    }
+                    // 드래그 → 이동
+                    .gesture(
+                        DragGesture(minimumDistance: 5)
+                            .onChanged { value in
+                                draggingPinId = pin.id
+                                dragOffset = value.translation
+                            }
+                            .onEnded { value in
+                                let newNX = max(0, min(1, (baseX + value.translation.width - imageRect.minX) / imageRect.width))
+                                let newNY = max(0, min(1, (baseY + value.translation.height - imageRect.minY) / imageRect.height))
+                                if let idx = displayPins.firstIndex(where: { $0.id == pin.id }) {
+                                    displayPins[idx].normalizedX = newNX
+                                    displayPins[idx].normalizedY = newNY
+                                }
+                                if let idx = editBuffer.pins.firstIndex(where: { $0.id == pin.id }) {
+                                    editBuffer.pins[idx].normalizedX = newNX
+                                    editBuffer.pins[idx].normalizedY = newNY
+                                }
+                                draggingPinId = nil
+                                dragOffset = .zero
+                            }
+                    )
+                }
+            }
+        }
+        .background(Color.black)
+        // 슬라이더(pinSize) 변경 → 선택된 핀 크기 실시간 업데이트
+        .onChange(of: pinSize) { _, newValue in
+            guard let id = selectedPinId else { return }
+            if let idx = displayPins.firstIndex(where: { $0.id == id }) {
+                displayPins[idx].scale = newValue
+            }
+            if let idx = editBuffer.pins.firstIndex(where: { $0.id == id }) {
+                editBuffer.pins[idx].scale = newValue
+            }
+        }
+    }
+}

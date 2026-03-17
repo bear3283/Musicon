@@ -1,0 +1,24 @@
+Musicon is the all-in-one setlist and sheet music manager built for worship teams, bands, and solo musicians.
+
+── SONG LIBRARY ──
+Organize every song in one place. Record the title, key, tempo, time signature, and song structure (verse, chorus, bridge, and more). Attach sheet music images and mark sections with custom pins — all without touching copyright-protected material.
+
+── SETLIST BUILDER ──
+Build setlists in seconds by selecting songs from your library. Each song in a setlist is an independent snapshot — change the key or tempo for a specific performance without affecting the original. Add per-song notes for the whole team.
+
+── PERFORMANCE MODE ──
+Swipe through sheet music full-screen during a performance. The screen never sleeps while you're on stage. Switch to High-Contrast Dark Mode for night performances — pitch-black background, bright text, vivid section badges.
+
+── EXPORT & SHARE ──
+Export any setlist as a polished PDF with one tap. Share songs and setlists as links — recipients get an independent copy they can freely edit.
+
+── iPHONE + iPAD ──
+Fully adaptive layout. iPhone uses a familiar tab interface; iPad uses a sidebar split view for maximum screen real estate.
+
+── iCLOUD SYNC ──
+All data syncs automatically via iCloud so your library is always up to date across every device.
+
+── LANGUAGES ──
+Available in Korean, English, Spanish, and Brazilian Portuguese.
+
+Perfect for worship leaders, band directors, music teachers, and any musician who needs to manage songs and setlists for live performance.

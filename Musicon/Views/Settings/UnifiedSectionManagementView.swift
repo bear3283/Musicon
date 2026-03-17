@@ -39,7 +39,7 @@ struct UnifiedSectionManagementView: View {
                                 .foregroundStyle(Color.textPrimary)
 
                             let buttonText = SectionDefaultsManager.getButtonText(for: type, context: modelContext)
-                            Text("버튼: \(buttonText)")
+                            Text("\(LocalizedString.sectionButtonPreview.localized) \(buttonText)")
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -79,14 +79,14 @@ struct UnifiedSectionManagementView: View {
                 }
             } header: {
                 HStack {
-                    Text("기본 섹션")
+                    Text(LocalizedString.sectionInfoHeader.localized)
                     Spacer()
-                    Text("빠른 추가 (\(currentQuickAddCount)/\(QuickAddManager.maxQuickAddButtons))")
+                    Text(String(format: LocalizedString.quickAddTitle.localized, currentQuickAddCount, QuickAddManager.maxQuickAddButtons))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }
             } footer: {
-                Text("V, C, B 등 기본 섹션의 버튼 텍스트를 설정할 수 있습니다")
+                Text(LocalizedString.settingsSectionManageDesc.localized)
             }
 
             // 커스텀 섹션
@@ -94,11 +94,11 @@ struct UnifiedSectionManagementView: View {
                 if customSections.isEmpty {
                     // 빈 상태
                     VStack(spacing: Spacing.sm) {
-                        Text("커스텀 섹션이 없습니다")
+                        Text(LocalizedString.customSectionEmpty.localized)
                             .font(.bodyMedium)
                             .foregroundStyle(Color.textSecondary)
 
-                        Text("하단의 + 버튼으로 추가해보세요")
+                        Text(LocalizedString.customSectionEmptyHint.localized)
                             .font(.caption)
                             .foregroundStyle(Color.textTertiary)
                     }
@@ -151,9 +151,9 @@ struct UnifiedSectionManagementView: View {
                     }
                 }
             } header: {
-                Text("커스텀 섹션")
+                Text(LocalizedString.sectionCustom.localized)
             } footer: {
-                Text("나만의 섹션 타입을 추가하고 관리할 수 있습니다")
+                Text(LocalizedString.customSectionEmptyHint.localized)
             }
 
             // 안내 섹션
@@ -162,13 +162,13 @@ struct UnifiedSectionManagementView: View {
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: "info.circle")
                             .foregroundStyle(Color.accentGold)
-                        Text("빠른 추가 버튼")
+                        Text(LocalizedString.quickAddLabel.localized)
                             .font(.bodyMedium)
                             .fontWeight(.semibold)
                             .foregroundStyle(Color.textPrimary)
                     }
 
-                    Text("빠른 추가로 설정된 섹션은 곡 구조 편집 시 버튼으로 표시됩니다 (최대 7개)")
+                    Text(String(format: LocalizedString.quickAddButtonHint.localized, QuickAddManager.maxQuickAddButtons))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -183,14 +183,14 @@ struct UnifiedSectionManagementView: View {
                 } label: {
                     HStack {
                         Image(systemName: "arrow.counterclockwise")
-                        Text("기본 섹션 초기화")
+                        Text(LocalizedString.sectionResetDefault.localized)
                     }
                 }
             } footer: {
-                Text("기본 섹션의 커스터마이제이션을 모두 초기화합니다 (커스텀 섹션은 유지됨)")
+                Text(LocalizedString.sectionResetDefaultFooter.localized)
             }
         }
-        .navigationTitle("섹션 관리")
+        .navigationTitle(LocalizedString.settingsSectionManage.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -211,18 +211,18 @@ struct UnifiedSectionManagementView: View {
         .sheet(isPresented: $showingAddSheet) {
             AddCustomSectionTypeView()
         }
-        .alert("최대 개수 초과", isPresented: $showingMaxAlert) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.quickAddMaxExceeded.localized, isPresented: $showingMaxAlert) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("빠른 추가 버튼은 최대 \(QuickAddManager.maxQuickAddButtons)개까지만 설정할 수 있습니다")
+            Text(String(format: LocalizedString.quickAddMaxMessage.localized, QuickAddManager.maxQuickAddButtons))
         }
-        .alert("기본 섹션 초기화", isPresented: $showingResetAlert) {
-            Button("취소", role: .cancel) {}
-            Button("초기화", role: .destructive) {
+        .alert(LocalizedString.sectionResetDefaultConfirm.localized, isPresented: $showingResetAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+            Button(LocalizedString.actionReset.localized, role: .destructive) {
                 resetAllDefaults()
             }
         } message: {
-            Text("모든 기본 섹션의 커스터마이제이션이 초기화됩니다. 계속하시겠습니까?")
+            Text(LocalizedString.sectionResetDefaultMessage.localized)
         }
     }
 

@@ -37,7 +37,7 @@ struct DefaultSectionSettingsView: View {
                                 .foregroundStyle(Color.textPrimary)
 
                             let buttonText = SectionDefaultsManager.getButtonText(for: type, context: modelContext)
-                            Text("버튼: \(buttonText)")
+                            Text("\(LocalizedString.sectionButtonPreview.localized) \(buttonText)")
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -66,14 +66,14 @@ struct DefaultSectionSettingsView: View {
                 }
             } header: {
                 HStack {
-                    Text("기본 섹션")
+                    Text(LocalizedString.sectionInfoHeader.localized)
                     Spacer()
-                    Text("빠른 추가 (\(currentQuickAddCount)/\(QuickAddManager.maxQuickAddButtons))")
+                    Text(String(format: LocalizedString.quickAddTitle.localized, currentQuickAddCount, QuickAddManager.maxQuickAddButtons))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }
             } footer: {
-                Text("빠른 추가로 설정된 섹션은 곡 구조 편집 시 버튼으로 표시됩니다 (최대 \(QuickAddManager.maxQuickAddButtons)개)")
+                Text(String(format: LocalizedString.quickAddButtonHint.localized, QuickAddManager.maxQuickAddButtons))
             }
 
             // 전체 초기화
@@ -83,30 +83,30 @@ struct DefaultSectionSettingsView: View {
                 } label: {
                     HStack {
                         Image(systemName: "arrow.counterclockwise")
-                        Text("기본 섹션 초기화")
+                        Text(LocalizedString.sectionResetDefault.localized)
                     }
                 }
             } footer: {
-                Text("기본 섹션의 커스터마이제이션을 모두 초기화합니다")
+                Text(LocalizedString.sectionResetDefaultFooter.localized)
             }
         }
-        .navigationTitle("기본 섹션")
+        .navigationTitle(LocalizedString.sectionInfoHeader.localized)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingBasicType) { type in
             EditSectionTypeView(sectionType: type)
         }
-        .alert("최대 개수 초과", isPresented: $showingMaxAlert) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.quickAddMaxExceeded.localized, isPresented: $showingMaxAlert) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("빠른 추가 버튼은 최대 \(QuickAddManager.maxQuickAddButtons)개까지만 설정할 수 있습니다")
+            Text(String(format: LocalizedString.quickAddMaxMessage.localized, QuickAddManager.maxQuickAddButtons))
         }
-        .alert("기본 섹션 초기화", isPresented: $showingResetAlert) {
-            Button("취소", role: .cancel) {}
-            Button("초기화", role: .destructive) {
+        .alert(LocalizedString.sectionResetDefaultConfirm.localized, isPresented: $showingResetAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+            Button(LocalizedString.actionReset.localized, role: .destructive) {
                 resetAllDefaults()
             }
         } message: {
-            Text("모든 기본 섹션의 커스터마이제이션이 초기화됩니다. 계속하시겠습니까?")
+            Text(LocalizedString.sectionResetDefaultMessage.localized)
         }
     }
 

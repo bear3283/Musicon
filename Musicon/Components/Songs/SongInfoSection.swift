@@ -35,35 +35,35 @@ struct SongInfoSection: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if isEditing {
                 // 편집 모드: 제목 편집 가능
-                Text("곡 정보")
+                Text(LocalizedString.songInfoTitle.localized)
                     .font(.titleMedium)
 
                 // 제목 편집
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("제목")
+                    Text(LocalizedString.songInfoTitleLabel.localized)
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
 
-                    TextField("곡 제목", text: $editedTitle)
+                    TextField(LocalizedString.songInfoTitleLabel.localized, text: $editedTitle)
                         .font(.bodyLarge)
                         .textFieldStyle(.plain)
                         .padding(Spacing.md)
                         .background(Color(.systemGray6))
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                         .tint(.accentGold)
-                        .accessibilityLabel("곡 제목")
-                        .accessibilityHint("곡의 제목을 입력하세요")
+                        .accessibilityLabel(LocalizedString.songInfoTitleLabel.localized)
+                        .accessibilityHint(LocalizedString.songInfoTitleLabel.localized)
                 }
 
                 // 편집 모드
                 VStack(spacing: Spacing.lg) {
                     HStack(spacing: 0) {
                         VStack(spacing: 4) {
-                            Text("코드")
+                            Text(LocalizedString.pdfSettingsKey.localized)
                                 .font(.labelMedium)
                                 .foregroundStyle(Color.textSecondary)
 
-                            Picker("코드", selection: $editedKey) {
+                            Picker(LocalizedString.pdfSettingsKey.localized, selection: $editedKey) {
                                 ForEach(keys, id: \.self) { keyOption in
                                     Text(keyOption).tag(keyOption)
                                 }
@@ -75,11 +75,11 @@ struct SongInfoSection: View {
                         .frame(maxWidth: .infinity)
 
                         VStack(spacing: 4) {
-                            Text("템포 (BPM)")
+                            Text(LocalizedString.pdfSettingsTempo.localized)
                                 .font(.labelMedium)
                                 .foregroundStyle(Color.textSecondary)
 
-                            Picker("템포", selection: $editedTempo) {
+                            Picker(LocalizedString.pdfSettingsTempo.localized, selection: $editedTempo) {
                                 ForEach(tempoOptions, id: \.self) { bpm in
                                     Text("\(bpm)").tag(bpm)
                                 }
@@ -91,11 +91,11 @@ struct SongInfoSection: View {
                         .frame(maxWidth: .infinity)
 
                         VStack(spacing: 4) {
-                            Text("박자")
+                            Text(LocalizedString.pdfSettingsTimeSignature.localized)
                                 .font(.labelMedium)
                                 .foregroundStyle(Color.textSecondary)
 
-                            Picker("박자", selection: $editedTimeSignature) {
+                            Picker(LocalizedString.pdfSettingsTimeSignature.localized, selection: $editedTimeSignature) {
                                 ForEach(timeSignatures, id: \.self) { signature in
                                     Text(signature).tag(signature)
                                 }
@@ -115,11 +115,11 @@ struct SongInfoSection: View {
 
                 // 유튜브 링크 입력 (편집 모드에서만)
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("YouTube 링크")
+                    Text(LocalizedString.songYoutubeLink.localized)
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
 
-                    TextField("이곳에 링크를 넣어주세요", text: $editedYoutubeLink)
+                    TextField(LocalizedString.songYoutubePlaceholder.localized, text: $editedYoutubeLink)
                         .font(.bodyMedium)
                         .textFieldStyle(.plain)
                         .padding(Spacing.md)
@@ -128,13 +128,13 @@ struct SongInfoSection: View {
                         .tint(.accentGold)
                         .keyboardType(.URL)
                         .autocapitalization(.none)
-                        .accessibilityLabel("유튜브 링크")
-                        .accessibilityHint("곡의 유튜브 링크를 입력하세요")
+                        .accessibilityLabel(LocalizedString.songYoutubeLink.localized)
+                        .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                 }
             } else {
                 // 보기 모드: 한 줄로 배치
                 HStack(spacing: Spacing.md) {
-                    Text("곡 정보")
+                    Text(LocalizedString.songInfoTitle.localized)
                         .font(.titleMedium)
 
                     Spacer()
@@ -163,8 +163,8 @@ struct SongInfoSection: View {
                             .background(Color(.systemGray6))
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                         }
-                        .accessibilityLabel(youtubeTitle.isEmpty ? "유튜브에서 보기" : youtubeTitle)
-                        .accessibilityHint("유튜브 앱 또는 웹사이트에서 이 곡을 엽니다")
+                        .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
+                        .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                     }
 
                     // 코드
@@ -198,7 +198,7 @@ struct SongInfoSection: View {
             // 태그 섹션 (편집 모드)
             if isEditing {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("태그")
+                    Text(LocalizedString.songTagLabel.localized)
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
 
@@ -207,7 +207,7 @@ struct SongInfoSection: View {
                     } label: {
                         HStack {
                             if selectedTags.isEmpty {
-                                Text("태그 추가")
+                                Text(LocalizedString.songTagAdd.localized)
                                     .font(.bodyMedium)
                                     .foregroundStyle(Color.textTertiary)
                             } else {

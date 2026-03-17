@@ -21,9 +21,9 @@ struct ApplyTemplateToSetlistItemView: View {
             List {
                 if templates.isEmpty {
                     ContentUnavailableView(
-                        "저장된 섹션 세트 없음",
+                        LocalizedString.templateSetEmpty.localized,
                         systemImage: "square.stack",
-                        description: Text("섹션 세트를 먼저 생성해주세요")
+                        description: Text(LocalizedString.templateSetEmptyHint.localized)
                     )
                 } else {
                     ForEach(templates) { template in
@@ -55,11 +55,11 @@ struct ApplyTemplateToSetlistItemView: View {
                     }
                 }
             }
-            .navigationTitle("섹션 세트 적용")
+            .navigationTitle(LocalizedString.templateApplySetTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }

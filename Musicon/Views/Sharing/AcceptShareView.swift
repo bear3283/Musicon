@@ -22,18 +22,18 @@ struct AcceptShareView: View {
     @State private var acceptSuccess = false
 
     private var shareType: String {
-        switch metadata.hierarchicalRootRecordID?.recordName ?? metadata.rootRecordID.recordName {
-        case let name where name.contains("Song"):
-            return "곡"
-        case let name where name.contains("Setlist"):
-            return "콘티"
+        switch metadata.hierarchicalRootRecordID?.recordName {
+        case let name? where name.contains("Song"):
+            return LocalizedString.importDisplayNameSong.localized
+        case let name? where name.contains("Setlist"):
+            return LocalizedString.importDisplayNameSetlist.localized
         default:
-            return "항목"
+            return LocalizedString.shareItemGeneric.localized
         }
     }
 
     private var senderName: String {
-        metadata.ownerIdentity.nameComponents?.formatted() ?? "다른 사용자"
+        metadata.ownerIdentity.nameComponents?.formatted() ?? LocalizedString.shareOtherUser.localized
     }
 
     var body: some View {
@@ -48,14 +48,14 @@ struct AcceptShareView: View {
                     .padding(.bottom, 8)
 
                 // 제목
-                Text("\(shareType) 공유 초대")
+                Text(LocalizedString.shareInviteTypeTitle.localized(shareType))
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundStyle(Color.textPrimary)
 
                 // 설명
                 VStack(spacing: 12) {
-                    Text("\(senderName)님이 \(shareType)을 공유했습니다")
+                    Text(LocalizedString.shareInviteSenderMessage.localized(senderName, shareType))
                         .font(.body)
                         .foregroundStyle(Color.textSecondary)
                         .multilineTextAlignment(.center)
@@ -85,7 +85,7 @@ struct AcceptShareView: View {
                                 ProgressView()
                                     .progressViewStyle(.circular)
                                     .tint(.white)
-                                Text("수락 중...")
+                                Text(LocalizedString.shareAcceptingProgress.localized)
                             }
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -93,7 +93,7 @@ struct AcceptShareView: View {
                             .foregroundStyle(.white)
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                         } else {
-                            Text("수락")
+                            Text(LocalizedString.shareAcceptAction.localized)
                                 .fontWeight(.semibold)
                                 .frame(maxWidth: .infinity)
                                 .padding()
@@ -108,7 +108,7 @@ struct AcceptShareView: View {
                     Button {
                         dismiss()
                     } label: {
-                        Text("거절")
+                        Text(LocalizedString.shareDeclineAction.localized)
                             .fontWeight(.medium)
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -121,7 +121,7 @@ struct AcceptShareView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }
-            .navigationTitle("공유 초대")
+            .navigationTitle(LocalizedString.shareAcceptTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -134,7 +134,7 @@ struct AcceptShareView: View {
                     .disabled(isAccepting)
                 }
             }
-            .alert("공유 수락 실패", isPresented: $showingError) {
+            .alert(LocalizedString.shareFailTitle.localized, isPresented: $showingError) {
                 Button(LocalizedString.actionConfirm.localized, role: .cancel) {
                     showingError = false
                     error = nil
@@ -151,12 +151,12 @@ struct AcceptShareView: View {
                     }
                 }
             }
-            .alert("공유 수락 완료", isPresented: $acceptSuccess) {
+            .alert(LocalizedString.shareAcceptSuccessTitle.localized, isPresented: $acceptSuccess) {
                 Button(LocalizedString.actionConfirm.localized, role: .cancel) {
                     dismiss()
                 }
             } message: {
-                Text("\(shareType)이(가) 성공적으로 추가되었습니다")
+                Text(LocalizedString.shareSuccessAddedMessage.localized(shareType))
             }
         }
     }

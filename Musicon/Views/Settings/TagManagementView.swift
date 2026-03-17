@@ -118,7 +118,7 @@ struct TagManagementView: View {
                     }
             }
         } header: {
-            Text("\(tags.count)개의 태그")
+            Text(String(format: LocalizedString.templateCountFormat.localized, tags.count))
         } footer: {
             Text(LocalizedString.tagManagementDescription.localized)
         }
@@ -167,15 +167,15 @@ struct TagManagementRow: View {
         let setlistCount = tag.setlists?.count ?? 0
 
         if songCount == 0 && setlistCount == 0 {
-            return "사용하지 않음"
+            return LocalizedString.tagNotUsed.localized
         }
 
         var parts: [String] = []
         if songCount > 0 {
-            parts.append("곡 \(songCount)개")
+            parts.append(String(format: LocalizedString.tagSongCount.localized, songCount))
         }
         if setlistCount > 0 {
-            parts.append("콘티 \(setlistCount)개")
+            parts.append(String(format: LocalizedString.tagSetlistCount.localized, setlistCount))
         }
         return parts.joined(separator: ", ")
     }

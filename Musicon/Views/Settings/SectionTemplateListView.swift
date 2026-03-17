@@ -25,11 +25,11 @@ struct SectionTemplateListView: View {
                         .font(.system(size: 60, weight: .light))
                         .foregroundStyle(Color.accentGold.opacity(0.6))
 
-                    Text("섹션 세트가 없습니다")
+                    Text(LocalizedString.templateApplyEmpty.localized)
                         .font(.titleMedium)
                         .foregroundStyle(Color.textPrimary)
 
-                    Text("자주 사용하는 섹션 구조를 세트로 저장해보세요")
+                    Text(LocalizedString.templateApplyEmptyHint.localized)
                         .font(.bodyMedium)
                         .foregroundStyle(Color.textSecondary)
                         .multilineTextAlignment(.center)
@@ -51,18 +51,18 @@ struct SectionTemplateListView: View {
                     }
                 } header: {
                     HStack {
-                        Text("섹션 세트")
+                        Text(LocalizedString.settingsSectionTemplate.localized)
                         Spacer()
-                        Text("\(templates.count)개")
+                        Text(String(format: LocalizedString.templateCountFormat.localized, templates.count))
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                     }
                 } footer: {
-                    Text("탭하여 편집, 스와이프하여 삭제")
+                    Text(LocalizedString.templateDragHint.localized)
                 }
             }
         }
-        .navigationTitle("섹션 세트")
+        .navigationTitle(LocalizedString.settingsSectionTemplate.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -101,7 +101,7 @@ struct SectionTemplateListView: View {
 
                     Spacer()
 
-                    Text("\(template.itemCount)개")
+                    Text(String(format: LocalizedString.templateCountFormat.localized, template.itemCount))
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }

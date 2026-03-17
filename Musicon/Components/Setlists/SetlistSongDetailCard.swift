@@ -65,8 +65,8 @@ struct SetlistSongDetailCard: View {
                         .foregroundStyle(Color.accentGold)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("곡 편집")
-                .accessibilityHint("코드, 템포, 구조, 메모를 변경할 수 있습니다")
+                .accessibilityLabel(LocalizedString.setlistSongEditLabel.localized)
+                .accessibilityHint(LocalizedString.setlistSongEditHint.localized)
 
                 // 삭제 버튼 (편집 모드에서만)
                 if isEditing {
@@ -78,8 +78,8 @@ struct SetlistSongDetailCard: View {
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("곡 삭제")
-                    .accessibilityHint("\(item.title)을(를) 콘티에서 삭제합니다")
+                    .accessibilityLabel(LocalizedString.setlistSongDeleteLabel.localized)
+                    .accessibilityHint(LocalizedString.a11ySetlistItemDeleteHint.localized(item.title))
                 }
             }
 
@@ -116,7 +116,7 @@ struct SetlistSongDetailCard: View {
             // 곡 구조
             if !(item.sections ?? []).isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("구조")
+                    Text(LocalizedString.songStructure.localized)
                         .font(isIPad ? .headline : .subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(.secondary)
@@ -150,7 +150,7 @@ struct SetlistSongDetailCard: View {
             // 악보 이미지
             if !item.sheetMusicImages.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("악보")
+                    Text(LocalizedString.sheetMusicSectionTitle.localized)
                         .font(isIPad ? .headline : .subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(.secondary)
@@ -175,6 +175,22 @@ struct SetlistSongDetailCard: View {
                                                 .resizable()
                                                 .scaledToFit()
                                                 .frame(width: displaySize.width, height: displaySize.height)
+                                                .overlay {
+                                                    let imagePins = item.pins(forImageIndex: index)
+                                                    if !imagePins.isEmpty {
+                                                        GeometryReader { geo in
+                                                            let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+                                                            ForEach(imagePins) { pin in
+                                                                PinBadgeView(pin: pin, baseScale: 0.7)
+                                                                    .position(
+                                                                        x: rect.minX + pin.normalizedX * rect.width,
+                                                                        y: rect.minY + pin.normalizedY * rect.height
+                                                                    )
+                                                                    .allowsHitTesting(false)
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                         }
                                         .frame(width: displaySize.width, height: displaySize.height)
@@ -195,7 +211,7 @@ struct SetlistSongDetailCard: View {
                     // 메모 (악보 바로 아래)
                     if let notes = item.notes, !notes.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("메모")
+                            Text(LocalizedString.setlistItemNotes.localized)
                                 .font(isIPad ? .headline : .subheadline)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(.secondary)
@@ -230,13 +246,13 @@ struct SetlistSongDetailCard: View {
                     }
             }
         }
-        .alert("곡 삭제", isPresented: $showingDeleteAlert) {
-            Button("취소", role: .cancel) {}
-            Button("삭제", role: .destructive) {
+        .alert(LocalizedString.setlistCardDeleteTitle.localized, isPresented: $showingDeleteAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 onDelete()
             }
         } message: {
-            Text("이 곡을 콘티에서 삭제하시겠습니까?")
+            Text(LocalizedString.setlistCardDeleteMessage.localized)
         }
     }
 

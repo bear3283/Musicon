@@ -1,0 +1,293 @@
+//
+//  SetlistShareDetailView.swift
+//  Musicon
+//
+//  Full-detail share image rendered via ImageRenderer.
+//  Fixed width 600pt, variable height.
+//  Includes: song number, title, key/tempo/time, structure (colored chips), sheet music, notes.
+
+import SwiftUI
+
+// MARK: - Flow Layout
+
+/// 섹션 칩을 자동 줄바꿈하는 레이아웃
+private struct SectionChipFlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = computeRows(proposal: proposal, subviews: subviews)
+        guard !rows.isEmpty else { return .zero }
+        let totalHeight = rows
+            .map { row in row.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0 }
+            .reduce(0) { $0 + $1 + spacing } - spacing
+        return CGSize(width: proposal.width ?? 0, height: max(totalHeight, 0))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let rows = computeRows(proposal: proposal, subviews: subviews)
+        var y = bounds.minY
+        for row in rows {
+            var x = bounds.minX
+            let rowHeight = row.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
+            for view in row {
+                let size = view.sizeThatFits(.unspecified)
+                view.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+                x += size.width + spacing
+            }
+            y += rowHeight + spacing
+        }
+    }
+
+    private func computeRows(proposal: ProposedViewSize, subviews: Subviews) -> [[LayoutSubview]] {
+        var rows: [[LayoutSubview]] = []
+        var currentRow: [LayoutSubview] = []
+        var currentWidth: CGFloat = 0
+        let maxWidth = proposal.width ?? .infinity
+
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            let gap = currentRow.isEmpty ? 0 : spacing
+            if currentWidth + gap + size.width > maxWidth, !currentRow.isEmpty {
+                rows.append(currentRow)
+                currentRow = [view]
+                currentWidth = size.width
+            } else {
+                currentRow.append(view)
+                currentWidth += gap + size.width
+            }
+        }
+        if !currentRow.isEmpty { rows.append(currentRow) }
+        return rows
+    }
+}
+
+// MARK: - Main View
+
+struct SetlistShareDetailView: View {
+    let setlist: Setlist
+    let sortedItems: [SetlistItem]
+
+    private let cardWidth: CGFloat = 600
+    private let hPad: CGFloat = 28
+    private let indent: CGFloat = 30
+    private let cardGold = Color(red: 0.85, green: 0.65, blue: 0.13)
+    private let bg1 = Color(red: 0.10, green: 0.10, blue: 0.14)
+    private let bg2 = Color(red: 0.07, green: 0.07, blue: 0.10)
+
+    private var formattedDate: String? {
+        guard let date = setlist.performanceDate else { return nil }
+        let f = DateFormatter()
+        f.dateFormat = "yyyy. M. d"
+        return f.string(from: date)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // ── Gold top accent
+            cardGold.frame(height: 3)
+
+            // ── Header
+            headerSection
+                .padding(.horizontal, hPad)
+                .padding(.top, 20)
+                .padding(.bottom, 16)
+
+            // ── Header divider
+            Rectangle()
+                .fill(cardGold.opacity(0.2))
+                .frame(height: 1)
+
+            // ── Songs
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(sortedItems.enumerated()), id: \.element.id) { idx, item in
+                    songRow(index: idx + 1, item: item)
+                    if idx < sortedItems.count - 1 {
+                        Rectangle()
+                            .fill(Color.white.opacity(0.07))
+                            .frame(height: 1)
+                            .padding(.horizontal, hPad)
+                    }
+                }
+            }
+            .padding(.bottom, 20)
+
+            // ── Footer
+            footerSection
+                .padding(.horizontal, hPad)
+                .padding(.bottom, 18)
+        }
+        .frame(width: cardWidth)
+        .background(
+            LinearGradient(
+                colors: [bg1, bg2],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        )
+    }
+
+    // MARK: - Header
+
+    private var headerSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "music.note.list")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(cardGold)
+                Text("Musicon")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.45))
+                Spacer()
+                if let dateStr = formattedDate {
+                    Text(dateStr)
+                        .font(.system(size: 12))
+                        .foregroundStyle(cardGold.opacity(0.8))
+                }
+            }
+
+            Text(setlist.title)
+                .font(.system(size: 26, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+
+            Text("\(sortedItems.count)곡")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.white.opacity(0.4))
+        }
+    }
+
+    // MARK: - Song Row
+
+    private func songRow(index: Int, item: SetlistItem) -> some View {
+        let sections = (item.sections ?? []).sorted { $0.order < $1.order }
+        let infoBadges = makeInfoBadges(item: item)
+        let sheetImages: [(offset: Int, image: UIImage)] = item.sheetMusicImages
+            .enumerated()
+            .compactMap { idx, data in
+                guard let img = UIImage(data: data) else { return nil }
+                return (idx, img)
+            }
+        let imgContentWidth = cardWidth - hPad * 2 - indent
+
+        return VStack(alignment: .leading, spacing: 12) {
+
+            // ① 번호 + 제목
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text("\(index)")
+                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .foregroundStyle(cardGold)
+                    .frame(width: indent, alignment: .trailing)
+
+                Text(item.title)
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+            }
+
+            // ② 정보 배지 (key · BPM · 박자)
+            if !infoBadges.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(infoBadges, id: \.self) { badge in
+                        Text(badge)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(cardGold)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(cardGold.opacity(0.15))
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(cardGold.opacity(0.35), lineWidth: 1))
+                    }
+                }
+                .padding(.leading, indent + 10)
+            }
+
+            // ③ 구조 — 컬러 칩 + FlowLayout 줄바꿈
+            if !sections.isEmpty {
+                SectionChipFlowLayout(spacing: 7) {
+                    ForEach(sections) { section in
+                        sectionChip(section)
+                    }
+                }
+                .frame(width: cardWidth - hPad * 2 - indent - 10)
+                .padding(.leading, indent + 10)
+            }
+
+            // ④ 악보 이미지
+            if !sheetImages.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(sheetImages, id: \.offset) { _, uiImg in
+                        let imgHeight = imgContentWidth / (uiImg.size.width / uiImg.size.height)
+                        Image(uiImage: uiImg)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: imgContentWidth, height: imgHeight)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                }
+                .padding(.leading, indent + 10)
+            }
+
+            // ⑤ 메모
+            if let notes = item.notes, !notes.isEmpty {
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "note.text")
+                        .font(.system(size: 12))
+                        .foregroundStyle(cardGold.opacity(0.65))
+                    Text(notes)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color.white.opacity(0.55))
+                        .lineLimit(5)
+                        .multilineTextAlignment(.leading)
+                }
+                .padding(.leading, indent + 10)
+            }
+        }
+        .padding(.horizontal, hPad)
+        .padding(.vertical, 18)
+    }
+
+    // MARK: - Section Chip
+
+    private func sectionChip(_ section: SetlistItemSection) -> some View {
+        let sectionType = section.type ?? .custom
+        let color = sectionType.color
+
+        return Text(section.displayLabel)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(color.opacity(0.18))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(color.opacity(0.45), lineWidth: 1.5)
+            )
+    }
+
+    // MARK: - Footer
+
+    private var footerSection: some View {
+        HStack {
+            Spacer()
+            HStack(spacing: 5) {
+                Image(systemName: "music.note")
+                    .font(.system(size: 10))
+                    .foregroundStyle(cardGold.opacity(0.4))
+                Text("Musicon")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.white.opacity(0.22))
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func makeInfoBadges(item: SetlistItem) -> [String] {
+        var badges: [String] = []
+        if let key = item.key, !key.isEmpty { badges.append(key) }
+        if let tempo = item.tempo { badges.append("\(tempo) BPM") }
+        if let ts = item.timeSignature, !ts.isEmpty { badges.append(ts) }
+        return badges
+    }
+}

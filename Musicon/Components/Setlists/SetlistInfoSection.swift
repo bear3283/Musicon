@@ -26,7 +26,7 @@ struct SetlistInfoSection: View {
             // 헤더: 콘티 정보 + 날짜 + 곡수 (한 줄)
             if !isEditing {
                 HStack(alignment: .center, spacing: Spacing.md) {
-                    Text("콘티 정보")
+                    Text(LocalizedString.setlistInfoTitle.localized)
                         .font(.titleMedium)
                         .foregroundStyle(Color.textPrimary)
 
@@ -58,7 +58,7 @@ struct SetlistInfoSection: View {
                     .foregroundStyle(Color.accentGold)
                 }
             } else {
-                Text("콘티 정보")
+                Text(LocalizedString.setlistInfoTitle.localized)
                     .font(.titleMedium)
             }
 
@@ -67,24 +67,24 @@ struct SetlistInfoSection: View {
                 VStack(spacing: Spacing.lg) {
                     // 제목 편집
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("제목")
+                        Text(LocalizedString.setlistTitleLabel.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("콘티 제목", text: $editedTitle)
+                        TextField(LocalizedString.setlistInfoTitlePlaceholderInput.localized, text: $editedTitle)
                             .font(.bodyLarge)
                             .textFieldStyle(.plain)
                             .padding(Spacing.md)
                             .background(Color(.systemGray6))
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                             .tint(.accentGold)
-                            .accessibilityLabel("콘티 제목")
-                            .accessibilityHint("콘티의 제목을 입력하세요")
+                            .accessibilityLabel(LocalizedString.setlistInfoTitlePlaceholderInput.localized)
+                            .accessibilityHint(LocalizedString.a11ySetlistTitleHint.localized)
                     }
 
                     // 공연 날짜
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("공연 날짜")
+                        Text(LocalizedString.setlistInfoPerformanceDateHeader.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
 
@@ -97,11 +97,11 @@ struct SetlistInfoSection: View {
 
                     // 메모 편집
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("메모")
+                        Text(LocalizedString.setlistInfoNotesHeader.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("메모를 입력하세요", text: $editedNotes, axis: .vertical)
+                        TextField(LocalizedString.setlistInfoNotesPlaceholderInput.localized, text: $editedNotes, axis: .vertical)
                             .font(.bodyLarge)
                             .textFieldStyle(.plain)
                             .lineLimit(1...10)
@@ -109,13 +109,13 @@ struct SetlistInfoSection: View {
                             .background(Color(.systemGray6))
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                             .tint(.accentGold)
-                            .accessibilityLabel("메모")
-                            .accessibilityHint("콘티에 대한 메모를 입력하세요")
+                            .accessibilityLabel(LocalizedString.setlistInfoNotesHeader.localized)
+                            .accessibilityHint(LocalizedString.a11ySetlistNotesHint.localized)
                     }
                 }
                 // 태그 섹션 (편집 모드)
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("태그")
+                    Text(LocalizedString.setlistInfoTagHeader.localized)
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
 
@@ -124,7 +124,7 @@ struct SetlistInfoSection: View {
                     } label: {
                         HStack {
                             if selectedTags.isEmpty {
-                                Text("태그 추가")
+                                Text(LocalizedString.setlistInfoTagAdd.localized)
                                     .font(.bodyMedium)
                                     .foregroundStyle(Color.textTertiary)
                             } else {
@@ -198,7 +198,7 @@ struct SetlistInfoSection: View {
                 // 보기 모드 - 메모만 표시 (날짜/곡수는 헤더에)
                 if let notes = setlist.notes, !notes.isEmpty {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("메모")
+                        Text(LocalizedString.setlistInfoNotesHeader.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
                         Text(notes)

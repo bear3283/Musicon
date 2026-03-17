@@ -118,34 +118,27 @@ class SetlistPDFRenderer {
                 }
 
             case .portrait1Column:
-                // 세로 1단 레이아웃
+                // 세로 1단 레이아웃 — 헤더를 첫 줄에 인라인으로 통합
                 let columnWidth = pageWidth - margin * 2
+                let inlineHeader = self.buildHeaderText()
 
                 while slotIndex < slots.count {
                     context.beginPage()
 
-                    // 헤더 그리기
-                    self.drawHeader(
-                        pageWidth: pageWidth,
-                        margin: margin,
-                        headerFont: headerFont
-                    )
-
-                    let contentStartY = margin + 20
-
-                    // 전체 너비 슬롯
+                    // 전체 너비 슬롯 (헤더는 drawSlot 첫 줄에 통합)
                     let slot = slots[slotIndex]
                     self.drawSlot(
                         item: slot.item,
                         sheetIndex: slot.sheetIndex,
                         x: margin,
-                        y: contentStartY,
+                        y: margin,
                         width: columnWidth,
-                        height: pageHeight - contentStartY - margin,
+                        height: pageHeight - margin * 2,
                         titleFont: titleFont,
                         bodyFont: bodyFont,
                         captionFont: captionFont,
-                        isFirstSheet: slot.sheetIndex == 0
+                        isFirstSheet: slot.sheetIndex == 0,
+                        headerPrefix: slot.sheetIndex == 0 ? inlineHeader : nil
                     )
                     slotIndex += 1
                 }
@@ -178,7 +171,8 @@ class SetlistPDFRenderer {
         titleFont: UIFont,
         bodyFont: UIFont,
         captionFont: UIFont,
-        isFirstSheet: Bool
+        isFirstSheet: Bool,
+        headerPrefix: String? = nil
     ) {
         var currentY = y
 
@@ -214,11 +208,18 @@ class SetlistPDFRenderer {
                 infoText += "박자: \(timeSignature)"
             }
 
-            // 첫 줄 구성
-            if !firstLineParts.isEmpty {
-                var firstLine = firstLineParts.joined(separator: " ")
+            // 첫 줄 구성 (headerPrefix가 있으면 콘티정보 + 곡정보를 한 줄로 통합)
+            if !firstLineParts.isEmpty || headerPrefix != nil {
+                var songPart = firstLineParts.joined(separator: " ")
                 if !infoText.isEmpty {
-                    firstLine += "  (\(infoText))"
+                    songPart += "  (\(infoText))"
+                }
+
+                let firstLine: String
+                if let prefix = headerPrefix, !prefix.isEmpty {
+                    firstLine = songPart.isEmpty ? prefix : "\(prefix)  |  \(songPart)"
+                } else {
+                    firstLine = songPart
                 }
 
                 let titleAttributes: [NSAttributedString.Key: Any] = [
@@ -344,6 +345,59 @@ class SetlistPDFRenderer {
                 }
 
                 uiImage.draw(in: drawRect)
+
+                // 섹션 핀 렌더링
+                let pdfPins = item.sectionPins.filter { $0.imageIndex == sheetIndex }
+                for pin in pdfPins {
+                    let pinX = drawRect.minX + pin.normalizedX * drawRect.width
+                    let pinY = drawRect.minY + pin.normalizedY * drawRect.height
+                    let pinColor = UIColor(Color(hex: pin.colorHex) ?? Color.accentGold)
+
+                    // 폰 화면과 동일한 크기 기준 (12pt × pin.scale × PDF 핀 크기 설정)
+                    let effectiveScale = CGFloat(pin.scale) * CGFloat(settings.pinSizeMultiplier)
+                    let label = pin.label as NSString
+                    let badgeFontSize = max(8, 12 * effectiveScale)
+                    let badgeFont = UIFont.boldSystemFont(ofSize: badgeFontSize)
+                    let textAttrs: [NSAttributedString.Key: Any] = [
+                        .font: badgeFont,
+                        .foregroundColor: UIColor.white
+                    ]
+                    let pH: CGFloat = 8 * effectiveScale
+                    let pV: CGFloat = 4 * effectiveScale
+                    let maxBadgeWidth: CGFloat = 180 * effectiveScale
+
+                    // 긴 레이블은 maxBadgeWidth 안에서 줄바꿈
+                    let textBoundingWidth = maxBadgeWidth - pH * 2
+                    let textBoundingSize = CGSize(width: textBoundingWidth, height: .greatestFiniteMagnitude)
+                    let textRect = label.boundingRect(
+                        with: textBoundingSize,
+                        options: [.usesLineFragmentOrigin, .usesFontLeading],
+                        attributes: textAttrs,
+                        context: nil
+                    )
+                    let textSize = CGSize(
+                        width: ceil(textRect.width),
+                        height: ceil(textRect.height)
+                    )
+                    let badgeW = min(textSize.width + pH * 2, maxBadgeWidth)
+                    let badgeH = textSize.height + pV * 2
+                    let badgeRect = CGRect(
+                        x: pinX - badgeW / 2,
+                        y: pinY - badgeH / 2,
+                        width: badgeW,
+                        height: badgeH
+                    )
+                    let cornerR = 6 * effectiveScale
+                    let path = UIBezierPath(roundedRect: badgeRect, cornerRadius: cornerR)
+                    pinColor.withAlphaComponent(0.9).setFill()
+                    path.fill()
+                    label.draw(
+                        in: CGRect(x: badgeRect.minX + pH, y: badgeRect.minY + pV,
+                                   width: textSize.width, height: textSize.height),
+                        withAttributes: textAttrs
+                    )
+                }
+
                 imageEndY = drawRect.maxY
             }
         }
@@ -361,40 +415,34 @@ class SetlistPDFRenderer {
         }
     }
 
+    /// 페이지 상단 헤더 텍스트 생성 (landscape 2-column용)
     private func drawHeader(
         pageWidth: CGFloat,
         margin: CGFloat,
         headerFont: UIFont
     ) {
-        let headerY: CGFloat = margin
+        let headerText = buildHeaderText()
+        guard !headerText.isEmpty else { return }
+        let headerAttributes: [NSAttributedString.Key: Any] = [
+            .font: headerFont,
+            .foregroundColor: UIColor.darkGray
+        ]
+        headerText.draw(at: CGPoint(x: margin, y: margin), withAttributes: headerAttributes)
+    }
 
-        // 설정에 따라 헤더 구성
-        var headerParts: [String] = []
-
-        // 세트리스트 제목
+    /// 콘티 제목/날짜/메모를 " | " 로 합친 문자열 반환
+    private func buildHeaderText() -> String {
+        var parts: [String] = []
         if settings.includeSetlistTitle {
-            headerParts.append(setlist.title)
+            parts.append(setlist.title)
         }
-
-        // 공연 날짜
-        if settings.includePerformanceDate, let performanceDate = setlist.performanceDate {
-            headerParts.append(formatDate(performanceDate))
+        if settings.includePerformanceDate, let date = setlist.performanceDate {
+            parts.append(formatDate(date))
         }
-
-        // 세트리스트 메모
         if settings.includeSetlistNotes, let notes = setlist.notes, !notes.isEmpty {
-            headerParts.append("메모: \(notes)")
+            parts.append("메모: \(notes)")
         }
-
-        // 헤더가 비어있지 않으면 그리기
-        if !headerParts.isEmpty {
-            let headerText = headerParts.joined(separator: " | ")
-            let headerAttributes: [NSAttributedString.Key: Any] = [
-                .font: headerFont,
-                .foregroundColor: UIColor.darkGray
-            ]
-            headerText.draw(at: CGPoint(x: margin, y: headerY), withAttributes: headerAttributes)
-        }
+        return parts.joined(separator: " | ")
     }
 
     private func formatDate(_ date: Date?) -> String {

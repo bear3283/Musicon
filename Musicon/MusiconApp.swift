@@ -108,11 +108,11 @@ struct MusiconApp: App {
                     }
                 }
                 .alert(importAlertTitle, isPresented: $showingImportAlert, presenting: importType) { type in
-                    Button("취소", role: .cancel) {
+                    Button(LocalizedString.actionCancel.localized, role: .cancel) {
                         importSlug = nil
                         importType = nil
                     }
-                    Button("가져오기") {
+                    Button(LocalizedString.importConfirmAction.localized) {
                         Task {
                             await importSharedContent()
                         }
@@ -121,13 +121,13 @@ struct MusiconApp: App {
                     // Display readable URL if available
                     if let slug = importSlug {
                         let decodedSlug = ShareURLHelper.decodeURLString(slug)
-                        Text("\(importTypeDisplayName(type)): \(decodedSlug)\n\n내 라이브러리에 가져오시겠습니까?")
+                        Text(LocalizedString.importAlertMessage.localized(importTypeDisplayName(type), decodedSlug))
                     } else {
-                        Text("이 \(importTypeDisplayName(type))을(를) 내 라이브러리에 가져오시겠습니까?")
+                        Text(LocalizedString.importAlertMessageSingle.localized(importTypeDisplayName(type)))
                     }
                 }
-                .alert("가져오기 오류", isPresented: .constant(importError != nil)) {
-                    Button("확인", role: .cancel) {
+                .alert(LocalizedString.importErrorAlertTitle.localized, isPresented: .constant(importError != nil)) {
+                    Button(LocalizedString.importErrorConfirm.localized, role: .cancel) {
                         importError = nil
                     }
                 } message: {
@@ -195,24 +195,24 @@ struct MusiconApp: App {
     private var importAlertTitle: String {
         switch importType {
         case .song:
-            return "곡 가져오기"
+            return LocalizedString.importAlertTitleSong.localized
         case .setlist:
-            return "콘티 가져오기"
+            return LocalizedString.importAlertTitleSetlist.localized
         case .songBundle:
-            return "곡 모음 가져오기"
+            return LocalizedString.importAlertTitleBundle.localized
         case .none:
-            return "가져오기"
+            return LocalizedString.importAlertTitle.localized
         }
     }
 
     private func importTypeDisplayName(_ type: SharedEntityType) -> String {
         switch type {
         case .song:
-            return "곡"
+            return LocalizedString.importDisplayNameSong.localized
         case .setlist:
-            return "콘티"
+            return LocalizedString.importDisplayNameSetlist.localized
         case .songBundle:
-            return "곡 모음"
+            return LocalizedString.importDisplayNameBundle.localized
         }
     }
 

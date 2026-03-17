@@ -213,6 +213,7 @@ struct SongListContentView: View {
         }
         .sheet(isPresented: $showingCreateSheet) {
             CreateSongView()
+                .presentationDetents([.large])
         }
         .sheet(isPresented: $showingFilterSheet) {
             SongFilterView(
@@ -233,6 +234,7 @@ struct SongListContentView: View {
                     tagFilterMode = .any
                 }
             )
+            .presentationDetents([.medium, .large])
         }
         .alert(LocalizedString.alertDeleteSongTitle.localized, isPresented: Binding(
             get: { songToDelete != nil },

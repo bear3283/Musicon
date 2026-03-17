@@ -19,26 +19,44 @@ class DemoDataProvider {
         return songCount > 0
     }
 
-    /// 전체 데모 데이터 생성 (앱스토어 심사용)
+    /// 전체 데모 데이터 생성 (앱스토어 심사 + 첫 실행 샘플 데이터 공용)
     static func createDemoData(context: ModelContext) {
         // 이미 데이터가 있으면 중복 생성 방지
         guard !hasDemoData(context: context) else { return }
 
+        // 샘플 태그 생성
+        let tags = createDemoTags(context: context)
 
         // 샘플 곡 생성
-        let songs = createDemoSongs(context: context)
+        let songs = createDemoSongs(context: context, tags: tags)
 
         // 샘플 콘티 생성
-        createDemoSetlists(context: context, songs: songs)
+        createDemoSetlists(context: context, songs: songs, tags: tags)
 
         // 변경사항 저장
         try? context.save()
+    }
 
+    // MARK: - Demo Tags
+
+    private static func createDemoTags(context: ModelContext) -> [Tag] {
+        let tagData: [(name: String, colorHex: String)] = [
+            ("예배", "#D9A521"),   // 골드
+            ("찬양", "#45B7D1"),   // 블루
+            ("경배", "#4ECDC4"),   // 틸
+            ("팀 연습", "#96CEB4") // 그린
+        ]
+        let tags = tagData.map { data -> Tag in
+            let tag = Tag(name: data.name, colorHex: data.colorHex)
+            context.insert(tag)
+            return tag
+        }
+        return tags
     }
 
     // MARK: - Demo Songs
 
-    private static func createDemoSongs(context: ModelContext) -> [Song] {
+    private static func createDemoSongs(context: ModelContext, tags: [Tag]) -> [Song] {
         var songs: [Song] = []
 
         // 곡 1: 나의 가장 낮은 마음
@@ -57,6 +75,7 @@ class DemoDataProvider {
             SongSection(type: .bridge, order: 4),
             SongSection(type: .chorus, order: 5)
         ]
+        song1.tags = tags.isEmpty ? [] : [tags[0], tags[2]] // 예배, 경배
         context.insert(song1)
         songs.append(song1)
 
@@ -76,6 +95,7 @@ class DemoDataProvider {
             SongSection(type: .bridge, order: 4),
             SongSection(type: .chorus, order: 5)
         ]
+        song2.tags = tags.isEmpty ? [] : [tags[0], tags[2]] // 예배, 경배
         context.insert(song2)
         songs.append(song2)
 
@@ -96,6 +116,7 @@ class DemoDataProvider {
             SongSection(type: .preChorus, order: 3),
             SongSection(type: .chorus, order: 4)
         ]
+        song3.tags = tags.isEmpty ? [] : [tags[1], tags[3]] // 찬양, 팀 연습
         context.insert(song3)
         songs.append(song3)
 
@@ -113,6 +134,7 @@ class DemoDataProvider {
             SongSection(type: .verse, order: 2, customLabel: "2"),
             SongSection(type: .chorus, order: 3)
         ]
+        song4.tags = tags.isEmpty ? [] : [tags[0]] // 예배
         context.insert(song4)
         songs.append(song4)
 
@@ -134,6 +156,7 @@ class DemoDataProvider {
             SongSection(type: .chorus, order: 6),
             SongSection(type: .outro, order: 7)
         ]
+        song5.tags = tags.isEmpty ? [] : [tags[1], tags[3]] // 찬양, 팀 연습
         context.insert(song5)
         songs.append(song5)
 
@@ -151,6 +174,7 @@ class DemoDataProvider {
             SongSection(type: .verse, order: 2, customLabel: "2"),
             SongSection(type: .chorus, order: 3)
         ]
+        song6.tags = tags.isEmpty ? [] : [tags[0], tags[2]] // 예배, 경배
         context.insert(song6)
         songs.append(song6)
 
@@ -174,6 +198,7 @@ class DemoDataProvider {
             SongSection(type: .bridge, order: 8),
             SongSection(type: .chorus, order: 9)
         ]
+        song7.tags = tags.isEmpty ? [] : [tags[1], tags[3]] // 찬양, 팀 연습
         context.insert(song7)
         songs.append(song7)
 
@@ -194,6 +219,7 @@ class DemoDataProvider {
             SongSection(type: .bridge, order: 5),
             SongSection(type: .chorus, order: 6)
         ]
+        song8.tags = tags.isEmpty ? [] : [tags[1], tags[3]] // 찬양, 팀 연습
         context.insert(song8)
         songs.append(song8)
 
@@ -202,7 +228,7 @@ class DemoDataProvider {
 
     // MARK: - Demo Setlists
 
-    private static func createDemoSetlists(context: ModelContext, songs: [Song]) {
+    private static func createDemoSetlists(context: ModelContext, songs: [Song], tags: [Tag]) {
         // 콘티 1: 주일 예배
         let setlist1 = Setlist(
             title: "주일 예배",
@@ -241,6 +267,7 @@ class DemoDataProvider {
         }
 
         setlist1.items = items1
+        setlist1.tags = tags.isEmpty ? [] : [tags[0], tags[1]] // 예배, 찬양
         context.insert(setlist1)
 
         // 콘티 2: 새벽기도회
@@ -273,6 +300,7 @@ class DemoDataProvider {
         }
 
         setlist2.items = items2
+        setlist2.tags = tags.isEmpty ? [] : [tags[0], tags[2]] // 예배, 경배
         context.insert(setlist2)
 
         // 콘티 3: 청년부 예배
@@ -312,6 +340,7 @@ class DemoDataProvider {
         }
 
         setlist3.items = items3
+        setlist3.tags = tags.isEmpty ? [] : [tags[1], tags[3]] // 찬양, 팀 연습
         context.insert(setlist3)
     }
 }

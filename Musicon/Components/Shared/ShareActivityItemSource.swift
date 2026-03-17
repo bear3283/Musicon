@@ -15,16 +15,19 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
     private let url: URL
     private let title: String
     private let subtitle: String?
+    private let image: UIImage?
 
     /// Initialize with URL and display information
     /// - Parameters:
     ///   - url: The CloudKit share URL to be shared
     ///   - title: Display title (e.g., song title or setlist title)
     ///   - subtitle: Optional subtitle (e.g., "Musicon에서 공유됨")
-    init(url: URL, title: String, subtitle: String? = nil) {
+    ///   - image: Optional preview image shown in share sheet metadata
+    init(url: URL, title: String, subtitle: String? = nil, image: UIImage? = nil) {
         self.url = url
         self.title = title
         self.subtitle = subtitle
+        self.image = image
         super.init()
     }
 
@@ -73,7 +76,10 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
         metadata.title = title
         metadata.url = url
 
-        // Set original URL if subtitle is provided
+        if let image = image {
+            metadata.imageProvider = NSItemProvider(object: image)
+        }
+
         if subtitle != nil {
             metadata.originalURL = url
         }

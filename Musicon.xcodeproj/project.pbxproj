@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		09B2265D2F688287005C192E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 090AC3312E9AA43300768CEB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 090AC3382E9AA43300768CEB;
+			remoteInfo = Musicon;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		090AC3392E9AA43300768CEB /* Musicon.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Musicon.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		09B226572F688287005C192E /* MusiconUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MusiconUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -29,10 +40,22 @@
 			path = Musicon;
 			sourceTree = "<group>";
 		};
+		09B226582F688287005C192E /* MusiconUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MusiconUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		090AC3362E9AA43300768CEB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		09B226542F688287005C192E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				090AC33B2E9AA43300768CEB /* Musicon */,
+				09B226582F688287005C192E /* MusiconUITests */,
 				090AC33A2E9AA43300768CEB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				090AC3392E9AA43300768CEB /* Musicon.app */,
+				09B226572F688287005C192E /* MusiconUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,6 +108,29 @@
 			productReference = 090AC3392E9AA43300768CEB /* Musicon.app */;
 			productType = "com.apple.product-type.application";
 		};
+		09B226562F688287005C192E /* MusiconUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 09B226612F688287005C192E /* Build configuration list for PBXNativeTarget "MusiconUITests" */;
+			buildPhases = (
+				09B226532F688287005C192E /* Sources */,
+				09B226542F688287005C192E /* Frameworks */,
+				09B226552F688287005C192E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				09B2265E2F688287005C192E /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				09B226582F688287005C192E /* MusiconUITests */,
+			);
+			name = MusiconUITests;
+			packageProductDependencies = (
+			);
+			productName = MusiconUITests;
+			productReference = 09B226572F688287005C192E /* MusiconUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -90,11 +138,15 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2600;
+				LastSwiftUpdateCheck = 2630;
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
 					090AC3382E9AA43300768CEB = {
 						CreatedOnToolsVersion = 26.0.1;
+					};
+					09B226562F688287005C192E = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 090AC3382E9AA43300768CEB;
 					};
 				};
 			};
@@ -105,6 +157,8 @@
 				en,
 				Base,
 				ko,
+				es,
+				"pt-BR",
 			);
 			mainGroup = 090AC3302E9AA43300768CEB;
 			minimizedProjectReferenceProxies = 1;
@@ -114,12 +168,20 @@
 			projectRoot = "";
 			targets = (
 				090AC3382E9AA43300768CEB /* Musicon */,
+				09B226562F688287005C192E /* MusiconUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		090AC3372E9AA43300768CEB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		09B226552F688287005C192E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -136,7 +198,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		09B226532F688287005C192E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		09B2265E2F688287005C192E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 090AC3382E9AA43300768CEB /* Musicon */;
+			targetProxy = 09B2265D2F688287005C192E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		090AC3442E9AA43400768CEB /* Debug */ = {
@@ -271,7 +348,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Musicon/Musicon.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 36CPZWS26C;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -290,7 +367,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bear3745.Musicon;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -313,7 +390,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Musicon/Musicon.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 36CPZWS26C;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -332,7 +409,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.14.0;
+				MARKETING_VERSION = 1.15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bear3745.Musicon;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -345,6 +422,48 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		09B2265F2F688287005C192E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 36CPZWS26C;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear3745.MusiconUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Musicon;
+			};
+			name = Debug;
+		};
+		09B226602F688287005C192E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 36CPZWS26C;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear3745.MusiconUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Musicon;
 			};
 			name = Release;
 		};
@@ -365,6 +484,15 @@
 			buildConfigurations = (
 				090AC3472E9AA43400768CEB /* Debug */,
 				090AC3482E9AA43400768CEB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		09B226612F688287005C192E /* Build configuration list for PBXNativeTarget "MusiconUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				09B2265F2F688287005C192E /* Debug */,
+				09B226602F688287005C192E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

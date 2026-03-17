@@ -53,6 +53,10 @@ final class Song {
     // 즐겨찾기 상태
     var isFavorite: Bool = false
 
+    // MARK: - Section Pins (Phase 4)
+    // 악보 이미지 위 섹션 핀 위치 (JSON 직렬화)
+    var sectionPinsJSON: String? = nil
+
     init(
         id: UUID = UUID(),
         title: String,

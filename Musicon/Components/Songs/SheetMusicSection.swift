@@ -27,7 +27,7 @@ struct SheetMusicSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("악보")
+            Text(LocalizedString.sheetMusicSectionTitle.localized)
                 .font(.headline)
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -41,11 +41,11 @@ struct SheetMusicSection: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("악보 이미지가 없습니다")
+                    Text(LocalizedString.sheetMusicSectionEmpty.localized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    Text("악보 사진을 추가하여 연습할 수 있습니다")
+                    Text(LocalizedString.sheetMusicSectionEmptyHint.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -89,6 +89,22 @@ struct SheetMusicSection: View {
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: imageWidth)
+                                            .overlay {
+                                                let imagePins = song.pins(forImageIndex: index)
+                                                if !imagePins.isEmpty {
+                                                    GeometryReader { geo in
+                                                        let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+                                                        ForEach(imagePins) { pin in
+                                                            PinBadgeView(pin: pin, baseScale: 0.6)
+                                                                .position(
+                                                                    x: rect.minX + pin.normalizedX * rect.width,
+                                                                    y: rect.minY + pin.normalizedY * rect.height
+                                                                )
+                                                                .allowsHitTesting(false)
+                                                        }
+                                                    }
+                                                }
+                                            }
                                             .clipShape(RoundedRectangle(cornerRadius: 8))
                                         .overlay(alignment: .topTrailing) {
                                             Button {
@@ -99,13 +115,13 @@ struct SheetMusicSection: View {
                                                     .background(Circle().fill(.red))
                                             }
                                             .padding(4)
-                                            .accessibilityLabel("악보 이미지 삭제")
-                                            .accessibilityHint("\(index + 1)번 악보 이미지를 삭제합니다")
+                                            .accessibilityLabel(LocalizedString.sheetMusicDeleteTitle.localized)
+                                            .accessibilityHint(LocalizedString.sheetMusicDeleteMessage.localized)
                                         }
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("악보 이미지 \(index + 1)")
-                                .accessibilityHint("크게 보려면 누르세요")
+                                .accessibilityLabel(String(format: LocalizedString.sheetMusicImageOf.localized, index + 1, song.sheetMusicImages.count))
+                                .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
                                 .scrollTransition { content, phase in
                                     content
                                         .scaleEffect(phase.isIdentity ? 1 : 0.95)
@@ -133,10 +149,10 @@ struct SheetMusicSection: View {
                         if isLoadingImages {
                             ProgressView()
                                 .progressViewStyle(.circular)
-                            Text("로딩 중...")
+                            Text(LocalizedString.sheetMusicAddFromSource.localized)
                         } else {
                             Image(systemName: "photo")
-                            Text("사진")
+                            Text(LocalizedString.sheetMusicPhotoButton.localized)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -147,8 +163,8 @@ struct SheetMusicSection: View {
                 }
                 .disabled(isLoadingImages)
                 .buttonStyle(.plain)
-                .accessibilityLabel(isLoadingImages ? "이미지 로딩 중" : "사진에서 추가")
-                .accessibilityHint(isLoadingImages ? "이미지를 불러오고 있습니다" : "사진 라이브러리에서 악보 이미지를 선택합니다")
+                .accessibilityLabel(isLoadingImages ? LocalizedString.sheetMusicAddFromSource.localized : LocalizedString.sheetMusicPhotoButton.localized)
+                .accessibilityHint(isLoadingImages ? LocalizedString.sheetMusicAddFromSource.localized : LocalizedString.sheetMusicAddFromSourceHint.localized)
 
                 // 파일 선택 버튼 (이미지 + PDF 지원)
                 Button {
@@ -157,7 +173,7 @@ struct SheetMusicSection: View {
                 } label: {
                     HStack {
                         Image(systemName: "doc")
-                        Text("파일/PDF")
+                        Text(LocalizedString.sheetMusicFileButton.localized)
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -166,13 +182,13 @@ struct SheetMusicSection: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .disabled(isLoadingImages)
-                .accessibilityLabel("파일에서 추가")
-                .accessibilityHint("파일 앱에서 악보 이미지 또는 PDF를 선택합니다")
+                .accessibilityLabel(LocalizedString.sheetMusicFileButton.localized)
+                .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
             }
 
             // 메모 섹션
             VStack(alignment: .leading, spacing: 8) {
-                Text("메모")
+                Text(LocalizedString.songNotes.localized)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .contentShape(Rectangle())
@@ -195,28 +211,28 @@ struct SheetMusicSection: View {
                             saveNotes()
                         }
                     }
-                    .accessibilityLabel("메모")
-                    .accessibilityHint("곡에 대한 메모를 입력하세요")
+                    .accessibilityLabel(LocalizedString.songNotes.localized)
+                    .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
             }
         }
         .onAppear {
             notes = song.notes ?? ""
         }
-        .alert("악보 이미지 삭제", isPresented: Binding(
+        .alert(LocalizedString.sheetMusicDeleteTitle.localized, isPresented: Binding(
             get: { deletingImageIndex != nil },
             set: { if !$0 { deletingImageIndex = nil } }
         )) {
-            Button("취소", role: .cancel) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {
                 deletingImageIndex = nil
             }
-            Button("삭제", role: .destructive) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 if let index = deletingImageIndex {
                     deleteImage(at: index)
                     deletingImageIndex = nil
                 }
             }
         } message: {
-            Text("이 악보 이미지를 삭제하시겠습니까?")
+            Text(LocalizedString.sheetMusicDeleteMessage.localized)
         }
         .background {
             if DeviceType.isIPad {
@@ -257,10 +273,10 @@ struct SheetMusicSection: View {
                 await loadImagesFromFiles(result: result)
             }
         }
-        .alert("이미지 제한 초과", isPresented: $showingImageLimitError) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.sheetMusicImageLimitTitle.localized, isPresented: $showingImageLimitError) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("악보 이미지는 최대 10장까지 추가할 수 있습니다.\n현재 \(song.sheetMusicImages.count)장이 저장되어 있습니다.")
+            Text(String(format: LocalizedString.sheetMusicImageLimitMessage.localized, song.sheetMusicImages.count))
         }
     }
 
@@ -297,9 +313,8 @@ struct SheetMusicSection: View {
                 break
             }
 
-            // Start accessing security-scoped resource
-            guard url.startAccessingSecurityScopedResource() else { continue }
-            defer { url.stopAccessingSecurityScopedResource() }
+            // startAccessingSecurityScopedResource: returns false when no scope needed — proceed anyway
+            let needsScope = url.startAccessingSecurityScopedResource()
 
             // Check if it's a PDF file
             if url.pathExtension.lowercased() == "pdf" {
@@ -329,6 +344,10 @@ struct SheetMusicSection: View {
                         addedCount += 1
                     }
                 }
+            }
+
+            if needsScope {
+                url.stopAccessingSecurityScopedResource()
             }
         }
 
@@ -365,11 +384,11 @@ struct SheetMusicSection: View {
                 UIColor.white.setFill()
                 ctx.fill(CGRect(origin: .zero, size: scaledSize))
 
-                // PDF 페이지 렌더링
-                ctx.cgContext.scaleBy(x: scale, y: scale)
-                ctx.cgContext.translateBy(x: 0, y: pageRect.height)
-                ctx.cgContext.scaleBy(x: 1, y: -1)
-
+                // PDF → UIKit 좌표계 변환:
+                // PDF는 좌하단 원점(Y↑), UIGraphicsImageRenderer는 좌상단 원점(Y↓)
+                // translateBy(0, scaledSize.height) 후 scaleBy(scale, -scale) 로 정확히 매핑
+                ctx.cgContext.translateBy(x: 0, y: scaledSize.height)
+                ctx.cgContext.scaleBy(x: scale, y: -scale)
                 page.draw(with: .mediaBox, to: ctx.cgContext)
             }
 
@@ -430,80 +449,102 @@ struct SheetMusicSection: View {
 }
 
 struct ImageIndex: Identifiable {
-    let id = UUID()
+    // 안정적인 id: UUID() 사용 시 song 변경 → 부모 재렌더링 → 새 UUID → sheet dismiss 버그
+    var id: Int { value }
     let value: Int
 }
 
 struct ImageViewer: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     let song: Song
     let images: [Data]
     @State var currentIndex: Int
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
-
-    var sortedSections: [SongSection] {
-        (song.sections ?? []).sorted { $0.order < $1.order }
-    }
+    @State private var isEditingPins = false
+    @State private var activePinLabel: String = ""
+    @State private var activePinColorHex: String = "#808080"
+    @State private var editBuffer = PinEditBuffer()  // 편집 세션 동안 핀 누적 (SwiftUI 재렌더링 없음)
+    @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
 
     var body: some View {
         NavigationStack {
             TabView(selection: $currentIndex) {
                 ForEach(Array(images.enumerated()), id: \.offset) { index, imageData in
                     if let uiImage = UIImage(data: imageData) {
-                        ZoomableImageView(image: uiImage)
+                        if isEditingPins {
+                            PinEditPageView(
+                                image: uiImage,
+                                imageIndex: index,
+                                selectedLabel: activePinLabel,
+                                selectedColorHex: activePinColorHex,
+                                pinSize: $pinSize,
+                                editBuffer: editBuffer
+                            )
                             .tag(index)
+                        } else {
+                            ZoomableImageView(
+                                image: uiImage,
+                                pins: song.pins(forImageIndex: index)
+                            )
+                            .tag(index)
+                        }
                     }
                 }
             }
             .tabViewStyle(.page)
             .indexViewStyle(.page(backgroundDisplayMode: .never))
-            .navigationTitle("악보 \(currentIndex + 1)/\(images.count)")
+            .navigationTitle(String(format: LocalizedString.sheetMusicImageOf.localized, currentIndex + 1, images.count))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
+                        if isEditingPins {
+                            song.sectionPins = editBuffer.pins
+                            song.updatedAt = Date()
+                            try? modelContext.save()
+                        }
                         dismiss()
                     }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        if !isEditingPins {
+                            // 버퍼를 toggle 이전에 로드 → PinEditPageView.init()이 올바른 핀을 읽음
+                            editBuffer.pins = song.sectionPins
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isEditingPins.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
+                            .foregroundStyle(isEditingPins ? Color.accentGold : .secondary)
+                    }
+                    .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
+                }
+            }
+            .onChange(of: isEditingPins) { _, newValue in
+                if !newValue {
+                    // 편집 모드 종료: 버퍼 → SwiftData 저장 (한 번만)
+                    song.sectionPins = editBuffer.pins
+                    song.updatedAt = Date()
+                    try? modelContext.save()
+                }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                if !sortedSections.isEmpty {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("구조")
-                                .font(.caption)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.secondary)
-
-                            FlowLayout(spacing: 6) {
-                                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                                    HStack(spacing: 3) {
-                                        Text(section.displayLabel)
-                                            .font(.caption)
-                                            .fontWeight(.medium)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(Color(.systemGray5))
-                                            .clipShape(RoundedRectangle(cornerRadius: 6))
-
-                                        if index < sortedSections.count - 1 {
-                                            Image(systemName: "arrow.right")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .padding()
-                    }
-                    .frame(maxHeight: 120)
-                    .background(Color(.systemBackground).opacity(0.95))
+                if isEditingPins {
+                    PinTypePicker(
+                        activePinLabel: $activePinLabel,
+                        activePinColorHex: $activePinColorHex,
+                        pinSize: $pinSize
+                    )
+                } else if let sections = song.sections, !sections.isEmpty {
+                    SectionStructureHeader(sections: sections, modelContext: modelContext)
                 }
             }
             .overlay(alignment: .bottom) {
-                if showPageIndicator {
+                if showPageIndicator && !isEditingPins && images.count > 1 {
                     HStack(spacing: 8) {
                         ForEach(0..<images.count, id: \.self) { index in
                             Circle()
@@ -511,11 +552,11 @@ struct ImageViewer: View {
                                 .frame(width: 8, height: 8)
                         }
                     }
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 10)
                     .padding(.horizontal, 16)
-                    .background(Color.black.opacity(0.5))
+                    .background(Color.black.opacity(0.45))
                     .clipShape(Capsule())
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 16)
                     .transition(.opacity)
                 }
             }
@@ -529,28 +570,62 @@ struct ImageViewer: View {
     }
 
     private func showIndicatorTemporarily() {
-        // Cancel existing hide task
         hideTask?.cancel()
-
-        // Show indicator
-        withAnimation {
-            showPageIndicator = true
-        }
-
-        // Hide after 2 seconds
+        withAnimation { showPageIndicator = true }
         hideTask = Task {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             if !Task.isCancelled {
-                withAnimation {
-                    showPageIndicator = false
-                }
+                withAnimation { showPageIndicator = false }
             }
         }
     }
 }
 
+// MARK: - Section Structure Header
+// 악보 뷰어 상단에 곡의 구조(순서)를 FlowLayout으로 줄바꿈해서 표시
+// isEditingPins가 false일 때 safeAreaInset(top)에 노출됨
+struct SectionStructureHeader: View {
+    let sections: [SongSection]
+    let modelContext: ModelContext
+
+    private var sortedSections: [SongSection] {
+        sections.sorted { $0.order < $1.order }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FlowLayout(spacing: 6, lineSpacing: 6) {
+                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { idx, section in
+                    HStack(spacing: 4) {
+                        let color = section.color(context: modelContext)
+                        Text(section.displayLabel)
+                            .font(.subheadline)
+                            .fontWeight(.bold)
+                            .foregroundStyle(color)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 7)
+                            .background(color.opacity(0.2))
+                            .clipShape(RoundedRectangle(cornerRadius: 9))
+
+                        if idx < sortedSections.count - 1 {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.secondary.opacity(0.7))
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            Divider().opacity(0.3)
+        }
+        .background(.ultraThinMaterial)
+    }
+}
+
 struct ZoomableImageView: View {
     let image: UIImage
+    var pins: [SectionPin] = []
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
@@ -558,59 +633,83 @@ struct ZoomableImageView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: geometry.size.width * max(1, scale),
-                       height: geometry.size.height * max(1, scale))
-                .offset(offset)
-                .gesture(
-                    MagnificationGesture()
-                        .onChanged { value in
-                            let delta = value / lastScale
-                            lastScale = value
-                            scale = min(max(scale * delta, 1), 4)
-                        }
-                        .onEnded { _ in
-                            lastScale = 1.0
-                            if scale < 1 {
-                                withAnimation(.spring()) {
-                                    scale = 1
-                                    offset = .zero
+            ZStack {
+                Color.black
+
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: geometry.size.width * max(1, scale),
+                           height: geometry.size.height * max(1, scale))
+                    .offset(offset)
+                    .gesture(
+                        MagnificationGesture()
+                            .onChanged { value in
+                                let delta = value / lastScale
+                                lastScale = value
+                                scale = min(max(scale * delta, 1), 4)
+                            }
+                            .onEnded { _ in
+                                lastScale = 1.0
+                                if scale < 1 {
+                                    withAnimation(.spring()) {
+                                        scale = 1
+                                        offset = .zero
+                                    }
                                 }
                             }
-                        }
-                )
-                .gesture(
-                    DragGesture(minimumDistance: scale > 1 ? 0 : 50)
-                        .onChanged { value in
-                            if scale > 1 {
-                                offset = CGSize(
-                                    width: lastOffset.width + value.translation.width,
-                                    height: lastOffset.height + value.translation.height
-                                )
+                    )
+                    .gesture(
+                        DragGesture(minimumDistance: scale > 1 ? 0 : 50)
+                            .onChanged { value in
+                                if scale > 1 {
+                                    offset = CGSize(
+                                        width: lastOffset.width + value.translation.width,
+                                        height: lastOffset.height + value.translation.height
+                                    )
+                                }
                             }
-                        }
-                        .onEnded { _ in
-                            if scale > 1 {
-                                lastOffset = offset
+                            .onEnded { _ in
+                                if scale > 1 {
+                                    lastOffset = offset
+                                }
                             }
-                        }
-                )
-                .onTapGesture(count: 2) {
-                    withAnimation(.spring()) {
-                        if scale > 1.0 {
-                            scale = 1.0
-                            offset = .zero
-                            lastOffset = .zero
-                        } else {
-                            scale = 2.0
+                    )
+                    .onTapGesture(count: 2) {
+                        withAnimation(.spring()) {
+                            if scale > 1.0 {
+                                scale = 1.0
+                                offset = .zero
+                                lastOffset = .zero
+                            } else {
+                                scale = 2.0
+                            }
                         }
                     }
+                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+
+                // 핀 오버레이 — scale/offset에 맞춰 이미지와 함께 이동
+                if !pins.isEmpty {
+                    let containerSize = CGSize(
+                        width: geometry.size.width * max(1, scale),
+                        height: geometry.size.height * max(1, scale)
+                    )
+                    let imageRect = renderedImageRect(imageSize: image.size, in: containerSize)
+                    let centerX = geometry.size.width / 2 + offset.width
+                    let centerY = geometry.size.height / 2 + offset.height
+                    let frameTLX = centerX - containerSize.width / 2
+                    let frameTLY = centerY - containerSize.height / 2
+
+                    ForEach(pins) { pin in
+                        let pinX = frameTLX + imageRect.minX + pin.normalizedX * imageRect.width
+                        let pinY = frameTLY + imageRect.minY + pin.normalizedY * imageRect.height
+                        PinBadgeView(pin: pin)
+                            .position(x: pinX, y: pinY)
+                            .allowsHitTesting(false)
+                    }
                 }
-                .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+            }
         }
-        .background(Color.black)
     }
 }
 

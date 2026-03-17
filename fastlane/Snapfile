@@ -1,0 +1,41 @@
+# Snapfile — fastlane snapshot 설정
+# 실행: bundle exec fastlane snapshot
+
+# 스크린샷 촬영 대상 기기
+devices([
+  "iPhone 16 Pro Max",     # 6.9" — App Store 필수
+  "iPhone 16",             # 6.1" — 기본 사이즈
+  "iPhone SE (3rd generation)", # 4.7" — 소형
+  "iPad Pro 13-inch (M4)", # 13" iPad — App Store 필수
+  "iPad Pro 11-inch (M4)"  # 11" iPad
+])
+
+# 촬영 언어
+languages([
+  "en-US",
+  "ko",
+  "es-ES",
+  "pt-BR"
+])
+
+# Xcode 스킴 (UI Test 타겟)
+scheme("MusiconUITests")
+
+# 결과물 저장 위치
+output_directory("./fastlane/screenshots")
+
+# 기존 스크린샷 덮어쓰기
+clear_previous_screenshots(true)
+
+# 라이트/다크 모드 모두 촬영
+# (다크 모드: 시뮬레이터 Appearance를 Dark로 설정)
+# dark_mode(true)  # 필요 시 활성화
+
+# 재시도 횟수
+number_of_retries(1)
+
+# 실패 시 중단하지 않음
+stop_after_first_error(false)
+
+# HTML 결과 리포트 생성
+html_template("./fastlane/screenshots_template.html")

@@ -50,12 +50,12 @@ struct AddSectionView: View {
                 }
 
                 Section {
-                    TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                    TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
                         .autocapitalization(.none)
                 } header: {
                     Text(LocalizedString.sectionLabel.localized)
                 } footer: {
-                    Text("숫자나 문자를 입력할 수 있습니다")
+                    Text(LocalizedString.sectionLabelInputFooter.localized)
                 }
 
                 Section {

@@ -6,10 +6,8 @@
 	<array>
 		<string>en</string>
 		<string>ko</string>
-	</array>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
+		<string>es</string>
+		<string>pt-BR</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -23,6 +21,10 @@
 				<string>musicon</string>
 			</array>
 		</dict>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
 	</array>
 </dict>
 </plist>

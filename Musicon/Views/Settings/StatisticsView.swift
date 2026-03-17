@@ -370,12 +370,12 @@ struct TopSongsInSetlistsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("콘티에 많이 등록된 찬양")
+            Text(LocalizedString.statisticsTopSongsInSetlists.localized)
                 .font(.titleMedium)
                 .foregroundStyle(Color.textPrimary)
 
             if topSongs.isEmpty {
-                Text("콘티에 등록된 찬양이 없습니다")
+                Text(LocalizedString.statisticsNoSongsInSetlists.localized)
                     .font(.bodyMedium)
                     .foregroundStyle(Color.textSecondary)
                     .padding()
@@ -402,7 +402,7 @@ struct TopSongsInSetlistsSection: View {
                                 Image(systemName: "music.note.list")
                                     .font(.caption2)
                                     .foregroundStyle(Color.accentGold)
-                                Text("\(item.count)회")
+                                Text(String(format: LocalizedString.statisticsUsageCount.localized, item.count))
                                     .font(.labelMedium)
                                     .foregroundStyle(Color.textSecondary)
                             }

@@ -102,7 +102,7 @@ struct TagSelectionSheet: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Color.textTertiary)
 
-            TextField("태그 검색", text: $searchText)
+            TextField(LocalizedString.tagSearchPlaceholder.localized, text: $searchText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -139,9 +139,9 @@ struct TagSelectionSheet: View {
                 }
 
                 // All Tags
-                Section(searchText.isEmpty ? LocalizedString.tagAllTags.localized : "검색 결과") {
+                Section(searchText.isEmpty ? LocalizedString.tagAllTags.localized : LocalizedString.tagSearchResults.localized) {
                     if filteredTags.isEmpty {
-                        Text("검색 결과가 없습니다")
+                        Text(LocalizedString.tagSearchNoResultsText.localized)
                             .foregroundStyle(Color.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding()

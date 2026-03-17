@@ -27,11 +27,11 @@ struct ApplyTemplateSheet: View {
                             .font(.system(size: 60, weight: .light))
                             .foregroundStyle(Color.accentGold.opacity(0.6))
 
-                        Text("섹션 세트가 없습니다")
+                        Text(LocalizedString.templateEmpty.localized)
                             .font(.titleMedium)
                             .foregroundStyle(Color.textPrimary)
 
-                        Text("설정에서 자주 사용하는 섹션 구조를 세트로 저장해보세요")
+                        Text(LocalizedString.templateSetEmptyHint.localized)
                             .font(.bodyMedium)
                             .foregroundStyle(Color.textSecondary)
                             .multilineTextAlignment(.center)
@@ -47,17 +47,17 @@ struct ApplyTemplateSheet: View {
                             templateRow(template)
                         }
                     } header: {
-                        Text("섹션 세트 선택")
+                        Text(LocalizedString.templateSelectHeader.localized)
                     } footer: {
-                        Text("세트를 탭하여 현재 곡에 적용")
+                        Text(LocalizedString.templateSelectFooter.localized)
                     }
                 }
             }
-            .navigationTitle("세트 적용")
+            .navigationTitle(LocalizedString.templateApplyTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }

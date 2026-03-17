@@ -23,9 +23,26 @@ struct ShareActivityView: UIViewControllerRepresentable {
     ///   - title: Display title for the shared link
     ///   - subtitle: Optional subtitle
     ///   - onComplete: Completion handler
-    init(url: URL, title: String, subtitle: String? = nil, onComplete: ((Bool) -> Void)? = nil) {
-        let itemSource = ShareActivityItemSource(url: url, title: title, subtitle: subtitle)
-        self.activityItems = [itemSource]
+    /// - previewImage: iOS 공유 시트 상단 미리보기용 (LPLinkMetadata.imageProvider, OG 카드)
+    /// - detailImage: 카카오톡 등 메시징 앱에 실제 전송되는 상세 이미지
+    init(
+        url: URL,
+        title: String,
+        subtitle: String? = nil,
+        previewImage: UIImage? = nil,
+        detailImage: UIImage? = nil,
+        onComplete: ((Bool) -> Void)? = nil
+    ) {
+        let itemSource = ShareActivityItemSource(url: url, title: title, subtitle: subtitle, image: previewImage)
+        // detailImage를 activityItems에 직접 포함:
+        // 카카오톡/메시지 앱은 LPLinkMetadata.imageProvider를 무시하므로
+        // 상세 카드 이미지를 별도 항목으로 전달해야 실제 이미지로 수신됨
+        let sendImage = detailImage ?? previewImage
+        if let img = sendImage {
+            self.activityItems = [itemSource, img]
+        } else {
+            self.activityItems = [itemSource]
+        }
         self.onComplete = onComplete
     }
 
