@@ -266,13 +266,19 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
   - 구조 헤더 배지: `.subheadline` 폰트로 확대 적용
 
 **코드 품질**
-- [ ] `SongListView.swift` 파일 분리 리팩토링
-  - `SongRow.swift`, `SongFilterBar.swift`, `SongSortBar.swift`
-- [ ] deprecated API 교체 (`rootRecordID` → fallback 처리)
-- [ ] **String Catalogs 도입 기반 작업** (Xcode 15+)
-  - 기존 `.strings` 파일 → `Localizable.xcstrings` 마이그레이션
-  - 하드코딩된 한국어 문자열 발굴 및 목록화
-  - `LocalizedStringResource` 적용 시작 (신규 코드부터)
+- [x] **[완료]** `SongListView.swift` 파일 분리 리팩토링 ✅ 2026-03-17
+  - `SongRowView.swift` (개별 행 컴포넌트) 분리 완료
+  - `SongFilterView.swift` (필터 UI) 분리 완료
+  - `SongListView.swift`: 1,552줄 → 429줄 (73% 감소)
+  - 정렬 메뉴는 툴바 인라인 처리 (별도 파일 불필요 수준)
+- [x] **[완료]** deprecated API 교체 ✅ 2026-03-17
+  - `CloudKitSharingService.swift` `rootRecord?.recordID` (deprecated) 제거
+  - `shareMetadata.hierarchicalRootRecordID` 단독 사용 (iOS 26 배포 대상)
+- [x] **[완료]** **String Catalogs 도입 기반 작업** ✅ 2026-03-17
+  - `LOCALIZATION_PREFERS_STRING_CATALOGS = YES` 프로젝트 설정 확인
+  - 전체 앱 한국어 하드코딩 문자열 발굴 및 `LocalizedString.swift` 키 체계 완성 (405+ 키)
+  - ko/en/es/pt-BR 4개 언어 `Localizable.strings` 완비
+  - `.strings` → `Localizable.xcstrings` 마이그레이션은 Xcode UI에서 수동 진행 (Phase 2)
 
 **v1.15.0에서 완료된 UX 작업**
 - [x] **[완료]** **첫 실행 온보딩** (3단계) ✅ 2026-03-17 — `OnboardingView.swift` 구현 완료
@@ -688,3 +694,4 @@ class SongListViewModel {
 | 2026-03-14 | 1.4 | 드래그 히트 영역 확장 완료 (피드백 1b/2) — dropZoneWidth 32→44pt, CreateSongStructureSection 순서 변경 토글 버튼 추가 |
 | 2026-03-16 | 1.5 | 신규 기획 항목 5개 추가 — OG Image 공유 시각화(Phase 2), Localization 완결(Phase 1 기반+Phase 2 완결), Massive View 분리 강화(Phase 2), PDF 렌더링 최적화(Phase 3), 글로벌 ASO/리브랜딩 전략(섹션 1+섹션 9) |
 | 2026-03-17 | 1.6 | v1.15.0 완료 반영 — 퍼포먼스 다크 모드, 화면 꺼짐 방지, 온보딩 3단계, 스페인어/포르투갈어 지원, ASO 키워드 4개 언어 전략 적용, App Store 메타데이터 완비, fastlane 스크린샷 인프라 구축 |
+| 2026-03-17 | 1.7 | **Phase 1 코드 품질 항목 전체 완료** — SongListView 73% 감소(1552→429줄), deprecated rootRecordID API 제거, 한국어 하드코딩 문자열 전수 로컬라이제이션(405+키, 3개 파트), String Catalogs LOCALIZATION_PREFERS_STRING_CATALOGS 설정 확인 |

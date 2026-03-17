@@ -348,9 +348,8 @@ final class CloudKitSharingService: ObservableObject {
         do {
             let share = try await container.accept(shareMetadata)
 
-            // Fetch the shared records
-            let rootRecordID = shareMetadata.hierarchicalRootRecordID ?? shareMetadata.rootRecord?.recordID
-            guard let recordID = rootRecordID else {
+            // Fetch the shared records (hierarchicalRootRecordID: iOS 16+, deployment target iOS 26)
+            guard let recordID = shareMetadata.hierarchicalRootRecordID else {
                 throw SharingError.invalidData(reason: "공유 레코드 ID를 찾을 수 없습니다")
             }
             let record = try await sharedDatabase.record(for: recordID)
