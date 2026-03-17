@@ -48,7 +48,7 @@ struct CreateSetlistView: View {
                         HStack {
                             Image(systemName: "plus.circle.fill")
                                 .foregroundStyle(Color.accentGold)
-                            Text("곡 추가")
+                            Text(LocalizedString.setlistSongsAdd.localized)
                                 .foregroundStyle(.primary)
                             Spacer()
                             if !selectedSongs.isEmpty {
@@ -86,7 +86,7 @@ struct CreateSetlistView: View {
                         }
                     }
                 } header: {
-                    Text("곡")
+                    Text(LocalizedString.selectSongsSongsHeader.localized)
                 }
 
                 Section(LocalizedString.songNotes.localized) {
@@ -204,37 +204,37 @@ struct SelectSongsForNewSetlistView: View {
                     songListView
                 }
             }
-            .navigationTitle("곡 선택")
+            .navigationTitle(LocalizedString.setlistSongSelectTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .tint(Color.accentGold)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         dismiss()
                     }
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.accentGold)
                 }
             }
-            .searchable(text: $searchText, prompt: "곡 검색")
+            .searchable(text: $searchText, prompt: LocalizedString.selectSongsSearch.localized)
         }
     }
 
     private var emptyStateView: some View {
         ContentUnavailableView {
-            Label("곡이 없습니다", systemImage: "music.note")
+            Label(LocalizedString.selectSongsEmpty.localized, systemImage: "music.note")
         } description: {
             if searchText.isEmpty {
-                Text("먼저 곡을 추가해주세요")
+                Text(LocalizedString.selectSongsEmptyHint.localized)
             } else {
-                Text("'\(searchText)'에 대한 검색 결과가 없습니다")
+                Text(LocalizedString.selectSongsNoResults.localized(searchText))
             }
         }
     }

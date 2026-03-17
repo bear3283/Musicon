@@ -91,11 +91,11 @@ struct SettingsContentView: View {
                             .frame(width: 28)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("섹션 관리")
+                            Text(LocalizedString.settingsSectionManageLabel.localized)
                                 .font(.bodyLarge)
                                 .foregroundStyle(Color.textPrimary)
 
-                            Text("기본 섹션 및 커스텀 섹션 관리")
+                            Text(LocalizedString.settingsSectionManageDescLabel.localized)
                                 .font(.labelMedium)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -112,11 +112,11 @@ struct SettingsContentView: View {
                             .frame(width: 28)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("섹션 세트")
+                            Text(LocalizedString.settingsSectionTemplateLabel.localized)
                                 .font(.bodyLarge)
                                 .foregroundStyle(Color.textPrimary)
 
-                            Text("자주 사용하는 섹션 구조 관리")
+                            Text(LocalizedString.settingsSectionTemplateDescLabel.localized)
                                 .font(.labelMedium)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -133,11 +133,11 @@ struct SettingsContentView: View {
                             .frame(width: 28)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("PDF 내보내기 설정")
+                            Text(LocalizedString.settingsPDFExportLabel.localized)
                                 .font(.bodyLarge)
                                 .foregroundStyle(Color.textPrimary)
 
-                            Text("PDF에 포함할 항목 선택")
+                            Text(LocalizedString.settingsPDFExportDescLabel.localized)
                                 .font(.labelMedium)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -157,7 +157,7 @@ struct SettingsContentView: View {
                     }
                 } label: {
                     HStack {
-                        Label("iCloud 동기화", systemImage: "icloud")
+                        Label(LocalizedString.settingsIcloudSyncLabel.localized, systemImage: "icloud")
                             .foregroundStyle(Color.textPrimary)
 
                         Spacer()
@@ -186,7 +186,7 @@ struct SettingsContentView: View {
                     showOnboarding = true
                 } label: {
                     HStack {
-                        Label("사용법 설명", systemImage: "questionmark.circle")
+                        Label(LocalizedString.settingsHowToUseLabel.localized, systemImage: "questionmark.circle")
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
                         Image(systemName: "chevron.right")
@@ -198,14 +198,14 @@ struct SettingsContentView: View {
                 .buttonStyle(.plain)
 
                 HStack {
-                    Text("앱 버전")
+                    Text(LocalizedString.settingsAppVersionLabel.localized)
                         .foregroundStyle(Color.textSecondary)
                     Spacer()
                     Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")
                         .foregroundStyle(Color.textPrimary)
                 }
             } header: {
-                Text("앱 정보")
+                Text(LocalizedString.settingsAppInfoHeader.localized)
             }
             .sheet(isPresented: $showOnboarding) {
                 OnboardingView()
@@ -217,7 +217,7 @@ struct SettingsContentView: View {
                     sendEmail()
                 } label: {
                     HStack {
-                        Label("이메일 문의", systemImage: "envelope")
+                        Label(LocalizedString.settingsEmailContactLabel.localized, systemImage: "envelope")
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
                         Image(systemName: "chevron.right")
@@ -232,7 +232,7 @@ struct SettingsContentView: View {
                     openAppStoreReview()
                 } label: {
                     HStack {
-                        Label("App Store 리뷰 작성", systemImage: "star")
+                        Label(LocalizedString.settingsAppStoreReviewLabel.localized, systemImage: "star")
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
                         Image(systemName: "chevron.right")
@@ -243,9 +243,9 @@ struct SettingsContentView: View {
                 }
                 .buttonStyle(.plain)
             } header: {
-                Text("지원")
+                Text(LocalizedString.settingsSupportHeader.localized)
             } footer: {
-                Text("문의사항이나 개선 제안이 있으시면 언제든지 연락주세요")
+                Text(LocalizedString.settingsSupportFooterText.localized)
             }
         }
         .navigationTitle(LocalizedString.tabSettings.localized)

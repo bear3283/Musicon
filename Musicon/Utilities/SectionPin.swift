@@ -158,7 +158,7 @@ struct PinBadgeView: View {
                         .background(Circle().fill(Color.red.opacity(0.85)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("핀 삭제")
+                .accessibilityLabel(LocalizedString.pinDeleteA11y.localized)
             }
         }
         .padding(.horizontal, 8 * effectiveScale)
@@ -175,11 +175,11 @@ struct PinBadgeView: View {
             x: 0, y: isSelected ? 0 : 1
         )
         .frame(maxWidth: 180 * effectiveScale)
-        .confirmationDialog("핀을 삭제하시겠습니까?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-            Button("삭제", role: .destructive) {
+        .confirmationDialog(LocalizedString.pinDeleteConfirmMessage.localized, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 onDelete?()
             }
-            Button("취소", role: .cancel) { }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
         }
     }
 }
@@ -205,7 +205,7 @@ struct PinTypePicker: View {
     var body: some View {
         VStack(spacing: 0) {
             // ① 힌트 텍스트 (상단 고정)
-            Text("탭 → 추가  ·  핀 탭 → 크기  ·  X → 삭제  ·  드래그 → 이동")
+            Text(LocalizedString.pinEditHint.localized)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 16)
@@ -276,7 +276,7 @@ struct PinTypePicker: View {
                 Image(systemName: "pencil")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                TextField("직접 입력 (멘트, 가사 등)", text: $activePinLabel)
+                TextField(LocalizedString.pinDirectInputPlaceholder.localized, text: $activePinLabel)
                     .font(.subheadline)
                     .submitLabel(.done)
                 if !activePinLabel.isEmpty {

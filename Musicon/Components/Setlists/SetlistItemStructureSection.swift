@@ -68,7 +68,7 @@ struct SetlistItemStructureSection: View {
                     HStack {
                         Image(systemName: "trash.fill")
                             .font(.callout)
-                        Text("모든 섹션 초기화")
+                        Text(LocalizedString.structureClearAll.localized)
                             .font(.callout)
                             .fontWeight(.semibold)
                     }
@@ -79,8 +79,8 @@ struct SetlistItemStructureSection: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("모든 섹션 초기화")
-                .accessibilityHint("모든 섹션을 한번에 삭제합니다")
+                .accessibilityLabel(LocalizedString.structureClearAll.localized)
+                .accessibilityHint(LocalizedString.structureClearAllHint.localized)
             }
         }
         .sheet(isPresented: $showingAddSection) {
@@ -92,32 +92,32 @@ struct SetlistItemStructureSection: View {
         .sheet(item: $editingSection) { section in
             EditSetlistItemSectionLabelView(section: section)
         }
-        .alert("섹션 삭제", isPresented: Binding(
+        .alert(LocalizedString.sectionDelete.localized, isPresented: Binding(
             get: { deletingSection != nil },
             set: { if !$0 { deletingSection = nil } }
         )) {
-            Button("취소", role: .cancel) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {
                 deletingSection = nil
             }
-            Button("삭제", role: .destructive) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 if let section = deletingSection {
                     deleteSection(section)
                     deletingSection = nil
                 }
             }
         } message: {
-            Text("이 섹션을 삭제하시겠습니까?")
+            Text(LocalizedString.sectionDeleteConfirm.localized)
         }
-        .alert("모든 섹션 초기화", isPresented: $showingClearAllAlert) {
-            Button("취소", role: .cancel) {
+        .alert(LocalizedString.structureClearAllAlertTitle.localized, isPresented: $showingClearAllAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {
                 showingClearAllAlert = false
             }
-            Button("모두 삭제", role: .destructive) {
+            Button(LocalizedString.structureClearAllAlertAction.localized, role: .destructive) {
                 clearAllSections()
                 showingClearAllAlert = false
             }
         } message: {
-            Text("모든 섹션을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.")
+            Text(LocalizedString.structureClearAllAlertMessage.localized)
         }
     }
 
@@ -155,7 +155,7 @@ struct SetlistItemStructureSection: View {
                 Image(systemName: "hand.draw")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("드래그하여 순서를 변경하세요")
+                Text(LocalizedString.structureDragHintMessage.localized)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -216,7 +216,7 @@ struct SetlistItemStructureSection: View {
                             }
                             .buttonStyle(.plain)
                             .offset(x: 6, y: -6)
-                            .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
+                            .accessibilityLabel(LocalizedString.structureSectionDeleteA11y.localized(section.displayLabel))
                         }
                         .draggable(section.id.uuidString) {
                             let sectionColor = getSectionColor(for: section)
@@ -233,7 +233,7 @@ struct SetlistItemStructureSection: View {
                             return NSItemProvider(object: section.id.uuidString as NSString)
                         }
                         .accessibilityLabel(section.displayLabel)
-                        .accessibilityHint("드래그하여 화살표 영역에 드롭하세요")
+                        .accessibilityHint(LocalizedString.structureDragHintMessage.localized)
 
                         if index < sortedSections.count - 1 {
                             ZStack {
@@ -386,8 +386,8 @@ struct SetlistItemStructureSection: View {
                         .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("자율 섹션 추가")
-                .accessibilityHint("새로운 섹션을 자유롭게 추가합니다")
+                .accessibilityLabel(LocalizedString.structureFreeSectionAdd.localized)
+                .accessibilityHint(LocalizedString.structureFreeSectionAddHint.localized)
             }
         }
     }
@@ -725,11 +725,11 @@ struct EditSetlistItemSectionLabelView: View {
                         .foregroundStyle(Color.accentGold)
                 }
             }
-            .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
-                Button("취소", role: .cancel) { }
-                Button("삭제", role: .destructive) { deleteSection() }
+            .alert(LocalizedString.sectionDelete.localized, isPresented: $showingDeleteAlert) {
+                Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+                Button(LocalizedString.actionDelete.localized, role: .destructive) { deleteSection() }
             } message: {
-                Text("이 섹션을 삭제하시겠습니까?")
+                Text(LocalizedString.sectionDeleteConfirm.localized)
             }
             .onAppear {
                 selectedType = section.type ?? .verse

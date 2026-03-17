@@ -170,7 +170,7 @@ struct SetlistDetailView: View {
                             Button {
                                 duplicateSetlist()
                             } label: {
-                                Label("콘티 복제", systemImage: "doc.on.doc")
+                                Label(LocalizedString.setlistDuplicateAction.localized, systemImage: "doc.on.doc")
                             }
 
                             // 수정
@@ -182,21 +182,21 @@ struct SetlistDetailView: View {
                                 Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
                             }
                         } label: {
-                            Label("더보기", systemImage: "ellipsis.circle")
+                            Label(LocalizedString.setlistMoreMenuLabel.localized, systemImage: "ellipsis.circle")
                                 .labelStyle(.iconOnly)
                                 .foregroundStyle(Color.accentGold)
                         }
-                        .accessibilityLabel("더보기 메뉴")
-                        .accessibilityHint("공유, PDF, 악보보기, 복제, 수정 옵션")
+                        .accessibilityLabel(LocalizedString.setlistMoreMenuLabel.localized)
+                        .accessibilityHint(LocalizedString.setlistMoreMenuA11yHint.localized)
                     }
                 }
             }
         }
-        .alert("콘티 복제 완료", isPresented: $showingDuplicateSuccess) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.setlistDuplicateAlertTitle.localized, isPresented: $showingDuplicateSuccess) {
+            Button(LocalizedString.setlistDuplicateAlertConfirm.localized, role: .cancel) {}
         } message: {
             if let title = duplicatedSetlistTitle {
-                Text("'\(title)' 콘티가 생성되었습니다.\n콘티 목록에서 확인하세요.")
+                Text(LocalizedString.setlistDuplicateSuccessMessage.localized(title))
             }
         }
         .sheet(isPresented: $showingAddSong) {
@@ -234,7 +234,7 @@ struct SetlistDetailView: View {
                 ShareActivityView(
                     url: shareURL,
                     title: setlistShareTitle,
-                    subtitle: "Musicon에서 공유됨",
+                    subtitle: LocalizedString.setlistShareFromApp.localized,
                     onComplete: { _ in
                         showingShareActivity = false
                         shareURLToPresent = nil
@@ -242,7 +242,7 @@ struct SetlistDetailView: View {
                 )
             }
         }
-        .alert("공유 오류", isPresented: .constant(sharingError != nil)) {
+        .alert(LocalizedString.setlistShareErrorTitle.localized, isPresented: .constant(sharingError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {
                 sharingError = nil
             }
@@ -338,7 +338,7 @@ struct SetlistDetailView: View {
                     VStack(spacing: Spacing.lg) {
                         SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
                         Divider()
-                        Text("곡 목록")
+                        Text(LocalizedString.setlistSongListSectionHeader.localized)
                             .font(.titleSmall)
                             .foregroundStyle(Color.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -509,7 +509,7 @@ struct SetlistDetailView: View {
 
     private func duplicateSetlist() {
         // 새 제목 생성 (원본 제목 + " 복사본")
-        let newTitle = "\(setlist.title) 복사본"
+        let newTitle = "\(setlist.title)\(LocalizedString.setlistDuplicateSuffix.localized)"
 
         // 새 세트리스트 생성
         let newSetlist = Setlist(

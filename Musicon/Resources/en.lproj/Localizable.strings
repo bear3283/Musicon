@@ -643,7 +643,7 @@
 "structure.drag.hintMessage" = "Drag to reorder";
 "structure.freeSection.add" = "Add Custom Section";
 "structure.freeSection.add.hint" = "Add a new section freely";
-"structure.section.delete.a11y" = "Delete section";
+"structure.section.delete.a11y" = "Delete %@ section";
 
 /* Sheet Music (Setlist Item) */
 "sheetMusic.empty" = "No Sheet Music Images";
@@ -729,3 +729,8 @@
 "settings.appStoreReview.label" = "Write App Store Review";
 "settings.support.header" = "Support";
 "settings.support.footerText" = "Contact us anytime with questions or suggestions";
+
+/* Setlist Song Simple Card Accessibility */
+"a11y.songCard.key" = "Key %@";
+"a11y.songCard.tempo" = "Tempo %d BPM";
+"a11y.songCard.timeSignature" = "Time %@";

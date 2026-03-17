@@ -20,13 +20,13 @@ struct SetlistSongSimpleCard: View {
 
         var details: [String] = []
         if let key = item.key {
-            details.append("코드 \(key)")
+            details.append(String(format: LocalizedString.songSimpleCardKey.localized, key))
         }
         if let tempo = item.tempo {
-            details.append("템포 \(tempo) BPM")
+            details.append(String(format: LocalizedString.songSimpleCardTempo.localized, tempo))
         }
         if let timeSignature = item.timeSignature {
-            details.append("박자 \(timeSignature)")
+            details.append(String(format: LocalizedString.songSimpleCardTimeSignature.localized, timeSignature))
         }
 
         if !details.isEmpty {
@@ -79,21 +79,21 @@ struct SetlistSongSimpleCard: View {
                     .foregroundStyle(.red)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("곡 삭제")
-            .accessibilityHint("\(item.title)을(를) 콘티에서 삭제합니다")
+            .accessibilityLabel(LocalizedString.setlistSongDeleteLabel.localized)
+            .accessibilityHint(LocalizedString.a11ySetlistItemDeleteHint.localized(item.title))
         }
         .padding()
         .background(Color(.systemGray6))
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityDescription)
-        .alert("곡 삭제", isPresented: $showingDeleteAlert) {
-            Button("취소", role: .cancel) {}
-            Button("삭제", role: .destructive) {
+        .alert(LocalizedString.setlistCardDeleteTitle.localized, isPresented: $showingDeleteAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 onDelete()
             }
         } message: {
-            Text("이 곡을 콘티에서 삭제하시겠습니까?")
+            Text(LocalizedString.setlistCardDeleteMessage.localized)
         }
     }
 }

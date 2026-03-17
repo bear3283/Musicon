@@ -643,7 +643,7 @@
 "structure.drag.hintMessage" = "드래그하여 순서를 변경하세요";
 "structure.freeSection.add" = "자율 섹션 추가";
 "structure.freeSection.add.hint" = "새로운 섹션을 자유롭게 추가합니다";
-"structure.section.delete.a11y" = "섹션 삭제";
+"structure.section.delete.a11y" = "%@ 섹션 삭제";
 
 /* Sheet Music (Setlist Item) */
 "sheetMusic.empty" = "악보 이미지가 없습니다";
@@ -729,3 +729,8 @@
 "settings.appStoreReview.label" = "App Store 리뷰 작성";
 "settings.support.header" = "지원";
 "settings.support.footerText" = "문의사항이나 개선 제안이 있으시면 언제든지 연락주세요";
+
+/* Setlist Song Simple Card Accessibility */
+"a11y.songCard.key" = "코드 %@";
+"a11y.songCard.tempo" = "템포 %d BPM";
+"a11y.songCard.timeSignature" = "박자 %@";

@@ -740,6 +740,11 @@ enum LocalizedString {
     static let importConfirmAction = "import.confirm.action"
     static let importErrorConfirm = "import.error.confirm"
 
+    // MARK: - Setlist Song Simple Card Accessibility
+    static let songSimpleCardKey = "a11y.songCard.key"
+    static let songSimpleCardTempo = "a11y.songCard.tempo"
+    static let songSimpleCardTimeSignature = "a11y.songCard.timeSignature"
+
     // MARK: - iPad Settings
     static let settingsSectionManageLabel = "settings.sectionManage.label"
     static let settingsSectionManageDescLabel = "settings.sectionManageDesc.label"

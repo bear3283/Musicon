@@ -20,7 +20,7 @@ struct SetlistSongsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("곡 목록")
+            Text(LocalizedString.setlistSongsHeader.localized)
                 .font(.headline)
 
             if sortedItems.isEmpty {
@@ -30,11 +30,11 @@ struct SetlistSongsSection: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("곡이 없습니다")
+                    Text(LocalizedString.setlistSongsEmpty.localized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    Text("곡을 추가하여 콘티를 구성하세요")
+                    Text(LocalizedString.setlistSongsEmptyDescription.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -66,7 +66,7 @@ struct SetlistSongsSection: View {
             } label: {
                 HStack {
                     Image(systemName: "plus.circle")
-                    Text("곡 추가")
+                    Text(LocalizedString.setlistSongsAdd.localized)
                 }
                 .frame(maxWidth: .infinity)
                 .padding()

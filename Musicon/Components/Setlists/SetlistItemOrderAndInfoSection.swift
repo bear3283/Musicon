@@ -116,11 +116,11 @@ struct SetlistItemOrderAndInfoSection: View {
 
             // 유튜브 링크 입력
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("YouTube 링크")
+                Text(LocalizedString.songYoutubeLink.localized)
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
 
-                TextField("이곳에 링크를 넣어주세요", text: $editedYoutubeLink)
+                TextField(LocalizedString.songYoutubePlaceholder.localized, text: $editedYoutubeLink)
                     .font(.bodyMedium)
                     .textFieldStyle(.plain)
                     .padding(Spacing.md)
@@ -132,8 +132,8 @@ struct SetlistItemOrderAndInfoSection: View {
                     .onChange(of: editedYoutubeLink) { _, _ in
                         saveChanges()
                     }
-                    .accessibilityLabel("유튜브 링크")
-                    .accessibilityHint("곡의 유튜브 링크를 입력하세요")
+                    .accessibilityLabel(LocalizedString.songYoutubeLink.localized)
+                    .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
             }
         }
         .onAppear {

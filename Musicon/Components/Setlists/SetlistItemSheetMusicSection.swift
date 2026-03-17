@@ -33,7 +33,7 @@ struct SetlistItemSheetMusicSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // 헤더
-            Text("악보")
+            Text(LocalizedString.sheetMusicSectionTitle.localized)
                 .font(.headline)
                 .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
 
@@ -44,11 +44,11 @@ struct SetlistItemSheetMusicSection: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("악보 이미지가 없습니다")
+                    Text(LocalizedString.sheetMusicEmpty.localized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    Text("원본 곡에서 악보를 추가해주세요")
+                    Text(LocalizedString.sheetMusicEmptyFromOriginal.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -94,8 +94,8 @@ struct SetlistItemSheetMusicSection: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
                                     }
                                     .buttonStyle(.plain)
-                                    .accessibilityLabel("악보 이미지 \(index + 1)")
-                                    .accessibilityHint("크게 보려면 누르세요")
+                                    .accessibilityLabel(LocalizedString.sheetMusicImageA11y.localized(index + 1))
+                                    .accessibilityHint(LocalizedString.sheetMusicImageZoomHint.localized)
                                     .scrollTransition { content, phase in
                                         content
                                             .scaleEffect(phase.isIdentity ? 1 : 0.95)
@@ -203,11 +203,11 @@ struct SetlistItemImageViewer: View {
             }
             .tabViewStyle(.page)
             .indexViewStyle(.page(backgroundDisplayMode: .never))
-            .navigationTitle("악보 \(currentIndex + 1)/\(images.count)")
+            .navigationTitle(LocalizedString.sheetMusicViewerTitle.localized(currentIndex + 1, images.count))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         if isEditingPins {
                             item.sectionPins = editBuffer.pins
                             try? modelContext.save()
@@ -228,7 +228,7 @@ struct SetlistItemImageViewer: View {
                                 Image(systemName: "square.and.arrow.down")
                                     .foregroundStyle(Color.accentGold)
                             }
-                            .accessibilityLabel("원곡에서 핀 가져오기")
+                            .accessibilityLabel(LocalizedString.sheetMusicImportPinA11y.localized)
                         }
                         Button {
                             if !isEditingPins {
@@ -242,7 +242,7 @@ struct SetlistItemImageViewer: View {
                             Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
                                 .foregroundStyle(isEditingPins ? Color.accentGold : .secondary)
                         }
-                        .accessibilityLabel(isEditingPins ? "핀 편집 완료" : "악보에 섹션 핀 추가")
+                        .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDoneA11y.localized : LocalizedString.sheetMusicPinAddA11y.localized)
                     }
                 }
             }

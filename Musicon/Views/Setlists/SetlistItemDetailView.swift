@@ -76,12 +76,12 @@ struct SetlistItemDetailView: View {
                         Button {
                             showingOriginalSong = true
                         } label: {
-                            Label("원곡 보기", systemImage: "music.note")
+                            Label(LocalizedString.setlistItemOriginalSongView.localized, systemImage: "music.note")
                                 .labelStyle(.titleAndIcon)
                         }
                         .foregroundStyle(Color.accentGold)
-                        .accessibilityLabel("원곡 보기")
-                        .accessibilityHint("원본 곡 상세 화면으로 이동합니다")
+                        .accessibilityLabel(LocalizedString.setlistItemOriginalSongView.localized)
+                        .accessibilityHint(LocalizedString.setlistItemOriginalSongHintNav.localized)
                     }
                 }
 

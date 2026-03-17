@@ -238,7 +238,7 @@ struct SongListView: View {
                             Image(systemName: isSelectionMode ? "xmark.circle.fill" : "checkmark.circle")
                                 .foregroundStyle(isSelectionMode ? .red : Color.accentGold)
                         }
-                        .accessibilityLabel(isSelectionMode ? "선택 취소" : "곡 선택")
+                        .accessibilityLabel(isSelectionMode ? LocalizedString.songListDeselectMode.localized : LocalizedString.songListSelectMode.localized)
 
                         if !isSelectionMode {
                             // 정렬 메뉴 (Phase 3)
@@ -322,7 +322,7 @@ struct SongListView: View {
                     let titles = selectedSongs.map { $0.title }.joined(separator: ", ")
                     ShareActivityView(
                         url: shareURL,
-                        title: "\(selectedSongs.count)곡 공유",
+                        title: LocalizedString.songListShareCountTitle.localized(selectedSongs.count),
                         subtitle: titles,
                         onComplete: { completed in
                             showingShareActivity = false
@@ -346,7 +346,7 @@ struct SongListView: View {
     private var selectionActionBar: some View {
         HStack(spacing: 20) {
             // 선택 개수
-            Text("\(selectedSongIds.count)곡 선택됨")
+            Text(LocalizedString.songListSelectedCountLabel.localized(selectedSongIds.count))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
@@ -360,7 +360,7 @@ struct SongListView: View {
                     selectedSongIds = Set(filteredSongs.map { $0.id })
                 }
             } label: {
-                Text(selectedSongIds.count == filteredSongs.count ? "전체 해제" : "전체 선택")
+                Text(selectedSongIds.count == filteredSongs.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
                     .font(.subheadline)
             }
 
@@ -377,7 +377,7 @@ struct SongListView: View {
                     } else {
                         Image(systemName: "square.and.arrow.up")
                     }
-                    Text("공유")
+                    Text(LocalizedString.songListShareLabel.localized)
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
