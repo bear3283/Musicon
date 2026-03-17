@@ -60,7 +60,7 @@ struct EditSectionTypeView: View {
                                     .fontWeight(.semibold)
                                     .foregroundStyle(Color.textPrimary)
 
-                                Text("원본: \(sectionType.rawValue)")
+                                Text(String(format: LocalizedString.sectionOriginalValue.localized, sectionType.rawValue))
                                     .font(.labelMedium)
                                     .foregroundStyle(Color.textSecondary)
                             }
@@ -72,7 +72,7 @@ struct EditSectionTypeView: View {
                         VStack(alignment: .trailing, spacing: 6) {
                             // 버튼 미리보기
                             HStack(spacing: 4) {
-                                Text("버튼:")
+                                Text(LocalizedString.sectionButtonPreview.localized)
                                     .font(.caption2)
                                     .foregroundStyle(Color.textTertiary)
 
@@ -88,7 +88,7 @@ struct EditSectionTypeView: View {
 
                             // 생성될 섹션 미리보기
                             HStack(spacing: 4) {
-                                Text("생성:")
+                                Text(LocalizedString.sectionCreatedPreview.localized)
                                     .font(.caption2)
                                     .foregroundStyle(Color.textTertiary)
 
@@ -105,53 +105,53 @@ struct EditSectionTypeView: View {
                     }
                     .padding(.vertical, Spacing.sm)
                 } header: {
-                    Text("섹션 정보")
+                    Text(LocalizedString.sectionInfoHeader.localized)
                 } footer: {
-                    Text("색상 원을 탭하여 색상을 변경할 수 있습니다")
+                    Text(LocalizedString.sectionColorTapHint.localized)
                 }
 
                 // 버튼 텍스트 설정
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("빠른 추가 버튼에 표시될 텍스트")
+                        Text(LocalizedString.sectionButtonDisplayDescription.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("예: V, Verse, Inter...", text: $buttonText)
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $buttonText)
                             .textFieldStyle(.roundedBorder)
                             .autocapitalization(.none)
 
                         if buttonText.isEmpty {
-                            Text("비워두면 기본값(\(sectionType.rawValue)) 사용")
+                            Text(String(format: LocalizedString.sectionUseDefaultIfEmpty.localized, sectionType.rawValue))
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
                         }
                     }
                     .padding(.vertical, Spacing.xs)
                 } header: {
-                    Text("버튼 표시 텍스트")
+                    Text(LocalizedString.sectionButtonDisplayText.localized)
                 }
 
                 // 생성될 섹션 텍스트 설정
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("버튼을 눌렀을 때 실제로 생성될 섹션 텍스트")
+                        Text(LocalizedString.sectionCreatedTextDescription.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("예: V8, Inter, Verse1...", text: $sectionText)
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $sectionText)
                             .textFieldStyle(.roundedBorder)
                             .autocapitalization(.none)
 
                         if sectionText.isEmpty {
-                            Text("비워두면 버튼 텍스트와 동일하게 생성됨")
+                            Text(LocalizedString.sectionUseSameAsButton.localized)
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
                         }
                     }
                     .padding(.vertical, Spacing.xs)
                 } header: {
-                    Text("생성될 섹션")
+                    Text(LocalizedString.sectionCreatedText.localized)
                 }
 
                 // 초기화
@@ -161,22 +161,22 @@ struct EditSectionTypeView: View {
                     } label: {
                         HStack {
                             Image(systemName: "arrow.counterclockwise")
-                            Text("기본값으로 초기화")
+                            Text(LocalizedString.actionReset.localized)
                         }
                     }
                 }
             }
-            .navigationTitle("섹션 편집")
+            .navigationTitle(LocalizedString.sectionEdit.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         saveCustomization()
                         dismiss()
                     }
@@ -310,7 +310,7 @@ struct ColorPickerSheet: View {
                         .frame(width: 100, height: 100)
                         .shadow(color: selectedColor.opacity(0.3), radius: 10)
 
-                    Text("선택된 색상")
+                    Text(LocalizedString.folderColor.localized)
                         .font(.caption)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -348,22 +348,22 @@ struct ColorPickerSheet: View {
 
                 // 커스텀 색상 피커
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("커스텀 색상")
+                    Text(LocalizedString.sectionColorHeader.localized)
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
 
-                    ColorPicker("색상 선택", selection: $selectedColor, supportsOpacity: false)
+                    ColorPicker(LocalizedString.tagColor.localized, selection: $selectedColor, supportsOpacity: false)
                         .labelsHidden()
                         .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, Spacing.lg)
                 .padding(.bottom, Spacing.lg)
             }
-            .navigationTitle("색상 선택")
+            .navigationTitle(LocalizedString.tagColor.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         dismiss()
                     }
                     .fontWeight(.semibold)

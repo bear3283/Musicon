@@ -122,6 +122,7 @@
 "alert.shareComingSoon.message" = "CloudKit 공유 기능이 곧 제공됩니다.";
 
 /* Validation Errors */
+"error.title" = "오류";
 "error.invalidTempo" = "올바른 BPM을 입력해주세요 (1-300)";
 "error.duplicateOrder" = "곡 순서가 중복되었습니다";
 "error.imageCompressionFailed" = "이미지 처리에 실패했습니다";
@@ -324,3 +325,254 @@
 "onboarding.page3.title" = "악보 보기 모드";
 "onboarding.page3.subtitle" = "무대 위에서 집중하세요";
 "onboarding.page3.description" = "공연 중 악보를 탭하면 전체화면으로 볼 수 있어요.\n핀 배지로 섹션을 한눈에 파악하고\n두 손가락으로 확대·축소도 가능해요.";
+
+/* Settings Navigation */
+"settings.sectionManage" = "섹션 관리";
+"settings.sectionManageDesc" = "기본 섹션 및 커스텀 섹션 관리";
+"settings.sectionTemplate" = "섹션 세트";
+"settings.sectionTemplateDesc" = "자주 사용하는 섹션 구조 관리";
+"settings.pdfExport" = "PDF 내보내기 설정";
+"settings.pdfExportDesc" = "PDF에 포함할 항목 선택";
+"settings.icloudSync" = "iCloud 동기화";
+"settings.howToUse" = "사용법 설명";
+"settings.appVersion" = "앱 버전";
+"settings.appInfo" = "앱 정보";
+"settings.emailContact" = "이메일 문의";
+"settings.appStoreReview" = "App Store 리뷰 작성";
+"settings.support" = "지원";
+"settings.supportFooter" = "문의사항이나 개선 제안이 있으시면 언제든지 연락주세요";
+
+/* Section Customization */
+"section.infoHeader" = "섹션 정보";
+"section.colorHeader" = "색상";
+"section.colorTapHint" = "색상 원을 탭하여 색상을 변경할 수 있습니다";
+"section.buttonDisplayText" = "버튼 표시 텍스트";
+"section.buttonDisplayDescription" = "빠른 추가 버튼에 표시될 텍스트";
+"section.createdText" = "생성될 섹션";
+"section.createdTextDescription" = "버튼을 눌렀을 때 실제로 생성될 섹션 텍스트";
+"section.nameLabel" = "섹션명";
+"section.customSectionType" = "커스텀 섹션 타입";
+"section.buttonPreview" = "버튼:";
+"section.createdPreview" = "생성:";
+"section.buttonFallback" = "버튼";
+"section.useDefaultIfEmpty" = "비워두면 기본값(%@) 사용";
+"section.useSameAsButton" = "비워두면 버튼 텍스트와 동일하게 생성됨";
+"section.originalValue" = "원본: %@";
+"section.resetDefault" = "기본 섹션 초기화";
+"section.resetDefaultFooter" = "기본 섹션의 커스터마이제이션을 모두 초기화합니다 (커스텀 섹션은 유지됨)";
+"section.resetDefaultConfirm" = "기본 섹션 초기화";
+"section.resetDefaultMessage" = "모든 기본 섹션의 커스터마이제이션이 초기화됩니다. 계속하시겠습니까?";
+"section.clearAll" = "모든 섹션 초기화";
+"section.clearAllHint" = "모든 섹션을 한번에 삭제합니다";
+"section.clearAllTitle" = "모든 섹션 초기화";
+"section.clearAllMessage" = "모든 섹션을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.";
+"section.clearAllAction" = "모두 삭제";
+
+/* Quick Add */
+"quickAdd.title" = "빠른 추가 (%d/%d)";
+"quickAdd.label" = "빠른 추가 버튼";
+"quickAdd.buttonHint" = "빠른 추가로 설정된 섹션은 곡 구조 편집 시 버튼으로 표시됩니다 (최대 %d개)";
+"quickAdd.maxExceeded" = "최대 개수 초과";
+"quickAdd.maxMessage" = "빠른 추가 버튼은 최대 %d개까지만 설정할 수 있습니다";
+
+/* Custom Section Types */
+"customSection.empty" = "커스텀 섹션이 없습니다";
+"customSection.emptyHint" = "나만의 섹션 타입을 추가해보세요";
+
+/* Section Templates */
+"template.nameHeader" = "세트 이름";
+"template.namePlaceholder" = "예: 기본 구조, 팝송 구조";
+"template.nameFooter" = "세트의 이름을 입력하세요";
+"template.sectionListHeader" = "섹션 추가";
+"template.sectionListFooter" = "버튼을 탭하여 세트에 섹션을 추가하세요";
+"template.countFormat" = "%d개";
+"template.dragHint" = "드래그하여 순서 변경, 스와이프하여 삭제";
+"template.empty" = "섹션 세트가 없습니다";
+"template.emptySave" = "자주 사용하는 섹션 구조를 세트로 저장해보세요";
+"template.selectHeader" = "섹션 세트 선택";
+"template.selectFooter" = "세트를 탭하여 현재 곡에 적용";
+"template.applyTitle" = "세트 적용";
+"template.applyEmpty" = "저장된 섹션 세트 없음";
+"template.applyEmptyHint" = "섹션 세트를 먼저 생성해주세요";
+"template.edit" = "세트 편집";
+"template.new" = "새 세트";
+"template.delete" = "세트 삭제";
+"template.deleteConfirm" = "세트 삭제";
+"template.deleteMessage" = "이 섹션 세트를 삭제하시겠습니까?";
+"template.emptyPreview" = "세트가 비어있습니다";
+"template.addSection" = "섹션 추가";
+
+/* PDF Export Settings */
+"pdf.settings.headerInfo" = "헤더 정보";
+"pdf.settings.headerInfoFooter" = "PDF 상단에 표시되는 콘티 정보입니다";
+"pdf.settings.setlistTitle" = "콘티 제목";
+"pdf.settings.setlistTitleDesc" = "PDF 상단에 콘티 제목 표시";
+"pdf.settings.performanceDate" = "공연 날짜";
+"pdf.settings.performanceDateDesc" = "PDF 상단에 공연 날짜 표시";
+"pdf.settings.setlistNotes" = "콘티 메모";
+"pdf.settings.setlistNotesDesc" = "PDF 상단에 콘티 메모 표시";
+"pdf.settings.songBasicInfo" = "곡 기본 정보";
+"pdf.settings.songBasicInfoFooter" = "각 곡의 기본 정보입니다";
+"pdf.settings.songNumber" = "곡 번호";
+"pdf.settings.songNumberDesc" = "각 곡 앞에 번호 표시";
+"pdf.settings.songTitle" = "곡 제목";
+"pdf.settings.songTitleDesc" = "곡 제목 표시 (필수 권장)";
+"pdf.settings.songDetailInfo" = "곡 상세 정보";
+"pdf.settings.songDetailInfoFooter" = "각 곡의 추가 정보입니다";
+"pdf.settings.key" = "코드";
+"pdf.settings.keyDesc" = "코드 (예: C, G, Am) 표시";
+"pdf.settings.tempo" = "템포";
+"pdf.settings.tempoDesc" = "템포 (BPM) 표시";
+"pdf.settings.timeSignature" = "박자";
+"pdf.settings.timeSignatureDesc" = "박자 (예: 4/4, 3/4) 표시";
+"pdf.settings.songStructure" = "곡 구조";
+"pdf.settings.songStructureDesc" = "곡 구조 (예: V → C → V → B → C) 표시";
+"pdf.settings.songNotes" = "곡 메모";
+"pdf.settings.songNotesDesc" = "각 곡의 메모 표시";
+"pdf.settings.pinSize" = "핀 크기";
+"pdf.settings.pinSizeDesc" = "PDF에 출력되는 핀 배지 크기";
+"pdf.settings.pinSection" = "악보 핀";
+"pdf.settings.pinSectionFooter" = "각 핀 고유의 크기(배율)에 곱해서 최종 크기가 결정됩니다";
+"pdf.settings.resetFooter" = "모든 설정을 기본값(전체 포함)으로 되돌립니다";
+"pdf.settings.navTitle" = "PDF 내보내기 설정";
+"pdf.pin.verySmall" = "아주 작게";
+"pdf.pin.small" = "작게";
+"pdf.pin.normal" = "보통";
+"pdf.pin.large" = "크게";
+"pdf.pin.veryLarge" = "아주 크게";
+"pdf.pin.max" = "최대";
+
+/* Song Info Section */
+"song.info.title" = "곡 정보";
+"song.info.titleLabel" = "제목";
+"song.youtubeLink" = "YouTube 링크";
+"song.youtubePlaceholder" = "이곳에 링크를 넣어주세요";
+"song.youtubeView" = "유튜브에서 보기";
+"song.youtubeViewHint" = "유튜브 앱 또는 웹사이트에서 이 곡을 엽니다";
+"song.tagLabel" = "태그";
+"song.tagAdd" = "태그 추가";
+"song.classify" = "분류";
+
+/* Song Structure Section */
+"structure.title" = "구조";
+"structure.empty" = "곡 구조가 없습니다";
+"structure.emptyHint" = "섹션을 추가하여 곡의 구조를 만들어보세요";
+"structure.dragHint" = "드래그하여 순서를 변경하세요";
+"structure.applyTemplate" = "세트 적용";
+"structure.applyTemplateHint" = "저장된 섹션 세트를 적용합니다";
+"structure.addFreeSection" = "자율 섹션 추가";
+"structure.addFreeSectionHint" = "새로운 섹션을 자유롭게 추가합니다";
+"structure.reorder" = "순서 변경";
+"structure.reorderDone" = "순서 변경 완료";
+"structure.reorderHint" = "섹션 순서를 드래그로 변경합니다";
+"structure.reorderDoneHint" = "순서 변경 모드를 종료합니다";
+
+/* Sheet Music Section */
+"sheetMusic.imageLimitTitle" = "이미지 제한 초과";
+"sheetMusic.imageLimitMessage" = "악보 이미지는 최대 10장까지 추가할 수 있습니다.\n현재 %d장이 저장되어 있습니다.";
+"sheetMusic.sectionTitle" = "악보";
+"sheetMusic.sectionEmpty" = "악보 이미지가 없습니다";
+"sheetMusic.sectionEmptyHint" = "악보 사진을 추가하여 연습할 수 있습니다";
+"sheetMusic.addFromSource" = "이미지 로딩 중";
+"sheetMusic.addFromSourceHint" = "사진 라이브러리에서 악보 이미지를 선택합니다";
+"sheetMusic.photoButton" = "사진";
+"sheetMusic.fileButton" = "파일/PDF";
+"sheetMusic.deleteTitle" = "악보 이미지 삭제";
+"sheetMusic.deleteMessage" = "이 악보 이미지를 삭제하시겠습니까?";
+"sheetMusic.fromOriginal" = "원본 곡에서 악보를 추가해주세요";
+"sheetMusic.pinEditDone" = "핀 편집 완료";
+"sheetMusic.pinAdd" = "악보에 섹션 핀 추가";
+"sheetMusic.importPin" = "원곡에서 핀 가져오기";
+
+/* Setlist Info Section */
+"setlist.info.title" = "콘티 정보";
+"setlist.songCountFormat" = "%d곡";
+"setlist.titleLabel" = "제목";
+"setlist.notesLabel" = "메모";
+"setlist.notesPlaceholder" = "메모를 입력하세요";
+"setlist.tagLabel" = "태그";
+"setlist.tagAdd" = "태그 추가";
+"setlist.songsHeader" = "곡 목록";
+"setlist.songsEmptyHint" = "곡을 추가하여 콘티를 구성하세요";
+"setlist.songAdd" = "곡 추가";
+"setlist.duplicate" = "콘티 복제";
+"setlist.duplicateSuccess" = "콘티 복제 완료";
+"setlist.duplicateSuccessMessage" = "'%@' 콘티가 생성되었습니다.\n콘티 목록에서 확인하세요.";
+"setlist.moreMenu" = "더보기";
+"setlist.moreMenuHint" = "공유, PDF, 악보보기, 복제, 수정 옵션";
+"setlist.shareError" = "공유 오류";
+"setlist.sharedFrom" = "Musicon에서 공유됨";
+
+/* Setlist Song Card */
+"setlistCard.songEdit" = "곡 편집";
+"setlistCard.songEditHint" = "코드, 템포, 구조, 메모를 변경할 수 있습니다";
+"setlistCard.deleteTitle" = "곡 삭제";
+"setlistCard.deleteMessage" = "이 곡을 콘티에서 삭제하시겠습니까?";
+
+/* Setlist Item Detail */
+"setlistItem.originalSong" = "원곡 보기";
+"setlistItem.originalSongHint" = "원본 곡 상세 화면으로 이동합니다";
+
+/* Select Songs for New Setlist */
+"selectSongs.title" = "곡 선택";
+"selectSongs.empty" = "곡이 없습니다";
+"selectSongs.emptyHint" = "먼저 곡을 추가해주세요";
+"selectSongs.search" = "곡 검색";
+"selectSongs.noResults" = "'%@'에 대한 검색 결과가 없습니다";
+"selectSongs.songsHeader" = "곡";
+"selectSongs.songCountFormat" = "%d곡";
+
+/* Tag/Folder Selection */
+"tag.searchPlaceholder" = "태그 검색";
+"tag.searchResults" = "검색 결과";
+"tag.searchNoResults" = "검색 결과가 없습니다";
+"tag.notUsed" = "사용하지 않음";
+"tag.songCount" = "곡 %d개";
+"tag.setlistCount" = "콘티 %d개";
+"tag.preview" = "미리보기";
+"tag.colorSelectA11y" = "색상 선택";
+"folder.selectTapHint" = "탭하여 선택 변경";
+"folder.removeTapHint" = "탭하여 폴더 제거";
+"tag.selectTapHint" = "탭하여 선택 변경";
+"tag.removeTapHint" = "탭하여 태그 제거";
+
+/* Statistics Extended */
+"statistics.topSongsInSetlists" = "콘티에 많이 등록된 찬양";
+"statistics.noSongsInSetlists" = "콘티에 등록된 찬양이 없습니다";
+"statistics.usageCount" = "%d회";
+
+/* Song List Selection Mode */
+"songList.selectMode" = "곡 선택";
+"songList.deselectMode" = "선택 취소";
+"songList.selectedCount" = "%d곡 선택됨";
+"songList.selectAll" = "전체 선택";
+"songList.deselectAll" = "전체 해제";
+"songList.share" = "공유";
+
+/* Share/Import */
+"share.inviteTitle" = "%@ 공유 초대";
+"share.inviteMessage" = "%@님이 %@을 공유했습니다";
+"share.acceptTitle" = "공유 초대";
+"share.acceptButton" = "수락";
+"share.declineButton" = "거절";
+"share.accepting" = "수락 중...";
+"share.acceptFailTitle" = "공유 수락 실패";
+"share.acceptSuccessTitle" = "공유 수락 완료";
+"share.acceptSuccessMessage" = "%@이(가) 성공적으로 추가되었습니다";
+"share.otherUser" = "다른 사용자";
+"import.song" = "곡 가져오기";
+"import.setlist" = "콘티 가져오기";
+"import.songBundle" = "곡 모음 가져오기";
+"import.confirm" = "내 라이브러리에 가져오시겠습니까?";
+"import.confirmSingle" = "이 %@을(를) 내 라이브러리에 가져오시겠습니까?";
+"import.errorTitle" = "가져오기 오류";
+"import.ok" = "확인";
+
+/* Pin Edit */
+"pin.delete" = "핀 삭제";
+"pin.deleteConfirm" = "핀을 삭제하시겠습니까?";
+"pin.typePicker" = "탭 → 추가  ·  핀 탭 → 크기  ·  X → 삭제  ·  드래그 → 이동";
+"pin.directInput" = "직접 입력 (멘트, 가사 등)";
+
+/* Section Label Input */
+"section.labelInput.footer" = "숫자나 문자를 입력할 수 있습니다";

@@ -30,8 +30,8 @@ struct AddCustomSectionTypeView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("섹션 정보") {
-                    TextField("섹션 이름", text: $name)
+                Section(LocalizedString.sectionInfoHeader.localized) {
+                    TextField(LocalizedString.sectionNameLabel.localized, text: $name)
                         .autocapitalization(.none)
                 }
 
@@ -61,9 +61,9 @@ struct AddCustomSectionTypeView: View {
                     .padding(.vertical, Spacing.sm)
 
                     // 커스텀 색상 선택
-                    ColorPicker("커스텀 색상", selection: $selectedColor)
+                    ColorPicker(LocalizedString.sectionColorHeader.localized, selection: $selectedColor)
                 } header: {
-                    Text("색상")
+                    Text(LocalizedString.sectionColorHeader.localized)
                 }
 
                 Section {
@@ -72,26 +72,26 @@ struct AddCustomSectionTypeView: View {
                             .fill(selectedColor)
                             .frame(width: 32, height: 32)
 
-                        Text(name.isEmpty ? "섹션 이름" : name)
+                        Text(name.isEmpty ? LocalizedString.sectionNameLabel.localized : name)
                             .font(.titleMedium)
                             .foregroundStyle(name.isEmpty ? Color.textSecondary : Color.textPrimary)
                     }
                 } header: {
-                    Text("미리보기")
+                    Text(LocalizedString.sectionPreview.localized)
                 }
             }
-            .navigationTitle("커스텀 섹션 추가")
+            .navigationTitle(LocalizedString.sectionAdd.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") {
+                    Button(LocalizedString.actionDone.localized) {
                         saveCustomSection()
                     }
                     .fontWeight(.semibold)
@@ -161,12 +161,12 @@ struct EditCustomSectionTypeView: View {
                             .buttonStyle(.plain)
 
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(name.isEmpty ? "커스텀 섹션" : name)
+                                Text(name.isEmpty ? LocalizedString.sectionCustom.localized : name)
                                     .font(.title3)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(Color.textPrimary)
 
-                                Text("커스텀 섹션 타입")
+                                Text(LocalizedString.sectionCustomSectionType.localized)
                                     .font(.labelMedium)
                                     .foregroundStyle(Color.textSecondary)
                             }
@@ -178,7 +178,7 @@ struct EditCustomSectionTypeView: View {
                         VStack(alignment: .trailing, spacing: 6) {
                             // 버튼 미리보기
                             HStack(spacing: 4) {
-                                Text("버튼:")
+                                Text(LocalizedString.sectionButtonPreview.localized)
                                     .font(.caption2)
                                     .foregroundStyle(Color.textTertiary)
 
@@ -194,11 +194,11 @@ struct EditCustomSectionTypeView: View {
 
                             // 생성될 섹션 미리보기
                             HStack(spacing: 4) {
-                                Text("생성:")
+                                Text(LocalizedString.sectionCreatedPreview.localized)
                                     .font(.caption2)
                                     .foregroundStyle(Color.textTertiary)
 
-                                Text(name.isEmpty ? "섹션명" : name)
+                                Text(name.isEmpty ? LocalizedString.sectionNameLabel.localized : name)
                                     .font(.caption2)
                                     .fontWeight(.bold)
                                     .foregroundStyle(selectedColor)
@@ -211,47 +211,47 @@ struct EditCustomSectionTypeView: View {
                     }
                     .padding(.vertical, Spacing.sm)
                 } header: {
-                    Text("섹션 정보")
+                    Text(LocalizedString.sectionInfoHeader.localized)
                 } footer: {
-                    Text("색상 원을 탭하여 색상을 변경할 수 있습니다")
+                    Text(LocalizedString.sectionColorTapHint.localized)
                 }
 
                 // 섹션 이름 설정
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("섹션 타입 이름")
+                        Text(LocalizedString.sectionCustomName.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("예: Hook, Drop, Build...", text: $name)
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $name)
                             .textFieldStyle(.roundedBorder)
                             .autocapitalization(.none)
                     }
                     .padding(.vertical, Spacing.xs)
                 } header: {
-                    Text("섹션명")
+                    Text(LocalizedString.sectionNameLabel.localized)
                 }
 
                 // 버튼 텍스트 설정
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("빠른 추가 버튼에 표시될 텍스트")
+                        Text(LocalizedString.sectionButtonDisplayDescription.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("예: Hook, H, Build...", text: $buttonText)
+                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $buttonText)
                             .textFieldStyle(.roundedBorder)
                             .autocapitalization(.none)
 
                         if buttonText.isEmpty {
-                            Text("비워두면 섹션명 사용")
+                            Text(LocalizedString.sectionUseSameAsButton.localized)
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
                         }
                     }
                     .padding(.vertical, Spacing.xs)
                 } header: {
-                    Text("버튼 표시 텍스트")
+                    Text(LocalizedString.sectionButtonDisplayText.localized)
                 }
 
                 // 삭제
@@ -261,22 +261,22 @@ struct EditCustomSectionTypeView: View {
                     } label: {
                         HStack {
                             Image(systemName: "trash")
-                            Text("섹션 삭제")
+                            Text(LocalizedString.sectionDelete.localized)
                         }
                     }
                 }
             }
-            .navigationTitle("섹션 편집")
+            .navigationTitle(LocalizedString.sectionEdit.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         saveChanges()
                     }
                     .fontWeight(.semibold)
@@ -284,13 +284,13 @@ struct EditCustomSectionTypeView: View {
                     .disabled(name.isEmpty)
                 }
             }
-            .alert("섹션 삭제", isPresented: $showingDeleteAlert) {
-                Button("취소", role: .cancel) {}
-                Button("삭제", role: .destructive) {
+            .alert(LocalizedString.sectionDelete.localized, isPresented: $showingDeleteAlert) {
+                Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
                     deleteSection()
                 }
             } message: {
-                Text("이 커스텀 섹션을 삭제하시겠습니까?")
+                Text(LocalizedString.sectionDeleteConfirm.localized)
             }
             .onAppear {
                 name = section.name
@@ -309,7 +309,7 @@ struct EditCustomSectionTypeView: View {
         if !buttonText.isEmpty {
             return buttonText
         }
-        return name.isEmpty ? "버튼" : name
+        return name.isEmpty ? LocalizedString.sectionButtonFallback.localized : name
     }
 
     // MARK: - Private Methods

@@ -16,82 +16,82 @@ struct PDFExportSettingsView: View {
             // 헤더 정보 섹션
             Section {
                 ToggleRow(
-                    title: "콘티 제목",
-                    description: "PDF 상단에 콘티 제목 표시",
+                    title: LocalizedString.pdfSettingsSetlistTitle.localized,
+                    description: LocalizedString.pdfSettingsSetlistTitleDesc.localized,
                     isOn: $settings.includeSetlistTitle
                 )
 
                 ToggleRow(
-                    title: "공연 날짜",
-                    description: "PDF 상단에 공연 날짜 표시",
+                    title: LocalizedString.pdfSettingsPerformanceDate.localized,
+                    description: LocalizedString.pdfSettingsPerformanceDateDesc.localized,
                     isOn: $settings.includePerformanceDate
                 )
 
                 ToggleRow(
-                    title: "콘티 메모",
-                    description: "PDF 상단에 콘티 메모 표시",
+                    title: LocalizedString.pdfSettingsSetlistNotes.localized,
+                    description: LocalizedString.pdfSettingsSetlistNotesDesc.localized,
                     isOn: $settings.includeSetlistNotes
                 )
             } header: {
-                Text("헤더 정보")
+                Text(LocalizedString.pdfSettingsHeaderInfo.localized)
             } footer: {
-                Text("PDF 상단에 표시되는 콘티 정보입니다")
+                Text(LocalizedString.pdfSettingsHeaderInfoFooter.localized)
             }
 
             // 곡 기본 정보 섹션
             Section {
                 ToggleRow(
-                    title: "곡 번호",
-                    description: "각 곡 앞에 번호 표시",
+                    title: LocalizedString.pdfSettingsSongNumber.localized,
+                    description: LocalizedString.pdfSettingsSongNumberDesc.localized,
                     isOn: $settings.includeSongNumber
                 )
 
                 ToggleRow(
-                    title: "곡 제목",
-                    description: "곡 제목 표시 (필수 권장)",
+                    title: LocalizedString.pdfSettingsSongTitle.localized,
+                    description: LocalizedString.pdfSettingsSongTitleDesc.localized,
                     isOn: $settings.includeSongTitle
                 )
             } header: {
-                Text("곡 기본 정보")
+                Text(LocalizedString.pdfSettingsSongBasicInfo.localized)
             } footer: {
-                Text("각 곡의 기본 정보입니다")
+                Text(LocalizedString.pdfSettingsSongBasicInfoFooter.localized)
             }
 
             // 곡 상세 정보 섹션
             Section {
                 ToggleRow(
-                    title: "코드",
-                    description: "코드 (예: C, G, Am) 표시",
+                    title: LocalizedString.pdfSettingsKey.localized,
+                    description: LocalizedString.pdfSettingsKeyDesc.localized,
                     isOn: $settings.includeKey
                 )
 
                 ToggleRow(
-                    title: "템포",
-                    description: "템포 (BPM) 표시",
+                    title: LocalizedString.pdfSettingsTempo.localized,
+                    description: LocalizedString.pdfSettingsTempoDesc.localized,
                     isOn: $settings.includeTempo
                 )
 
                 ToggleRow(
-                    title: "박자",
-                    description: "박자 (예: 4/4, 3/4) 표시",
+                    title: LocalizedString.pdfSettingsTimeSignature.localized,
+                    description: LocalizedString.pdfSettingsTimeSignatureDesc.localized,
                     isOn: $settings.includeTimeSignature
                 )
 
                 ToggleRow(
-                    title: "곡 구조",
-                    description: "곡 구조 (예: V → C → V → B → C) 표시",
+                    title: LocalizedString.pdfSettingsSongStructure.localized,
+                    description: LocalizedString.pdfSettingsSongStructureDesc.localized,
                     isOn: $settings.includeSongStructure
                 )
 
                 ToggleRow(
-                    title: "곡 메모",
-                    description: "각 곡의 메모 표시",
+                    title: LocalizedString.pdfSettingsSongNotes.localized,
+                    description: LocalizedString.pdfSettingsSongNotesDesc.localized,
                     isOn: $settings.includeSongNotes
                 )
             } header: {
-                Text("곡 상세 정보")
+                Text(LocalizedString.pdfSettingsSongDetailInfo.localized)
             } footer: {
-                Text("각 곡의 추가 정보입니다")
+                Text(LocalizedString.pdfSettingsSongDetailInfoFooter.localized)
             }
 
             // 핀 크기 섹션
@@ -99,10 +99,10 @@ struct PDFExportSettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("핀 크기")
+                            Text(LocalizedString.pdfSettingsPinSize.localized)
                                 .font(.bodyLarge)
                                 .foregroundStyle(Color.textPrimary)
-                            Text("PDF에 출력되는 핀 배지 크기")
+                            Text(LocalizedString.pdfSettingsPinSizeDesc.localized)
                                 .font(.labelSmall)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -125,9 +125,9 @@ struct PDFExportSettingsView: View {
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("악보 핀")
+                Text(LocalizedString.pdfSettingsPinSection.localized)
             } footer: {
-                Text("각 핀 고유의 크기(배율)에 곱해서 최종 크기가 결정됩니다")
+                Text(LocalizedString.pdfSettingsPinSectionFooter.localized)
             }
 
             // 초기화 섹션
@@ -137,26 +137,26 @@ struct PDFExportSettingsView: View {
                 } label: {
                     HStack {
                         Spacer()
-                        Text("기본값으로 초기화")
+                        Text(LocalizedString.actionReset.localized)
                         Spacer()
                     }
                 }
             } footer: {
-                Text("모든 설정을 기본값(전체 포함)으로 되돌립니다")
+                Text(LocalizedString.pdfSettingsResetFooter.localized)
             }
         }
-        .navigationTitle("PDF 내보내기 설정")
+        .navigationTitle(LocalizedString.pdfSettingsNavTitle.localized)
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func pinSizeLabel(_ value: Double) -> String {
         switch value {
-        case ..<0.75: return "아주 작게"
-        case ..<1.0:  return "작게"
-        case 1.0:     return "보통"
-        case ..<1.5:  return "크게"
-        case ..<2.0:  return "아주 크게"
-        default:      return "최대"
+        case ..<0.75: return LocalizedString.pdfPinVerySmall.localized
+        case ..<1.0:  return LocalizedString.pdfPinSmall.localized
+        case 1.0:     return LocalizedString.pdfPinNormal.localized
+        case ..<1.5:  return LocalizedString.pdfPinLarge.localized
+        case ..<2.0:  return LocalizedString.pdfPinVeryLarge.localized
+        default:      return LocalizedString.pdfPinMax.localized
         }
     }
 }

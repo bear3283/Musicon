@@ -23,7 +23,16 @@
       "Bash(git checkout:*)",
       "Bash(wc:*)",
       "Bash(find:*)",
-      "Bash(git branch:*)"
+      "Bash(git branch:*)",
+      "Bash(cd \"/Users/bear/Library/Mobile Documents/com~apple~CloudDocs/AppleAcademy/Xcode/Musicon\" && sed -i '' 's/MARKETING_VERSION = 1.13.0;/MARKETING_VERSION = 1.14.0;/g' Musicon.xcodeproj/project.pbxproj && sed -i '' 's/CURRENT_PROJECT_VERSION = 3;/CURRENT_PROJECT_VERSION = 4;/g' Musicon.xcodeproj/project.pbxproj && grep \"MARKETING_VERSION\\\\|CURRENT_PROJECT_VERSION\" Musicon.xcodeproj/project.pbxproj)",
+      "WebFetch(domain:bear3283.github.io)",
+      "Bash(curl -s \"https://bear3283.github.io/musicon-website/\" | head -300)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(curl -s https://raw.githubusercontent.com/bear3283/musicon-website/main/index.html)",
+      "Bash(curl -s https://raw.githubusercontent.com/bear3283/musicon-website/master/index.html)",
+      "Bash(/tmp/SongListView_trimmed.swift:*)",
+      "Read(//tmp/**)",
+      "Bash(ls -la \"/Users/bear/Library/Mobile Documents/com~apple~CloudDocs/AppleAcademy/Xcode/Musicon/Musicon/Resources/\"*.lproj | head -20)"
     ],
     "deny": [],
     "ask": []

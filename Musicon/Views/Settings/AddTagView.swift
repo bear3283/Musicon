@@ -63,7 +63,7 @@ struct AddTagView: View {
                     }
                     .padding(.vertical, 8)
                 } header: {
-                    Text("미리보기")
+                    Text(LocalizedString.tagPreview.localized)
                 }
             }
             .navigationTitle(isEditing ? LocalizedString.tagEdit.localized : LocalizedString.tagAdd.localized)
@@ -87,8 +87,8 @@ struct AddTagView: View {
                     )
                 }
             }
-            .alert("오류", isPresented: $showingError) {
-                Button("확인", role: .cancel) {}
+            .alert(LocalizedString.errorTitle.localized, isPresented: $showingError) {
+                Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
             } message: {
                 Text(errorMessage)
             }
@@ -109,7 +109,7 @@ struct AddTagView: View {
                 .fill(Color(hex: selectedColorHex) ?? Color.accentGold)
                 .frame(width: 8, height: 8)
 
-            Text(name.isEmpty ? "태그 이름" : name)
+            Text(name.isEmpty ? LocalizedString.tagNamePlaceholder.localized : name)
                 .font(.caption)
                 .fontWeight(.medium)
                 .foregroundStyle(name.isEmpty ? Color.textTertiary : Color.textPrimary)
@@ -189,7 +189,7 @@ struct ColorButton: View {
                 .shadow(color: isSelected ? (Color(hex: colorHex) ?? Color.gray).opacity(0.5) : .clear, radius: 4)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("색상 선택")
+        .accessibilityLabel(LocalizedString.tagColorSelectA11y.localized)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

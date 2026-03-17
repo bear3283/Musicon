@@ -53,7 +53,7 @@ struct CreateSongStructureSection: View {
         VStack(alignment: .leading, spacing: 12) {
             // 헤더: 제목 + 빠른 추가 버튼
             HStack(spacing: 20) {
-                Text("구조")
+                Text(LocalizedString.structureTitle.localized)
                     .font(.headline)
 
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -73,8 +73,8 @@ struct CreateSongStructureSection: View {
                                     .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("세트 적용")
-                            .accessibilityHint("저장된 섹션 세트를 적용합니다")
+                            .accessibilityLabel(LocalizedString.structureApplyTemplate.localized)
+                            .accessibilityHint(LocalizedString.structureApplyTemplateHint.localized)
                         }
 
                         // 기본 섹션 버튼
@@ -95,8 +95,8 @@ struct CreateSongStructureSection: View {
                                     .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("\(type.displayName) 섹션 추가")
-                            .accessibilityHint("곡 구조에 \(type.displayName) 섹션을 추가합니다")
+                            .accessibilityLabel("\(type.displayName) \(LocalizedString.structureAddFreeSection.localized)")
+                            .accessibilityHint("\(LocalizedString.structureAddFreeSectionHint.localized) (\(type.displayName))")
                         }
 
                         // 커스텀 섹션 버튼
@@ -116,8 +116,8 @@ struct CreateSongStructureSection: View {
                                     .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("\(customSection.name) 섹션 추가")
-                            .accessibilityHint("곡 구조에 \(customSection.name) 섹션을 추가합니다")
+                            .accessibilityLabel("\(customSection.name) \(LocalizedString.structureAddFreeSection.localized)")
+                            .accessibilityHint("\(LocalizedString.structureAddFreeSectionHint.localized) (\(customSection.name))")
                         }
 
                         // 자율 섹션 추가 버튼 (가장 오른쪽)
@@ -134,8 +134,8 @@ struct CreateSongStructureSection: View {
                                 .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("자율 섹션 추가")
-                        .accessibilityHint("새로운 섹션을 자유롭게 추가합니다")
+                        .accessibilityLabel(LocalizedString.structureAddFreeSection.localized)
+                        .accessibilityHint(LocalizedString.structureAddFreeSectionHint.localized)
                     }
                 }
 
@@ -156,8 +156,8 @@ struct CreateSongStructureSection: View {
                             .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(isEditing ? "순서 변경 완료" : "순서 변경")
-                    .accessibilityHint(isEditing ? "순서 변경 모드를 종료합니다" : "섹션 순서를 드래그로 변경합니다")
+                    .accessibilityLabel(isEditing ? LocalizedString.structureReorderDone.localized : LocalizedString.structureReorder.localized)
+                    .accessibilityHint(isEditing ? LocalizedString.structureReorderDoneHint.localized : LocalizedString.structureReorderHint.localized)
                 }
             }
 
@@ -168,11 +168,11 @@ struct CreateSongStructureSection: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("곡 구조가 없습니다")
+                    Text(LocalizedString.structureEmpty.localized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    Text("섹션을 추가하여 곡의 구조를 만들어보세요")
+                    Text(LocalizedString.structureEmptyHint.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -187,7 +187,7 @@ struct CreateSongStructureSection: View {
                         Image(systemName: "hand.draw")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text("드래그하여 순서를 변경하세요")
+                        Text(LocalizedString.structureDragHint.localized)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -251,7 +251,7 @@ struct CreateSongStructureSection: View {
                                     }
                                     .buttonStyle(.plain)
                                     .offset(x: 6, y: -6)
-                                    .accessibilityLabel("\(section.displayLabel) 섹션 삭제")
+                                    .accessibilityLabel("\(section.displayLabel) \(LocalizedString.sectionDelete.localized)")
                                 }
                                 .draggable(section.id.uuidString) {
                                     let sectionColor = getSectionColor(for: section)
@@ -268,7 +268,7 @@ struct CreateSongStructureSection: View {
                                     return NSItemProvider(object: section.id.uuidString as NSString)
                                 }
                                 .accessibilityLabel(section.displayLabel)
-                                .accessibilityHint("드래그하여 화살표 영역에 드롭하세요")
+                                .accessibilityHint(LocalizedString.structureDragHint.localized)
 
                                 // 드롭 영역 (마지막이 아닐 때만)
                                 if index < sortedSections.count - 1 {
@@ -345,7 +345,7 @@ struct CreateSongStructureSection: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(section.displayLabel)
-                            .accessibilityHint("섹션을 편집하려면 누르세요")
+                            .accessibilityHint(LocalizedString.sectionEdit.localized)
 
                             // 화살표 (마지막이 아닐 때)
                             if index < sortedSections.count - 1 {

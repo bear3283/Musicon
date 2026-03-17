@@ -25,11 +25,11 @@ struct CustomSectionTypesView: View {
                         .font(.system(size: 60, weight: .light))
                         .foregroundStyle(Color.accentGold.opacity(0.6))
 
-                    Text("커스텀 섹션이 없습니다")
+                    Text(LocalizedString.customSectionEmpty.localized)
                         .font(.titleMedium)
                         .foregroundStyle(Color.textPrimary)
 
-                    Text("나만의 섹션 타입을 추가해보세요")
+                    Text(LocalizedString.customSectionEmptyHint.localized)
                         .font(.bodyMedium)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -76,18 +76,18 @@ struct CustomSectionTypesView: View {
                     }
                 } header: {
                     HStack {
-                        Text("커스텀 섹션")
+                        Text(LocalizedString.sectionCustom.localized)
                         Spacer()
-                        Text("빠른 추가 (\(currentQuickAddCount)/\(QuickAddManager.maxQuickAddButtons))")
+                        Text(String(format: LocalizedString.quickAddTitle.localized, currentQuickAddCount, QuickAddManager.maxQuickAddButtons))
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
                     }
                 } footer: {
-                    Text("빠른 추가로 설정된 섹션은 곡 구조 편집 시 버튼으로 표시됩니다")
+                    Text(String(format: LocalizedString.quickAddButtonHint.localized, QuickAddManager.maxQuickAddButtons))
                 }
             }
         }
-        .navigationTitle("커스텀 섹션")
+        .navigationTitle(LocalizedString.sectionCustom.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -112,10 +112,10 @@ struct CustomSectionTypesView: View {
         .sheet(item: $editingSection) { section in
             EditCustomSectionTypeView(section: section)
         }
-        .alert("최대 개수 초과", isPresented: $showingMaxAlert) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.quickAddMaxExceeded.localized, isPresented: $showingMaxAlert) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("빠른 추가 버튼은 최대 \(QuickAddManager.maxQuickAddButtons)개까지만 설정할 수 있습니다")
+            Text(String(format: LocalizedString.quickAddMaxMessage.localized, QuickAddManager.maxQuickAddButtons))
         }
     }
 

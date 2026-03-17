@@ -27,7 +27,7 @@ struct SheetMusicSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("악보")
+            Text(LocalizedString.sheetMusicSectionTitle.localized)
                 .font(.headline)
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -41,11 +41,11 @@ struct SheetMusicSection: View {
                         .font(.largeTitle)
                         .foregroundStyle(.secondary)
 
-                    Text("악보 이미지가 없습니다")
+                    Text(LocalizedString.sheetMusicSectionEmpty.localized)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
-                    Text("악보 사진을 추가하여 연습할 수 있습니다")
+                    Text(LocalizedString.sheetMusicSectionEmptyHint.localized)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -115,13 +115,13 @@ struct SheetMusicSection: View {
                                                     .background(Circle().fill(.red))
                                             }
                                             .padding(4)
-                                            .accessibilityLabel("악보 이미지 삭제")
-                                            .accessibilityHint("\(index + 1)번 악보 이미지를 삭제합니다")
+                                            .accessibilityLabel(LocalizedString.sheetMusicDeleteTitle.localized)
+                                            .accessibilityHint(LocalizedString.sheetMusicDeleteMessage.localized)
                                         }
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("악보 이미지 \(index + 1)")
-                                .accessibilityHint("크게 보려면 누르세요")
+                                .accessibilityLabel(String(format: LocalizedString.sheetMusicImageOf.localized, index + 1, song.sheetMusicImages.count))
+                                .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
                                 .scrollTransition { content, phase in
                                     content
                                         .scaleEffect(phase.isIdentity ? 1 : 0.95)
@@ -149,10 +149,10 @@ struct SheetMusicSection: View {
                         if isLoadingImages {
                             ProgressView()
                                 .progressViewStyle(.circular)
-                            Text("로딩 중...")
+                            Text(LocalizedString.sheetMusicAddFromSource.localized)
                         } else {
                             Image(systemName: "photo")
-                            Text("사진")
+                            Text(LocalizedString.sheetMusicPhotoButton.localized)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -163,8 +163,8 @@ struct SheetMusicSection: View {
                 }
                 .disabled(isLoadingImages)
                 .buttonStyle(.plain)
-                .accessibilityLabel(isLoadingImages ? "이미지 로딩 중" : "사진에서 추가")
-                .accessibilityHint(isLoadingImages ? "이미지를 불러오고 있습니다" : "사진 라이브러리에서 악보 이미지를 선택합니다")
+                .accessibilityLabel(isLoadingImages ? LocalizedString.sheetMusicAddFromSource.localized : LocalizedString.sheetMusicPhotoButton.localized)
+                .accessibilityHint(isLoadingImages ? LocalizedString.sheetMusicAddFromSource.localized : LocalizedString.sheetMusicAddFromSourceHint.localized)
 
                 // 파일 선택 버튼 (이미지 + PDF 지원)
                 Button {
@@ -173,7 +173,7 @@ struct SheetMusicSection: View {
                 } label: {
                     HStack {
                         Image(systemName: "doc")
-                        Text("파일/PDF")
+                        Text(LocalizedString.sheetMusicFileButton.localized)
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -182,13 +182,13 @@ struct SheetMusicSection: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .disabled(isLoadingImages)
-                .accessibilityLabel("파일에서 추가")
-                .accessibilityHint("파일 앱에서 악보 이미지 또는 PDF를 선택합니다")
+                .accessibilityLabel(LocalizedString.sheetMusicFileButton.localized)
+                .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
             }
 
             // 메모 섹션
             VStack(alignment: .leading, spacing: 8) {
-                Text("메모")
+                Text(LocalizedString.songNotes.localized)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .contentShape(Rectangle())
@@ -211,28 +211,28 @@ struct SheetMusicSection: View {
                             saveNotes()
                         }
                     }
-                    .accessibilityLabel("메모")
-                    .accessibilityHint("곡에 대한 메모를 입력하세요")
+                    .accessibilityLabel(LocalizedString.songNotes.localized)
+                    .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
             }
         }
         .onAppear {
             notes = song.notes ?? ""
         }
-        .alert("악보 이미지 삭제", isPresented: Binding(
+        .alert(LocalizedString.sheetMusicDeleteTitle.localized, isPresented: Binding(
             get: { deletingImageIndex != nil },
             set: { if !$0 { deletingImageIndex = nil } }
         )) {
-            Button("취소", role: .cancel) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {
                 deletingImageIndex = nil
             }
-            Button("삭제", role: .destructive) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 if let index = deletingImageIndex {
                     deleteImage(at: index)
                     deletingImageIndex = nil
                 }
             }
         } message: {
-            Text("이 악보 이미지를 삭제하시겠습니까?")
+            Text(LocalizedString.sheetMusicDeleteMessage.localized)
         }
         .background {
             if DeviceType.isIPad {
@@ -273,10 +273,10 @@ struct SheetMusicSection: View {
                 await loadImagesFromFiles(result: result)
             }
         }
-        .alert("이미지 제한 초과", isPresented: $showingImageLimitError) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.sheetMusicImageLimitTitle.localized, isPresented: $showingImageLimitError) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("악보 이미지는 최대 10장까지 추가할 수 있습니다.\n현재 \(song.sheetMusicImages.count)장이 저장되어 있습니다.")
+            Text(String(format: LocalizedString.sheetMusicImageLimitMessage.localized, song.sheetMusicImages.count))
         }
     }
 
@@ -495,11 +495,11 @@ struct ImageViewer: View {
             }
             .tabViewStyle(.page)
             .indexViewStyle(.page(backgroundDisplayMode: .never))
-            .navigationTitle("악보 \(currentIndex + 1)/\(images.count)")
+            .navigationTitle(String(format: LocalizedString.sheetMusicImageOf.localized, currentIndex + 1, images.count))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("완료") {
+                    Button(LocalizedString.actionDone.localized) {
                         if isEditingPins {
                             song.sectionPins = editBuffer.pins
                             song.updatedAt = Date()
@@ -521,7 +521,7 @@ struct ImageViewer: View {
                         Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
                             .foregroundStyle(isEditingPins ? Color.accentGold : .secondary)
                     }
-                    .accessibilityLabel(isEditingPins ? "핀 편집 완료" : "악보에 섹션 핀 추가")
+                    .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
                 }
             }
             .onChange(of: isEditingPins) { _, newValue in

@@ -47,12 +47,12 @@ struct AddEditSectionTemplateView: View {
             List {
                 // 세트 이름
                 Section {
-                    TextField("예: 기본 구조, 팝송 구조", text: $name)
+                    TextField(LocalizedString.templateNamePlaceholder.localized, text: $name)
                         .textFieldStyle(.roundedBorder)
                 } header: {
-                    Text("세트 이름")
+                    Text(LocalizedString.templateNameHeader.localized)
                 } footer: {
-                    Text("세트의 이름을 입력하세요")
+                    Text(LocalizedString.templateNameFooter.localized)
                 }
 
                 // 섹션 추가 버튼
@@ -97,9 +97,9 @@ struct AddEditSectionTemplateView: View {
                     }
                     .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.md, bottom: Spacing.sm, trailing: Spacing.md))
                 } header: {
-                    Text("섹션 추가")
+                    Text(LocalizedString.templateAddSection.localized)
                 } footer: {
-                    Text("버튼을 탭하여 세트에 섹션을 추가하세요")
+                    Text(LocalizedString.templateSelectFooter.localized)
                 }
 
                 // 추가된 섹션 목록
@@ -118,14 +118,14 @@ struct AddEditSectionTemplateView: View {
                         }
                     } header: {
                         HStack {
-                            Text("섹션 목록")
+                            Text(LocalizedString.templateSectionListHeader.localized)
                             Spacer()
-                            Text("\(items.count)개")
+                            Text(String(format: LocalizedString.templateCountFormat.localized, items.count))
                                 .font(.caption)
                                 .foregroundStyle(Color.textSecondary)
                         }
                     } footer: {
-                        Text("드래그하여 순서 변경, 스와이프하여 삭제")
+                        Text(LocalizedString.templateSectionListFooter.localized)
                     }
                 }
 
@@ -137,7 +137,7 @@ struct AddEditSectionTemplateView: View {
                             .foregroundStyle(Color.textPrimary)
                             .padding(.vertical, Spacing.xs)
                     } header: {
-                        Text("미리보기")
+                        Text(LocalizedString.sectionPreview.localized)
                     }
                 }
 
@@ -149,23 +149,23 @@ struct AddEditSectionTemplateView: View {
                         } label: {
                             HStack {
                                 Image(systemName: "trash")
-                                Text("세트 삭제")
+                                Text(LocalizedString.templateDelete.localized)
                             }
                         }
                     }
                 }
             }
-            .navigationTitle(isEditMode ? "세트 편집" : "새 세트")
+            .navigationTitle(isEditMode ? LocalizedString.templateEdit.localized : LocalizedString.templateNew.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") {
+                    Button(LocalizedString.actionCancel.localized) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isEditMode ? "완료" : "추가") {
+                    Button(isEditMode ? LocalizedString.actionDone.localized : LocalizedString.actionAdd.localized) {
                         saveTemplate()
                     }
                     .fontWeight(.semibold)
@@ -173,13 +173,13 @@ struct AddEditSectionTemplateView: View {
                     .disabled(name.isEmpty)
                 }
             }
-            .alert("세트 삭제", isPresented: $showingDeleteAlert) {
-                Button("취소", role: .cancel) {}
-                Button("삭제", role: .destructive) {
+            .alert(LocalizedString.templateDeleteConfirm.localized, isPresented: $showingDeleteAlert) {
+                Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
                     deleteTemplate()
                 }
             } message: {
-                Text("이 섹션 세트를 삭제하시겠습니까?")
+                Text(LocalizedString.templateDeleteMessage.localized)
             }
             .onAppear {
                 loadTemplate()
@@ -214,7 +214,7 @@ struct AddEditSectionTemplateView: View {
 
     private var previewText: String {
         if items.isEmpty {
-            return "세트가 비어있습니다"
+            return LocalizedString.templateEmptyPreview.localized
         }
         return items.map { $0.displayName }.joined(separator: " - ")
     }
