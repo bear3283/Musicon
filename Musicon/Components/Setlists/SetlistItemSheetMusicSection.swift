@@ -62,6 +62,7 @@ struct SetlistItemSheetMusicSection: View {
 
                 GeometryReader { geometry in
                     let height = calculatedHeight(for: geometry.size.width)
+                    let imageWidth = geometry.size.width - paddingOffset * 2
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(alignment: .top, spacing: 16) {
@@ -89,7 +90,7 @@ struct SetlistItemSheetMusicSection: View {
                                                 }
                                             }
                                         }
-                                        .containerRelativeFrame(.horizontal)
+                                        .frame(width: imageWidth)
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
                                     }
                                     .buttonStyle(.plain)
