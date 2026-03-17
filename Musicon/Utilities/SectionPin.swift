@@ -141,39 +141,41 @@ struct PinBadgeView: View {
     @State private var showDeleteConfirm = false
 
     var body: some View {
-        HStack(spacing: 4 * effectiveScale) {
-            Text(pin.label)
-                .font(.system(size: max(8, 12 * effectiveScale), weight: .bold))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.leading)
-                .lineLimit(nil)
-
-            if isEditing {
-                Button {
-                    showDeleteConfirm = true
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14 * effectiveScale))
-                        .foregroundStyle(.white)
-                        .background(Circle().fill(Color.red.opacity(0.85)))
+        // 컬러 박스 + 라벨 — 박스 크기는 텍스트에 의해서만 결정
+        Text(pin.label)
+            .font(.system(size: max(8, 12 * effectiveScale), weight: .bold))
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .lineLimit(nil)
+            .padding(.horizontal, 8 * effectiveScale)
+            .padding(.vertical, 4 * effectiveScale)
+            .background(color.opacity(0.9))
+            .clipShape(RoundedRectangle(cornerRadius: 6 * effectiveScale))
+            .overlay(
+                RoundedRectangle(cornerRadius: 6 * effectiveScale)
+                    .stroke(Color.white, lineWidth: isSelected ? 2 * effectiveScale : 0)
+            )
+            .shadow(
+                color: isSelected ? Color.white.opacity(0.6) : .black.opacity(0.4),
+                radius: isSelected ? 4 : 2,
+                x: 0, y: isSelected ? 0 : 1
+            )
+            // 삭제 버튼 — 박스 레이아웃에 영향 없이 우측상단 모서리에 플로팅
+            .overlay(alignment: .topTrailing) {
+                if isEditing {
+                    Button {
+                        showDeleteConfirm = true
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 14 * effectiveScale))
+                            .foregroundStyle(.white)
+                            .background(Circle().fill(Color.red.opacity(0.9)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(LocalizedString.pinDeleteA11y.localized)
+                    .offset(x: 10 * effectiveScale, y: -6 * effectiveScale)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(LocalizedString.pinDeleteA11y.localized)
             }
-        }
-        .padding(.horizontal, 8 * effectiveScale)
-        .padding(.vertical, 4 * effectiveScale)
-        .background(color.opacity(0.9))
-        .clipShape(RoundedRectangle(cornerRadius: 6 * effectiveScale))
-        .overlay(
-            RoundedRectangle(cornerRadius: 6 * effectiveScale)
-                .stroke(Color.white, lineWidth: isSelected ? 2 * effectiveScale : 0)
-        )
-        .shadow(
-            color: isSelected ? Color.white.opacity(0.6) : .black.opacity(0.4),
-            radius: isSelected ? 4 : 2,
-            x: 0, y: isSelected ? 0 : 1
-        )
         .frame(maxWidth: 180 * effectiveScale)
         .confirmationDialog(LocalizedString.pinDeleteConfirmMessage.localized, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
             Button(LocalizedString.actionDelete.localized, role: .destructive) {
