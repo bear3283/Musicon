@@ -138,40 +138,48 @@ struct PinBadgeView: View {
         CGFloat(pin.scale) * baseScale
     }
 
+    @State private var showDeleteConfirm = false
+
     var body: some View {
-        ZStack(alignment: .topTrailing) {
+        HStack(spacing: 4 * effectiveScale) {
             Text(pin.label)
                 .font(.system(size: max(8, 12 * effectiveScale), weight: .bold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
                 .lineLimit(nil)
-                .padding(.horizontal, 8 * effectiveScale)
-                .padding(.vertical, 4 * effectiveScale)
-                .background(color.opacity(0.9))
-                .clipShape(RoundedRectangle(cornerRadius: 6 * effectiveScale))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6 * effectiveScale)
-                        .stroke(Color.white, lineWidth: isSelected ? 2 * effectiveScale : 0)
-                )
-                .shadow(
-                    color: isSelected ? Color.white.opacity(0.6) : .black.opacity(0.4),
-                    radius: isSelected ? 4 : 2,
-                    x: 0, y: isSelected ? 0 : 1
-                )
-                .frame(maxWidth: 180 * effectiveScale)
 
             if isEditing {
                 Button {
-                    onDelete?()
+                    showDeleteConfirm = true
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 12 * effectiveScale))
+                        .font(.system(size: 14 * effectiveScale))
                         .foregroundStyle(.white)
-                        .background(Circle().fill(Color.red))
+                        .background(Circle().fill(Color.red.opacity(0.85)))
                 }
                 .buttonStyle(.plain)
-                .offset(x: 6 * effectiveScale, y: -6 * effectiveScale)
+                .accessibilityLabel("핀 삭제")
             }
+        }
+        .padding(.horizontal, 8 * effectiveScale)
+        .padding(.vertical, 4 * effectiveScale)
+        .background(color.opacity(0.9))
+        .clipShape(RoundedRectangle(cornerRadius: 6 * effectiveScale))
+        .overlay(
+            RoundedRectangle(cornerRadius: 6 * effectiveScale)
+                .stroke(Color.white, lineWidth: isSelected ? 2 * effectiveScale : 0)
+        )
+        .shadow(
+            color: isSelected ? Color.white.opacity(0.6) : .black.opacity(0.4),
+            radius: isSelected ? 4 : 2,
+            x: 0, y: isSelected ? 0 : 1
+        )
+        .frame(maxWidth: 180 * effectiveScale)
+        .confirmationDialog("핀을 삭제하시겠습니까?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("삭제", role: .destructive) {
+                onDelete?()
+            }
+            Button("취소", role: .cancel) { }
         }
     }
 }
