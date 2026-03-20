@@ -215,12 +215,28 @@ struct SetlistShareDetailView: View {
             // ④ 악보 이미지
             if !sheetImages.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(sheetImages, id: \.offset) { _, uiImg in
-                        let imgHeight = imgContentWidth / (uiImg.size.width / uiImg.size.height)
-                        Image(uiImage: uiImg)
+                    ForEach(sheetImages, id: \.offset) { imgTuple in
+                        let imgHeight = imgContentWidth / (imgTuple.image.size.width / imgTuple.image.size.height)
+                        let imagePins = item.pins(forImageIndex: imgTuple.offset)
+                        Image(uiImage: imgTuple.image)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: imgContentWidth, height: imgHeight)
+                            .overlay {
+                                if !imagePins.isEmpty {
+                                    GeometryReader { geo in
+                                        let rect = renderedImageRect(imageSize: imgTuple.image.size, in: geo.size)
+                                        ForEach(imagePins) { pin in
+                                            PinBadgeView(pin: pin, baseScale: 0.7)
+                                                .position(
+                                                    x: rect.minX + pin.normalizedX * rect.width,
+                                                    y: rect.minY + pin.normalizedY * rect.height
+                                                )
+                                                .allowsHitTesting(false)
+                                        }
+                                    }
+                                }
+                            }
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
                 }
