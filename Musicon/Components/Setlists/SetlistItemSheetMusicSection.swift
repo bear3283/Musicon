@@ -8,6 +8,7 @@
 
 import SwiftUI
 import SwiftData
+import PencilKit
 
 struct SetlistItemSheetMusicSection: View {
     let item: SetlistItem
@@ -166,11 +167,18 @@ struct SetlistItemImageViewer: View {
     @State var currentIndex: Int
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
+
+    // 핀 편집
     @State private var isEditingPins = false
     @State private var activePinLabel: String = ""
     @State private var activePinColorHex: String = "#808080"
-    @State private var editBuffer = PinEditBuffer()  // 편집 세션 동안 핀 누적 (SwiftUI 재렌더링 없음)
+    @State private var pinEditBuffer = PinEditBuffer()
     @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
+
+    // 필기 편집
+    @State private var isAnnotating = false
+    @State private var annotationBuffer = AnnotationEditBuffer()
+    @State private var currentDrawing: PKDrawing = PKDrawing()
 
     var sortedSections: [SetlistItemSection] {
         (item.sections ?? []).sorted { $0.order < $1.order }
@@ -188,13 +196,23 @@ struct SetlistItemImageViewer: View {
                                 selectedLabel: activePinLabel,
                                 selectedColorHex: activePinColorHex,
                                 pinSize: $pinSize,
-                                editBuffer: editBuffer
+                                editBuffer: pinEditBuffer
+                            )
+                            .tag(index)
+                        } else if isAnnotating {
+                            AnnotatableSheetMusicPageView(
+                                image: uiImage,
+                                imageIndex: index,
+                                pins: [],
+                                isAnnotating: true,
+                                drawing: $currentDrawing
                             )
                             .tag(index)
                         } else {
                             ZoomableImageView(
                                 image: uiImage,
-                                pins: item.pins(forImageIndex: index)
+                                pins: item.pins(forImageIndex: index),
+                                annotationDrawing: item.annotation(forImageIndex: index)
                             )
                             .tag(index)
                         }
@@ -203,24 +221,22 @@ struct SetlistItemImageViewer: View {
             }
             .tabViewStyle(.page)
             .indexViewStyle(.page(backgroundDisplayMode: .never))
+            .scrollDisabled(isAnnotating)
             .navigationTitle(LocalizedString.sheetMusicViewerTitle.localized(currentIndex + 1, images.count))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(LocalizedString.actionDone.localized) {
-                        if isEditingPins {
-                            item.sectionPins = editBuffer.pins
-                            try? modelContext.save()
-                        }
-                        dismiss()
+                        saveAndDismiss()
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 12) {
-                        // 원곡 핀 가져오기 (원곡에 핀이 있고 현재 아이템에 없을 때)
+                        // 원곡 핀 가져오기
                         if let original = item.originalSong,
                            !original.sectionPins.isEmpty,
-                           item.sectionPins.isEmpty {
+                           item.sectionPins.isEmpty,
+                           !isEditingPins, !isAnnotating {
                             Button {
                                 item.sectionPinsJSON = original.sectionPinsJSON
                                 try? modelContext.save()
@@ -230,28 +246,56 @@ struct SetlistItemImageViewer: View {
                             }
                             .accessibilityLabel(LocalizedString.sheetMusicImportPinA11y.localized)
                         }
+
+                        // 핀 편집 토글
                         Button {
+                            if isAnnotating { return }
                             if !isEditingPins {
-                                // 버퍼를 toggle 이전에 로드 → PinEditPageView.init()이 올바른 핀을 읽음
-                                editBuffer.pins = item.sectionPins
+                                pinEditBuffer.pins = item.sectionPins
                             }
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                                 isEditingPins.toggle()
                             }
                         } label: {
                             Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
-                                .foregroundStyle(isEditingPins ? Color.accentGold : .secondary)
+                                .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
                         }
                         .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDoneA11y.localized : LocalizedString.sheetMusicPinAddA11y.localized)
+
+                        // 필기 편집 토글
+                        Button {
+                            if isEditingPins { return }
+                            if isAnnotating {
+                                annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                            } else {
+                                currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
+                                if currentDrawing.strokes.isEmpty {
+                                    currentDrawing = item.annotation(forImageIndex: currentIndex)
+                                }
+                            }
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                isAnnotating.toggle()
+                            }
+                        } label: {
+                            Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
+                                .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                        }
+                        .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
                     }
                 }
             }
             .onChange(of: isEditingPins) { _, newValue in
                 if !newValue {
-                    // 편집 모드 종료: 버퍼 → SwiftData 저장 (한 번만)
-                    item.sectionPins = editBuffer.pins
+                    item.sectionPins = pinEditBuffer.pins
                     try? modelContext.save()
                 }
+            }
+            .onChange(of: currentIndex) { _, newIndex in
+                if isAnnotating {
+                    annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                    currentDrawing = annotationBuffer.drawing(forImageIndex: newIndex)
+                }
+                showIndicatorTemporarily()
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if isEditingPins {
@@ -260,12 +304,12 @@ struct SetlistItemImageViewer: View {
                         activePinColorHex: $activePinColorHex,
                         pinSize: $pinSize
                     )
-                } else if let sections = item.sections, !sections.isEmpty {
+                } else if !isAnnotating, let sections = item.sections, !sections.isEmpty {
                     SetlistItemSectionStructureHeader(sections: sections)
                 }
             }
             .overlay(alignment: .bottom) {
-                if showPageIndicator && !isEditingPins && images.count > 1 {
+                if showPageIndicator && !isEditingPins && !isAnnotating && images.count > 1 {
                     HStack(spacing: 8) {
                         ForEach(0..<images.count, id: \.self) { index in
                             Circle()
@@ -281,9 +325,20 @@ struct SetlistItemImageViewer: View {
                     .transition(.opacity)
                 }
             }
-            .onChange(of: currentIndex) { _, _ in showIndicatorTemporarily() }
             .onAppear { showIndicatorTemporarily() }
         }
+    }
+
+    private func saveAndDismiss() {
+        if isAnnotating {
+            annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+        }
+        item.saveAnnotations(from: annotationBuffer)
+        if isEditingPins {
+            item.sectionPins = pinEditBuffer.pins
+        }
+        try? modelContext.save()
+        dismiss()
     }
 
     private func showIndicatorTemporarily() {

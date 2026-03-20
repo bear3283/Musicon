@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 import PDFKit
+import PencilKit
 
 struct SheetMusicSection: View {
     @Environment(\.modelContext) private var modelContext
@@ -462,11 +463,19 @@ struct ImageViewer: View {
     @State var currentIndex: Int
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
+
+    // 핀 편집
     @State private var isEditingPins = false
     @State private var activePinLabel: String = ""
     @State private var activePinColorHex: String = "#808080"
-    @State private var editBuffer = PinEditBuffer()  // 편집 세션 동안 핀 누적 (SwiftUI 재렌더링 없음)
+    @State private var pinEditBuffer = PinEditBuffer()
     @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
+
+    // 필기 편집
+    @State private var isAnnotating = false
+    @State private var annotationBuffer = AnnotationEditBuffer()
+    // 현재 페이지의 드로잉 (PKCanvasViewWrapper에 바인딩)
+    @State private var currentDrawing: PKDrawing = PKDrawing()
 
     var body: some View {
         NavigationStack {
@@ -480,13 +489,23 @@ struct ImageViewer: View {
                                 selectedLabel: activePinLabel,
                                 selectedColorHex: activePinColorHex,
                                 pinSize: $pinSize,
-                                editBuffer: editBuffer
+                                editBuffer: pinEditBuffer
+                            )
+                            .tag(index)
+                        } else if isAnnotating {
+                            AnnotatableSheetMusicPageView(
+                                image: uiImage,
+                                imageIndex: index,
+                                pins: [],  // 필기 중 핀 숨김
+                                isAnnotating: true,
+                                drawing: $currentDrawing
                             )
                             .tag(index)
                         } else {
                             ZoomableImageView(
                                 image: uiImage,
-                                pins: song.pins(forImageIndex: index)
+                                pins: song.pins(forImageIndex: index),
+                                annotationDrawing: song.annotation(forImageIndex: index)
                             )
                             .tag(index)
                         }
@@ -495,42 +514,72 @@ struct ImageViewer: View {
             }
             .tabViewStyle(.page)
             .indexViewStyle(.page(backgroundDisplayMode: .never))
+            // 필기 편집 중 TabView 페이지 스와이프 비활성 (PencilKit 제스처 충돌 방지)
+            .scrollDisabled(isAnnotating)
             .navigationTitle(String(format: LocalizedString.sheetMusicImageOf.localized, currentIndex + 1, images.count))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(LocalizedString.actionDone.localized) {
-                        if isEditingPins {
-                            song.sectionPins = editBuffer.pins
-                            song.updatedAt = Date()
-                            try? modelContext.save()
-                        }
-                        dismiss()
+                        saveAndDismiss()
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        if !isEditingPins {
-                            // 버퍼를 toggle 이전에 로드 → PinEditPageView.init()이 올바른 핀을 읽음
-                            editBuffer.pins = song.sectionPins
+                    HStack(spacing: 12) {
+                        // 핀 편집 토글
+                        Button {
+                            if isAnnotating { return }  // 필기 중에는 핀 편집 비활성
+                            if !isEditingPins {
+                                pinEditBuffer.pins = song.sectionPins
+                            }
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                isEditingPins.toggle()
+                            }
+                        } label: {
+                            Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
+                                .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
                         }
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            isEditingPins.toggle()
+                        .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
+
+                        // 필기 편집 토글
+                        Button {
+                            if isEditingPins { return }  // 핀 편집 중에는 필기 비활성
+                            if isAnnotating {
+                                // 필기 모드 종료: 현재 페이지 드로잉을 버퍼에 저장
+                                annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                            } else {
+                                // 필기 모드 시작: 현재 페이지 드로잉 로드
+                                currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
+                                if currentDrawing.strokes.isEmpty {
+                                    currentDrawing = song.annotation(forImageIndex: currentIndex)
+                                }
+                            }
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                isAnnotating.toggle()
+                            }
+                        } label: {
+                            Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
+                                .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
                         }
-                    } label: {
-                        Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
-                            .foregroundStyle(isEditingPins ? Color.accentGold : .secondary)
+                        .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
                     }
-                    .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
                 }
             }
             .onChange(of: isEditingPins) { _, newValue in
                 if !newValue {
-                    // 편집 모드 종료: 버퍼 → SwiftData 저장 (한 번만)
-                    song.sectionPins = editBuffer.pins
+                    song.sectionPins = pinEditBuffer.pins
                     song.updatedAt = Date()
                     try? modelContext.save()
                 }
+            }
+            .onChange(of: currentIndex) { _, newIndex in
+                if isAnnotating {
+                    // 페이지 이동 시 현재 드로잉 저장 후 새 페이지 드로잉 로드
+                    // (isAnnotating 중 scrollDisabled로 페이지 이동 막혀 있으나 안전장치)
+                    annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                    currentDrawing = annotationBuffer.drawing(forImageIndex: newIndex)
+                }
+                showIndicatorTemporarily()
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if isEditingPins {
@@ -539,12 +588,12 @@ struct ImageViewer: View {
                         activePinColorHex: $activePinColorHex,
                         pinSize: $pinSize
                     )
-                } else if let sections = song.sections, !sections.isEmpty {
+                } else if !isAnnotating, let sections = song.sections, !sections.isEmpty {
                     SectionStructureHeader(sections: sections, modelContext: modelContext)
                 }
             }
             .overlay(alignment: .bottom) {
-                if showPageIndicator && !isEditingPins && images.count > 1 {
+                if showPageIndicator && !isEditingPins && !isAnnotating && images.count > 1 {
                     HStack(spacing: 8) {
                         ForEach(0..<images.count, id: \.self) { index in
                             Circle()
@@ -560,13 +609,27 @@ struct ImageViewer: View {
                     .transition(.opacity)
                 }
             }
-            .onChange(of: currentIndex) { _, _ in
-                showIndicatorTemporarily()
-            }
             .onAppear {
                 showIndicatorTemporarily()
             }
         }
+    }
+
+    private func saveAndDismiss() {
+        // 필기 버퍼 저장
+        if isAnnotating {
+            annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+        }
+        song.saveAnnotations(from: annotationBuffer)
+
+        // 핀 버퍼 저장
+        if isEditingPins {
+            song.sectionPins = pinEditBuffer.pins
+        }
+
+        song.updatedAt = Date()
+        try? modelContext.save()
+        dismiss()
     }
 
     private func showIndicatorTemporarily() {
@@ -626,6 +689,7 @@ struct SectionStructureHeader: View {
 struct ZoomableImageView: View {
     let image: UIImage
     var pins: [SectionPin] = []
+    var annotationDrawing: PKDrawing = PKDrawing()
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
@@ -688,25 +752,37 @@ struct ZoomableImageView: View {
                     }
                     .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
 
-                // 핀 오버레이 — scale/offset에 맞춰 이미지와 함께 이동
-                if !pins.isEmpty {
-                    let containerSize = CGSize(
-                        width: geometry.size.width * max(1, scale),
-                        height: geometry.size.height * max(1, scale)
-                    )
-                    let imageRect = renderedImageRect(imageSize: image.size, in: containerSize)
-                    let centerX = geometry.size.width / 2 + offset.width
-                    let centerY = geometry.size.height / 2 + offset.height
-                    let frameTLX = centerX - containerSize.width / 2
-                    let frameTLY = centerY - containerSize.height / 2
+                // 핀 + 필기 오버레이 — scale/offset에 맞춰 이미지와 함께 이동
+                let containerSize = CGSize(
+                    width: geometry.size.width * max(1, scale),
+                    height: geometry.size.height * max(1, scale)
+                )
+                let imageRect = renderedImageRect(imageSize: image.size, in: containerSize)
+                let centerX = geometry.size.width / 2 + offset.width
+                let centerY = geometry.size.height / 2 + offset.height
+                let frameTLX = centerX - containerSize.width / 2
+                let frameTLY = centerY - containerSize.height / 2
 
-                    ForEach(pins) { pin in
-                        let pinX = frameTLX + imageRect.minX + pin.normalizedX * imageRect.width
-                        let pinY = frameTLY + imageRect.minY + pin.normalizedY * imageRect.height
-                        PinBadgeView(pin: pin)
-                            .position(x: pinX, y: pinY)
-                            .allowsHitTesting(false)
-                    }
+                // 필기 오버레이
+                if !annotationDrawing.strokes.isEmpty {
+                    let annotationImage = annotationDrawing.image(
+                        from: CGRect(origin: .zero, size: imageRect.size),
+                        scale: UIScreen.main.scale
+                    )
+                    Image(uiImage: annotationImage)
+                        .resizable()
+                        .frame(width: imageRect.width, height: imageRect.height)
+                        .position(x: frameTLX + imageRect.midX, y: frameTLY + imageRect.midY)
+                        .allowsHitTesting(false)
+                }
+
+                // 핀 오버레이
+                ForEach(pins) { pin in
+                    let pinX = frameTLX + imageRect.minX + pin.normalizedX * imageRect.width
+                    let pinY = frameTLY + imageRect.minY + pin.normalizedY * imageRect.height
+                    PinBadgeView(pin: pin)
+                        .position(x: pinX, y: pinY)
+                        .allowsHitTesting(false)
                 }
             }
         }
