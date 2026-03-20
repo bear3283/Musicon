@@ -57,6 +57,14 @@ final class Song {
     // 악보 이미지 위 섹션 핀 위치 (JSON 직렬화)
     var sectionPinsJSON: String? = nil
 
+    // MARK: - Sheet Music Annotations (Phase 5 - PencilKit)
+    // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
+    // 악보 필기 데이터 — PKDrawing.dataRepresentation() 이진 데이터
+    // sheetMusicImages 배열과 1:1 인덱스 매핑 (index N = imageIndex N의 필기)
+    // Removing @Attribute(.externalStorage) will cause COMPLETE DATA LOSS for ALL users!
+    @Attribute(.externalStorage)
+    var annotationDataPerImage: [Data] = []
+
     init(
         id: UUID = UUID(),
         title: String,

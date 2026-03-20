@@ -10,6 +10,7 @@
 import SwiftUI
 import SwiftData
 import Foundation
+import PencilKit
 
 // MARK: - SectionPin Model
 
@@ -459,6 +460,110 @@ struct PinEditPageView: View {
             if let idx = editBuffer.pins.firstIndex(where: { $0.id == id }) {
                 editBuffer.pins[idx].scale = newValue
             }
+        }
+    }
+}
+
+// MARK: - Annotation Edit Buffer
+//
+// 편집 세션 동안 필기 변경사항을 누적하는 순수 클래스.
+// PinEditBuffer와 동일한 설계 원칙:
+// - ObservableObject/@Published 없음 → SwiftUI 재렌더링 유발 안 함
+// - 키: imageIndex (sheetMusicImages 배열 인덱스와 1:1 매핑)
+// - 값: PKDrawing.dataRepresentation() — 빈 필기는 nil로 표현
+// 완료 시 한 번에 모델에 저장 (saveAnnotations(to:) 헬퍼 사용)
+final class AnnotationEditBuffer {
+    /// imageIndex → PKDrawing 원시 데이터 (nil = 해당 페이지 필기 없음/삭제됨)
+    var drawings: [Int: Data]
+
+    init(drawings: [Int: Data] = [:]) {
+        self.drawings = drawings
+    }
+
+    /// 지정 페이지의 PKDrawing 반환 (없으면 빈 드로잉)
+    func drawing(forImageIndex index: Int) -> PKDrawing {
+        guard let data = drawings[index],
+              let drawing = try? PKDrawing(data: data) else {
+            return PKDrawing()
+        }
+        return drawing
+    }
+
+    /// 지정 페이지의 드로잉 업데이트
+    func setDrawing(_ drawing: PKDrawing, forImageIndex index: Int) {
+        let data = drawing.dataRepresentation()
+        // 빈 드로잉(스트로크 0개)은 nil로 정리 → 불필요한 데이터 저장 방지
+        if drawing.strokes.isEmpty {
+            drawings[index] = nil
+        } else {
+            drawings[index] = data
+        }
+    }
+}
+
+// MARK: - Song Annotation Helpers
+
+extension Song {
+    /// imageIndex에 해당하는 필기 PKDrawing 반환 (없으면 빈 드로잉)
+    func annotation(forImageIndex index: Int) -> PKDrawing {
+        guard index >= 0, index < annotationDataPerImage.count else {
+            return PKDrawing()
+        }
+        return (try? PKDrawing(data: annotationDataPerImage[index])) ?? PKDrawing()
+    }
+
+    /// imageIndex에 필기 저장 (빈 드로잉은 저장하지 않음)
+    func setAnnotation(_ drawing: PKDrawing, forImageIndex index: Int) {
+        guard index >= 0 else { return }
+        // 배열 크기를 imageIndex에 맞게 확장
+        while annotationDataPerImage.count <= index {
+            annotationDataPerImage.append(Data())
+        }
+        annotationDataPerImage[index] = drawing.strokes.isEmpty ? Data() : drawing.dataRepresentation()
+        updatedAt = Date()
+    }
+
+    /// AnnotationEditBuffer의 내용을 모델에 일괄 저장
+    func saveAnnotations(from buffer: AnnotationEditBuffer) {
+        for (index, data) in buffer.drawings {
+            guard index >= 0 else { continue }
+            while annotationDataPerImage.count <= index {
+                annotationDataPerImage.append(Data())
+            }
+            annotationDataPerImage[index] = data
+        }
+        updatedAt = Date()
+    }
+}
+
+// MARK: - SetlistItem Annotation Helpers
+
+extension SetlistItem {
+    /// imageIndex에 해당하는 필기 PKDrawing 반환 (없으면 빈 드로잉)
+    func annotation(forImageIndex index: Int) -> PKDrawing {
+        guard index >= 0, index < annotationDataPerImage.count else {
+            return PKDrawing()
+        }
+        return (try? PKDrawing(data: annotationDataPerImage[index])) ?? PKDrawing()
+    }
+
+    /// imageIndex에 필기 저장 (빈 드로잉은 빈 Data로 저장)
+    func setAnnotation(_ drawing: PKDrawing, forImageIndex index: Int) {
+        guard index >= 0 else { return }
+        while annotationDataPerImage.count <= index {
+            annotationDataPerImage.append(Data())
+        }
+        annotationDataPerImage[index] = drawing.strokes.isEmpty ? Data() : drawing.dataRepresentation()
+    }
+
+    /// AnnotationEditBuffer의 내용을 모델에 일괄 저장
+    func saveAnnotations(from buffer: AnnotationEditBuffer) {
+        for (index, data) in buffer.drawings {
+            guard index >= 0 else { continue }
+            while annotationDataPerImage.count <= index {
+                annotationDataPerImage.append(Data())
+            }
+            annotationDataPerImage[index] = data
         }
     }
 }
