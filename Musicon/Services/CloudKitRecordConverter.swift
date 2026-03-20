@@ -52,6 +52,9 @@ struct CloudKitRecordConverter {
         if let youtubeLink = song.youtubeLink {
             record["youtubeLink"] = youtubeLink as CKRecordValue
         }
+        if let sectionPinsJSON = song.sectionPinsJSON {
+            record["sectionPinsJSON"] = sectionPinsJSON as CKRecordValue
+        }
 
         // Sections - serialize to JSON
         if let sections = song.sections, !sections.isEmpty {
@@ -125,6 +128,7 @@ struct CloudKitRecordConverter {
         songData["timeSignature"] = record["timeSignature"] as? String
         songData["notes"] = record["notes"] as? String
         songData["youtubeLink"] = record["youtubeLink"] as? String
+        songData["sectionPinsJSON"] = record["sectionPinsJSON"] as? String
 
         // Sections - deserialize from JSON
         if let sectionsJSON = record["sectionsJSON"] as? String,
@@ -202,6 +206,9 @@ struct CloudKitRecordConverter {
             }
             if let youtubeLink = item.youtubeLink {
                 itemRecord["youtubeLink"] = youtubeLink as CKRecordValue
+            }
+            if let sectionPinsJSON = item.sectionPinsJSON {
+                itemRecord["sectionPinsJSON"] = sectionPinsJSON as CKRecordValue
             }
 
             // Sections - serialize to JSON
@@ -300,6 +307,7 @@ struct CloudKitRecordConverter {
             itemData["timeSignature"] = itemRecord["timeSignature"] as? String
             itemData["notes"] = itemRecord["notes"] as? String
             itemData["youtubeLink"] = itemRecord["youtubeLink"] as? String
+            itemData["sectionPinsJSON"] = itemRecord["sectionPinsJSON"] as? String
 
             // Sections - deserialize from JSON
             if let sectionsJSON = itemRecord["sectionsJSON"] as? String,

@@ -392,6 +392,7 @@ final class CloudKitSharingService: ObservableObject {
 
         // Set notes after initialization
         song.notes = songData["notes"] as? String
+        song.sectionPinsJSON = songData["sectionPinsJSON"] as? String
 
         // Set sheet music images
         if let sheetMusicImages = songData["sheetMusicImages"] as? [Data] {
@@ -487,6 +488,7 @@ final class CloudKitSharingService: ObservableObject {
                 if let sheetMusicImages = itemData["sheetMusicImages"] as? [Data] {
                     item.sheetMusicImages = sheetMusicImages
                 }
+                item.sectionPinsJSON = itemData["sectionPinsJSON"] as? String
 
                 item.setlist = setlist
                 modelContext.insert(item)
