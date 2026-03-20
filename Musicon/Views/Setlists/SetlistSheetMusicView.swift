@@ -254,10 +254,26 @@ struct SheetMusicPageView: View {
     @ViewBuilder
     private func sheetMusicImageView() -> some View {
         if let uiImage = UIImage(data: imageData) {
+            let imagePins = item.pins(forImageIndex: imageIndex)
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay {
+                    if !imagePins.isEmpty {
+                        GeometryReader { geo in
+                            let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+                            ForEach(imagePins) { pin in
+                                PinBadgeView(pin: pin)
+                                    .position(
+                                        x: rect.minX + pin.normalizedX * rect.width,
+                                        y: rect.minY + pin.normalizedY * rect.height
+                                    )
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                    }
+                }
                 .scaleEffect(scale)
                 .offset(offset)
                 .gesture(
