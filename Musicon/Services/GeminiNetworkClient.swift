@@ -201,6 +201,9 @@ final class GeminiNetworkClient {
             throw GeminiError.invalidResponse
         }
         guard httpResponse.statusCode == 200 else {
+            if httpResponse.statusCode == 429 {
+                throw GeminiError.rateLimitExceeded
+            }
             let body = String(data: data, encoding: .utf8) ?? ""
             throw GeminiError.httpError(httpResponse.statusCode, body)
         }
@@ -242,6 +245,7 @@ final class GeminiNetworkClient {
     enum GeminiError: LocalizedError {
         case invalidEndpoint
         case invalidResponse
+        case rateLimitExceeded
         case httpError(Int, String)
         case unexpectedStructure
         case jsonExtractionFailed(String)
@@ -254,6 +258,8 @@ final class GeminiNetworkClient {
                 return "Gemini API 엔드포인트 URL이 유효하지 않습니다."
             case .invalidResponse:
                 return "서버 응답을 처리할 수 없습니다."
+            case .rateLimitExceeded:
+                return "AI 분석 요청 한도를 초과했습니다.\n잠시 후 다시 시도해주세요. (무료 티어: 분당 15회)"
             case .httpError(let code, let body):
                 return "HTTP 오류 \(code): \(body.prefix(200))"
             case .unexpectedStructure:
