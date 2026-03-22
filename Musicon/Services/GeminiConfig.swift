@@ -13,7 +13,7 @@ import Foundation
 /// Gemini API 접속 설정
 struct GeminiConfig {
     static let apiKey   = "AIzaSyCi4D-qjihDLFj5s5iQMJkmrY6w03FjoeU"
-    static let modelID  = "gemini-1.5-flash"
+    static let modelID  = "gemini-1.5-flash-latest"
     static let baseURL  = "https://generativelanguage.googleapis.com/v1/models"
 
     /// 완성된 엔드포인트 URL
