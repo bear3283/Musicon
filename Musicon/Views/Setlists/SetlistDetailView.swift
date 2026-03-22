@@ -35,6 +35,8 @@ struct SetlistDetailView: View {
     @State private var sharingError: Error?
     @State private var showingDuplicateSuccess = false
     @State private var duplicatedSetlistTitle: String?
+    @State private var showAnnotationShareChoice = false  // 필기 포함 여부 선택 다이얼로그
+    @State private var pendingShareIncludesAnnotations = false  // 선택된 필기 포함 여부
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -54,6 +56,13 @@ struct SetlistDetailView: View {
     // 악보가 있는지 확인
     var hasSheetMusic: Bool {
         sortedItems.contains { !$0.sheetMusicImages.isEmpty }
+    }
+
+    // 필기 데이터가 있는지 확인 (공유 시 포함 여부 선택에 사용)
+    var hasAnnotations: Bool {
+        sortedItems.contains { item in
+            item.annotationDataPerImage.contains { !$0.isEmpty }
+        }
     }
 
     var emptyStateView: some View {
@@ -132,7 +141,12 @@ struct SetlistDetailView: View {
                         Menu {
                             // 공유
                             Button {
-                                Task { await createOrPresentShare() }
+                                if hasAnnotations {
+                                    // 필기가 있으면 포함 여부 선택 다이얼로그 표시
+                                    showAnnotationShareChoice = true
+                                } else {
+                                    Task { await createOrPresentShare(includeAnnotations: false) }
+                                }
                             } label: {
                                 Label(LocalizedString.setlistShareAction.localized, systemImage: "square.and.arrow.up")
                             }
@@ -230,6 +244,18 @@ struct SetlistDetailView: View {
                     }
                 )
             }
+        }
+        // 필기 포함 여부 선택 (필기 데이터가 있을 때만 표시됨)
+        .confirmationDialog("필기를 공유에 포함할까요?", isPresented: $showAnnotationShareChoice, titleVisibility: .visible) {
+            Button("필기 포함") {
+                Task { await createOrPresentShare(includeAnnotations: true) }
+            }
+            Button("필기 미포함") {
+                Task { await createOrPresentShare(includeAnnotations: false) }
+            }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+        } message: {
+            Text("필기를 포함하면 받는 사람도 필기 내용을 볼 수 있습니다.")
         }
         .alert(LocalizedString.setlistShareErrorTitle.localized, isPresented: .constant(sharingError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {
@@ -452,13 +478,14 @@ struct SetlistDetailView: View {
     }
 
     @MainActor
-    private func createOrPresentShare() async {
+    private func createOrPresentShare(includeAnnotations: Bool = false) async {
         isCreatingShare = true
         defer { isCreatingShare = false }
 
         let images = generateShareImages()
 
         do {
+            // TODO Phase 7: includeAnnotations를 exportSetlistToPublic에 전달
             let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(setlist: setlist, modelContext: modelContext)
             shareURLToPresent = shareURL
             shareCardImage = images.preview

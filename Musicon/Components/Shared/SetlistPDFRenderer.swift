@@ -8,6 +8,7 @@
 
 import UIKit
 import SwiftUI
+import PencilKit
 
 class SetlistPDFRenderer {
     let setlist: Setlist
@@ -345,6 +346,16 @@ class SetlistPDFRenderer {
                 }
 
                 uiImage.draw(in: drawRect)
+
+                // 필기 오버레이 렌더링 (핀 아래 레이어)
+                let annotationDrawing = item.annotation(forImageIndex: sheetIndex)
+                if !annotationDrawing.strokes.isEmpty {
+                    let annotationImage = annotationDrawing.image(
+                        from: CGRect(origin: .zero, size: drawRect.size),
+                        scale: 2.0
+                    )
+                    annotationImage.draw(in: drawRect)
+                }
 
                 // 섹션 핀 렌더링
                 let pdfPins = item.sectionPins.filter { $0.imageIndex == sheetIndex }
