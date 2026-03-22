@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import PencilKit
 
 // 악보 페이지 데이터 구조체
 struct SheetMusicPageData: Identifiable {
@@ -19,22 +20,25 @@ struct SheetMusicPageData: Identifiable {
 
 struct SetlistSheetMusicView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @Bindable var setlist: Setlist
 
     @State private var currentPage = 0
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
-    // @AppStorage("performanceDarkMode") private var performanceDarkMode: Bool = false
+    @State private var showExitConfirm = false
+
+    // 필기 편집
+    @State private var isAnnotating = false
+    @State private var annotationBuffer = AnnotationEditBuffer()
+    @State private var currentDrawing: PKDrawing = PKDrawing()
 
     // 모든 악보 이미지를 순서대로 수집
     var allSheetMusicData: [SheetMusicPageData] {
         let sortedItems = (setlist.items ?? []).sorted { $0.order < $1.order }
         var result: [SheetMusicPageData] = []
-
-        // 실제 곡 순서를 1부터 카운트
         for (songIndex, item) in sortedItems.enumerated() {
             let displayOrder = songIndex + 1
-
             for (index, imageData) in item.sheetMusicImages.enumerated() {
                 result.append(SheetMusicPageData(
                     item: item,
@@ -44,14 +48,12 @@ struct SetlistSheetMusicView: View {
                 ))
             }
         }
-
         return result
     }
 
     var body: some View {
-        NavigationStack {
+        Group {
             if allSheetMusicData.isEmpty {
-                // 악보가 없을 때
                 ContentUnavailableView {
                     Label(LocalizedString.songSheetMusicEmpty.localized, systemImage: "music.note.list")
                 } description: {
@@ -61,22 +63,43 @@ struct SetlistSheetMusicView: View {
                 TabView(selection: $currentPage) {
                     ForEach(0..<allSheetMusicData.count, id: \.self) { index in
                         let data = allSheetMusicData[index]
-                        SheetMusicPageView(
-                            item: data.item,
-                            songOrder: data.order,
-                            imageIndex: data.imageIndex,
-                            totalImagesInSong: data.item.sheetMusicImages.count,
-                            imageData: data.imageData,
-                            currentPage: index + 1,
-                            totalPages: allSheetMusicData.count,
-                            isDarkMode: false // performanceDarkMode
-                        )
-                        .tag(index)
+                        if isAnnotating && index == currentPage,
+                           let uiImage = UIImage(data: data.imageData) {
+                            // 필기 편집 모드 — AnnotatableSheetMusicPageView
+                            AnnotatableSheetMusicPageView(
+                                image: uiImage,
+                                imageIndex: data.imageIndex,
+                                pins: [],  // 필기 중 핀 숨김
+                                isAnnotating: true,
+                                drawing: $currentDrawing
+                            )
+                            .tag(index)
+                            .ignoresSafeArea()
+                        } else {
+                            SheetMusicPageView(
+                                item: data.item,
+                                songOrder: data.order,
+                                imageIndex: data.imageIndex,
+                                totalImagesInSong: data.item.sheetMusicImages.count,
+                                imageData: data.imageData,
+                                currentPage: index + 1,
+                                totalPages: allSheetMusicData.count,
+                                isDarkMode: false
+                            )
+                            .tag(index)
+                        }
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .ignoresSafeArea(edges: .bottom)
-                .onChange(of: currentPage) { _, _ in
+                // 필기 중 페이지 스와이프 차단 (PencilKit 제스처 충돌 방지)
+                .scrollDisabled(isAnnotating)
+                .onChange(of: currentPage) { _, newPage in
+                    if isAnnotating {
+                        // 페이지 이동 시 현재 드로잉 저장 (scrollDisabled로 막히나 안전장치)
+                        annotationBuffer.setDrawing(currentDrawing, forImageIndex: allSheetMusicData[currentPage].imageIndex)
+                        currentDrawing = loadDrawing(forPage: newPage)
+                    }
                     showIndicatorTemporarily()
                 }
                 .onAppear {
@@ -87,94 +110,144 @@ struct SetlistSheetMusicView: View {
                     UIApplication.shared.isIdleTimerDisabled = false
                 }
                 .overlay(alignment: .bottom) {
-                    // 페이지 인디케이터
-                    if showPageIndicator {
-                        HStack(spacing: 12) {
-                        // 이전 버튼
-                        Button {
-                            withAnimation {
-                                if currentPage > 0 {
-                                    currentPage -= 1
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.title2)
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                                .background(.ultraThinMaterial, in: Circle())
-                        }
-                        .disabled(currentPage == 0)
-                        .opacity(currentPage == 0 ? 0.3 : 1.0)
-
-                        // 페이지 번호
-                        Text("\(currentPage + 1) / \(allSheetMusicData.count)")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(.ultraThinMaterial, in: Capsule())
-
-                        // 다음 버튼
-                        Button {
-                            withAnimation {
-                                if currentPage < allSheetMusicData.count - 1 {
-                                    currentPage += 1
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "chevron.right")
-                                .font(.title2)
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                                .background(.ultraThinMaterial, in: Circle())
-                        }
-                        .disabled(currentPage == allSheetMusicData.count - 1)
-                        .opacity(currentPage == allSheetMusicData.count - 1 ? 0.3 : 1.0)
-                    }
-                    .padding(.bottom, 50)
-                    .transition(.opacity)
-                    }
-                }
-                .navigationTitle(LocalizedString.setlistSheetMusicView.localized)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    // ToolbarItem(placement: .topBarLeading) {
-                    //     Button {
-                    //         performanceDarkMode.toggle()
-                    //     } label: {
-                    //         Image(systemName: performanceDarkMode ? "moon.fill" : "moon")
-                    //             .foregroundStyle(performanceDarkMode ? .yellow : Color.accentGold)
-                    //     }
-                    //     .accessibilityLabel(performanceDarkMode ? LocalizedString.performanceDarkModeOn.localized : LocalizedString.performanceDarkModeOff.localized)
-                    // }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(LocalizedString.actionDone.localized) {
-                            dismiss()
-                        }
+                    if showPageIndicator && !isAnnotating {
+                        performanceHUD
                     }
                 }
             }
         }
+        .navigationTitle(LocalizedString.setlistSheetMusicView.localized)
+        .navigationBarTitleDisplayMode(.inline)
+        // NavigationStack push로 표시 — 뒤로가기 버튼을 커스텀으로 교체 (실수 나가기 방지)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            // 커스텀 뒤로가기 (공연 종료 확인)
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    showExitConfirm = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left")
+                            .fontWeight(.semibold)
+                        Text(LocalizedString.actionDone.localized)
+                    }
+                    .foregroundStyle(Color.accentGold)
+                }
+            }
+            // 필기 편집 버튼
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    toggleAnnotating()
+                } label: {
+                    Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
+                        .foregroundStyle(isAnnotating ? Color.accentGold : .secondary)
+                }
+                .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+            }
+        }
+        .confirmationDialog("공연을 종료하시겠습니까?", isPresented: $showExitConfirm, titleVisibility: .visible) {
+            Button("종료", role: .destructive) {
+                saveAnnotationsAndDismiss()
+            }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+        }
+    }
+
+    // MARK: - Performance HUD
+
+    private var performanceHUD: some View {
+        HStack(spacing: 12) {
+            Button {
+                withAnimation {
+                    if currentPage > 0 { currentPage -= 1 }
+                }
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .disabled(currentPage == 0)
+            .opacity(currentPage == 0 ? 0.3 : 1.0)
+
+            Text("\(currentPage + 1) / \(allSheetMusicData.count)")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+
+            Button {
+                withAnimation {
+                    if currentPage < allSheetMusicData.count - 1 { currentPage += 1 }
+                }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .disabled(currentPage == allSheetMusicData.count - 1)
+            .opacity(currentPage == allSheetMusicData.count - 1 ? 0.3 : 1.0)
+        }
+        .padding(.bottom, 50)
+        .transition(.opacity)
+    }
+
+    // MARK: - Annotation Helpers
+
+    private func toggleAnnotating() {
+        if isAnnotating {
+            // 편집 종료: 현재 드로잉 저장
+            if currentPage < allSheetMusicData.count {
+                let data = allSheetMusicData[currentPage]
+                annotationBuffer.setDrawing(currentDrawing, forImageIndex: data.imageIndex)
+            }
+        } else {
+            // 편집 시작: 현재 페이지 드로잉 로드
+            currentDrawing = loadDrawing(forPage: currentPage)
+        }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+            isAnnotating.toggle()
+        }
+    }
+
+    private func loadDrawing(forPage page: Int) -> PKDrawing {
+        guard page < allSheetMusicData.count else { return PKDrawing() }
+        let data = allSheetMusicData[page]
+        let buffered = annotationBuffer.drawing(forImageIndex: data.imageIndex)
+        if !buffered.strokes.isEmpty { return buffered }
+        return data.item.annotation(forImageIndex: data.imageIndex)
+    }
+
+    private func saveAnnotationsAndDismiss() {
+        if isAnnotating, currentPage < allSheetMusicData.count {
+            let data = allSheetMusicData[currentPage]
+            annotationBuffer.setDrawing(currentDrawing, forImageIndex: data.imageIndex)
+        }
+        // 변경된 페이지의 아이템에 각각 저장
+        var processedItems = Set<ObjectIdentifier>()
+        for (index, pageData) in allSheetMusicData.enumerated() {
+            _ = index
+            let itemId = ObjectIdentifier(pageData.item)
+            guard !processedItems.contains(itemId) else { continue }
+            processedItems.insert(itemId)
+            pageData.item.saveAnnotations(from: annotationBuffer)
+        }
+        try? modelContext.save()
+        dismiss()
     }
 
     private func showIndicatorTemporarily() {
-        // 기존 타이머 취소
         hideTask?.cancel()
-
-        // 인디케이터 표시
-        withAnimation {
-            showPageIndicator = true
-        }
-
-        // iPad: 3초, iPhone: 2초 후 숨기기
+        withAnimation { showPageIndicator = true }
         let hideDelay: UInt64 = DeviceType.isIPad ? 3_000_000_000 : 2_000_000_000
         hideTask = Task {
             try? await Task.sleep(nanoseconds: hideDelay)
             if !Task.isCancelled {
-                withAnimation {
-                    showPageIndicator = false
-                }
+                withAnimation { showPageIndicator = false }
             }
         }
     }
@@ -255,14 +328,30 @@ struct SheetMusicPageView: View {
     private func sheetMusicImageView() -> some View {
         if let uiImage = UIImage(data: imageData) {
             let imagePins = item.pins(forImageIndex: imageIndex)
+            let annotationDrawing = item.annotation(forImageIndex: imageIndex)
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay {
-                    if !imagePins.isEmpty {
-                        GeometryReader { geo in
-                            let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+                    GeometryReader { geo in
+                        let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+
+                        // 필기 오버레이
+                        if !annotationDrawing.strokes.isEmpty {
+                            let annotationImage = annotationDrawing.image(
+                                from: CGRect(origin: .zero, size: rect.size),
+                                scale: UIScreen.main.scale
+                            )
+                            Image(uiImage: annotationImage)
+                                .resizable()
+                                .frame(width: rect.width, height: rect.height)
+                                .position(x: rect.midX, y: rect.midY)
+                                .allowsHitTesting(false)
+                        }
+
+                        // 핀 오버레이
+                        if !imagePins.isEmpty {
                             ForEach(imagePins) { pin in
                                 PinBadgeView(pin: pin)
                                     .position(

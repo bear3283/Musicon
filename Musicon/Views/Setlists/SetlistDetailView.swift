@@ -200,22 +200,9 @@ struct SetlistDetailView: View {
         .sheet(isPresented: $showingAddSong) {
             AddSongToSetlistView(setlist: setlist)
         }
-        .background {
-            if DeviceType.isIPad {
-                // iPad: 전체화면 모달
-                Color.clear
-                    .fullScreenCover(isPresented: $showingSheetMusicView) {
-                        SetlistSheetMusicView(setlist: setlist)
-                    }
-            } else {
-                // iPhone: sheet with large detent
-                Color.clear
-                    .sheet(isPresented: $showingSheetMusicView) {
-                        SetlistSheetMusicView(setlist: setlist)
-                            .presentationDetents([.large])
-                            .presentationDragIndicator(.hidden)
-                    }
-            }
+        // 악보 보기 모드 — NavigationStack push (실수 dismiss 방지)
+        .navigationDestination(isPresented: $showingSheetMusicView) {
+            SetlistSheetMusicView(setlist: setlist)
         }
         .sheet(isPresented: $showingShareSheet) {
             if let pdfURL = pdfURL {
