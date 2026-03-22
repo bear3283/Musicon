@@ -57,6 +57,10 @@ final class Song {
     // 악보 이미지 위 섹션 핀 위치 (JSON 직렬화)
     var sectionPinsJSON: String? = nil
 
+    // MARK: - AI Analysis (Phase 5)
+    // AI 분석 결과 캐시 (JSON 직렬화, nil = 미분석)
+    var aiAnalysisJSON: String? = nil
+
     init(
         id: UUID = UUID(),
         title: String,

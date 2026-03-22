@@ -18,6 +18,9 @@ struct SongDetailView: View {
     @State private var shareURLToPresent: URL?
     @State private var isCreatingShare = false
     @State private var sharingError: Error?
+    @AppStorage("aiLabEnabled") private var aiLabEnabled: Bool = false
+    @State private var showingAIAnalysis = false
+    @State private var songAIViewModel = SongAIAnalysisViewModel()
 
     var body: some View {
         GeometryReader { outerGeometry in
@@ -38,6 +41,20 @@ struct SongDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 12) {
+                    // AI 분석 버튼 (AI 실험실 활성화 시에만 표시)
+                    if aiLabEnabled {
+                        Button {
+                            songAIViewModel.loadSavedReport(from: song)
+                            showingAIAnalysis = true
+                        } label: {
+                            Label("AI 분석", systemImage: "sparkles")
+                                .labelStyle(.iconOnly)
+                        }
+                        .foregroundStyle(Color.accentGold)
+                        .accessibilityLabel("AI 분석")
+                        .accessibilityHint("곡의 음악적 분석을 AI로 수행합니다")
+                    }
+
                     // CloudKit 공유 버튼
                     Button {
                         Task {
@@ -87,6 +104,9 @@ struct SongDetailView: View {
                     }
                 )
             }
+        }
+        .sheet(isPresented: $showingAIAnalysis) {
+            SongAIAnalysisSheet(song: song, viewModel: songAIViewModel)
         }
         .alert("공유 오류", isPresented: .constant(sharingError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {
