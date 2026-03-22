@@ -92,9 +92,25 @@ struct SheetMusicSection: View {
                                             .frame(width: imageWidth)
                                             .overlay {
                                                 let imagePins = song.pins(forImageIndex: index)
-                                                if !imagePins.isEmpty {
+                                                let annotationDrawing = song.annotation(forImageIndex: index)
+                                                if !imagePins.isEmpty || !annotationDrawing.strokes.isEmpty {
                                                     GeometryReader { geo in
                                                         let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
+
+                                                        // 필기 오버레이
+                                                        if !annotationDrawing.strokes.isEmpty {
+                                                            let annotationImage = annotationDrawing.image(
+                                                                from: CGRect(origin: .zero, size: rect.size),
+                                                                scale: UIScreen.main.scale
+                                                            )
+                                                            Image(uiImage: annotationImage)
+                                                                .resizable()
+                                                                .frame(width: rect.width, height: rect.height)
+                                                                .position(x: rect.midX, y: rect.midY)
+                                                                .allowsHitTesting(false)
+                                                        }
+
+                                                        // 핀 오버레이
                                                         ForEach(imagePins) { pin in
                                                             PinBadgeView(pin: pin, baseScale: 0.6)
                                                                 .position(
