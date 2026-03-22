@@ -3,7 +3,8 @@
 //  Musicon
 //
 //  콘티 상세화면의 AI 분석 파이프라인 ViewModel.
-//  콘티 내 전체 곡 메타데이터 → AIAnalysisService.analyzeSetlist() → setlist.aiAnalysisJSON 저장
+//  콘티 내 전체 곡 메타데이터 → GeminiNetworkClient.analyzeSetlist() → setlist.aiAnalysisJSON 저장
+//  Gemini 2.0 Flash API 기반 — 모든 기기에서 인터넷 연결만 있으면 동작한다.
 //
 
 import Foundation
@@ -42,7 +43,7 @@ final class SetlistAIAnalysisViewModel {
 
     // MARK: - Dependencies
 
-    private let analysisService = AIAnalysisService()
+    private let geminiClient = GeminiNetworkClient()
 
     // MARK: - Public API
 
@@ -54,17 +55,21 @@ final class SetlistAIAnalysisViewModel {
         let inputText = buildSetlistText(setlist: setlist)
 
         statusMessage = "AI가 분석 중입니다..."
-        let report = await analysisService.analyzeSetlist(setlistText: inputText)
+        do {
+            let report = try await geminiClient.analyzeSetlist(setlistText: inputText)
 
-        // 결과 저장
-        if let jsonString = encodeReport(report) {
-            setlist.aiAnalysisJSON = jsonString
-            setlist.updatedAt = Date()
-            try? modelContext.save()
+            if let jsonString = encodeReport(report) {
+                setlist.aiAnalysisJSON = jsonString
+                setlist.updatedAt = Date()
+                try? modelContext.save()
+            }
+
+            state = .completed(report)
+            statusMessage = "분석 완료"
+        } catch {
+            state = .failed(error.localizedDescription)
+            statusMessage = "분석 실패"
         }
-
-        state = .completed(report)
-        statusMessage = "분석 완료"
     }
 
     /// 저장된 JSON이 있으면 로드한다.

@@ -4,6 +4,7 @@
 //
 //  콘티 상세화면에서 표시되는 AI 분석 시트.
 //  저장된 분석 결과를 먼저 표시하고, 재분석 버튼으로 최신 분석을 요청한다.
+//  Gemini API 기반 — 모든 기기에서 인터넷 연결만 있으면 동작한다.
 //
 
 import SwiftUI
@@ -15,24 +16,20 @@ struct SetlistAIAnalysisSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    private var aiAvailable: Bool { AIAnalysisService.isAvailable }
-
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    if !aiAvailable {
-                        aiUnavailableView
-                    } else {
-                        if viewModel.isAnalyzing {
-                            analyzingView
-                        }
+                    if viewModel.isAnalyzing {
+                        analyzingView
+                    }
 
-                        if let report = viewModel.report {
-                            SetlistAnalysisResultView(report: report)
-                        } else if !viewModel.isAnalyzing {
-                            emptyStateView
-                        }
+                    if let report = viewModel.report {
+                        SetlistAnalysisResultView(report: report)
+                    } else if case .failed(let msg) = viewModel.state {
+                        errorView(message: msg)
+                    } else if !viewModel.isAnalyzing {
+                        emptyStateView
                     }
                 }
                 .padding()
@@ -43,40 +40,22 @@ struct SetlistAIAnalysisSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("닫기") { dismiss() }
                 }
-                if aiAvailable {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            Task {
-                                await viewModel.analyze(setlist: setlist, modelContext: modelContext)
-                            }
-                        } label: {
-                            if viewModel.report == nil {
-                                Label("분석 시작", systemImage: "sparkles")
-                            } else {
-                                Image(systemName: "sparkles")
-                            }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Task {
+                            await viewModel.analyze(setlist: setlist, modelContext: modelContext)
                         }
-                        .disabled(viewModel.isAnalyzing)
+                    } label: {
+                        if viewModel.report == nil {
+                            Label("분석 시작", systemImage: "sparkles")
+                        } else {
+                            Image(systemName: "sparkles")
+                        }
                     }
+                    .disabled(viewModel.isAnalyzing)
                 }
             }
         }
-    }
-
-    private var aiUnavailableView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(.secondary)
-            Text("AI 분석을 사용할 수 없습니다")
-                .font(.title3)
-                .fontWeight(.semibold)
-            Text("Apple Intelligence가 필요합니다.\n\n지원 기기: iPhone 15 Pro / iPhone 16 이상, iPad (M1 이상)\n필요 버전: iOS 26 이상\n설정 → Apple Intelligence 활성화")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.top, 40)
     }
 
     private var analyzingView: some View {
@@ -118,6 +97,36 @@ struct SetlistAIAnalysisSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
             .disabled(viewModel.isAnalyzing || songCount == 0)
+        }
+        .padding(.top, 40)
+    }
+
+    private func errorView(message: String) -> some View {
+        VStack(spacing: 16) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 48))
+                .foregroundStyle(.orange)
+            Text("분석 실패")
+                .font(.title3)
+                .fontWeight(.semibold)
+            Text(message)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+
+            Button {
+                Task {
+                    await viewModel.analyze(setlist: setlist, modelContext: modelContext)
+                }
+            } label: {
+                Label("다시 시도", systemImage: "arrow.clockwise")
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.accentColor.opacity(0.12))
+                    .foregroundStyle(Color.accentColor)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .disabled(viewModel.isAnalyzing)
         }
         .padding(.top, 40)
     }
