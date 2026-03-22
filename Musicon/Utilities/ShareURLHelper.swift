@@ -16,10 +16,8 @@ struct ShareURLHelper {
     private static let shortIDLength = 6
     private static let maxURLLength = 200  // Reasonable URL length limit
 
-    /// Musicon App Store URL — 앱이 없는 수신자를 App Store로 안내할 때 사용
-    /// ⚠️ App Store 등록 후 실제 앱 ID로 교체 필요
-    /// 예: https://apps.apple.com/app/id123456789
-    static let appStoreURL = "https://apps.apple.com/app/id6742085410"
+    /// 콘티곰 App Store URL — 앱이 없는 수신자를 App Store로 안내할 때 사용
+    static let appStoreURL = "https://apps.apple.com/app/id6754223184"
 
     // MARK: - Short ID Generation
 
