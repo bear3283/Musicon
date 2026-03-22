@@ -230,58 +230,58 @@ struct SetlistItemImageViewer: View {
                         saveAndDismiss()
                     }
                 }
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 12) {
-                        // 원곡 핀 가져오기
-                        if let original = item.originalSong,
-                           !original.sectionPins.isEmpty,
-                           item.sectionPins.isEmpty,
-                           !isEditingPins, !isAnnotating {
-                            Button {
-                                item.sectionPinsJSON = original.sectionPinsJSON
-                                try? modelContext.save()
-                            } label: {
-                                Image(systemName: "square.and.arrow.down")
-                                    .foregroundStyle(Color.accentGold)
-                            }
-                            .accessibilityLabel(LocalizedString.sheetMusicImportPinA11y.localized)
-                        }
-
-                        // 핀 편집 토글
+                // 원곡 핀 가져오기
+                if let original = item.originalSong,
+                   !original.sectionPins.isEmpty,
+                   item.sectionPins.isEmpty,
+                   !isEditingPins, !isAnnotating {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button {
-                            if isAnnotating { return }
-                            if !isEditingPins {
-                                pinEditBuffer.pins = item.sectionPins
-                            }
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                isEditingPins.toggle()
-                            }
+                            item.sectionPinsJSON = original.sectionPinsJSON
+                            try? modelContext.save()
                         } label: {
-                            Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
-                                .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
+                            Image(systemName: "square.and.arrow.down")
+                                .foregroundStyle(Color.accentGold)
                         }
-                        .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDoneA11y.localized : LocalizedString.sheetMusicPinAddA11y.localized)
-
-                        // 필기 편집 토글
-                        Button {
-                            if isEditingPins { return }
-                            if isAnnotating {
-                                annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
-                            } else {
-                                currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
-                                if currentDrawing.strokes.isEmpty {
-                                    currentDrawing = item.annotation(forImageIndex: currentIndex)
-                                }
-                            }
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                isAnnotating.toggle()
-                            }
-                        } label: {
-                            Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
-                                .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
-                        }
-                        .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+                        .accessibilityLabel(LocalizedString.sheetMusicImportPinA11y.localized)
                     }
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    // 핀 편집 토글
+                    Button {
+                        if isAnnotating { return }
+                        if !isEditingPins {
+                            pinEditBuffer.pins = item.sectionPins
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isEditingPins.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
+                            .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDoneA11y.localized : LocalizedString.sheetMusicPinAddA11y.localized)
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    // 필기 편집 토글
+                    Button {
+                        if isEditingPins { return }
+                        if isAnnotating {
+                            annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                        } else {
+                            currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
+                            if currentDrawing.strokes.isEmpty {
+                                currentDrawing = item.annotation(forImageIndex: currentIndex)
+                            }
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isAnnotating.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
+                            .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
                 }
             }
             .onChange(of: isEditingPins) { _, newValue in

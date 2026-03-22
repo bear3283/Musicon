@@ -541,44 +541,43 @@ struct ImageViewer: View {
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 12) {
-                        // 핀 편집 토글
-                        Button {
-                            if isAnnotating { return }  // 필기 중에는 핀 편집 비활성
-                            if !isEditingPins {
-                                pinEditBuffer.pins = song.sectionPins
-                            }
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                isEditingPins.toggle()
-                            }
-                        } label: {
-                            Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
-                                .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
+                    // 핀 편집 토글
+                    Button {
+                        if isAnnotating { return }  // 필기 중에는 핀 편집 비활성
+                        if !isEditingPins {
+                            pinEditBuffer.pins = song.sectionPins
                         }
-                        .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
-
-                        // 필기 편집 토글
-                        Button {
-                            if isEditingPins { return }  // 핀 편집 중에는 필기 비활성
-                            if isAnnotating {
-                                // 필기 모드 종료: 현재 페이지 드로잉을 버퍼에 저장
-                                annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
-                            } else {
-                                // 필기 모드 시작: 현재 페이지 드로잉 로드
-                                currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
-                                if currentDrawing.strokes.isEmpty {
-                                    currentDrawing = song.annotation(forImageIndex: currentIndex)
-                                }
-                            }
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                isAnnotating.toggle()
-                            }
-                        } label: {
-                            Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
-                                .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isEditingPins.toggle()
                         }
-                        .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+                    } label: {
+                        Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
+                            .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
                     }
+                    .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    // 필기 편집 토글
+                    Button {
+                        if isEditingPins { return }  // 핀 편집 중에는 필기 비활성
+                        if isAnnotating {
+                            // 필기 모드 종료: 현재 페이지 드로잉을 버퍼에 저장
+                            annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                        } else {
+                            // 필기 모드 시작: 현재 페이지 드로잉 로드
+                            currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
+                            if currentDrawing.strokes.isEmpty {
+                                currentDrawing = song.annotation(forImageIndex: currentIndex)
+                            }
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isAnnotating.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
+                            .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
                 }
             }
             .onChange(of: isEditingPins) { _, newValue in
