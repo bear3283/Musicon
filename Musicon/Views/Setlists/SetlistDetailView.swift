@@ -35,6 +35,9 @@ struct SetlistDetailView: View {
     @State private var sharingError: Error?
     @State private var showingDuplicateSuccess = false
     @State private var duplicatedSetlistTitle: String?
+    @AppStorage("aiLabEnabled") private var aiLabEnabled: Bool = false
+    @State private var showingAIAnalysis = false
+    @State private var setlistAIViewModel = SetlistAIAnalysisViewModel()
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
@@ -130,6 +133,18 @@ struct SetlistDetailView: View {
                     } else {
                         // 기본 상태: 모든 액션을 하나의 메뉴로
                         Menu {
+                            // AI 분석 (AI 실험실 활성화 시에만 표시)
+                            if aiLabEnabled {
+                                Button {
+                                    setlistAIViewModel.loadSavedReport(from: setlist)
+                                    showingAIAnalysis = true
+                                } label: {
+                                    Label("AI 분석", systemImage: "sparkles")
+                                }
+
+                                Divider()
+                            }
+
                             // 공유
                             Button {
                                 Task { await createOrPresentShare() }
@@ -243,6 +258,9 @@ struct SetlistDetailView: View {
                     }
                 )
             }
+        }
+        .sheet(isPresented: $showingAIAnalysis) {
+            SetlistAIAnalysisSheet(setlist: setlist, viewModel: setlistAIViewModel)
         }
         .alert(LocalizedString.setlistShareErrorTitle.localized, isPresented: .constant(sharingError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {

@@ -36,6 +36,10 @@ final class Setlist {
     // 즐겨찾기 상태
     var isFavorite: Bool = false
 
+    // MARK: - AI Analysis (Phase 4)
+    // AI 분석 결과 캐시 (JSON 직렬화, nil = 미분석)
+    var aiAnalysisJSON: String? = nil
+
     init(
         id: UUID = UUID(),
         title: String,

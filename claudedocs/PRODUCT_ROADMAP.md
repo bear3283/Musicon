@@ -1,6 +1,6 @@
 # Musicon 제품 로드맵
 
-> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-17 | 기준 버전: v1.15.0
+> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-23 | 기준 버전: v1.15.0
 > 개발전문가 · UX전문가 · 기획전문가 · 비즈니스전문가 종합 분석 기반
 > 실사용자 피드백 반영 (콘티곰 피드백.pdf)
 
@@ -494,6 +494,34 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
 - [ ] 자동 곡 구조 분석 (유튜브 링크 기반)
 - [ ] 공연 세트리스트 흐름 AI 제안
 
+#### AI 악보 분석 — 기술 개발 이후 ⏳
+
+> 브랜치: `feature/ai-sheet-music-analysis` (보존 중, 미머지)
+
+현재 상태: 기반 코드(SheetMusicPreprocessor / VisionManager / AIAnalysisService / UI) 구현 완료.
+단, **Vision OCR 기반 악보 인식률이 실사용 수준에 미달**하여 기능 잠금 상태로 대기.
+
+**차단 요인 — OCR 한계**
+- 악보는 일반 문서와 구조가 다름 (오선보, 음표, 쉼표 등 그래픽 기호)
+- Vision `VNRecognizeTextRequest`는 텍스트(코드명, 가사) 인식은 가능하나 음악 기호 해석 불가
+- 스캔 품질이 낮거나 필기 악보인 경우 인식률 급락
+
+**해제 조건 (둘 중 하나)**
+1. 전용 악보 인식 모델 (OMR — Optical Music Recognition) 연동 가능 시
+2. 유튜브/MusicXML 등 텍스트 기반 입력 경로 확보 시
+
+**설정에서 숨김 처리 (`aiLabEnabled` 기본값 `false`)**
+— AI 실험실을 켜도 기기 미지원 시 잠금 UI 표시, 사용자에게 노출 최소화
+
+> ⚠️ **보안 주의 — API 키 관리**
+> `GeminiConfig.swift`에 포함된 `apiKey`는 민감 정보입니다.
+> 공개 저장소(GitHub 등)에 Push하기 전 반드시 아래 조치를 취하세요:
+>
+> 1. `.gitignore`에 `Musicon/Services/GeminiConfig.swift` 추가, 또는
+> 2. API 키를 별도 파일(`Secrets.swift`, `.xcconfig`)로 분리하고 해당 파일을 `.gitignore` 처리
+>
+> 키가 노출된 경우 Google AI Studio에서 즉시 폐기(revoke) 후 재발급하세요.
+
 #### 성공 지표
 
 - Android 출시 후 6개월 내 iOS 사용자의 30% 수준 달성
@@ -671,6 +699,7 @@ class SongListViewModel {
 | SwiftData 스키마 실수 (v1.4 재발) | 중 | 치명적 | 마이그레이션 가이드 준수, 프리뷰 전용 container 사용 |
 | CloudKit 의존성 | 저 | 고 | 전체 데이터 내보내기(JSON/PDF) 기능 확보 |
 | Apple 유사 기능 내장 | 중 | 고 | 차별화 심화 (협업, AI, 공연 특화 도구) |
+| **API 키 공개 저장소 노출** | 높음 | 치명적 | `GeminiConfig.swift`를 `.gitignore`에 추가, 공개 Push 전 키 분리 필수 |
 
 ### 제품/비즈니스 리스크
 
@@ -695,3 +724,5 @@ class SongListViewModel {
 | 2026-03-16 | 1.5 | 신규 기획 항목 5개 추가 — OG Image 공유 시각화(Phase 2), Localization 완결(Phase 1 기반+Phase 2 완결), Massive View 분리 강화(Phase 2), PDF 렌더링 최적화(Phase 3), 글로벌 ASO/리브랜딩 전략(섹션 1+섹션 9) |
 | 2026-03-17 | 1.6 | v1.15.0 완료 반영 — 퍼포먼스 다크 모드, 화면 꺼짐 방지, 온보딩 3단계, 스페인어/포르투갈어 지원, ASO 키워드 4개 언어 전략 적용, App Store 메타데이터 완비, fastlane 스크린샷 인프라 구축 |
 | 2026-03-17 | 1.7 | **Phase 1 코드 품질 항목 전체 완료** — SongListView 73% 감소(1552→429줄), deprecated rootRecordID API 제거, 한국어 하드코딩 문자열 전수 로컬라이제이션(405+키, 3개 파트), String Catalogs LOCALIZATION_PREFERS_STRING_CATALOGS 설정 확인 |
+| 2026-03-23 | 1.8 | AI 악보 분석 기능 현황 반영 — `feature/ai-sheet-music-analysis` 브랜치 보존(미머지), Vision OCR 한계로 기능 잠금 대기, Phase 4 AI 섹션에 해제 조건 명시, 설정 내 AI 실험실(기본 비활성) 진입점은 유지 |
+| 2026-03-23 | 1.9 | API 키 보안 주의사항 추가 — `GeminiConfig.swift` `.gitignore` 처리 필요성 명시 (기술 리스크 테이블 + AI 악보 분석 섹션) |
