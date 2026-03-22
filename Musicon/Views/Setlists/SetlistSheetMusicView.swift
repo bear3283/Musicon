@@ -229,8 +229,7 @@ struct SetlistSheetMusicView: View {
         }
         // 변경된 페이지의 아이템에 각각 저장
         var processedItems = Set<ObjectIdentifier>()
-        for (index, pageData) in allSheetMusicData.enumerated() {
-            _ = index
+        for (_, pageData) in allSheetMusicData.enumerated() {
             let itemId = ObjectIdentifier(pageData.item)
             guard !processedItems.contains(itemId) else { continue }
             processedItems.insert(itemId)

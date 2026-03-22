@@ -78,23 +78,11 @@ struct CloudKitRecordConverter {
 
         // Sheet music images as CKAssets
         if !song.sheetMusicImages.isEmpty {
-            let assets = song.sheetMusicImages.compactMap { imageData -> CKAsset? in
-                // Create temporary file for CKAsset
-                let tempURL = FileManager.default.temporaryDirectory
-                    .appendingPathComponent(UUID().uuidString)
-                    .appendingPathExtension("jpg")
-
-                do {
-                    try imageData.write(to: tempURL)
-                    return CKAsset(fileURL: tempURL)
-                } catch {
-                    return nil
-                }
-            }
+            let assets = song.sheetMusicImages.compactMap { asset(from: $0, fileExtension: "jpg") }
 
             // Store assets in numbered fields (CKRecord doesn't support arrays of assets directly)
-            for (index, asset) in assets.enumerated() {
-                record["sheetMusicImage_\(index)"] = asset
+            for (index, ckAsset) in assets.enumerated() {
+                record["sheetMusicImage_\(index)"] = ckAsset
             }
             record["sheetMusicImageCount"] = assets.count as CKRecordValue
         }
@@ -104,13 +92,7 @@ struct CloudKitRecordConverter {
             let nonEmptyAnnotations = song.annotationDataPerImage.enumerated().filter { !$0.element.isEmpty }
             if !nonEmptyAnnotations.isEmpty {
                 for (index, data) in nonEmptyAnnotations {
-                    let tempURL = FileManager.default.temporaryDirectory
-                        .appendingPathComponent(UUID().uuidString)
-                        .appendingPathExtension("annotation")
-                    do {
-                        try data.write(to: tempURL)
-                        record["annotation_\(index)"] = CKAsset(fileURL: tempURL)
-                    } catch { continue }
+                    record["annotation_\(index)"] = asset(from: data, fileExtension: "annotation")
                 }
                 record["annotationCount"] = nonEmptyAnnotations.count as CKRecordValue
             }
@@ -272,21 +254,10 @@ struct CloudKitRecordConverter {
 
             // Sheet music images as CKAssets
             if !item.sheetMusicImages.isEmpty {
-                let assets = item.sheetMusicImages.compactMap { imageData -> CKAsset? in
-                    let tempURL = FileManager.default.temporaryDirectory
-                        .appendingPathComponent(UUID().uuidString)
-                        .appendingPathExtension("jpg")
+                let assets = item.sheetMusicImages.compactMap { asset(from: $0, fileExtension: "jpg") }
 
-                    do {
-                        try imageData.write(to: tempURL)
-                        return CKAsset(fileURL: tempURL)
-                    } catch {
-                        return nil
-                    }
-                }
-
-                for (index, asset) in assets.enumerated() {
-                    itemRecord["sheetMusicImage_\(index)"] = asset
+                for (index, ckAsset) in assets.enumerated() {
+                    itemRecord["sheetMusicImage_\(index)"] = ckAsset
                 }
                 itemRecord["sheetMusicImageCount"] = assets.count as CKRecordValue
             }
@@ -296,13 +267,7 @@ struct CloudKitRecordConverter {
                 let nonEmptyAnnotations = item.annotationDataPerImage.enumerated().filter { !$0.element.isEmpty }
                 if !nonEmptyAnnotations.isEmpty {
                     for (index, data) in nonEmptyAnnotations {
-                        let tempURL = FileManager.default.temporaryDirectory
-                            .appendingPathComponent(UUID().uuidString)
-                            .appendingPathExtension("annotation")
-                        do {
-                            try data.write(to: tempURL)
-                            itemRecord["annotation_\(index)"] = CKAsset(fileURL: tempURL)
-                        } catch { continue }
+                        itemRecord["annotation_\(index)"] = asset(from: data, fileExtension: "annotation")
                     }
                     itemRecord["annotationCount"] = nonEmptyAnnotations.count as CKRecordValue
                 }
@@ -411,5 +376,20 @@ struct CloudKitRecordConverter {
 
         setlistData["items"] = itemsData
         return setlistData
+    }
+
+    // MARK: - Private Helpers
+
+    /// Writes data to a temp file and returns a CKAsset, or nil on failure.
+    private static func asset(from data: Data, fileExtension: String) -> CKAsset? {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension(fileExtension)
+        do {
+            try data.write(to: tempURL)
+            return CKAsset(fileURL: tempURL)
+        } catch {
+            return nil
+        }
     }
 }
