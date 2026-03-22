@@ -485,8 +485,7 @@ struct SetlistDetailView: View {
         let images = generateShareImages()
 
         do {
-            // TODO Phase 7: includeAnnotations를 exportSetlistToPublic에 전달
-            let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(setlist: setlist, modelContext: modelContext)
+            let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(setlist: setlist, modelContext: modelContext, includeAnnotations: includeAnnotations)
             shareURLToPresent = shareURL
             shareCardImage = images.preview
             shareDetailImage = images.detail

@@ -399,6 +399,11 @@ final class CloudKitSharingService: ObservableObject {
             song.sheetMusicImages = sheetMusicImages
         }
 
+        // 필기 데이터
+        if let annotations = songData["annotationDataPerImage"] as? [Data] {
+            song.annotationDataPerImage = annotations
+        }
+
         modelContext.insert(song)
 
         // Restore sections from sectionsData
@@ -489,6 +494,11 @@ final class CloudKitSharingService: ObservableObject {
                     item.sheetMusicImages = sheetMusicImages
                 }
                 item.sectionPinsJSON = itemData["sectionPinsJSON"] as? String
+
+                // 필기 데이터
+                if let annotations = itemData["annotationDataPerImage"] as? [Data] {
+                    item.annotationDataPerImage = annotations
+                }
 
                 item.setlist = setlist
                 modelContext.insert(item)
@@ -812,7 +822,7 @@ final class CloudKitSharingService: ObservableObject {
     ///   - setlist: The Setlist to share
     ///   - modelContext: SwiftData model context
     /// - Returns: Universal Link URL for sharing
-    func exportSetlistToPublic(setlist: Setlist, modelContext: ModelContext) async throws -> URL {
+    func exportSetlistToPublic(setlist: Setlist, modelContext: ModelContext, includeAnnotations: Bool = false) async throws -> URL {
 
         isSharing = true
         defer { isSharing = false }
