@@ -76,7 +76,7 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
         Musicon 앱으로 열기:
         \(urlString)
 
-        앱이 없으신가요? 아래에서 무료로 다운받으세요 👇
+        앱이 없으신가요? 아래에서 다운받고 콘티를 공유받으세요 👇
         \(ShareURLHelper.appStoreURL)
         """
     }
