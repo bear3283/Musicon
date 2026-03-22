@@ -27,10 +27,8 @@ final class SheetMusicPreprocessor {
     func preprocess(_ image: UIImage) -> UIImage? {
         guard let ciImage = CIImage(image: image) else { return nil }
 
-        let processed = ciImage
-            |> toGrayscale
-            |> applyGaussianBlur
-            |> enhanceContrast
+        // 1 → 2 → 3 순서로 직접 체이닝
+        let processed = enhanceContrast(applyGaussianBlur(toGrayscale(ciImage)))
 
         guard let outputImage = processed,
               let cgImage = context.createCGImage(outputImage, from: outputImage.extent) else {
@@ -72,8 +70,3 @@ final class SheetMusicPreprocessor {
     }
 }
 
-// MARK: - Pipeline Operator
-
-/// 함수형 파이프라인 연산자 — 가독성을 위해 내부에서만 사용
-private func |> <T, U>(lhs: T, rhs: (T) -> U) -> U { rhs(lhs) }
-private func |> <T, U>(lhs: T?, rhs: (T?) -> U) -> U { rhs(lhs) }
