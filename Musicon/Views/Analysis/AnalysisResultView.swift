@@ -335,54 +335,6 @@ private struct InfoRow: View {
     }
 }
 
-/// 태그들을 자동 줄바꿈으로 배치하는 간단한 FlowLayout
-private struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = computeRows(maxWidth: proposal.width ?? 0, subviews: subviews)
-        let totalHeight = rows.map { row in
-            row.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
-        }.reduce(0) { $0 + $1 + spacing } - spacing
-        return CGSize(width: proposal.width ?? 0, height: max(totalHeight, 0))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let rows = computeRows(maxWidth: bounds.width, subviews: subviews)
-        var y = bounds.minY
-        for row in rows {
-            var x = bounds.minX
-            let rowHeight = row.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
-            for view in row {
-                let size = view.sizeThatFits(.unspecified)
-                view.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
-                x += size.width + spacing
-            }
-            y += rowHeight + spacing
-        }
-    }
-
-    private func computeRows(maxWidth: CGFloat, subviews: Subviews) -> [[LayoutSubview]] {
-        var rows: [[LayoutSubview]] = []
-        var current: [LayoutSubview] = []
-        var currentWidth: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            let gap = current.isEmpty ? 0 : spacing
-            if currentWidth + gap + size.width > maxWidth, !current.isEmpty {
-                rows.append(current)
-                current = [view]
-                currentWidth = size.width
-            } else {
-                current.append(view)
-                currentWidth += gap + size.width
-            }
-        }
-        if !current.isEmpty { rows.append(current) }
-        return rows
-    }
-}
-
 // MARK: - ImagePicker (UIKit Bridge)
 
 /// PHPicker 기반 이미지 선택기
