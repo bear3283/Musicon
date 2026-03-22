@@ -98,9 +98,14 @@ struct SheetMusicSection: View {
                                                         let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
 
                                                         // 필기 오버레이
+                                                        // 드로잉은 전체화면 뷰어 좌표계로 저장됨.
+                                                        // UIScreen 크기 기반으로 원래 캔버스 크기를 추정한 뒤
+                                                        // 썸네일 rect에 맞게 스케일링해 표시한다.
                                                         if !annotationDrawing.strokes.isEmpty {
+                                                            let screenSize = UIScreen.main.bounds.size
+                                                            let drawingCanvasSize = renderedImageRect(imageSize: uiImage.size, in: screenSize).size
                                                             let annotationImage = annotationDrawing.image(
-                                                                from: CGRect(origin: .zero, size: rect.size),
+                                                                from: CGRect(origin: .zero, size: drawingCanvasSize),
                                                                 scale: UIScreen.main.scale
                                                             )
                                                             Image(uiImage: annotationImage)
