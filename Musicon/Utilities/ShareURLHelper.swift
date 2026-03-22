@@ -16,6 +16,9 @@ struct ShareURLHelper {
     private static let shortIDLength = 6
     private static let maxURLLength = 200  // Reasonable URL length limit
 
+    /// 콘티곰 App Store URL — 앱이 없는 수신자를 App Store로 안내할 때 사용
+    static let appStoreURL = "https://apps.apple.com/app/id6754223184"
+
     // MARK: - Short ID Generation
 
     /// Generate a random 6-character alphanumeric ID for uniqueness

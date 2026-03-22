@@ -59,12 +59,26 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
                 || activityType == .mail
 
             if isMessaging {
-                return "\(title)\n\(decodedURLString)"
+                return Self.buildShareMessage(title: title, urlString: decodedURLString)
             }
         }
 
-        // 복사 등 나머지: 디코딩된 URL 문자열 반환
-        return decodedURLString
+        // 복사 등 나머지: 앱 다운로드 안내 포함 텍스트 반환
+        return Self.buildShareMessage(title: title, urlString: decodedURLString)
+    }
+
+    /// 공유 메시지 조합
+    /// 앱이 없는 수신자도 App Store에서 바로 다운로드할 수 있도록 링크 포함
+    private static func buildShareMessage(title: String, urlString: String) -> String {
+        return """
+        🎵 \(title)
+
+        Musicon 앱으로 열기:
+        \(urlString)
+
+        앱이 없으신가요? 아래에서 무료로 다운받으세요 👇
+        \(ShareURLHelper.appStoreURL)
+        """
     }
 
     /// Rich link metadata for preview
