@@ -1,1 +1,1 @@
-worship,band,chord chart,gig planner,rehearsal,song manager,worship leader,performance,set list,music
+worship,band,annotation,sheet music,rehearsal,song manager,worship leader,performance,set list,music

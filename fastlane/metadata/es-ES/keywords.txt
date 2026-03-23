@@ -1,1 +1,1 @@
-alabanza,banda,acordes,líder de alabanza,ensayo,adoración,música cristiana,concierto,actuación,cancionero
+alabanza,banda,anotación,líder de alabanza,ensayo,adoración,partitura,concierto,actuación,cancionero
