@@ -326,7 +326,10 @@
 "onboarding.page2.description" = "Organize músicas na ordem que quiser.\nRegistre datas e notas, depois exporte como PDF\npara compartilhar com sua equipe.";
 "onboarding.page3.title" = "Modo de partitura";
 "onboarding.page3.subtitle" = "Concentre-se no palco";
-"onboarding.page3.description" = "Toque a partitura durante o show para ver em tela cheia.\nUse os badges de seção para uma visão rápida\ne use dois dedos para aproximar ou afastar.";
+"onboarding.page3.description" = "Toque a partitura durante o show para ver em tela cheia.\nEstrutura da música, tom e BPM aparecem no topo,\ne use dois dedos para aproximar ou afastar.";
+"onboarding.page4.title" = "Anote sua partitura";
+"onboarding.page4.subtitle" = "Marque. Escreva sobre ela.";
+"onboarding.page4.description" = "Coloque marcadores coloridos em qualquer posição\npara identificar seções de forma rápida.\nEscreva diretamente com Apple Pencil ou seu dedo.";
 
 /* Settings Navigation */
 "settings.sectionManage" = "Gerenciar seções";
@@ -339,10 +342,14 @@
 "settings.howToUse" = "Como usar";
 "settings.appVersion" = "Versão do app";
 "settings.appInfo" = "Informações do app";
-"settings.emailContact" = "Contato por email";
+"settings.instagramContact" = "Contato pelo Instagram";
 "settings.appStoreReview" = "Escrever avaliação na App Store";
 "settings.support" = "Suporte";
 "settings.supportFooter" = "Sinta-se à vontade para nos contatar com perguntas ou sugestões";
+"settings.setlistLayout" = "Estilo de visualização da setlist";
+"settings.setlistLayoutDesc" = "Paginador de cartões ou rolagem vertical";
+"settings.setlistLayout.scroll" = "Rolagem";
+"settings.setlistLayout.pager" = "Cartão";
 
 /* Section Customization */
 "section.infoHeader" = "Informações da seção";
@@ -725,7 +732,7 @@
 "settings.howToUse.label" = "Como usar";
 "settings.appVersion.label" = "Versão do app";
 "settings.appInfo.header" = "Info do app";
-"settings.emailContact.label" = "Suporte por email";
+"settings.instagramContact.label" = "Contato pelo Instagram";
 "settings.appStoreReview.label" = "Escrever avaliação na App Store";
 "settings.support.header" = "Suporte";
 "settings.support.footerText" = "Entre em contato a qualquer momento com perguntas ou sugestões";

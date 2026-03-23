@@ -31,6 +31,7 @@ struct SetlistSheetMusicView: View {
     @State private var isAnnotating = false
     @State private var annotationBuffer = AnnotationEditBuffer()
     @State private var currentDrawing: PKDrawing = PKDrawing()
+    @State private var showClearAnnotationAlert = false
 
     // 핀 편집
     @State private var isEditingPins = false
@@ -38,6 +39,41 @@ struct SetlistSheetMusicView: View {
     @State private var activePinColorHex: String = "#808080"
     @State private var pinEditBuffer = PinEditBuffer()
     @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
+    // 구조 칩 크기 배율 (0.5=최소 ~ 2.0=최대, 기본 1.0)
+    @AppStorage("sheetMusicChipScale") private var chipScale: Double = 1.0
+    // 칩 크기 슬라이더 팝오버 표시 여부
+    @State private var showChipScaleSlider = false
+
+    // 현재 페이지 아이템 (iPhone safeAreaInset용)
+    private var currentItem: SetlistItem? {
+        guard currentPage < allSheetMusicData.count else { return nil }
+        return allSheetMusicData[currentPage].item
+    }
+
+    // 현재 페이지의 정렬된 섹션 (iPhone safeAreaInset용)
+    private var currentSortedSections: [SetlistItemSection] {
+        guard currentPage < allSheetMusicData.count else { return [] }
+        return (allSheetMusicData[currentPage].item.sections ?? []).sorted { $0.order < $1.order }
+    }
+
+    // 현재 페이지 곡 순서 (iPhone safeAreaInset용)
+    private var currentSongOrder: Int {
+        guard currentPage < allSheetMusicData.count else { return 0 }
+        return allSheetMusicData[currentPage].order
+    }
+
+    // iPad 세로 safeAreaInset 헤더에서 사용하는 chip 크기 helpers (SheetMusicPageView와 동일)
+    private var chipFont: Font { .system(size: 18 * chipScale) }
+    private var chipPadH: CGFloat { 16 * chipScale }
+    private var chipPadV: CGFloat { 9 * chipScale }
+    private var chipSpacing: CGFloat { 9 * chipScale }
+    private var chipLineSpacing: CGFloat { 10 * chipScale }
+
+    // iPad 방향 추적 (iPad 세로 헤더를 SetlistSheetMusicView 레벨 safeAreaInset으로 올리기 위함)
+    @State private var isIPadLandscape: Bool = {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return false }
+        return scene.interfaceOrientation.isLandscape
+    }()
 
     // 모든 악보 이미지를 순서대로 수집
     var allSheetMusicData: [SheetMusicPageData] {
@@ -69,9 +105,9 @@ struct SetlistSheetMusicView: View {
                 TabView(selection: $currentPage) {
                     ForEach(0..<allSheetMusicData.count, id: \.self) { index in
                         let data = allSheetMusicData[index]
-                        if isAnnotating && index == currentPage && DeviceType.isIPad,
+                        if isAnnotating && index == currentPage,
                            let uiImage = UIImage(data: data.imageData) {
-                            // 필기 편집 모드 (iPad 전용)
+                            // 필기 편집 모드
                             AnnotatableSheetMusicPageView(
                                 image: uiImage,
                                 imageIndex: data.imageIndex,
@@ -113,6 +149,7 @@ struct SetlistSheetMusicView: View {
                 .ignoresSafeArea(edges: .bottom)
                 .scrollDisabled(isAnnotating || isEditingPins)
                 // 핀 편집 시 PinTypePicker 상단 고정
+                // iPad 세로 헤더도 여기서 처리 (TabView(.page) 외부에서 safeArea 기준 배치)
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if isEditingPins {
                         PinTypePicker(
@@ -120,6 +157,157 @@ struct SetlistSheetMusicView: View {
                             activePinColorHex: $activePinColorHex,
                             pinSize: $pinSize
                         )
+                    } else if !DeviceType.isIPad, let item = currentItem {
+                        // iPhone: 제목 + 조표/BPM + 구조 칩
+                        let sections = currentSortedSections
+                        let songOrder = currentSongOrder
+                        VStack(spacing: 0) {
+                            HStack(spacing: 8) {
+                                Text("\(songOrder). \(item.title)")
+                                    .font(.caption)
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                if let key = item.key {
+                                    Text(key)
+                                        .font(.caption)
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(Color.blue.opacity(0.5))
+                                        .clipShape(Capsule())
+                                }
+                                if let tempo = item.tempo {
+                                    Text("\(tempo) BPM")
+                                        .font(.caption)
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(Color.green.opacity(0.5))
+                                        .clipShape(Capsule())
+                                }
+                                if let ts = item.timeSignature {
+                                    Text(ts)
+                                        .font(.caption)
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(Color.orange.opacity(0.5))
+                                        .clipShape(Capsule())
+                                }
+                                Spacer()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 6)
+                            .background(Color.black.opacity(0.55))
+                            if !sections.isEmpty {
+                                FlowLayout(spacing: 6, lineSpacing: 4) {
+                                    ForEach(Array(sections.enumerated()), id: \.element.id) { idx, section in
+                                        Text(section.displayLabel)
+                                            .font(.footnote)
+                                            .fontWeight(.semibold)
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 5)
+                                            .background((section.type ?? .verse).color)
+                                            .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                                        if idx < sections.count - 1 {
+                                            Image(systemName: "arrow.right")
+                                                .font(.caption2)
+                                                .foregroundStyle(.white.opacity(0.6))
+                                                .padding(.vertical, 5)
+                                        }
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(.ultraThinMaterial)
+                            }
+                        }
+                    } else if DeviceType.isIPad && !isIPadLandscape && !isAnnotating && !isEditingPins,
+                              let item = currentItem {
+                        // iPad 세로: 헤더를 TabView 외부 safeAreaInset에서 처리 (네비게이션 바 아래 정확히 배치)
+                        let sections = currentSortedSections
+                        let songOrder = currentSongOrder
+                        VStack(spacing: 0) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("\(songOrder). \(item.title)")
+                                    .font(.title2)
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(2)
+                                let hasInfo = item.key != nil || item.tempo != nil || item.timeSignature != nil
+                                if hasInfo {
+                                    HStack(spacing: 8) {
+                                        if let key = item.key {
+                                            Text(key)
+                                                .font(.body)
+                                                .fontWeight(.semibold)
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 7)
+                                                .background(Color.blue.opacity(0.5))
+                                                .clipShape(Capsule())
+                                        }
+                                        if let tempo = item.tempo {
+                                            Text("\(tempo) BPM")
+                                                .font(.body)
+                                                .fontWeight(.semibold)
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 7)
+                                                .background(Color.green.opacity(0.5))
+                                                .clipShape(Capsule())
+                                        }
+                                        if let ts = item.timeSignature {
+                                            Text(ts)
+                                                .font(.body)
+                                                .fontWeight(.semibold)
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 7)
+                                                .background(Color.orange.opacity(0.5))
+                                                .clipShape(Capsule())
+                                        }
+                                        Spacer()
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.black.opacity(0.55))
+                            if !sections.isEmpty {
+                                FlowLayout(spacing: chipSpacing, lineSpacing: chipLineSpacing) {
+                                    ForEach(Array(sections.enumerated()), id: \.element.id) { idx, section in
+                                        Text(section.displayLabel)
+                                            .font(chipFont)
+                                            .fontWeight(.semibold)
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, chipPadH)
+                                            .padding(.vertical, chipPadV)
+                                            .background((section.type ?? .verse).color)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                                        if idx < sections.count - 1 {
+                                            Image(systemName: "arrow.right")
+                                                .font(.caption)
+                                                .foregroundStyle(.white.opacity(0.6))
+                                                .padding(.vertical, chipPadV)
+                                        }
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(.ultraThinMaterial)
+                            }
+                        }
                     }
                 }
                 .onChange(of: currentPage) { _, newPage in
@@ -136,6 +324,12 @@ struct SetlistSheetMusicView: View {
                 .onDisappear {
                     UIApplication.shared.isIdleTimerDisabled = false
                 }
+                .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+                    DispatchQueue.main.async {
+                        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+                        isIPadLandscape = scene.interfaceOrientation.isLandscape
+                    }
+                }
                 .overlay(alignment: .bottom) {
                     if showPageIndicator && !isAnnotating && !isEditingPins {
                         performanceHUD
@@ -148,7 +342,7 @@ struct SetlistSheetMusicView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(removing: .sidebarToggle)
         .toolbar {
-            // 좌측: 핀 편집 + 필기 편집(iPad only)
+            // 좌측: 핀 편집 + 필기 편집
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 12) {
                     // 핀 편집 토글
@@ -161,32 +355,79 @@ struct SetlistSheetMusicView: View {
                     }
                     .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
 
-                    // 필기 편집 토글 — iPad 전용
-                    if DeviceType.isIPad {
+                    // 필기 편집 토글
+                    Button {
+                        if isEditingPins { return }
+                        toggleAnnotating()
+                    } label: {
+                        Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
+                            .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+
+                    // 필기 전체 삭제 (필기 모드일 때만 표시)
+                    if isAnnotating {
                         Button {
-                            if isEditingPins { return }
-                            toggleAnnotating()
+                            showClearAnnotationAlert = true
                         } label: {
-                            Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
-                                .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                            Image(systemName: "trash")
+                                .foregroundStyle(.red)
                         }
-                        .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+                        .accessibilityLabel("필기 삭제")
                     }
                 }
             }
 
-            // 우측: 공연 종료(완료)
+            // 우측: 구조 크기 슬라이더(iPad 전용) + 공연 종료(완료)
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    saveAnnotationsAndDismiss()
-                } label: {
-                    Text(LocalizedString.actionDone.localized)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.accentGold)
+                HStack(spacing: 12) {
+                    if DeviceType.isIPad && !isEditingPins && !isAnnotating {
+                        Button {
+                            showChipScaleSlider.toggle()
+                        } label: {
+                            Image(systemName: "textformat.size")
+                                .foregroundStyle(showChipScaleSlider ? Color.accentGold : .secondary)
+                        }
+                        .popover(isPresented: $showChipScaleSlider) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "textformat.size.smaller")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Slider(value: $chipScale, in: 0.5...2.0)
+                                    .frame(width: 180)
+                                    .tint(Color.accentGold)
+                                Image(systemName: "textformat.size.larger")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(16)
+                            .presentationCompactAdaptation(.popover)
+                        }
+                    }
+
+                    Button {
+                        saveAnnotationsAndDismiss()
+                    } label: {
+                        Text(LocalizedString.actionDone.localized)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.accentGold)
+                    }
                 }
             }
         }
         .toolbar(.hidden, for: .tabBar)
+        .alert("필기 삭제", isPresented: $showClearAnnotationAlert) {
+            Button("삭제", role: .destructive) {
+                currentDrawing = PKDrawing()
+                if currentPage < allSheetMusicData.count {
+                    let data = allSheetMusicData[currentPage]
+                    annotationBuffer.setDrawing(PKDrawing(), forImageIndex: data.imageIndex)
+                }
+            }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+        } message: {
+            Text("현재 페이지의 필기를 모두 삭제합니다.")
+        }
     }
 
     // MARK: - Performance HUD
@@ -251,8 +492,10 @@ struct SetlistSheetMusicView: View {
     private func loadDrawing(forPage page: Int) -> PKDrawing {
         guard page < allSheetMusicData.count else { return PKDrawing() }
         let data = allSheetMusicData[page]
-        let buffered = annotationBuffer.drawing(forImageIndex: data.imageIndex)
-        if !buffered.strokes.isEmpty { return buffered }
+        // 버퍼에 명시적 항목이 있으면 사용 (빈 드로잉 포함 → 삭제한 경우도 반영)
+        if annotationBuffer.hasEntry(forImageIndex: data.imageIndex) {
+            return annotationBuffer.drawing(forImageIndex: data.imageIndex)
+        }
         return data.item.annotation(forImageIndex: data.imageIndex)
     }
 
@@ -334,6 +577,18 @@ struct SheetMusicPageView: View {
     @State private var showHeader = true
     @State private var hideHeaderTask: Task<Void, Never>?
 
+    @AppStorage("sheetMusicChipScale") private var chipScale: Double = 1.0
+
+    // MARK: - Chip 크기 helpers (iPad 악보보기용, chipScale 연속 배율 적용)
+    private var chipFont: Font { .system(size: 18 * chipScale) }
+    private var chipPadH: CGFloat { 16 * chipScale }
+    private var chipPadV: CGFloat { 9 * chipScale }
+    private var chipSpacing: CGFloat { 9 * chipScale }
+    private var chipLineSpacing: CGFloat { 10 * chipScale }
+
+    // 제목 폰트 (iPad: callout, iPhone: caption)
+    private var titleFont: Font { isIPad ? .callout : .caption }
+
     var sortedSections: [SetlistItemSection] {
         (item.sections ?? []).sorted { $0.order < $1.order }
     }
@@ -355,20 +610,17 @@ struct SheetMusicPageView: View {
 
                 if isIPad && viewIsLandscape {
                     if imageIsLandscape {
-                        // iPad 가로 + 가로 악보: 곡 구조 상단 항상 표시
+                        // iPad 가로 + 가로 악보: 구조 칩 상단 바
                         ipadLandscapeImageLayout(geometry: geometry)
                     } else {
-                        // iPad 가로 + 세로 악보: 좌측 패널 + 우측 이미지
+                        // iPad 가로 + 세로 악보: 좌측 구조 사이드바 + 우측 이미지
                         ipadPortraitImageLayout(geometry: geometry)
                     }
                 } else if !viewIsLandscape {
-                    // 세로 모드 (iPad portrait / iPhone): 헤더 항상 표시 + 이미지
-                    VStack(spacing: 0) {
-                        headerView(geometry: geometry, isLandscape: false)
-                        sheetMusicImageView(geometry: geometry)
-                    }
+                    // iPad 세로: 헤더는 SetlistSheetMusicView safeAreaInset에서 처리 (네비게이션 바 아래 정확히 배치)
+                    sheetMusicImageView(geometry: geometry)
                 } else {
-                    // iPhone 가로: 기존 오버레이 방식 (탭으로 표시/숨김)
+                    // iPhone 가로: 전체 화면 이미지 + 탭으로 헤더 표시
                     sheetMusicImageView(geometry: geometry)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     VStack(spacing: 0) {
@@ -394,10 +646,8 @@ struct SheetMusicPageView: View {
     @ViewBuilder
     private func ipadLandscapeImageLayout(geometry: GeometryProxy) -> some View {
         VStack(spacing: 0) {
-            // 곡 구조 상단 바 (항상 표시)
-            if !sortedSections.isEmpty {
-                sectionStructureTopBar()
-            }
+            // 곡 제목 + 구조 상단 바 (항상 표시)
+            sectionStructureTopBar()
             // 악보 이미지 (나머지 공간)
             sheetMusicImageView(geometry: geometry)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -409,9 +659,9 @@ struct SheetMusicPageView: View {
     @ViewBuilder
     private func ipadPortraitImageLayout(geometry: GeometryProxy) -> some View {
         HStack(spacing: 0) {
-            // 좌측 정보 패널 (항상 표시)
-            leftInfoPanel()
-                .frame(width: 220)
+            // 좌측 구조 사이드바
+            sectionSidebarPanel()
+                .frame(width: 400)
 
             // 구분선
             Rectangle()
@@ -424,139 +674,117 @@ struct SheetMusicPageView: View {
         }
     }
 
-    // MARK: - 곡 구조 상단 바 (가로 악보용)
-    // 스크롤 없이 2개씩 줄 바꿈 — 공연 중 스크롤 조작 불필요
+    // MARK: - 구조 사이드바 (iPad 가로 + 세로 악보용)
 
-    private func sectionStructureTopBar() -> some View {
-        let rows = stride(from: 0, to: sortedSections.count, by: 2).map { i in
-            Array(sortedSections[i..<min(i + 2, sortedSections.count)])
-        }
-
-        return VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { rowIdx, rowSections in
-                HStack(spacing: 8) {
-                    ForEach(Array(rowSections.enumerated()), id: \.element.id) { colIdx, section in
-                        let globalIdx = rowIdx * 2 + colIdx
-                        let isLast = globalIdx == sortedSections.count - 1
-
-                        Text(section.displayLabel)
-                            .font(.callout)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(getSectionColor(for: section))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                        if !isLast {
-                            Image(systemName: "arrow.right")
-                                .font(.caption)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.white.opacity(0.6))
-                        }
-                    }
-                    Spacer()
-                }
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity)
-        .background(.ultraThinMaterial)
-    }
-
-    // MARK: - 좌측 정보 패널 (세로 악보용)
-
-    private func leftInfoPanel() -> some View {
+    private func sectionSidebarPanel() -> some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 16) {
-                // 번호 + 제목
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\(songOrder)")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .foregroundStyle(Color.accentGold)
-
-                    Text(item.title)
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.white)
-                        .lineLimit(4)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 14) {
+                // 곡 제목 (사이드바용 큰 폰트)
+                Text("\(songOrder). \(item.title)")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                // 조표 / BPM / 박자 정보 (한 줄 HStack)
+                let hasMetadata = item.key != nil || item.tempo != nil || item.timeSignature != nil
+                if hasMetadata {
+                    HStack(spacing: 8) {
+                        if let key = item.key { musicInfoChip(text: key, color: .blue, large: true) }
+                        if let tempo = item.tempo { musicInfoChip(text: "\(tempo) BPM", color: .green, large: true) }
+                        if let ts = item.timeSignature { musicInfoChip(text: ts, color: .orange, large: true) }
+                    }
+                    Divider().background(Color.white.opacity(0.2))
                 }
-
-                // Key / BPM / 박자
-                VStack(alignment: .leading, spacing: 8) {
-                    if let key = item.key {
-                        Text(key)
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(.blue.opacity(0.4))
-                            .clipShape(Capsule())
-                    }
-                    if let tempo = item.tempo {
-                        Text("\(tempo) BPM")
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(.green.opacity(0.4))
-                            .clipShape(Capsule())
-                    }
-                    if let timeSignature = item.timeSignature {
-                        Text(timeSignature)
-                            .font(.headline)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(.orange.opacity(0.4))
-                            .clipShape(Capsule())
-                    }
-                }
-
-                // 곡 구조
+                // 구조 칩
                 if !sortedSections.isEmpty {
-                    Rectangle()
-                        .fill(Color.white.opacity(0.15))
-                        .frame(height: 1)
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(LocalizedString.sheetMusicOrder.localized)
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.6))
-
+                    FlowLayout(spacing: chipSpacing, lineSpacing: chipLineSpacing) {
                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { idx, section in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(section.displayLabel)
-                                    .font(.body)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(getSectionColor(for: section))
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            Text(section.displayLabel)
+                                .font(chipFont)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, chipPadH)
+                                .padding(.vertical, chipPadV)
+                                .background(getSectionColor(for: section))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                                if idx < sortedSections.count - 1 {
-                                    Image(systemName: "arrow.down")
-                                        .font(.caption)
-                                        .foregroundStyle(.white.opacity(0.4))
-                                        .padding(.leading, 16)
-                                }
+                            if idx < sortedSections.count - 1 {
+                                Image(systemName: "arrow.right")
+                                    .font(.caption)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.white.opacity(0.6))
+                                    .padding(.vertical, chipPadV) // 칩 높이에 맞춤
                             }
                         }
                     }
                 }
-
                 Spacer(minLength: 0)
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
         }
         .background(Color.black.opacity(0.45))
+    }
+
+    @ViewBuilder
+    private func musicInfoChip(text: String, color: Color, large: Bool = false) -> some View {
+        Text(text)
+            .font(large ? .body : .subheadline)
+            .fontWeight(.semibold)
+            .foregroundStyle(.white)
+            .padding(.horizontal, large ? 16 : 12)
+            .padding(.vertical, large ? 8 : 6)
+            .background(color.opacity(0.5))
+            .clipShape(Capsule())
+    }
+
+    // MARK: - 곡 구조 상단 바 (iPad 가로 + 가로 악보용)
+
+    private func sectionStructureTopBar() -> some View {
+        return VStack(spacing: 0) {
+            // 곡 제목 + 조표 / BPM / 박자 줄
+            HStack(spacing: 10) {
+                Text("\(songOrder). \(item.title)")
+                    .font(titleFont)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                if let key = item.key { musicInfoChip(text: key, color: .blue) }
+                if let tempo = item.tempo { musicInfoChip(text: "\(tempo) BPM", color: .green) }
+                if let ts = item.timeSignature { musicInfoChip(text: ts, color: .orange) }
+                Spacer()
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .background(Color.black.opacity(0.55))
+            // 구조 칩 줄
+            if !sortedSections.isEmpty {
+                FlowLayout(spacing: chipSpacing, lineSpacing: chipLineSpacing) {
+                    ForEach(Array(sortedSections.enumerated()), id: \.element.id) { idx, section in
+                        Text(section.displayLabel)
+                            .font(chipFont)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, chipPadH)
+                            .padding(.vertical, chipPadV)
+                            .background(getSectionColor(for: section))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                        if idx < sortedSections.count - 1 {
+                            Image(systemName: "arrow.right")
+                                .font(.caption)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.white.opacity(0.6))
+                                .padding(.vertical, chipPadV) // 칩 높이에 맞춤
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.ultraThinMaterial)
+            }
+        }
     }
 
     // MARK: - 악보 이미지 뷰

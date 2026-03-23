@@ -1,10 +1,12 @@
 v1.17.0
 
-• Novo: Anote partituras com escrita manual — desenhe, destaque e apague diretamente na partitura com Apple Pencil ou dedo. As anotações sincronizam em todos os dispositivos via iCloud.
+• Novo: Escreva à mão diretamente na partitura — desenhe, destaque e apague com Apple Pencil ou dedo. As anotações sincronizam em todos os dispositivos via iCloud.
+• Novo: Suporte completo a pinos — coloque marcadores coloridos em qualquer posição da partitura. Posições e rótulos sincronizam via iCloud.
 • Novo: Modo performance redesenhado — estrutura da música sempre visível (barra superior para partituras horizontais, painel lateral para verticais).
-• Novo: Abra a partitura diretamente do cartão do setlist para adicionar pinos ou escrita — sem precisar entrar no editor de músicas.
-• Novo: Ordem das seções exibida em grade de 2 por linha — legível de relance no palco, sem rolagem.
-• Melhorado: Posição da escrita manual agora é precisa no iPhone e iPad em todas as orientações.
+• Novo: Tamanho dos chips de seção ajustável com controle deslizante no visualizador de partituras.
+• Novo: Abra a partitura diretamente do cartão do setlist para adicionar pinos ou escrita.
+• Novo: Página de guia dedicada a pinos e escrita manual adicionada ao tutorial de uso.
+• Melhorado: O painel lateral do visualizador no iPad exibe título, tom e BPM de forma maior e mais legível.
+• Melhorado: A posição da escrita manual agora é precisa no iPhone e iPad em todas as orientações.
 • Melhorado: Barra de ferramentas do setlist no iPhone exibe todos os botões individualmente, igual ao iPad.
-• Melhorado: Botão Concluído no modo performance sai imediatamente sem confirmação extra.
-• Melhorado: Marcadores de pinos ajustam-se exatamente ao texto; botão excluir não afeta mais o tamanho.
+• Alterado: Contato de suporte movido para Instagram DM (@mordecai_kwan).

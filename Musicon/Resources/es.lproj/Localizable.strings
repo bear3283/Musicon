@@ -326,7 +326,10 @@
 "onboarding.page2.description" = "Organiza canciones en el orden que quieras.\nRegistra fechas y notas, luego exporta como PDF\npara compartir con tu equipo.";
 "onboarding.page3.title" = "Modo de partitura";
 "onboarding.page3.subtitle" = "Concéntrate en el escenario";
-"onboarding.page3.description" = "Toca la partitura durante la actuación para verla a pantalla completa.\nUsa los badges de sección para un vistazo rápido\ny pellizca para acercar o alejar.";
+"onboarding.page3.description" = "Toca la partitura durante la actuación para verla a pantalla completa.\nLa estructura, tonalidad y BPM se muestran en la parte superior,\ny pellizca para acercar o alejar.";
+"onboarding.page4.title" = "Anota tu partitura";
+"onboarding.page4.subtitle" = "Marca. Escribe sobre ella.";
+"onboarding.page4.description" = "Coloca marcadores de colores en cualquier posición\npara identificar secciones de un vistazo.\nEscribe directamente con Apple Pencil o tu dedo.";
 
 /* Settings Navigation */
 "settings.sectionManage" = "Gestión de secciones";
@@ -339,10 +342,14 @@
 "settings.howToUse" = "Cómo usar";
 "settings.appVersion" = "Versión de la app";
 "settings.appInfo" = "Información de la app";
-"settings.emailContact" = "Contacto por email";
+"settings.instagramContact" = "Contactar en Instagram";
 "settings.appStoreReview" = "Escribir reseña en App Store";
 "settings.support" = "Soporte";
 "settings.supportFooter" = "No dudes en contactarnos con cualquier pregunta o sugerencia";
+"settings.setlistLayout" = "Estilo de vista de lista";
+"settings.setlistLayoutDesc" = "Paginador de tarjetas o desplazamiento vertical";
+"settings.setlistLayout.scroll" = "Desplaz.";
+"settings.setlistLayout.pager" = "Tarjeta";
 
 /* Section Customization */
 "section.infoHeader" = "Información de sección";
@@ -725,7 +732,7 @@
 "settings.howToUse.label" = "Cómo usar";
 "settings.appVersion.label" = "Versión de la app";
 "settings.appInfo.header" = "Info de la app";
-"settings.emailContact.label" = "Contacto por email";
+"settings.instagramContact.label" = "Contactar en Instagram";
 "settings.appStoreReview.label" = "Escribir reseña en App Store";
 "settings.support.header" = "Soporte";
 "settings.support.footerText" = "Contáctanos en cualquier momento con preguntas o sugerencias";

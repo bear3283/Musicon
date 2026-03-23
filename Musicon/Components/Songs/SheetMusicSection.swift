@@ -496,9 +496,9 @@ struct ImageViewer: View {
     // 필기 편집
     @State private var isAnnotating = false
     @State private var annotationBuffer = AnnotationEditBuffer()
-    // 현재 페이지의 드로잉 (PKCanvasViewWrapper에 바인딩)
     @State private var currentDrawing: PKDrawing = PKDrawing()
     @State private var resolvedCanvasSizes: [Int: CGSize] = [:]
+    @State private var showClearAnnotationAlert = false
 
     var body: some View {
         NavigationStack {
@@ -573,9 +573,10 @@ struct ImageViewer: View {
                             // 필기 모드 종료: 현재 페이지 드로잉을 버퍼에 저장
                             annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
                         } else {
-                            // 필기 모드 시작: 현재 페이지 드로잉 로드
-                            currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
-                            if currentDrawing.strokes.isEmpty {
+                            // 필기 모드 시작: 버퍼 항목 우선, 없으면 모델에서 로드
+                            if annotationBuffer.hasEntry(forImageIndex: currentIndex) {
+                                currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
+                            } else {
                                 currentDrawing = song.annotation(forImageIndex: currentIndex)
                             }
                         }
@@ -587,6 +588,18 @@ struct ImageViewer: View {
                             .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
                     }
                     .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+                }
+                // 필기 전체 삭제 (필기 모드일 때만 표시)
+                if isAnnotating {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showClearAnnotationAlert = true
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(.red)
+                        }
+                        .accessibilityLabel("필기 삭제")
+                    }
                 }
             }
             .onChange(of: isEditingPins) { _, newValue in
@@ -635,6 +648,15 @@ struct ImageViewer: View {
             }
             .onAppear {
                 showIndicatorTemporarily()
+            }
+            .alert("필기 삭제", isPresented: $showClearAnnotationAlert) {
+                Button("삭제", role: .destructive) {
+                    currentDrawing = PKDrawing()
+                    annotationBuffer.setDrawing(PKDrawing(), forImageIndex: currentIndex)
+                }
+                Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            } message: {
+                Text("현재 페이지의 필기를 모두 삭제합니다.")
             }
         }
     }

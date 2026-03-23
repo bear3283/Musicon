@@ -1,10 +1,12 @@
 v1.17.0
 
-• Nuevo: Anota partituras con escritura manual — dibuja, resalta y borra directamente en tu partitura con Apple Pencil o el dedo. Las anotaciones se sincronizan en todos tus dispositivos vía iCloud.
-• Nuevo: Modo actuación rediseñado — la estructura de la canción siempre visible (barra superior para partituras horizontales, panel lateral para verticales).
-• Nuevo: Abre la partitura directamente desde la tarjeta del setlist para añadir pines o escritura — sin entrar al editor de canciones.
-• Nuevo: El orden de secciones se muestra en cuadrícula de 2 por fila — legible de un vistazo en el escenario, sin desplazamiento.
+• Nuevo: Escribe a mano directamente en la partitura — dibuja, resalta y borra con Apple Pencil o el dedo. Las anotaciones se sincronizan en todos los dispositivos vía iCloud.
+• Nuevo: Soporte completo de pines — coloca marcadores de color en cualquier posición de la partitura. Las posiciones y etiquetas se sincronizan vía iCloud.
+• Nuevo: Modo actuación rediseñado — estructura de la canción siempre visible (barra superior para partituras horizontales, panel lateral para verticales).
+• Nuevo: Tamaño de chips de sección ajustable con deslizador en el visor de partituras.
+• Nuevo: Abre la partitura directamente desde la tarjeta del setlist para añadir pines o escritura.
+• Nuevo: Página de guía dedicada a pines y escritura manual añadida al tutorial de uso.
+• Mejorado: El panel lateral del visor de partituras en iPad muestra el título, tonalidad y BPM de forma más grande y legible.
 • Mejorado: La posición de la escritura manual ahora es precisa en iPhone y iPad en todas las orientaciones.
 • Mejorado: La barra de herramientas del setlist en iPhone muestra todos los botones individualmente, igual que en iPad.
-• Mejorado: El botón Listo en modo actuación sale inmediatamente sin confirmación extra.
-• Mejorado: Los marcadores de pines se ajustan exactamente al texto; el botón eliminar ya no afecta el tamaño.
+• Cambiado: El contacto de soporte se ha movido a Instagram DM (@mordecai_kwan).

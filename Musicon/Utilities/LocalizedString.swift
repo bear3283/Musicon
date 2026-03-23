@@ -355,6 +355,9 @@ enum LocalizedString {
     static let onboardingPage3Title = "onboarding.page3.title"
     static let onboardingPage3Subtitle = "onboarding.page3.subtitle"
     static let onboardingPage3Description = "onboarding.page3.description"
+    static let onboardingPage4Title = "onboarding.page4.title"
+    static let onboardingPage4Subtitle = "onboarding.page4.subtitle"
+    static let onboardingPage4Description = "onboarding.page4.description"
 
     // MARK: - Settings Navigation
     static let settingsSectionManage = "settings.sectionManage"
@@ -367,10 +370,14 @@ enum LocalizedString {
     static let settingsHowToUse = "settings.howToUse"
     static let settingsAppVersion = "settings.appVersion"
     static let settingsAppInfo = "settings.appInfo"
-    static let settingsEmailContact = "settings.emailContact"
+    static let settingsInstagramContact = "settings.instagramContact"
     static let settingsAppStoreReview = "settings.appStoreReview"
     static let settingsSupport = "settings.support"
     static let settingsSupportFooter = "settings.supportFooter"
+    static let settingsSetlistLayout = "settings.setlistLayout"
+    static let settingsSetlistLayoutDesc = "settings.setlistLayoutDesc"
+    static let settingsSetlistLayoutScroll = "settings.setlistLayout.scroll"
+    static let settingsSetlistLayoutPager = "settings.setlistLayout.pager"
 
     // MARK: - Section Customization
     static let sectionInfoHeader = "section.infoHeader"
@@ -757,7 +764,7 @@ enum LocalizedString {
     static let settingsHowToUseLabel = "settings.howToUse.label"
     static let settingsAppVersionLabel = "settings.appVersion.label"
     static let settingsAppInfoHeader = "settings.appInfo.header"
-    static let settingsEmailContactLabel = "settings.emailContact.label"
+    static let settingsInstagramContactLabel = "settings.instagramContact.label"
     static let settingsAppStoreReviewLabel = "settings.appStoreReview.label"
     static let settingsSupportHeader = "settings.support.header"
     static let settingsSupportFooterText = "settings.support.footerText"

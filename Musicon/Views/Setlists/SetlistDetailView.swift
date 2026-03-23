@@ -111,8 +111,8 @@ struct SetlistDetailView: View {
                 songPagerView
             }
         }
-        .navigationTitle(setlist.title)
-        .navigationBarTitleDisplayMode(DeviceType.isIPad ? .inline : .large)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .tint(Color.accentGold)
         .toolbar {
             if isEditing {

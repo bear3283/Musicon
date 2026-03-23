@@ -214,10 +214,10 @@ struct SettingsContentView: View {
             // 문의하기 섹션
             Section {
                 Button {
-                    sendEmail()
+                    openInstagram()
                 } label: {
                     HStack {
-                        Label(LocalizedString.settingsEmailContactLabel.localized, systemImage: "envelope")
+                        Label(LocalizedString.settingsInstagramContactLabel.localized, systemImage: "camera")
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
                         Image(systemName: "chevron.right")
@@ -251,24 +251,14 @@ struct SettingsContentView: View {
         .navigationTitle(LocalizedString.tabSettings.localized)
     }
 
-    private func sendEmail() {
-        let email = "eunkwanbear@gmail.com"
-        let subject = "[Musicon] 문의하기"
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let body = """
-
-
-        ---
-        앱 버전: \(appVersion)
-        디바이스: \(UIDevice.current.model)
-        iOS 버전: \(UIDevice.current.systemVersion)
-        """
-
-        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-
-        if let url = URL(string: "mailto:\(email)?subject=\(encodedSubject)&body=\(encodedBody)") {
-            UIApplication.shared.open(url)
+    private func openInstagram() {
+        let username = "mordecai_kwan"
+        let appURL = URL(string: "instagram://user?username=\(username)")!
+        let webURL = URL(string: "https://instagram.com/\(username)")!
+        if UIApplication.shared.canOpenURL(appURL) {
+            UIApplication.shared.open(appURL)
+        } else {
+            UIApplication.shared.open(webURL)
         }
     }
 

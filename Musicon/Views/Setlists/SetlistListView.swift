@@ -19,7 +19,7 @@ struct SetlistListView: View {
     @State private var showingCreateSheet = false
     @State private var showingFilterSheet = false
     @State private var setlistToDelete: Setlist?
-    @State private var searchText = ""
+    @State private var searchText: String = ""
 
     // 필터 상태
     @State private var startDate: Date?
@@ -169,9 +169,10 @@ struct SetlistListView: View {
                     .animation(.easeInOut(duration: 0.3), value: filteredSetlists.count)
                 }
             }
-            .navigationTitle(LocalizedString.setlistsTitle.localized)
-            .searchable(text: $searchText, prompt: LocalizedString.setlistsSearch.localized)
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .tint(Color.accentGold)
+            .searchable(text: $searchText, prompt: LocalizedString.setlistsSearch.localized)
             .navigationDestination(for: Setlist.self) { setlist in
                 SetlistDetailView(setlist: setlist)
             }

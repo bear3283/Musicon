@@ -328,7 +328,10 @@
 "onboarding.page2.description" = "Gather songs in any order to build a setlist.\nRecord dates and notes, then export as PDF\nto share with your team.";
 "onboarding.page3.title" = "Sheet Music Mode";
 "onboarding.page3.subtitle" = "Stay focused on stage";
-"onboarding.page3.description" = "Tap sheet music during a performance to go full screen.\nUse section badges for at-a-glance overview,\nand pinch to zoom in or out.";
+"onboarding.page3.description" = "Tap sheet music during a performance to go full screen.\nSong structure, key, and BPM are shown at the top,\nand pinch to zoom in or out.";
+"onboarding.page4.title" = "Annotate Sheet Music";
+"onboarding.page4.subtitle" = "Mark it. Write on it.";
+"onboarding.page4.description" = "Place colored pins at any position on sheet music\nto mark sections at a glance.\nWrite directly with Apple Pencil or your finger.";
 
 /* Settings Navigation */
 "settings.sectionManage" = "Section Management";
@@ -341,10 +344,14 @@
 "settings.howToUse" = "How to Use";
 "settings.appVersion" = "App Version";
 "settings.appInfo" = "App Info";
-"settings.emailContact" = "Email Support";
+"settings.instagramContact" = "Contact on Instagram";
 "settings.appStoreReview" = "Write App Store Review";
 "settings.support" = "Support";
 "settings.supportFooter" = "Feel free to contact us with any questions or suggestions";
+"settings.setlistLayout" = "Setlist View Style";
+"settings.setlistLayoutDesc" = "Card pager or vertical scroll";
+"settings.setlistLayout.scroll" = "Scroll";
+"settings.setlistLayout.pager" = "Card";
 
 /* Section Customization */
 "section.infoHeader" = "Section Info";
@@ -727,7 +734,7 @@
 "settings.howToUse.label" = "How to Use";
 "settings.appVersion.label" = "App Version";
 "settings.appInfo.header" = "App Info";
-"settings.emailContact.label" = "Email Support";
+"settings.instagramContact.label" = "Contact on Instagram";
 "settings.appStoreReview.label" = "Write App Store Review";
 "settings.support.header" = "Support";
 "settings.support.footerText" = "Contact us anytime with questions or suggestions";

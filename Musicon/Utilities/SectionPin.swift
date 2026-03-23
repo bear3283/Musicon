@@ -529,14 +529,14 @@ final class AnnotationEditBuffer {
     }
 
     /// 지정 페이지의 드로잉 업데이트
+    /// 빈 드로잉도 Data()로 저장 (nil 아님) → saveAnnotations에서 기존 필기 삭제 가능
     func setDrawing(_ drawing: PKDrawing, forImageIndex index: Int) {
-        let data = drawing.dataRepresentation()
-        // 빈 드로잉(스트로크 0개)은 nil로 정리 → 불필요한 데이터 저장 방지
-        if drawing.strokes.isEmpty {
-            drawings[index] = nil
-        } else {
-            drawings[index] = data
-        }
+        drawings[index] = drawing.strokes.isEmpty ? Data() : drawing.dataRepresentation()
+    }
+
+    /// 버퍼에 해당 페이지 항목이 명시적으로 존재하는지 확인 (빈 드로잉으로 덮어쓴 경우도 포함)
+    func hasEntry(forImageIndex index: Int) -> Bool {
+        drawings[index] != nil
     }
 }
 

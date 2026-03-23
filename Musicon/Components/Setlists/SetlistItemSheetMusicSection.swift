@@ -201,8 +201,15 @@ struct SetlistItemImageViewer: View {
     @State private var isAnnotating = false
     @State private var annotationBuffer = AnnotationEditBuffer()
     @State private var currentDrawing: PKDrawing = PKDrawing()
-    // 크로스 디바이스 필기 위치 재현용 — 각 이미지 인덱스별 캔버스 크기 수집
     @State private var resolvedCanvasSizes: [Int: CGSize] = [:]
+    @State private var showClearAnnotationAlert = false
+
+    // iPad 가로 전용
+    @State private var isLandscape: Bool = {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return false }
+        return scene.interfaceOrientation.isLandscape
+    }()
+    @Query(sort: \CustomSectionType.order) private var customSectionTypes: [CustomSectionType]
 
     var sortedSections: [SetlistItemSection] {
         (item.sections ?? []).sorted { $0.order < $1.order }
@@ -210,44 +217,28 @@ struct SetlistItemImageViewer: View {
 
     var body: some View {
         NavigationStack {
-            TabView(selection: $currentIndex) {
-                ForEach(Array(images.enumerated()), id: \.offset) { index, imageData in
-                    if let uiImage = UIImage(data: imageData) {
-                        if isEditingPins {
-                            PinEditPageView(
-                                image: uiImage,
-                                imageIndex: index,
-                                selectedLabel: activePinLabel,
-                                selectedColorHex: activePinColorHex,
-                                pinSize: $pinSize,
-                                editBuffer: pinEditBuffer
-                            )
-                            .tag(index)
-                        } else if isAnnotating {
-                            AnnotatableSheetMusicPageView(
-                                image: uiImage,
-                                imageIndex: index,
-                                pins: [],
-                                isAnnotating: true,
-                                drawing: $currentDrawing,
-                                onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
-                            )
-                            .tag(index)
-                        } else {
-                            ZoomableImageView(
-                                image: uiImage,
-                                pins: item.pins(forImageIndex: index),
-                                annotationDrawing: item.annotation(forImageIndex: index),
-                                storedAnnotationCanvasSize: item.annotationCanvasSize(forImageIndex: index)
-                            )
-                            .tag(index)
+            Group {
+                if DeviceType.isIPad && isLandscape {
+                    // iPad 가로: 좌(구조) + 우(악보) 2열 레이아웃
+                    iPadLandscapeLayout
+                } else if DeviceType.isIPad {
+                    // iPad 세로: safeAreaInset 헤더
+                    tabPageView
+                        .safeAreaInset(edge: .top, spacing: 0) { topHeaderView }
+                } else {
+                    // iPhone: 악보 전체 화면, 핀 편집 시에만 상단 피커 오버레이
+                    tabPageView
+                        .safeAreaInset(edge: .top, spacing: 0) {
+                            if isEditingPins {
+                                PinTypePicker(
+                                    activePinLabel: $activePinLabel,
+                                    activePinColorHex: $activePinColorHex,
+                                    pinSize: $pinSize
+                                )
+                            }
                         }
-                    }
                 }
             }
-            .tabViewStyle(.page)
-            .indexViewStyle(.page(backgroundDisplayMode: .never))
-            .scrollDisabled(isAnnotating)
             .navigationTitle(LocalizedString.sheetMusicViewerTitle.localized(currentIndex + 1, images.count))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -273,7 +264,6 @@ struct SetlistItemImageViewer: View {
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    // 핀 편집 토글
                     Button {
                         if isAnnotating { return }
                         if !isEditingPins {
@@ -289,14 +279,15 @@ struct SetlistItemImageViewer: View {
                     .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDoneA11y.localized : LocalizedString.sheetMusicPinAddA11y.localized)
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    // 필기 편집 토글
                     Button {
                         if isEditingPins { return }
                         if isAnnotating {
                             annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
                         } else {
-                            currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
-                            if currentDrawing.strokes.isEmpty {
+                            // 버퍼 항목 우선, 없으면 모델에서 로드
+                            if annotationBuffer.hasEntry(forImageIndex: currentIndex) {
+                                currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
+                            } else {
                                 currentDrawing = item.annotation(forImageIndex: currentIndex)
                             }
                         }
@@ -308,6 +299,17 @@ struct SetlistItemImageViewer: View {
                             .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
                     }
                     .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+                }
+                if isAnnotating {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showClearAnnotationAlert = true
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(.red)
+                        }
+                        .accessibilityLabel("필기 삭제")
+                    }
                 }
             }
             .onChange(of: isEditingPins) { _, newValue in
@@ -322,17 +324,6 @@ struct SetlistItemImageViewer: View {
                     currentDrawing = annotationBuffer.drawing(forImageIndex: newIndex)
                 }
                 showIndicatorTemporarily()
-            }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if isEditingPins {
-                    PinTypePicker(
-                        activePinLabel: $activePinLabel,
-                        activePinColorHex: $activePinColorHex,
-                        pinSize: $pinSize
-                    )
-                } else if !isAnnotating, let sections = item.sections, !sections.isEmpty {
-                    SetlistItemSectionStructureHeader(sections: sections)
-                }
             }
             .overlay(alignment: .bottom) {
                 if showPageIndicator && !isEditingPins && !isAnnotating && images.count > 1 {
@@ -352,6 +343,107 @@ struct SetlistItemImageViewer: View {
                 }
             }
             .onAppear { showIndicatorTemporarily() }
+            .alert("필기 삭제", isPresented: $showClearAnnotationAlert) {
+                Button("삭제", role: .destructive) {
+                    currentDrawing = PKDrawing()
+                    annotationBuffer.setDrawing(PKDrawing(), forImageIndex: currentIndex)
+                }
+                Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            } message: {
+                Text("현재 페이지의 필기를 모두 삭제합니다.")
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+                DispatchQueue.main.async {
+                    guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+                    isLandscape = scene.interfaceOrientation.isLandscape
+                }
+            }
+        }
+    }
+
+    // MARK: - iPad 가로 레이아웃 (상단 헤더 + 전체 너비 악보)
+
+    @ViewBuilder
+    private var iPadLandscapeLayout: some View {
+        VStack(spacing: 0) {
+            // 상단: 구조 헤더 (또는 핀 편집기)
+            if isEditingPins {
+                PinTypePicker(
+                    activePinLabel: $activePinLabel,
+                    activePinColorHex: $activePinColorHex,
+                    pinSize: $pinSize
+                )
+            } else if !isAnnotating, let sections = item.sections, !sections.isEmpty {
+                SetlistItemSectionStructureHeader(sections: sections)
+            }
+            // 악보 (전체 너비)
+            tabPageView
+        }
+    }
+
+    private func getSectionColor(for section: SetlistItemSection) -> Color {
+        if section.type == .custom, let customName = section.customName,
+           let customSection = customSectionTypes.first(where: { $0.name == customName }) {
+            return Color(hex: customSection.colorHex) ?? .accentGold
+        }
+        return (section.type ?? .verse).color(context: modelContext)
+    }
+
+    // MARK: - Layout Subviews
+
+    @ViewBuilder
+    private var tabPageView: some View {
+        TabView(selection: $currentIndex) {
+            ForEach(Array(images.enumerated()), id: \.offset) { index, imageData in
+                if let uiImage = UIImage(data: imageData) {
+                    if isEditingPins {
+                        PinEditPageView(
+                            image: uiImage,
+                            imageIndex: index,
+                            selectedLabel: activePinLabel,
+                            selectedColorHex: activePinColorHex,
+                            pinSize: $pinSize,
+                            editBuffer: pinEditBuffer
+                        )
+                        .tag(index)
+                    } else if isAnnotating {
+                        AnnotatableSheetMusicPageView(
+                            image: uiImage,
+                            imageIndex: index,
+                            pins: [],
+                            isAnnotating: true,
+                            drawing: $currentDrawing,
+                            onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
+                        )
+                        .tag(index)
+                    } else {
+                        ZoomableImageView(
+                            image: uiImage,
+                            pins: item.pins(forImageIndex: index),
+                            annotationDrawing: item.annotation(forImageIndex: index),
+                            storedAnnotationCanvasSize: item.annotationCanvasSize(forImageIndex: index)
+                        )
+                        .tag(index)
+                    }
+                }
+            }
+        }
+        .tabViewStyle(.page)
+        .indexViewStyle(.page(backgroundDisplayMode: .never))
+        .scrollDisabled(isAnnotating)
+    }
+
+    // iPad 전용 헤더 (iPad 세로에서 safeAreaInset으로 사용)
+    @ViewBuilder
+    private var topHeaderView: some View {
+        if isEditingPins {
+            PinTypePicker(
+                activePinLabel: $activePinLabel,
+                activePinColorHex: $activePinColorHex,
+                pinSize: $pinSize
+            )
+        } else if !isAnnotating, let sections = item.sections, !sections.isEmpty {
+            SetlistItemSectionStructureHeader(sections: sections)
         }
     }
 
@@ -382,7 +474,9 @@ struct SetlistItemImageViewer: View {
 }
 
 // MARK: - SetlistItem Section Structure Header
-// SetlistItemImageViewer 상단에 콘티 곡의 구조(순서)를 FlowLayout으로 줄바꿈해서 표시
+// SetlistItemImageViewer 상단에 콘티 곡의 구조(순서)를 표시
+// - iPhone: 평탄한 FlowLayout (연속 흐름, 줄넘김)
+// - iPad 가로: 두 개씩 묶어서 표시 (긴 칩은 단독 처리)
 struct SetlistItemSectionStructureHeader: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \CustomSectionType.order) private var customSectionTypes: [CustomSectionType]
@@ -401,34 +495,69 @@ struct SetlistItemSectionStructureHeader: View {
         return (section.type ?? .verse).color(context: modelContext)
     }
 
+    // FlowLayout 독립 항목 배열
+    private enum FlatItem: Identifiable {
+        case chip(SetlistItemSection)
+        case arrow(Int)
+        var id: String {
+            switch self {
+            case .chip(let s): return "chip-\(s.id)"
+            case .arrow(let i): return "arrow-\(i)"
+            }
+        }
+    }
+
+    private var flatItems: [FlatItem] {
+        let sorted = sortedSections
+        return sorted.enumerated().flatMap { idx, section -> [FlatItem] in
+            idx < sorted.count - 1
+                ? [.chip(section), .arrow(idx)]
+                : [.chip(section)]
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            FlowLayout(spacing: 6, lineSpacing: 6) {
-                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { idx, section in
-                    HStack(spacing: 4) {
-                        let color = sectionColor(for: section)
-                        Text(section.displayLabel)
-                            .font(.subheadline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(color)
-                            .padding(.horizontal, 13)
-                            .padding(.vertical, 7)
-                            .background(color.opacity(0.2))
-                            .clipShape(RoundedRectangle(cornerRadius: 9))
-
-                        if idx < sortedSections.count - 1 {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.secondary.opacity(0.7))
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            // iPhone / iPad 모두 FlowLayout 자동 줄넘김
+            sectionFlowLayout
             Divider().opacity(0.3)
         }
         .background(.ultraThinMaterial)
+    }
+
+    // MARK: - FlowLayout 자동 줄넘김 (iPhone / iPad 공통)
+
+    @ViewBuilder
+    private var sectionFlowLayout: some View {
+        let chipFont: Font = DeviceType.isIPad ? .subheadline : .footnote
+        let chipPadH: CGFloat = DeviceType.isIPad ? 14 : 11
+        let chipPadV: CGFloat = DeviceType.isIPad ? 7 : 6
+        let arrowSize: CGFloat = DeviceType.isIPad ? 11 : 10
+
+        FlowLayout(spacing: DeviceType.isIPad ? 6 : 4, lineSpacing: DeviceType.isIPad ? 8 : 6) {
+            ForEach(flatItems) { item in
+                switch item {
+                case .chip(let section):
+                    let color = sectionColor(for: section)
+                    Text(section.displayLabel)
+                        .font(chipFont)
+                        .fontWeight(.bold)
+                        .foregroundStyle(color)
+                        .padding(.horizontal, chipPadH)
+                        .padding(.vertical, chipPadV)
+                        .background(color.opacity(0.2))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                case .arrow:
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: arrowSize, weight: .semibold))
+                        .foregroundStyle(.secondary.opacity(0.7))
+                        .padding(.vertical, chipPadV) // 칩과 높이 맞춤 → FlowLayout 수직 중앙 정렬 보정
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, DeviceType.isIPad ? 12 : 10)
     }
 }
 

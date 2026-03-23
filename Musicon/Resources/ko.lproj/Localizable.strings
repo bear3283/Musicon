@@ -328,7 +328,10 @@
 "onboarding.page2.description" = "곡들을 원하는 순서로 모아 콘티를 만드세요.\n날짜, 메모를 기록하고 PDF로 내보내\n팀원들과 공유할 수 있어요.";
 "onboarding.page3.title" = "악보 보기 모드";
 "onboarding.page3.subtitle" = "무대 위에서 집중하세요";
-"onboarding.page3.description" = "공연 중 악보를 탭하면 전체화면으로 볼 수 있어요.\n핀 배지로 섹션을 한눈에 파악하고\n두 손가락으로 확대·축소도 가능해요.";
+"onboarding.page3.description" = "공연 중 악보를 탭하면 전체화면으로 볼 수 있어요.\n곡 구조·조표·BPM이 상단에 표시되고\n두 손가락으로 확대·축소도 가능해요.";
+"onboarding.page4.title" = "악보에 기록하기";
+"onboarding.page4.subtitle" = "표시하고, 직접 써보세요";
+"onboarding.page4.description" = "핀으로 악보의 원하는 위치에 색깔 마커를 남겨\n구간을 한눈에 파악하세요.\nApple Pencil이나 손가락으로 직접 필기도 가능해요.";
 
 /* Settings Navigation */
 "settings.sectionManage" = "섹션 관리";
@@ -341,10 +344,14 @@
 "settings.howToUse" = "사용법 설명";
 "settings.appVersion" = "앱 버전";
 "settings.appInfo" = "앱 정보";
-"settings.emailContact" = "이메일 문의";
+"settings.instagramContact" = "인스타그램 문의";
 "settings.appStoreReview" = "App Store 리뷰 작성";
 "settings.support" = "지원";
 "settings.supportFooter" = "문의사항이나 개선 제안이 있으시면 언제든지 연락주세요";
+"settings.setlistLayout" = "콘티 곡 목록 형식";
+"settings.setlistLayoutDesc" = "카드 좌우 스크롤 또는 세로 스크롤 선택";
+"settings.setlistLayout.scroll" = "스크롤";
+"settings.setlistLayout.pager" = "카드";
 
 /* Section Customization */
 "section.infoHeader" = "섹션 정보";
@@ -727,7 +734,7 @@
 "settings.howToUse.label" = "사용법 설명";
 "settings.appVersion.label" = "앱 버전";
 "settings.appInfo.header" = "앱 정보";
-"settings.emailContact.label" = "이메일 문의";
+"settings.instagramContact.label" = "인스타그램 문의";
 "settings.appStoreReview.label" = "App Store 리뷰 작성";
 "settings.support.header" = "지원";
 "settings.support.footerText" = "문의사항이나 개선 제안이 있으시면 언제든지 연락주세요";

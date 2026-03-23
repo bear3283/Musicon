@@ -2,9 +2,8 @@
 //  SetlistSongPagerView.swift
 //  Musicon
 //
-//  Horizontal pager view for browsing setlist songs.
-//  Each card is bottom-aligned in a fixed-height page,
-//  so switching cards does not cause vertical position jumps.
+//  iPhone: vertical scroll — header scrolls with content, cards at natural height.
+//  iPad:   horizontal pager — fixed-height pages with bottom-aligned cards.
 
 import SwiftUI
 
@@ -14,14 +13,30 @@ struct SetlistSongPagerView: View {
     @Binding var isEditing: Bool
     let onDeleteItem: (SetlistItem) -> Void
 
+    // 레이아웃 설정 (iPhone 전용, "scroll" | "pager")
+    @AppStorage("setlistDetailLayout") private var setlistDetailLayout: String = "pager"
+
+    // iPad·pager 공용 상태
     @State private var currentSongIndex = 0
     @State private var scrollPosition: Int? = 0
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
 
     var body: some View {
+        if DeviceType.isIPad {
+            iPadPagerView
+        } else if setlistDetailLayout == "pager" {
+            iPhonePagerView
+        } else {
+            iPhoneScrollView
+        }
+    }
+
+    // MARK: - iPhone 카드 페이저 (고정 헤더 + 남은 공간 페이저 + 자연 높이 카드)
+
+    private var iPhonePagerView: some View {
         VStack(spacing: 0) {
-            // ── 상단 고정 헤더
+            // 상단 고정 헤더
             VStack(spacing: Spacing.lg) {
                 SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
                 Divider()
@@ -30,16 +45,125 @@ struct SetlistSongPagerView: View {
                     .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-            .padding(.top, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.top, Spacing.lg)
             .padding(.bottom, Spacing.md)
 
-            // ── 곡 카드 페이저 — 남은 공간 전부 사용
+            // GeometryReader 가 헤더 아래 남은 공간만 측정
             GeometryReader { geo in
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 0) {
                         ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                            // 각 페이지: 카드는 하단 고정, 넘칠 경우 세로 스크롤
+                            // 카드 자연 높이, 넘칠 경우 내부 세로 스크롤
+                            ScrollView(.vertical, showsIndicators: false) {
+                                SetlistSongDetailCard(
+                                    index: index + 1,
+                                    item: item,
+                                    isEditing: isEditing,
+                                    onDelete: { onDeleteItem(item) },
+                                    isIPad: false
+                                )
+                                .padding(.horizontal, Spacing.lg)
+                                .padding(.bottom, Spacing.lg)
+                            }
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .id(index)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.paging)
+                .scrollPosition(id: $scrollPosition)
+                .frame(height: geo.size.height)
+                .onAppear { showIndicatorTemporarily() }
+                .onChange(of: scrollPosition) { _, newIndex in
+                    if let idx = newIndex {
+                        currentSongIndex = idx
+                        showIndicatorTemporarily()
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if showPageIndicator && sortedItems.count > 1 {
+                        HStack(spacing: 6) {
+                            ForEach(0..<sortedItems.count, id: \.self) { i in
+                                Circle()
+                                    .fill(i == currentSongIndex ? Color.accentGold : Color.accentGold.opacity(0.3))
+                                    .frame(
+                                        width: i == currentSongIndex ? 8 : 6,
+                                        height: i == currentSongIndex ? 8 : 6
+                                    )
+                            }
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .padding(.bottom, 8)
+                        .transition(.opacity)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.3), value: showPageIndicator)
+            }
+        }
+    }
+
+    // MARK: - iPhone: 세로 스크롤 (헤더 포함)
+
+    private var iPhoneScrollView: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 0) {
+                // 헤더 — 스크롤과 함께 올라감
+                VStack(spacing: Spacing.lg) {
+                    SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                    Divider()
+                    Text(LocalizedString.setlistSongListSectionHeader.localized)
+                        .font(.titleSmall)
+                        .foregroundStyle(Color.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.lg)
+                .padding(.bottom, Spacing.md)
+
+                // 곡 카드 목록 — 자연스러운 높이
+                LazyVStack(spacing: Spacing.lg) {
+                    ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
+                        SetlistSongDetailCard(
+                            index: index + 1,
+                            item: item,
+                            isEditing: isEditing,
+                            onDelete: { onDeleteItem(item) },
+                            isIPad: false
+                        )
+                    }
+                }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.bottom, Spacing.xl)
+            }
+        }
+    }
+
+    // MARK: - iPad: 가로 페이저 (기존 유지)
+
+    private var iPadPagerView: some View {
+        VStack(spacing: 0) {
+            // 상단 고정 헤더
+            VStack(spacing: Spacing.lg) {
+                SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                Divider()
+                Text(LocalizedString.setlistSongListSectionHeader.localized)
+                    .font(.titleSmall)
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, Spacing.xxl)
+            .padding(.top, Spacing.xxl)
+            .padding(.bottom, Spacing.md)
+
+            // 곡 카드 페이저 — 남은 공간 전부 사용
+            GeometryReader { geo in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
                             ScrollView(.vertical, showsIndicators: false) {
                                 VStack(spacing: 0) {
                                     Spacer(minLength: 0)
@@ -48,7 +172,7 @@ struct SetlistSongPagerView: View {
                                         item: item,
                                         isEditing: isEditing,
                                         onDelete: { onDeleteItem(item) },
-                                        isIPad: DeviceType.isIPad
+                                        isIPad: true
                                     )
                                     .padding(.bottom, Spacing.lg)
                                 }
@@ -94,7 +218,7 @@ struct SetlistSongPagerView: View {
         }
     }
 
-    // MARK: - Page Indicator
+    // MARK: - Page Indicator (iPad only)
 
     private func showIndicatorTemporarily() {
         hideTask?.cancel()

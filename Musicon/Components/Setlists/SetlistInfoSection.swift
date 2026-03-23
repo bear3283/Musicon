@@ -23,39 +23,43 @@ struct SetlistInfoSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            // 헤더: 콘티 정보 + 날짜 + 곡수 (한 줄)
+            // 헤더: 콘티 제목(스크롤) + 날짜 + 곡수 (한 줄)
             if !isEditing {
-                HStack(alignment: .center, spacing: Spacing.md) {
-                    Text(LocalizedString.setlistInfoTitle.localized)
-                        .font(.titleMedium)
-                        .foregroundStyle(Color.textPrimary)
+                HStack(alignment: .center, spacing: Spacing.sm) {
+                    // 제목 — 길면 가로 스크롤, 날짜 영역 침범하지 않음
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        Text(setlist.title)
+                            .font(.titleMedium)
+                            .foregroundStyle(Color.textPrimary)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
 
-                    Spacer()
+                    // 날짜 + 곡수 — 고정 위치 (높은 우선순위)
+                    HStack(spacing: Spacing.sm) {
+                        if let date = setlist.performanceDate {
+                            HStack(spacing: 4) {
+                                Image(systemName: "calendar")
+                                    .font(.caption)
+                                Text(date, format: .dateTime.month(.abbreviated).day())
+                                    .font(.bodyMedium)
+                            }
+                            .foregroundStyle(Color.textSecondary)
 
-                    // 날짜 (축약)
-                    if let date = setlist.performanceDate {
-                        HStack(spacing: 4) {
-                            Image(systemName: "calendar")
+                            Text("•")
                                 .font(.caption)
-                            Text(date, format: .dateTime.month(.abbreviated).day())
+                                .foregroundStyle(Color.textTertiary)
+                        }
+
+                        HStack(spacing: 4) {
+                            Image(systemName: "music.note.list")
+                                .font(.caption)
+                            Text("\((setlist.items ?? []).count)곡")
                                 .font(.bodyMedium)
                         }
-                        .foregroundStyle(Color.textSecondary)
+                        .foregroundStyle(Color.accentGold)
                     }
-
-                    // 구분선
-                    Text("•")
-                        .font(.caption)
-                        .foregroundStyle(Color.textTertiary)
-
-                    // 곡수
-                    HStack(spacing: 4) {
-                        Image(systemName: "music.note.list")
-                            .font(.caption)
-                        Text("\((setlist.items ?? []).count)곡")
-                            .font(.bodyMedium)
-                    }
-                    .foregroundStyle(Color.accentGold)
+                    .fixedSize()
+                    .layoutPriority(1)
                 }
             } else {
                 Text(LocalizedString.setlistInfoTitle.localized)

@@ -13,6 +13,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var cloudKitManager = CloudKitManager.shared
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+    @AppStorage("setlistDetailLayout") private var setlistDetailLayout: String = "pager"
     @State private var showOnboarding = false
 
     var body: some View {
@@ -63,27 +64,6 @@ struct SettingsView: View {
                     }
 
                     NavigationLink {
-                        StatisticsView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "chart.bar")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.statisticsTitle.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.statisticsDescription.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
-                    NavigationLink {
                         UnifiedSectionManagementView()
                     } label: {
                         HStack(spacing: Spacing.md) {
@@ -126,6 +106,27 @@ struct SettingsView: View {
                     }
 
                     NavigationLink {
+                        StatisticsView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "chart.bar")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedString.statisticsTitle.localized)
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text(LocalizedString.statisticsDescription.localized)
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+
+                    NavigationLink {
                         PDFExportSettingsView()
                     } label: {
                         HStack(spacing: Spacing.md) {
@@ -144,6 +145,32 @@ struct SettingsView: View {
                                     .foregroundStyle(Color.textSecondary)
                             }
                         }
+                    }
+
+                    HStack(spacing: Spacing.md) {
+                        Image(systemName: "rectangle.on.rectangle.angled")
+                            .font(.title3)
+                            .foregroundStyle(Color.accentGold)
+                            .frame(width: 28)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedString.settingsSetlistLayout.localized)
+                                .font(.bodyLarge)
+                                .foregroundStyle(Color.textPrimary)
+
+                            Text(LocalizedString.settingsSetlistLayoutDesc.localized)
+                                .font(.labelMedium)
+                                .foregroundStyle(Color.textSecondary)
+                        }
+
+                        Spacer()
+
+                        Picker("", selection: $setlistDetailLayout) {
+                            Text(LocalizedString.settingsSetlistLayoutScroll.localized).tag("scroll")
+                            Text(LocalizedString.settingsSetlistLayoutPager.localized).tag("pager")
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 130)
                     }
                 }
 
@@ -215,12 +242,12 @@ struct SettingsView: View {
 
                 // 문의하기 섹션
                 Section {
-                    // 이메일 문의
+                    // 인스타그램 문의
                     Button {
-                        sendEmail()
+                        openInstagram()
                     } label: {
                         HStack {
-                            Label(LocalizedString.settingsEmailContact.localized, systemImage: "envelope")
+                            Label(LocalizedString.settingsInstagramContact.localized, systemImage: "camera")
                                 .foregroundStyle(Color.textPrimary)
                             Spacer()
                             Image(systemName: "chevron.right")
@@ -267,25 +294,15 @@ struct SettingsView: View {
         }
     }
 
-    // 이메일 문의
-    private func sendEmail() {
-        let email = "eunkwanbear@gmail.com"  // 개발자 이메일 주소
-        let subject = "[Musicon] 문의하기"
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0"
-        let body = """
-
-
-        ---
-        앱 버전: \(appVersion)
-        디바이스: \(UIDevice.current.model)
-        iOS 버전: \(UIDevice.current.systemVersion)
-        """
-
-        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-
-        if let url = URL(string: "mailto:\(email)?subject=\(encodedSubject)&body=\(encodedBody)") {
-            UIApplication.shared.open(url)
+    // 인스타그램 문의
+    private func openInstagram() {
+        let username = "mordecai_kwan"
+        let appURL = URL(string: "instagram://user?username=\(username)")!
+        let webURL = URL(string: "https://instagram.com/\(username)")!
+        if UIApplication.shared.canOpenURL(appURL) {
+            UIApplication.shared.open(appURL)
+        } else {
+            UIApplication.shared.open(webURL)
         }
     }
 

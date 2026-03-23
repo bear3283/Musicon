@@ -39,6 +39,14 @@ struct OnboardingView: View {
             subtitle: LocalizedString.onboardingPage3Subtitle.localized,
             description: LocalizedString.onboardingPage3Description.localized,
             accentGradient: [Color.green.opacity(0.8), Color.green.opacity(0.3)]
+        ),
+        OnboardingPage(
+            icon: "pencil.tip",
+            iconColor: .purple,
+            title: LocalizedString.onboardingPage4Title.localized,
+            subtitle: LocalizedString.onboardingPage4Subtitle.localized,
+            description: LocalizedString.onboardingPage4Description.localized,
+            accentGradient: [Color.purple.opacity(0.8), Color.purple.opacity(0.3)]
         )
     ]
 

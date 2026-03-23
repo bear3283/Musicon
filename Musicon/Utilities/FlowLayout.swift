@@ -44,19 +44,42 @@ struct FlowLayout: Layout {
             var currentX: CGFloat = 0
             var currentY: CGFloat = 0
             var lineHeight: CGFloat = 0
+            var lineStartIndex = 0
 
             for subview in subviews {
                 let size = subview.sizeThatFits(.unspecified)
 
                 if currentX + size.width > maxWidth && currentX > 0 {
+                    // 현재 줄의 뷰들을 줄 높이 기준으로 수직 중앙 정렬
+                    for j in lineStartIndex..<frames.count {
+                        let offset = (lineHeight - frames[j].height) / 2
+                        frames[j] = CGRect(
+                            x: frames[j].minX,
+                            y: currentY + offset,
+                            width: frames[j].width,
+                            height: frames[j].height
+                        )
+                    }
                     currentX = 0
                     currentY += lineHeight + lineSpacing
                     lineHeight = 0
+                    lineStartIndex = frames.count
                 }
 
                 frames.append(CGRect(x: currentX, y: currentY, width: size.width, height: size.height))
                 lineHeight = max(lineHeight, size.height)
                 currentX += size.width + spacing
+            }
+
+            // 마지막 줄 수직 중앙 정렬
+            for j in lineStartIndex..<frames.count {
+                let offset = (lineHeight - frames[j].height) / 2
+                frames[j] = CGRect(
+                    x: frames[j].minX,
+                    y: currentY + offset,
+                    width: frames[j].width,
+                    height: frames[j].height
+                )
             }
 
             self.size = CGSize(width: maxWidth, height: currentY + lineHeight)

@@ -32,7 +32,9 @@ private struct SectionChipFlowLayout: Layout {
             let rowHeight = row.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
             for view in row {
                 let size = view.sizeThatFits(.unspecified)
-                view.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+                // 수직 중앙 정렬: 화살표 등 작은 뷰가 칩과 같은 중심선에 위치
+                let offsetY = (rowHeight - size.height) / 2
+                view.place(at: CGPoint(x: x, y: y + offsetY), proposal: .unspecified)
                 x += size.width + spacing
             }
             y += rowHeight + spacing
@@ -202,11 +204,17 @@ struct SetlistShareDetailView: View {
                 .padding(.leading, indent + 10)
             }
 
-            // ③ 구조 — 컬러 칩 + FlowLayout 줄바꿈
+            // ③ 구조 — 컬러 칩 + 화살표 + FlowLayout 줄바꿈
             if !sections.isEmpty {
                 SectionChipFlowLayout(spacing: 7) {
-                    ForEach(sections) { section in
+                    ForEach(Array(sections.enumerated()), id: \.element.id) { idx, section in
                         sectionChip(section)
+                        if idx < sections.count - 1 {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(Color.white.opacity(0.4))
+                                .padding(.vertical, 6) // 칩 수직 패딩과 맞춰 정렬
+                        }
                     }
                 }
                 .frame(width: cardWidth - hPad * 2 - indent - 10)

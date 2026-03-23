@@ -164,11 +164,19 @@ struct SetlistSongDetailCard: View {
                 .foregroundStyle(Color.accentGold)
                 .frame(width: isIPad ? 60 : 40)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(item.title)
                     .font(isIPad ? .title3 : .titleSmall)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
+                // 조표 / BPM / 박자 두 번째 줄
+                if item.key != nil || item.tempo != nil || item.timeSignature != nil {
+                    HStack(spacing: 6) {
+                        if let key = item.key { Badge(key, style: .code, isLarge: isIPad) }
+                        if let tempo = item.tempo { Badge("\(tempo) BPM", style: .tempo, isLarge: isIPad) }
+                        if let ts = item.timeSignature { Badge(ts, style: .signature, isLarge: isIPad) }
+                    }
+                }
             }
 
             Spacer()
@@ -210,15 +218,7 @@ struct SetlistSongDetailCard: View {
                         .foregroundStyle(.red)
                 }
             }
-            if let key = item.key {
-                Badge(key, style: .code, isLarge: isIPad)
-            }
-            if let tempo = item.tempo {
-                Badge("\(tempo) BPM", style: .tempo, isLarge: isIPad)
-            }
-            if let timeSignature = item.timeSignature {
-                Badge(timeSignature, style: .signature, isLarge: isIPad)
-            }
+            // 조표/BPM/박자는 songHeaderView로 이동 — 여기서는 YouTube/메모 아이콘만
             if item.notes != nil {
                 Image(systemName: "note.text")
                     .font(isIPad ? .title3 : .labelMedium)
@@ -229,35 +229,45 @@ struct SetlistSongDetailCard: View {
 
     @ViewBuilder
     private var sectionStructureView: some View {
+        let chipFont: Font = isIPad ? .title3 : .caption
+        let chipPadH: CGFloat = isIPad ? 14 : 8
+        let chipPadV: CGFloat = isIPad ? 8 : 4
+
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizedString.songStructure.localized)
                 .font(isIPad ? .headline : .subheadline)
                 .fontWeight(.semibold)
                 .foregroundStyle(.secondary)
 
-            let sortedSections = (item.sections ?? []).sorted(by: { $0.order < $1.order })
-
-            FlowLayout(spacing: isIPad ? 8 : 6) {
-                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
-                    HStack(spacing: isIPad ? 4 : 3) {
-                        let sectionColor = getSectionColor(for: section)
+            let sorted = (item.sections ?? []).sorted(by: { $0.order < $1.order })
+            let flatItems: [SectionFlowItem] = sorted.enumerated().flatMap { idx, section -> [SectionFlowItem] in
+                idx < sorted.count - 1
+                    ? [.chip(section), .arrow(idx)]
+                    : [.chip(section)]
+            }
+            // iPad 가로/세로 모두 FlowLayout 자동 줄넘김 (pairedGroups 제거)
+            FlowLayout(spacing: isIPad ? 8 : 4, lineSpacing: isIPad ? 8 : 4) {
+                ForEach(flatItems) { item in
+                    switch item {
+                    case .chip(let section):
+                        let color = getSectionColor(for: section)
                         Text(section.displayLabel)
-                            .font(isIPad ? .body : .caption)
-                            .fontWeight(.medium)
-                            .foregroundStyle(sectionColor)
-                            .padding(.horizontal, isIPad ? 12 : 8)
-                            .padding(.vertical, isIPad ? 6 : 4)
-                            .background(sectionColor.opacity(0.15))
+                            .font(chipFont)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(color)
+                            .padding(.horizontal, chipPadH)
+                            .padding(.vertical, chipPadV)
+                            .background(color.opacity(0.15))
                             .clipShape(RoundedRectangle(cornerRadius: isIPad ? 8 : 6))
-
-                        if index < sortedSections.count - 1 {
-                            Image(systemName: "arrow.right")
-                                .font(isIPad ? .callout : .caption)
-                                .foregroundStyle(.secondary)
-                        }
+                    case .arrow:
+                        Image(systemName: "arrow.right")
+                            .font(isIPad ? .body : .caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.vertical, chipPadV) // 칩 높이에 맞춤
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -291,40 +301,53 @@ struct SetlistSongDetailCard: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(.secondary)
 
-            let paddingOffset: CGFloat = isIPad ? Spacing.xxl : Spacing.lg
-
-            GeometryReader { geometry in
-                let imageWidth = geometry.size.width - (paddingOffset * 2)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 16) {
-                        ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                            if let uiImage = UIImage(data: imageData) {
-                                let displaySize = calculateDisplaySize(
-                                    imageSize: uiImage.size,
-                                    imageWidth: imageWidth
-                                )
-                                Image(uiImage: uiImage)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: displaySize.width, height: displaySize.height)
-                                    .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .onTapGesture { selectedSheetImageIndex = index }
-                                .scrollTransition { content, phase in
-                                    content.scaleEffect(phase.isIdentity ? 1 : 0.95)
+            if isIPad {
+                // iPad: 가로 스크롤 (기존 유지)
+                let paddingOffset: CGFloat = Spacing.xxl
+                GeometryReader { geometry in
+                    let imageWidth = geometry.size.width - (paddingOffset * 2)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 16) {
+                            ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                                if let uiImage = UIImage(data: imageData) {
+                                    let displaySize = calculateDisplaySize(imageSize: uiImage.size, imageWidth: imageWidth)
+                                    Image(uiImage: uiImage)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: displaySize.width, height: displaySize.height)
+                                        .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        .onTapGesture { selectedSheetImageIndex = index }
+                                        .scrollTransition { content, phase in
+                                            content.scaleEffect(phase.isIdentity ? 1 : 0.95)
+                                        }
                                 }
                             }
                         }
+                        .padding(.horizontal, paddingOffset)
+                        .scrollTargetLayout()
                     }
-                    .padding(.horizontal, paddingOffset)
-                    .scrollTargetLayout()
+                    .scrollTargetBehavior(.viewAligned)
                 }
-                .scrollTargetBehavior(.viewAligned)
+                .frame(height: sheetMusicDisplayHeight)
+            } else {
+                // iPhone: 세로 쌓기 — 이미지가 가로 너비를 꽉 채우고 아래로 이어짐
+                LazyVStack(spacing: 12) {
+                    ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                        if let uiImage = UIImage(data: imageData) {
+                            Image(uiImage: uiImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity)
+                                .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .onTapGesture { selectedSheetImageIndex = index }
+                        }
+                    }
+                }
             }
-            .frame(height: sheetMusicDisplayHeight)
 
-            // 메모 (악보 바로 아래 — 세로/iPhone 전용)
+            // 메모 (악보 바로 아래)
             if let notes = item.notes, !notes.isEmpty {
                 notesView(notes: notes)
             }
@@ -460,5 +483,17 @@ struct SetlistSongDetailCard: View {
             return Color(hex: customSection.colorHex) ?? .accentGold
         }
         return (section.type ?? .verse).color(context: modelContext)
+    }
+}
+
+// 섹션 구조 FlowLayout용 평탄화 항목
+private enum SectionFlowItem: Identifiable {
+    case chip(SetlistItemSection)
+    case arrow(Int)
+    var id: String {
+        switch self {
+        case .chip(let s): return "chip-\(s.id)"
+        case .arrow(let i): return "arrow-\(i)"
+        }
     }
 }

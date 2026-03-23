@@ -14,7 +14,7 @@ struct SongListView: View {
     @State private var showingCreateSheet = false
     @State private var showingFilterSheet = false
     @State private var songToDelete: Song?
-    @State private var searchText = ""
+    @State private var searchText: String = ""
 
     // 필터 상태
     @State private var selectedKeys: Set<String> = []
@@ -194,9 +194,10 @@ struct SongListView: View {
                     .animation(.easeInOut(duration: 0.3), value: filteredSongs.count)
                 }
             }
-            .navigationTitle(LocalizedString.songsTitle.localized)
-            .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .tint(Color.accentGold)
+            .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
             .navigationDestination(for: Song.self) { song in
                 SongDetailView(song: song)
             }

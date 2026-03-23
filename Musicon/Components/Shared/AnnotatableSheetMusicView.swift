@@ -30,6 +30,8 @@ struct PKCanvasViewWrapper: UIViewRepresentable {
         // 악보(흰 배경) 위에 표시하므로 항상 라이트 모드 툴 피커 사용
         canvas.overrideUserInterfaceStyle = .light
         canvas.delegate = context.coordinator
+        // 필기 진입 시 바로 펜 도구로 시작
+        canvas.tool = PKInkingTool(.pen, color: .black, width: 3)
         return canvas
     }
 
