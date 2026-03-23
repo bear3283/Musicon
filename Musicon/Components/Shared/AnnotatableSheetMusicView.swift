@@ -89,6 +89,14 @@ struct AnnotatableSheetMusicPageView: View {
     let pins: [SectionPin]
     let isAnnotating: Bool
     @Binding var drawing: PKDrawing
+    /// 필기 캔버스 크기(imageRect.size)를 외부로 전달 — 크로스 디바이스 재현용
+    var onCanvasSizeResolved: ((CGSize) -> Void)? = nil
+    /// 저장된 draw-time 캔버스 크기 — 뷰어 모드에서 정확한 오버레이 위치 재현용
+    var storedAnnotationCanvasSize: CGSize? = nil
+
+    /// 마지막으로 캡처된 draw-time 캔버스 크기.
+    /// PKToolPicker 등장 전에 onAppear가 발생하므로 onChange(of: geo.size)로 지속 갱신.
+    @State private var capturedCanvasSize: CGSize? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -109,10 +117,16 @@ struct AnnotatableSheetMusicPageView: View {
                     PKCanvasViewWrapper(drawing: $drawing, isAnnotating: isAnnotating)
                         .frame(width: imageRect.width, height: imageRect.height)
                         .position(x: imageRect.midX, y: imageRect.midY)
+                        .onAppear {
+                            capturedCanvasSize = imageRect.size
+                            onCanvasSizeResolved?(imageRect.size)
+                        }
                 } else if !drawing.strokes.isEmpty {
-                    // 뷰어 모드: 드로잉을 UIImage로 렌더링해 동일 위치에 오버레이
+                    // 뷰어 모드: 정확한 draw-time 캔버스 기준으로 오버레이
+                    let canvasSize = capturedCanvasSize ?? storedAnnotationCanvasSize ?? imageRect.size
+                    let drawTimeImageRect = renderedImageRect(imageSize: image.size, in: canvasSize)
                     let annotationImage = drawing.image(
-                        from: CGRect(origin: .zero, size: imageRect.size),
+                        from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),
                         scale: UIScreen.main.scale
                     )
                     Image(uiImage: annotationImage)
@@ -132,6 +146,15 @@ struct AnnotatableSheetMusicPageView: View {
                             )
                             .allowsHitTesting(false)
                     }
+                }
+            }
+            // PKToolPicker 등장/소멸로 geo.size 변경 시 캔버스 크기 재캡처
+            // → onAppear는 ToolPicker 표시 전에 발생하므로 변경 추적이 필수
+            .onChange(of: geo.size) { _, newSize in
+                if isAnnotating {
+                    let newImageRect = renderedImageRect(imageSize: image.size, in: newSize)
+                    capturedCanvasSize = newImageRect.size
+                    onCanvasSizeResolved?(newImageRect.size)
                 }
             }
         }

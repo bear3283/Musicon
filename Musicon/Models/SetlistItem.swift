@@ -54,6 +54,10 @@ final class SetlistItem: Identifiable {
     @Attribute(.externalStorage)
     var annotationDataPerImage: [Data] = []
 
+    // 필기 그릴 때 사용한 캔버스 크기 (imageIndex → "w,h" 형식 JSON)
+    // 크로스 디바이스 표시 시 이 크기로 렌더링 → 비례 스케일링으로 정확한 위치 재현
+    var annotationCanvasSizesJSON: String? = nil
+
     init(
         id: UUID = UUID(),
         order: Int,
@@ -98,5 +102,7 @@ final class SetlistItem: Identifiable {
             sections: clonedSections
         )
         self.sectionPinsJSON = song.sectionPinsJSON
+        self.annotationDataPerImage = song.annotationDataPerImage
+        self.annotationCanvasSizesJSON = song.annotationCanvasSizesJSON
     }
 }

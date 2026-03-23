@@ -229,9 +229,13 @@ struct SetlistShareDetailView: View {
                                     let rect = renderedImageRect(imageSize: imgTuple.image.size, in: geo.size)
 
                                     // 필기 오버레이 (핀 아래 레이어)
+                                    // 드로잉은 전체화면 뷰어 좌표계로 저장됨 → UIScreen 기반으로 원래 캔버스 크기 추정 후 스케일링
                                     if !annotationDrawing.strokes.isEmpty {
+                                        let canvasSize = item.annotationCanvasSize(forImageIndex: imgTuple.offset)
+                                            ?? annotationCanvasSize()
+                                        let drawTimeImageRect = renderedImageRect(imageSize: imgTuple.image.size, in: canvasSize)
                                         let annotationImage = annotationDrawing.image(
-                                            from: CGRect(origin: .zero, size: rect.size),
+                                            from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),
                                             scale: UIScreen.main.scale
                                         )
                                         Image(uiImage: annotationImage)

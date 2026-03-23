@@ -26,6 +26,45 @@ struct SectionPin: Codable, Identifiable {
 
 // MARK: - Geometry Helper
 
+/// 필기 편집 뷰어(SetlistItemImageViewer)의 실제 가용 영역 크기 추정.
+/// 필기는 뷰어의 geo.size 기반 imageRect 좌표계로 저장되므로,
+/// 다른 화면에서 표시할 때도 동일한 reference size를 써야 위치가 정확함.
+///
+/// ⚠️ 기기별 fallback 전략:
+/// - iPad: landscape 기준 고정 (iPad는 주로 가로 방향으로 필기/감상)
+/// - iPhone: portrait 기준 고정 (iPhone sheet viewer는 항상 세로 방향)
+/// annotationCanvasSizesJSON에 저장된 크기가 있으면 이 함수는 fallback으로만 사용됨.
+func annotationCanvasSize() -> CGSize {
+    guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+          let window = windowScene.windows.first(where: { $0.isKeyWindow }) ?? windowScene.windows.first else {
+        let bounds = UIScreen.main.bounds
+        if DeviceType.isIPad {
+            let w = max(bounds.width, bounds.height)
+            let h = min(bounds.width, bounds.height)
+            return CGSize(width: w, height: h - 44 - 24)
+        } else {
+            let w = min(bounds.width, bounds.height)
+            let h = max(bounds.width, bounds.height)
+            return CGSize(width: w, height: h - 44 - 24)
+        }
+    }
+    let screen = UIScreen.main.bounds
+    let topInset = window.safeAreaInsets.top > 0 ? window.safeAreaInsets.top : 24
+    let navigationBarHeight: CGFloat = 44
+
+    if DeviceType.isIPad {
+        // iPad: landscape 기준 고정 (iPad는 주로 가로 방향으로 필기/감상)
+        let landscapeWidth = max(screen.width, screen.height)
+        let landscapeHeight = min(screen.width, screen.height)
+        return CGSize(width: landscapeWidth, height: landscapeHeight - topInset - navigationBarHeight)
+    } else {
+        // iPhone: portrait 기준 고정 (iPhone sheet viewer는 항상 세로 방향)
+        let portraitWidth = min(screen.width, screen.height)
+        let portraitHeight = max(screen.width, screen.height)
+        return CGSize(width: portraitWidth, height: portraitHeight - topInset - navigationBarHeight)
+    }
+}
+
 /// scaledToFit으로 표시할 때 이미지의 실제 렌더링 rect 계산 (컨테이너 좌상단 기준)
 func renderedImageRect(imageSize: CGSize, in containerSize: CGSize) -> CGRect {
     guard imageSize.width > 0, imageSize.height > 0,
@@ -498,6 +537,64 @@ final class AnnotationEditBuffer {
         } else {
             drawings[index] = data
         }
+    }
+}
+
+// MARK: - Annotation Canvas Size Helpers
+// 필기 그릴 때의 imageRect.size를 저장/복원 → 크로스 디바이스 정확한 위치 재현
+
+private func encodeCanvasSizes(_ sizes: [Int: CGSize]) -> String? {
+    let dict = Dictionary(uniqueKeysWithValues: sizes.map { (String($0.key), "\($0.value.width),\($0.value.height)") })
+    guard let data = try? JSONEncoder().encode(dict),
+          let json = String(data: data, encoding: .utf8) else { return nil }
+    return json
+}
+
+private func decodeCanvasSizes(_ json: String) -> [Int: CGSize] {
+    guard let data = json.data(using: .utf8),
+          let dict = try? JSONDecoder().decode([String: String].self, from: data) else { return [:] }
+    var result: [Int: CGSize] = [:]
+    for (key, val) in dict {
+        guard let idx = Int(key) else { continue }
+        let parts = val.split(separator: ",")
+        guard parts.count == 2,
+              let w = Double(parts[0]), let h = Double(parts[1]) else { continue }
+        result[idx] = CGSize(width: w, height: h)
+    }
+    return result
+}
+
+extension Song {
+    var annotationCanvasSizes: [Int: CGSize] {
+        get { annotationCanvasSizesJSON.flatMap { decodeCanvasSizes($0) } ?? [:] }
+        set { annotationCanvasSizesJSON = encodeCanvasSizes(newValue) }
+    }
+
+    func annotationCanvasSize(forImageIndex index: Int) -> CGSize? {
+        annotationCanvasSizes[index]
+    }
+
+    func setAnnotationCanvasSize(_ size: CGSize, forImageIndex index: Int) {
+        var sizes = annotationCanvasSizes
+        sizes[index] = size
+        annotationCanvasSizes = sizes
+    }
+}
+
+extension SetlistItem {
+    var annotationCanvasSizes: [Int: CGSize] {
+        get { annotationCanvasSizesJSON.flatMap { decodeCanvasSizes($0) } ?? [:] }
+        set { annotationCanvasSizesJSON = encodeCanvasSizes(newValue) }
+    }
+
+    func annotationCanvasSize(forImageIndex index: Int) -> CGSize? {
+        annotationCanvasSizes[index]
+    }
+
+    func setAnnotationCanvasSize(_ size: CGSize, forImageIndex index: Int) {
+        var sizes = annotationCanvasSizes
+        sizes[index] = size
+        annotationCanvasSizes = sizes
     }
 }
 

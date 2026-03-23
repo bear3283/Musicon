@@ -17,7 +17,12 @@ struct SetlistItemSheetMusicSection: View {
 
     private func calculatedHeight(for availableWidth: CGFloat) -> CGFloat {
         let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
-        let actualImageWidth = availableWidth - (paddingOffset * 2)
+        let count = item.sheetMusicImages.count
+        let interSpacing: CGFloat = 12
+        let totalSpacing = interSpacing * CGFloat(max(0, count - 1))
+        let perImageWidth = count > 1
+            ? max((availableWidth - paddingOffset * 2 - totalSpacing) / CGFloat(count), 150)
+            : (availableWidth - paddingOffset * 2)
 
         let aspectRatio: CGFloat
         if let firstImageData = item.sheetMusicImages.first,
@@ -27,8 +32,8 @@ struct SetlistItemSheetMusicSection: View {
             aspectRatio = 1.5
         }
 
-        let naturalHeight = actualImageWidth * aspectRatio
-        return max(min(naturalHeight, 700), 300)
+        let naturalHeight = perImageWidth * aspectRatio
+        return max(min(naturalHeight, 700), 200)
     }
 
     var body: some View {
@@ -62,52 +67,69 @@ struct SetlistItemSheetMusicSection: View {
                 let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
 
                 GeometryReader { geometry in
+                    let count = item.sheetMusicImages.count
+                    let interSpacing: CGFloat = 12
+                    let totalSpacing = interSpacing * CGFloat(max(0, count - 1))
+                    let perImageWidth: CGFloat = count > 1
+                        ? max((geometry.size.width - paddingOffset * 2 - totalSpacing) / CGFloat(count), 150)
+                        : (geometry.size.width - paddingOffset * 2)
                     let height = calculatedHeight(for: geometry.size.width)
-                    let imageWidth = geometry.size.width - paddingOffset * 2
 
                     ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(alignment: .top, spacing: 16) {
+                        HStack(alignment: .top, spacing: interSpacing) {
                             ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
                                 if let uiImage = UIImage(data: imageData) {
                                     Button {
                                         selectedImageIndex = index
                                     } label: {
-                                        ZStack(alignment: .topLeading) {
+                                        // .center 정렬: scaledToFit 이미지가 중앙 배치 → renderedImageRect 좌표와 일치
+                                        ZStack(alignment: .center) {
                                             Image(uiImage: uiImage)
                                                 .resizable()
                                                 .scaledToFit()
 
+                                            let containerSize = CGSize(width: perImageWidth, height: height)
+                                            let imageRect = renderedImageRect(imageSize: uiImage.size, in: containerSize)
+
+                                            // 필기 오버레이
+                                            let annotationDrawing = item.annotation(forImageIndex: index)
+                                            if !annotationDrawing.strokes.isEmpty {
+                                                // 크로스 디바이스 정확한 위치
+                                                let canvasSize = item.annotationCanvasSize(forImageIndex: index)
+                                                    ?? annotationCanvasSize()
+                                                let drawTimeImageRect = renderedImageRect(imageSize: uiImage.size, in: canvasSize)
+                                                let annotationImage = annotationDrawing.image(
+                                                    from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),
+                                                    scale: UIScreen.main.scale
+                                                )
+                                                Image(uiImage: annotationImage)
+                                                    .resizable()
+                                                    .frame(width: imageRect.width, height: imageRect.height)
+                                                    .position(x: imageRect.midX, y: imageRect.midY)
+                                                    .allowsHitTesting(false)
+                                            }
+
                                             // 핀 오버레이
                                             let pins = item.pins(forImageIndex: index)
-                                            if !pins.isEmpty {
-                                                GeometryReader { imageGeo in
-                                                    let imageRect = renderedImageRect(imageSize: uiImage.size, in: imageGeo.size)
-                                                    ForEach(pins) { pin in
-                                                        let px = imageRect.minX + pin.normalizedX * imageRect.width
-                                                        let py = imageRect.minY + pin.normalizedY * imageRect.height
-                                                        PinBadgeView(pin: pin, baseScale: 0.75)
-                                                            .position(x: px, y: py)
-                                                    }
-                                                }
+                                            ForEach(pins) { pin in
+                                                PinBadgeView(pin: pin, baseScale: 0.75)
+                                                    .position(
+                                                        x: imageRect.minX + pin.normalizedX * imageRect.width,
+                                                        y: imageRect.minY + pin.normalizedY * imageRect.height
+                                                    )
                                             }
                                         }
-                                        .frame(width: imageWidth)
+                                        .frame(width: perImageWidth, height: height)
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel(LocalizedString.sheetMusicImageA11y.localized(index + 1))
                                     .accessibilityHint(LocalizedString.sheetMusicImageZoomHint.localized)
-                                    .scrollTransition { content, phase in
-                                        content
-                                            .scaleEffect(phase.isIdentity ? 1 : 0.95)
-                                    }
                                 }
                             }
                         }
                         .padding(.horizontal, paddingOffset)
-                        .scrollTargetLayout()
                     }
-                    .scrollTargetBehavior(.viewAligned)
                     .frame(height: height)
                 }
                 .frame(height: calculatedHeight(for: (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390))
@@ -179,6 +201,8 @@ struct SetlistItemImageViewer: View {
     @State private var isAnnotating = false
     @State private var annotationBuffer = AnnotationEditBuffer()
     @State private var currentDrawing: PKDrawing = PKDrawing()
+    // 크로스 디바이스 필기 위치 재현용 — 각 이미지 인덱스별 캔버스 크기 수집
+    @State private var resolvedCanvasSizes: [Int: CGSize] = [:]
 
     var sortedSections: [SetlistItemSection] {
         (item.sections ?? []).sorted { $0.order < $1.order }
@@ -205,14 +229,16 @@ struct SetlistItemImageViewer: View {
                                 imageIndex: index,
                                 pins: [],
                                 isAnnotating: true,
-                                drawing: $currentDrawing
+                                drawing: $currentDrawing,
+                                onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
                             )
                             .tag(index)
                         } else {
                             ZoomableImageView(
                                 image: uiImage,
                                 pins: item.pins(forImageIndex: index),
-                                annotationDrawing: item.annotation(forImageIndex: index)
+                                annotationDrawing: item.annotation(forImageIndex: index),
+                                storedAnnotationCanvasSize: item.annotationCanvasSize(forImageIndex: index)
                             )
                             .tag(index)
                         }
@@ -334,6 +360,10 @@ struct SetlistItemImageViewer: View {
             annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
         }
         item.saveAnnotations(from: annotationBuffer)
+        // 캔버스 크기 저장 — 크로스 디바이스 필기 위치 재현용
+        for (index, size) in resolvedCanvasSizes {
+            item.setAnnotationCanvasSize(size, forImageIndex: index)
+        }
         if isEditingPins {
             item.sectionPins = pinEditBuffer.pins
         }

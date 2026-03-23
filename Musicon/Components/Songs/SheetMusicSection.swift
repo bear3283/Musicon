@@ -102,10 +102,11 @@ struct SheetMusicSection: View {
                                                         // UIScreen 크기 기반으로 원래 캔버스 크기를 추정한 뒤
                                                         // 썸네일 rect에 맞게 스케일링해 표시한다.
                                                         if !annotationDrawing.strokes.isEmpty {
-                                                            let screenSize = UIScreen.main.bounds.size
-                                                            let drawingCanvasSize = renderedImageRect(imageSize: uiImage.size, in: screenSize).size
+                                                            let canvasSize = song.annotationCanvasSize(forImageIndex: index)
+                                                                ?? annotationCanvasSize()
+                                                            let drawTimeImageRect = renderedImageRect(imageSize: uiImage.size, in: canvasSize)
                                                             let annotationImage = annotationDrawing.image(
-                                                                from: CGRect(origin: .zero, size: drawingCanvasSize),
+                                                                from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),
                                                                 scale: UIScreen.main.scale
                                                             )
                                                             Image(uiImage: annotationImage)
@@ -497,6 +498,7 @@ struct ImageViewer: View {
     @State private var annotationBuffer = AnnotationEditBuffer()
     // 현재 페이지의 드로잉 (PKCanvasViewWrapper에 바인딩)
     @State private var currentDrawing: PKDrawing = PKDrawing()
+    @State private var resolvedCanvasSizes: [Int: CGSize] = [:]
 
     var body: some View {
         NavigationStack {
@@ -519,14 +521,16 @@ struct ImageViewer: View {
                                 imageIndex: index,
                                 pins: [],  // 필기 중 핀 숨김
                                 isAnnotating: true,
-                                drawing: $currentDrawing
+                                drawing: $currentDrawing,
+                                onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
                             )
                             .tag(index)
                         } else {
                             ZoomableImageView(
                                 image: uiImage,
                                 pins: song.pins(forImageIndex: index),
-                                annotationDrawing: song.annotation(forImageIndex: index)
+                                annotationDrawing: song.annotation(forImageIndex: index),
+                                storedAnnotationCanvasSize: song.annotationCanvasSize(forImageIndex: index)
                             )
                             .tag(index)
                         }
@@ -641,6 +645,10 @@ struct ImageViewer: View {
             annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
         }
         song.saveAnnotations(from: annotationBuffer)
+        // 캔버스 크기 저장 — 크로스 디바이스 필기 위치 재현용
+        for (index, size) in resolvedCanvasSizes {
+            song.setAnnotationCanvasSize(size, forImageIndex: index)
+        }
 
         // 핀 버퍼 저장
         if isEditingPins {
@@ -710,6 +718,8 @@ struct ZoomableImageView: View {
     let image: UIImage
     var pins: [SectionPin] = []
     var annotationDrawing: PKDrawing = PKDrawing()
+    /// draw-time 캔버스 크기 — nil이면 현재 viewport 기반 fallback
+    var storedAnnotationCanvasSize: CGSize? = nil
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
@@ -783,10 +793,12 @@ struct ZoomableImageView: View {
                 let frameTLX = centerX - containerSize.width / 2
                 let frameTLY = centerY - containerSize.height / 2
 
-                // 필기 오버레이
+                // 필기 오버레이 — draw-time imageRect 기준으로 크롭 후 display imageRect에 표시
                 if !annotationDrawing.strokes.isEmpty {
+                    let canvasSize = storedAnnotationCanvasSize ?? imageRect.size
+                    let drawTimeImageRect = renderedImageRect(imageSize: image.size, in: canvasSize)
                     let annotationImage = annotationDrawing.image(
-                        from: CGRect(origin: .zero, size: imageRect.size),
+                        from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),
                         scale: UIScreen.main.scale
                     )
                     Image(uiImage: annotationImage)

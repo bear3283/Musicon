@@ -65,6 +65,9 @@ final class Song {
     @Attribute(.externalStorage)
     var annotationDataPerImage: [Data] = []
 
+    // 필기 그릴 때 사용한 캔버스 크기 (imageIndex → "w,h" 형식 JSON)
+    var annotationCanvasSizesJSON: String? = nil
+
     init(
         id: UUID = UUID(),
         title: String,
