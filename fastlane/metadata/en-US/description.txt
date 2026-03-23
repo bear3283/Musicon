@@ -1,16 +1,19 @@
 Musicon is the all-in-one setlist and sheet music manager built for worship teams, bands, and solo musicians.
 
 ── SONG LIBRARY ──
-Organize every song in one place. Record the title, key, tempo, time signature, and song structure (verse, chorus, bridge, and more). Attach sheet music images and mark sections with custom pins — all without touching copyright-protected material.
+Organize every song in one place. Record the title, key, tempo, time signature, and song structure (verse, chorus, bridge, and more). Attach sheet music images, mark sections with custom pins, and annotate scores with handwriting — all without touching copyright-protected material.
+
+── HANDWRITING ON SHEET MUSIC ──
+Write, highlight, and draw directly on your scores using Apple Pencil or your finger. Add fingering, cues, or personal notes right where you need them. Annotations sync across all your devices via iCloud and can be included when sharing or exporting to PDF.
 
 ── SETLIST BUILDER ──
 Build setlists in seconds by selecting songs from your library. Each song in a setlist is an independent snapshot — change the key or tempo for a specific performance without affecting the original. Add per-song notes for the whole team.
 
 ── PERFORMANCE MODE ──
-Swipe through sheet music full-screen during a performance. The screen never sleeps while you're on stage. Switch to High-Contrast Dark Mode for night performances — pitch-black background, bright text, vivid section badges.
+Swipe through sheet music full-screen during a performance. Section structure stays permanently visible — top bar for landscape scores, side panel for portrait scores — so you always know where you are. The screen never sleeps while you're on stage.
 
 ── EXPORT & SHARE ──
-Export any setlist as a polished PDF with one tap. When sharing a setlist, a detailed image card is automatically generated — showing each song's number, key, tempo, section structure, sheet music, and notes. Opens directly in Messages, KakaoTalk, and more. Share songs and setlists as links — recipients get an independent copy they can freely edit.
+Export any setlist as a polished PDF with one tap (annotations included). When sharing a setlist, a detailed image card is automatically generated — showing each song's number, key, tempo, section structure, sheet music, and notes. Share songs and setlists as links — recipients get an independent copy they can freely edit.
 
 ── iPHONE + iPAD ──
 Fully adaptive layout. iPhone uses a familiar tab interface; iPad uses a sidebar split view for maximum screen real estate.
