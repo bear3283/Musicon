@@ -1,22 +1,25 @@
 Musicon é o gerenciador completo de setlists e partituras criado para equipes de louvor, bandas e músicos solo.
 
 ── BIBLIOTECA DE MÚSICAS ──
-Organize todas as suas músicas em um só lugar. Registre o título, tom, andamento, compasso e estrutura da música (verso, refrão, ponte e mais). Anexe imagens de partituras e marque seções com marcadores personalizados — sem tocar em material protegido por direitos autorais.
+Organize todas as suas músicas em um só lugar. Registre o título, tom, andamento, compasso e estrutura da música (verso, refrão, ponte e mais). Anexe imagens de partituras, marque seções com marcadores personalizados e anote com escrita manual — sem tocar em material protegido por direitos autorais.
+
+── ESCRITA MANUAL EM PARTITURAS ──
+Escreva, destaque e desenhe diretamente nas partituras com Apple Pencil ou dedo. Adicione digitação, sinais ou notas pessoais exatamente onde precisa. As anotações sincronizam em todos os dispositivos via iCloud e podem ser incluídas ao compartilhar ou exportar para PDF.
 
 ── CONSTRUTOR DE SETLISTS ──
 Crie setlists em segundos selecionando músicas da sua biblioteca. Cada música em um setlist é um instantâneo independente — altere o tom ou andamento para uma apresentação específica sem afetar o original. Adicione notas por música para toda a equipe.
 
 ── MODO PERFORMANCE ──
-Deslize pelas partituras em tela cheia durante uma apresentação. A tela nunca apaga enquanto você está no palco. Alterne para o Modo Escuro de Alto Contraste para apresentações noturnas — fundo preto puro, texto brilhante e badges de seção vibrantes.
+Deslize pelas partituras em tela cheia durante uma apresentação. A estrutura da música permanece sempre visível (barra superior para partituras horizontais, painel lateral para verticais). A tela nunca apaga enquanto você está no palco.
 
 ── EXPORTAR E COMPARTILHAR ──
-Exporte qualquer setlist como um PDF elegante com um toque. Ao compartilhar um setlist, um cartão de imagem detalhado é gerado automaticamente — mostrando o número, tom, andamento, estrutura de seção, partitura e notas de cada música. Abre diretamente no WhatsApp, Telegram e mais. Compartilhe músicas e setlists como links — os destinatários recebem uma cópia independente que podem editar livremente.
+Exporte qualquer setlist como um PDF elegante com um toque (com anotações incluídas). Ao compartilhar um setlist, um cartão de imagem detalhado é gerado automaticamente. Compartilhe músicas e setlists como links — os destinatários recebem uma cópia independente que podem editar livremente.
 
 ── iPHONE + iPAD ──
-Layout totalmente adaptativo. iPhone usa uma interface de abas familiar; iPad usa uma visualização dividida com barra lateral para maximizar o espaço de tela.
+Layout totalmente adaptativo. iPhone usa uma interface de abas familiar; iPad usa uma visualização dividida com barra lateral.
 
 ── SINCRONIZAÇÃO iCLOUD ──
-Todos os dados sincronizam automaticamente via iCloud para que sua biblioteca esteja sempre atualizada em todos os dispositivos.
+Todos os dados sincronizam automaticamente via iCloud.
 
 ── IDIOMAS ──
 Disponível em coreano, inglês, espanhol e português do Brasil.

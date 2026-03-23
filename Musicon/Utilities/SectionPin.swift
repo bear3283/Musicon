@@ -10,6 +10,7 @@
 import SwiftUI
 import SwiftData
 import Foundation
+import PencilKit
 
 // MARK: - SectionPin Model
 
@@ -24,6 +25,45 @@ struct SectionPin: Codable, Identifiable {
 }
 
 // MARK: - Geometry Helper
+
+/// 필기 편집 뷰어(SetlistItemImageViewer)의 실제 가용 영역 크기 추정.
+/// 필기는 뷰어의 geo.size 기반 imageRect 좌표계로 저장되므로,
+/// 다른 화면에서 표시할 때도 동일한 reference size를 써야 위치가 정확함.
+///
+/// ⚠️ 기기별 fallback 전략:
+/// - iPad: landscape 기준 고정 (iPad는 주로 가로 방향으로 필기/감상)
+/// - iPhone: portrait 기준 고정 (iPhone sheet viewer는 항상 세로 방향)
+/// annotationCanvasSizesJSON에 저장된 크기가 있으면 이 함수는 fallback으로만 사용됨.
+func annotationCanvasSize() -> CGSize {
+    guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+          let window = windowScene.windows.first(where: { $0.isKeyWindow }) ?? windowScene.windows.first else {
+        let bounds = UIScreen.main.bounds
+        if DeviceType.isIPad {
+            let w = max(bounds.width, bounds.height)
+            let h = min(bounds.width, bounds.height)
+            return CGSize(width: w, height: h - 44 - 24)
+        } else {
+            let w = min(bounds.width, bounds.height)
+            let h = max(bounds.width, bounds.height)
+            return CGSize(width: w, height: h - 44 - 24)
+        }
+    }
+    let screen = UIScreen.main.bounds
+    let topInset = window.safeAreaInsets.top > 0 ? window.safeAreaInsets.top : 24
+    let navigationBarHeight: CGFloat = 44
+
+    if DeviceType.isIPad {
+        // iPad: landscape 기준 고정 (iPad는 주로 가로 방향으로 필기/감상)
+        let landscapeWidth = max(screen.width, screen.height)
+        let landscapeHeight = min(screen.width, screen.height)
+        return CGSize(width: landscapeWidth, height: landscapeHeight - topInset - navigationBarHeight)
+    } else {
+        // iPhone: portrait 기준 고정 (iPhone sheet viewer는 항상 세로 방향)
+        let portraitWidth = min(screen.width, screen.height)
+        let portraitHeight = max(screen.width, screen.height)
+        return CGSize(width: portraitWidth, height: portraitHeight - topInset - navigationBarHeight)
+    }
+}
 
 /// scaledToFit으로 표시할 때 이미지의 실제 렌더링 rect 계산 (컨테이너 좌상단 기준)
 func renderedImageRect(imageSize: CGSize, in containerSize: CGSize) -> CGRect {
@@ -459,6 +499,168 @@ struct PinEditPageView: View {
             if let idx = editBuffer.pins.firstIndex(where: { $0.id == id }) {
                 editBuffer.pins[idx].scale = newValue
             }
+        }
+    }
+}
+
+// MARK: - Annotation Edit Buffer
+//
+// 편집 세션 동안 필기 변경사항을 누적하는 순수 클래스.
+// PinEditBuffer와 동일한 설계 원칙:
+// - ObservableObject/@Published 없음 → SwiftUI 재렌더링 유발 안 함
+// - 키: imageIndex (sheetMusicImages 배열 인덱스와 1:1 매핑)
+// - 값: PKDrawing.dataRepresentation() — 빈 필기는 nil로 표현
+// 완료 시 한 번에 모델에 저장 (saveAnnotations(to:) 헬퍼 사용)
+final class AnnotationEditBuffer {
+    /// imageIndex → PKDrawing 원시 데이터 (nil = 해당 페이지 필기 없음/삭제됨)
+    var drawings: [Int: Data]
+
+    init(drawings: [Int: Data] = [:]) {
+        self.drawings = drawings
+    }
+
+    /// 지정 페이지의 PKDrawing 반환 (없으면 빈 드로잉)
+    func drawing(forImageIndex index: Int) -> PKDrawing {
+        guard let data = drawings[index],
+              let drawing = try? PKDrawing(data: data) else {
+            return PKDrawing()
+        }
+        return drawing
+    }
+
+    /// 지정 페이지의 드로잉 업데이트
+    func setDrawing(_ drawing: PKDrawing, forImageIndex index: Int) {
+        let data = drawing.dataRepresentation()
+        // 빈 드로잉(스트로크 0개)은 nil로 정리 → 불필요한 데이터 저장 방지
+        if drawing.strokes.isEmpty {
+            drawings[index] = nil
+        } else {
+            drawings[index] = data
+        }
+    }
+}
+
+// MARK: - Annotation Canvas Size Helpers
+// 필기 그릴 때의 imageRect.size를 저장/복원 → 크로스 디바이스 정확한 위치 재현
+
+private func encodeCanvasSizes(_ sizes: [Int: CGSize]) -> String? {
+    let dict = Dictionary(uniqueKeysWithValues: sizes.map { (String($0.key), "\($0.value.width),\($0.value.height)") })
+    guard let data = try? JSONEncoder().encode(dict),
+          let json = String(data: data, encoding: .utf8) else { return nil }
+    return json
+}
+
+private func decodeCanvasSizes(_ json: String) -> [Int: CGSize] {
+    guard let data = json.data(using: .utf8),
+          let dict = try? JSONDecoder().decode([String: String].self, from: data) else { return [:] }
+    var result: [Int: CGSize] = [:]
+    for (key, val) in dict {
+        guard let idx = Int(key) else { continue }
+        let parts = val.split(separator: ",")
+        guard parts.count == 2,
+              let w = Double(parts[0]), let h = Double(parts[1]) else { continue }
+        result[idx] = CGSize(width: w, height: h)
+    }
+    return result
+}
+
+extension Song {
+    var annotationCanvasSizes: [Int: CGSize] {
+        get { annotationCanvasSizesJSON.flatMap { decodeCanvasSizes($0) } ?? [:] }
+        set { annotationCanvasSizesJSON = encodeCanvasSizes(newValue) }
+    }
+
+    func annotationCanvasSize(forImageIndex index: Int) -> CGSize? {
+        annotationCanvasSizes[index]
+    }
+
+    func setAnnotationCanvasSize(_ size: CGSize, forImageIndex index: Int) {
+        var sizes = annotationCanvasSizes
+        sizes[index] = size
+        annotationCanvasSizes = sizes
+    }
+}
+
+extension SetlistItem {
+    var annotationCanvasSizes: [Int: CGSize] {
+        get { annotationCanvasSizesJSON.flatMap { decodeCanvasSizes($0) } ?? [:] }
+        set { annotationCanvasSizesJSON = encodeCanvasSizes(newValue) }
+    }
+
+    func annotationCanvasSize(forImageIndex index: Int) -> CGSize? {
+        annotationCanvasSizes[index]
+    }
+
+    func setAnnotationCanvasSize(_ size: CGSize, forImageIndex index: Int) {
+        var sizes = annotationCanvasSizes
+        sizes[index] = size
+        annotationCanvasSizes = sizes
+    }
+}
+
+// MARK: - Song Annotation Helpers
+
+extension Song {
+    /// imageIndex에 해당하는 필기 PKDrawing 반환 (없으면 빈 드로잉)
+    func annotation(forImageIndex index: Int) -> PKDrawing {
+        guard index >= 0, index < annotationDataPerImage.count else {
+            return PKDrawing()
+        }
+        return (try? PKDrawing(data: annotationDataPerImage[index])) ?? PKDrawing()
+    }
+
+    /// imageIndex에 필기 저장 (빈 드로잉은 저장하지 않음)
+    func setAnnotation(_ drawing: PKDrawing, forImageIndex index: Int) {
+        guard index >= 0 else { return }
+        // 배열 크기를 imageIndex에 맞게 확장
+        while annotationDataPerImage.count <= index {
+            annotationDataPerImage.append(Data())
+        }
+        annotationDataPerImage[index] = drawing.strokes.isEmpty ? Data() : drawing.dataRepresentation()
+        updatedAt = Date()
+    }
+
+    /// AnnotationEditBuffer의 내용을 모델에 일괄 저장
+    func saveAnnotations(from buffer: AnnotationEditBuffer) {
+        for (index, data) in buffer.drawings {
+            guard index >= 0 else { continue }
+            while annotationDataPerImage.count <= index {
+                annotationDataPerImage.append(Data())
+            }
+            annotationDataPerImage[index] = data
+        }
+        updatedAt = Date()
+    }
+}
+
+// MARK: - SetlistItem Annotation Helpers
+
+extension SetlistItem {
+    /// imageIndex에 해당하는 필기 PKDrawing 반환 (없으면 빈 드로잉)
+    func annotation(forImageIndex index: Int) -> PKDrawing {
+        guard index >= 0, index < annotationDataPerImage.count else {
+            return PKDrawing()
+        }
+        return (try? PKDrawing(data: annotationDataPerImage[index])) ?? PKDrawing()
+    }
+
+    /// imageIndex에 필기 저장 (빈 드로잉은 빈 Data로 저장)
+    func setAnnotation(_ drawing: PKDrawing, forImageIndex index: Int) {
+        guard index >= 0 else { return }
+        while annotationDataPerImage.count <= index {
+            annotationDataPerImage.append(Data())
+        }
+        annotationDataPerImage[index] = drawing.strokes.isEmpty ? Data() : drawing.dataRepresentation()
+    }
+
+    /// AnnotationEditBuffer의 내용을 모델에 일괄 저장
+    func saveAnnotations(from buffer: AnnotationEditBuffer) {
+        for (index, data) in buffer.drawings {
+            guard index >= 0 else { continue }
+            while annotationDataPerImage.count <= index {
+                annotationDataPerImage.append(Data())
+            }
+            annotationDataPerImage[index] = data
         }
     }
 }

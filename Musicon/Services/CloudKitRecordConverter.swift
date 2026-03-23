@@ -25,9 +25,11 @@ struct CloudKitRecordConverter {
     // MARK: - Song Conversion
 
     /// Convert Song model to CKRecord for sharing
-    /// - Parameter song: The Song to convert
+    /// - Parameters:
+    ///   - song: The Song to convert
+    ///   - includeAnnotations: Include PencilKit annotation data (default false)
     /// - Returns: CKRecord representation of the song, or nil if conversion fails
-    static func recordFromSong(_ song: Song) -> CKRecord? {
+    static func recordFromSong(_ song: Song, includeAnnotations: Bool = false) -> CKRecord? {
         let record = CKRecord(recordType: RecordType.song.rawValue)
 
         // Basic properties
@@ -76,25 +78,24 @@ struct CloudKitRecordConverter {
 
         // Sheet music images as CKAssets
         if !song.sheetMusicImages.isEmpty {
-            let assets = song.sheetMusicImages.compactMap { imageData -> CKAsset? in
-                // Create temporary file for CKAsset
-                let tempURL = FileManager.default.temporaryDirectory
-                    .appendingPathComponent(UUID().uuidString)
-                    .appendingPathExtension("jpg")
-
-                do {
-                    try imageData.write(to: tempURL)
-                    return CKAsset(fileURL: tempURL)
-                } catch {
-                    return nil
-                }
-            }
+            let assets = song.sheetMusicImages.compactMap { asset(from: $0, fileExtension: "jpg") }
 
             // Store assets in numbered fields (CKRecord doesn't support arrays of assets directly)
-            for (index, asset) in assets.enumerated() {
-                record["sheetMusicImage_\(index)"] = asset
+            for (index, ckAsset) in assets.enumerated() {
+                record["sheetMusicImage_\(index)"] = ckAsset
             }
             record["sheetMusicImageCount"] = assets.count as CKRecordValue
+        }
+
+        // 필기 데이터 (includeAnnotations == true일 때만)
+        if includeAnnotations {
+            let nonEmptyAnnotations = song.annotationDataPerImage.enumerated().filter { !$0.element.isEmpty }
+            if !nonEmptyAnnotations.isEmpty {
+                for (index, data) in nonEmptyAnnotations {
+                    record["annotation_\(index)"] = asset(from: data, fileExtension: "annotation")
+                }
+                record["annotationCount"] = nonEmptyAnnotations.count as CKRecordValue
+            }
         }
 
         return record
@@ -150,15 +151,37 @@ struct CloudKitRecordConverter {
             songData["sheetMusicImages"] = images
         }
 
+        // 필기 데이터 — annotation_N 필드에서 복원 (없으면 빈 배열)
+        if let annotationCount = record["annotationCount"] as? Int, annotationCount > 0 {
+            // 인덱스별로 sparse 저장이므로 최대 인덱스까지 빈 Data로 채움
+            var maxIndex = 0
+            var indexedAnnotations: [Int: Data] = [:]
+            for index in 0..<20 {  // 악보 최대 10장 × 여유
+                if let asset = record["annotation_\(index)"] as? CKAsset,
+                   let fileURL = asset.fileURL,
+                   let data = try? Data(contentsOf: fileURL), !data.isEmpty {
+                    indexedAnnotations[index] = data
+                    maxIndex = max(maxIndex, index)
+                }
+            }
+            if !indexedAnnotations.isEmpty {
+                var annotations = [Data](repeating: Data(), count: maxIndex + 1)
+                for (index, data) in indexedAnnotations { annotations[index] = data }
+                songData["annotationDataPerImage"] = annotations
+            }
+        }
+
         return songData
     }
 
     // MARK: - Setlist Conversion
 
     /// Convert Setlist model to CKRecord for sharing
-    /// - Parameter setlist: The Setlist to convert
+    /// - Parameters:
+    ///   - setlist: The Setlist to convert
+    ///   - includeAnnotations: Include PencilKit annotation data (default false)
     /// - Returns: Array of CKRecords (setlist + items), or nil if conversion fails
-    static func recordsFromSetlist(_ setlist: Setlist) -> [CKRecord]? {
+    static func recordsFromSetlist(_ setlist: Setlist, includeAnnotations: Bool = false) -> [CKRecord]? {
         var records: [CKRecord] = []
 
         // Create setlist record
@@ -231,23 +254,23 @@ struct CloudKitRecordConverter {
 
             // Sheet music images as CKAssets
             if !item.sheetMusicImages.isEmpty {
-                let assets = item.sheetMusicImages.compactMap { imageData -> CKAsset? in
-                    let tempURL = FileManager.default.temporaryDirectory
-                        .appendingPathComponent(UUID().uuidString)
-                        .appendingPathExtension("jpg")
+                let assets = item.sheetMusicImages.compactMap { asset(from: $0, fileExtension: "jpg") }
 
-                    do {
-                        try imageData.write(to: tempURL)
-                        return CKAsset(fileURL: tempURL)
-                    } catch {
-                        return nil
-                    }
-                }
-
-                for (index, asset) in assets.enumerated() {
-                    itemRecord["sheetMusicImage_\(index)"] = asset
+                for (index, ckAsset) in assets.enumerated() {
+                    itemRecord["sheetMusicImage_\(index)"] = ckAsset
                 }
                 itemRecord["sheetMusicImageCount"] = assets.count as CKRecordValue
+            }
+
+            // 필기 데이터 (includeAnnotations == true일 때만)
+            if includeAnnotations {
+                let nonEmptyAnnotations = item.annotationDataPerImage.enumerated().filter { !$0.element.isEmpty }
+                if !nonEmptyAnnotations.isEmpty {
+                    for (index, data) in nonEmptyAnnotations {
+                        itemRecord["annotation_\(index)"] = asset(from: data, fileExtension: "annotation")
+                    }
+                    itemRecord["annotationCount"] = nonEmptyAnnotations.count as CKRecordValue
+                }
             }
 
             records.append(itemRecord)
@@ -329,10 +352,44 @@ struct CloudKitRecordConverter {
                 itemData["sheetMusicImages"] = images
             }
 
+            // 필기 데이터 — annotation_N 필드에서 복원
+            if let annotationCount = itemRecord["annotationCount"] as? Int, annotationCount > 0 {
+                var maxIndex = 0
+                var indexedAnnotations: [Int: Data] = [:]
+                for index in 0..<20 {
+                    if let asset = itemRecord["annotation_\(index)"] as? CKAsset,
+                       let fileURL = asset.fileURL,
+                       let data = try? Data(contentsOf: fileURL), !data.isEmpty {
+                        indexedAnnotations[index] = data
+                        maxIndex = max(maxIndex, index)
+                    }
+                }
+                if !indexedAnnotations.isEmpty {
+                    var annotations = [Data](repeating: Data(), count: maxIndex + 1)
+                    for (index, data) in indexedAnnotations { annotations[index] = data }
+                    itemData["annotationDataPerImage"] = annotations
+                }
+            }
+
             itemsData.append(itemData)
         }
 
         setlistData["items"] = itemsData
         return setlistData
+    }
+
+    // MARK: - Private Helpers
+
+    /// Writes data to a temp file and returns a CKAsset, or nil on failure.
+    private static func asset(from data: Data, fileExtension: String) -> CKAsset? {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension(fileExtension)
+        do {
+            try data.write(to: tempURL)
+            return CKAsset(fileURL: tempURL)
+        } catch {
+            return nil
+        }
     }
 }

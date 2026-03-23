@@ -1,3 +1,10 @@
 v1.17.0
 
-• Improved: Sheet music pin badges now fit the label text exactly. The delete button floats at the top-right corner without affecting the badge size, reducing accidental taps.
+• New: Annotate sheet music with handwriting — draw, highlight, and erase directly on your score using Apple Pencil or your finger. Annotations sync across all devices via iCloud.
+• New: Performance mode redesigned — section structure always visible (top bar for landscape scores, side panel for portrait scores). No more hunting for your place mid-song.
+• New: Open sheet music directly from the setlist card to add pins or handwriting — no need to enter the song editor first.
+• New: Section order shown in a compact 2-per-row layout — readable at a glance on stage, no scrolling.
+• Improved: Handwriting position now pixel-accurate across iPhone and iPad in all orientations.
+• Improved: iPhone setlist toolbar shows all action buttons individually, matching the iPad layout.
+• Improved: Done button in performance mode exits immediately — no extra confirmation.
+• Improved: Sheet music pin badges fit exactly to label text; delete button no longer affects badge size.

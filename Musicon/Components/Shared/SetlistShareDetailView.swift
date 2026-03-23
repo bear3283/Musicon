@@ -7,6 +7,7 @@
 //  Includes: song number, title, key/tempo/time, structure (colored chips), sheet music, notes.
 
 import SwiftUI
+import PencilKit
 
 // MARK: - Flow Layout
 
@@ -218,22 +219,40 @@ struct SetlistShareDetailView: View {
                     ForEach(sheetImages, id: \.offset) { imgTuple in
                         let imgHeight = imgContentWidth / (imgTuple.image.size.width / imgTuple.image.size.height)
                         let imagePins = item.pins(forImageIndex: imgTuple.offset)
+                        let annotationDrawing = item.annotation(forImageIndex: imgTuple.offset)
                         Image(uiImage: imgTuple.image)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: imgContentWidth, height: imgHeight)
                             .overlay {
-                                if !imagePins.isEmpty {
-                                    GeometryReader { geo in
-                                        let rect = renderedImageRect(imageSize: imgTuple.image.size, in: geo.size)
-                                        ForEach(imagePins) { pin in
-                                            PinBadgeView(pin: pin, baseScale: 0.7)
-                                                .position(
-                                                    x: rect.minX + pin.normalizedX * rect.width,
-                                                    y: rect.minY + pin.normalizedY * rect.height
-                                                )
-                                                .allowsHitTesting(false)
-                                        }
+                                GeometryReader { geo in
+                                    let rect = renderedImageRect(imageSize: imgTuple.image.size, in: geo.size)
+
+                                    // 필기 오버레이 (핀 아래 레이어)
+                                    // 드로잉은 전체화면 뷰어 좌표계로 저장됨 → UIScreen 기반으로 원래 캔버스 크기 추정 후 스케일링
+                                    if !annotationDrawing.strokes.isEmpty {
+                                        let canvasSize = item.annotationCanvasSize(forImageIndex: imgTuple.offset)
+                                            ?? annotationCanvasSize()
+                                        let drawTimeImageRect = renderedImageRect(imageSize: imgTuple.image.size, in: canvasSize)
+                                        let annotationImage = annotationDrawing.image(
+                                            from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),
+                                            scale: UIScreen.main.scale
+                                        )
+                                        Image(uiImage: annotationImage)
+                                            .resizable()
+                                            .frame(width: rect.width, height: rect.height)
+                                            .position(x: rect.midX, y: rect.midY)
+                                            .allowsHitTesting(false)
+                                    }
+
+                                    // 핀 오버레이
+                                    ForEach(imagePins) { pin in
+                                        PinBadgeView(pin: pin, baseScale: 0.7)
+                                            .position(
+                                                x: rect.minX + pin.normalizedX * rect.width,
+                                                y: rect.minY + pin.normalizedY * rect.height
+                                            )
+                                            .allowsHitTesting(false)
                                     }
                                 }
                             }

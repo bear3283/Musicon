@@ -8,6 +8,7 @@
 
 import UIKit
 import SwiftUI
+import PencilKit
 
 class SetlistPDFRenderer {
     let setlist: Setlist
@@ -345,6 +346,20 @@ class SetlistPDFRenderer {
                 }
 
                 uiImage.draw(in: drawRect)
+
+                // 필기 오버레이 렌더링 (핀 아래 레이어)
+                // 드로잉은 전체화면 뷰어 좌표계로 저장됨 → UIScreen 기반으로 원래 캔버스 크기 추정 후 PDF 영역에 맞게 그림
+                let annotationDrawing = item.annotation(forImageIndex: sheetIndex)
+                if !annotationDrawing.strokes.isEmpty {
+                    let canvasSize = item.annotationCanvasSize(forImageIndex: sheetIndex)
+                        ?? annotationCanvasSize()
+                    let drawTimeImageRect = renderedImageRect(imageSize: uiImage.size, in: canvasSize)
+                    let annotationImage = annotationDrawing.image(
+                        from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),
+                        scale: 2.0
+                    )
+                    annotationImage.draw(in: drawRect)
+                }
 
                 // 섹션 핀 렌더링
                 let pdfPins = item.sectionPins.filter { $0.imageIndex == sheetIndex }

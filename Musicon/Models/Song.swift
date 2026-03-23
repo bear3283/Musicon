@@ -61,6 +61,17 @@ final class Song {
     // AI 분석 결과 캐시 (JSON 직렬화, nil = 미분석)
     var aiAnalysisJSON: String? = nil
 
+    // MARK: - Sheet Music Annotations (Phase 6 - PencilKit)
+    // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
+    // 악보 필기 데이터 — PKDrawing.dataRepresentation() 이진 데이터
+    // sheetMusicImages 배열과 1:1 인덱스 매핑 (index N = imageIndex N의 필기)
+    // Removing @Attribute(.externalStorage) will cause COMPLETE DATA LOSS for ALL users!
+    @Attribute(.externalStorage)
+    var annotationDataPerImage: [Data] = []
+
+    // 필기 그릴 때 사용한 캔버스 크기 (imageIndex → "w,h" 형식 JSON)
+    var annotationCanvasSizesJSON: String? = nil
+
     init(
         id: UUID = UUID(),
         title: String,
