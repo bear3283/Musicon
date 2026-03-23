@@ -147,39 +147,6 @@ struct SettingsView: View {
                     }
                 }
 
-                // AI 실험실 섹션
-                Section {
-                    NavigationLink {
-                        AILabSettingsView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "sparkles")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 6) {
-                                    Text("AI 실험실")
-                                        .font(.bodyLarge)
-                                        .foregroundStyle(Color.textPrimary)
-                                    Text("Beta")
-                                        .font(.caption2)
-                                        .fontWeight(.semibold)
-                                        .foregroundStyle(.white)
-                                        .padding(.horizontal, 5)
-                                        .padding(.vertical, 2)
-                                        .background(Color.accentGold)
-                                        .clipShape(Capsule())
-                                }
-                                Text("실험적 AI 기능 켜기/끄기")
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-                }
-
                 // iCloud 동기화 섹션
                 Section {
                     Button {

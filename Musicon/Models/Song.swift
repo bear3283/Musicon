@@ -57,11 +57,7 @@ final class Song {
     // 악보 이미지 위 섹션 핀 위치 (JSON 직렬화)
     var sectionPinsJSON: String? = nil
 
-    // MARK: - AI Analysis (Phase 5)
-    // AI 분석 결과 캐시 (JSON 직렬화, nil = 미분석)
-    var aiAnalysisJSON: String? = nil
-
-    // MARK: - Sheet Music Annotations (Phase 6 - PencilKit)
+    // MARK: - Sheet Music Annotations (Phase 5 - PencilKit)
     // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
     // 악보 필기 데이터 — PKDrawing.dataRepresentation() 이진 데이터
     // sheetMusicImages 배열과 1:1 인덱스 매핑 (index N = imageIndex N의 필기)

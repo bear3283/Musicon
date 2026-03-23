@@ -35,9 +35,6 @@ struct SetlistDetailView: View {
     @State private var sharingError: Error?
     @State private var showingDuplicateSuccess = false
     @State private var duplicatedSetlistTitle: String?
-    @AppStorage("aiLabEnabled") private var aiLabEnabled: Bool = false
-    @State private var showingAIAnalysis = false
-    @State private var setlistAIViewModel = SetlistAIAnalysisViewModel()
     @State private var showAnnotationShareChoice = false  // 필기 포함 여부 선택 다이얼로그
 
     var sortedItems: [SetlistItem] {
@@ -318,9 +315,6 @@ struct SetlistDetailView: View {
                     }
                 )
             }
-        }
-        .sheet(isPresented: $showingAIAnalysis) {
-            SetlistAIAnalysisSheet(setlist: setlist, viewModel: setlistAIViewModel)
         }
         // 필기 포함 여부 선택 (필기 데이터가 있을 때만 표시됨)
         .confirmationDialog("필기를 공유에 포함할까요?", isPresented: $showAnnotationShareChoice, titleVisibility: .visible) {
