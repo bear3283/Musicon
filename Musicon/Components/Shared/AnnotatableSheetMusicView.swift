@@ -36,15 +36,28 @@ struct PKCanvasViewWrapper: UIViewRepresentable {
     }
 
     func updateUIView(_ canvas: PKCanvasView, context: Context) {
-        // 툴 피커 활성/비활성
+        // 사용자 스트로크로 인한 delegate 콜백 → 바인딩 업데이트 → updateUIView 재호출의
+        // 피드백 루프를 최상단에서 차단.
+        // tool picker 코드도 스킵해야 매 스트로크마다 addObserver/setVisible/becomeFirstResponder가
+        // 불필요하게 호출되어 발생하는 PencilKit 내부 AttributeGraph 사이클을 방지할 수 있음.
+        if context.coordinator.skipNextUpdate {
+            context.coordinator.skipNextUpdate = false
+            return
+        }
+
+        // 툴 피커 활성/비활성 — isAnnotating이 변경될 때만 실행됨
         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let window = windowScene.windows.first {
             let toolPicker = PKToolPicker.shared(for: window)
             if isAnnotating {
                 toolPicker?.addObserver(canvas)
                 toolPicker?.setVisible(true, forFirstResponder: canvas)
+                // becomeFirstResponder는 뷰가 윈도우 계층에 완전히 추가된 뒤 호출해야
+                // 첫 진입 시에도 PKToolPicker가 즉시 표시됨
                 if !canvas.isFirstResponder {
-                    canvas.becomeFirstResponder()
+                    DispatchQueue.main.async {
+                        canvas.becomeFirstResponder()
+                    }
                 }
             } else {
                 toolPicker?.setVisible(false, forFirstResponder: canvas)
@@ -53,8 +66,13 @@ struct PKCanvasViewWrapper: UIViewRepresentable {
             }
         }
 
-        // 외부에서 drawing이 교체된 경우만 업데이트 (편집 루프 방지)
-        if canvas.drawing != drawing {
+        // 외부에서 drawing이 교체된 경우만 업데이트 (페이지 전환, 모드 진입)
+        // PKDrawing equality가 빈 드로잉끼리 다르게 평가되는 버그 회피를 위해
+        // stroke count 비교를 우선 체크
+        let canvasCount = canvas.drawing.strokes.count
+        let bindingCount = drawing.strokes.count
+        let needsUpdate = canvasCount != bindingCount || (bindingCount > 0 && canvas.drawing != drawing)
+        if needsUpdate {
             canvas.drawing = drawing
         }
     }
@@ -65,12 +83,14 @@ struct PKCanvasViewWrapper: UIViewRepresentable {
 
     final class Coordinator: NSObject, PKCanvasViewDelegate {
         var parent: PKCanvasViewWrapper
+        var skipNextUpdate = false
 
         init(_ parent: PKCanvasViewWrapper) {
             self.parent = parent
         }
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+            skipNextUpdate = true
             parent.drawing = canvasView.drawing
         }
     }
@@ -138,8 +158,8 @@ struct AnnotatableSheetMusicPageView: View {
                         .allowsHitTesting(false)
                 }
 
-                // ③ 핀 레이어 (필기 편집 중에는 숨김 — 드로잉 방해 방지)
-                if !isAnnotating && !pins.isEmpty {
+                // ③ 핀 레이어 (필기 편집 중에도 참조용으로 표시, 터치는 불가)
+                if !pins.isEmpty {
                     ForEach(pins) { pin in
                         PinBadgeView(pin: pin)
                             .position(
@@ -147,6 +167,7 @@ struct AnnotatableSheetMusicPageView: View {
                                 y: imageRect.minY + pin.normalizedY * imageRect.height
                             )
                             .allowsHitTesting(false)
+                            .opacity(isAnnotating ? 0.55 : 1.0)
                     }
                 }
             }
@@ -155,8 +176,11 @@ struct AnnotatableSheetMusicPageView: View {
             .onChange(of: geo.size) { _, newSize in
                 if isAnnotating {
                     let newImageRect = renderedImageRect(imageSize: image.size, in: newSize)
-                    capturedCanvasSize = newImageRect.size
-                    onCanvasSizeResolved?(newImageRect.size)
+                    // 동일한 크기로 중복 호출 방지 (AttributeGraph 사이클 억제)
+                    if newImageRect.size != capturedCanvasSize {
+                        capturedCanvasSize = newImageRect.size
+                        onCanvasSizeResolved?(newImageRect.size)
+                    }
                 }
             }
         }

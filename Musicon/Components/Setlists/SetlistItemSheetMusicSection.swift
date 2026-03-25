@@ -403,14 +403,19 @@ struct SetlistItemImageViewer: View {
                             selectedLabel: activePinLabel,
                             selectedColorHex: activePinColorHex,
                             pinSize: $pinSize,
-                            editBuffer: pinEditBuffer
+                            editBuffer: pinEditBuffer,
+                            previewDrawing: annotationBuffer.hasEntry(forImageIndex: index)
+                                ? annotationBuffer.drawing(forImageIndex: index)
+                                : item.annotation(forImageIndex: index),
+                            previewCanvasSize: resolvedCanvasSizes[index]
+                                ?? item.annotationCanvasSize(forImageIndex: index)
                         )
                         .tag(index)
                     } else if isAnnotating {
                         AnnotatableSheetMusicPageView(
                             image: uiImage,
                             imageIndex: index,
-                            pins: [],
+                            pins: item.pins(forImageIndex: index),
                             isAnnotating: true,
                             drawing: $currentDrawing,
                             onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
@@ -420,8 +425,11 @@ struct SetlistItemImageViewer: View {
                         ZoomableImageView(
                             image: uiImage,
                             pins: item.pins(forImageIndex: index),
-                            annotationDrawing: item.annotation(forImageIndex: index),
-                            storedAnnotationCanvasSize: item.annotationCanvasSize(forImageIndex: index)
+                            annotationDrawing: annotationBuffer.hasEntry(forImageIndex: index)
+                                ? annotationBuffer.drawing(forImageIndex: index)
+                                : item.annotation(forImageIndex: index),
+                            storedAnnotationCanvasSize: resolvedCanvasSizes[index]
+                                ?? item.annotationCanvasSize(forImageIndex: index)
                         )
                         .tag(index)
                     }

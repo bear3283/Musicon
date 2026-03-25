@@ -512,14 +512,19 @@ struct ImageViewer: View {
                                 selectedLabel: activePinLabel,
                                 selectedColorHex: activePinColorHex,
                                 pinSize: $pinSize,
-                                editBuffer: pinEditBuffer
+                                editBuffer: pinEditBuffer,
+                                previewDrawing: annotationBuffer.hasEntry(forImageIndex: index)
+                                    ? annotationBuffer.drawing(forImageIndex: index)
+                                    : song.annotation(forImageIndex: index),
+                                previewCanvasSize: resolvedCanvasSizes[index]
+                                    ?? song.annotationCanvasSize(forImageIndex: index)
                             )
                             .tag(index)
                         } else if isAnnotating {
                             AnnotatableSheetMusicPageView(
                                 image: uiImage,
                                 imageIndex: index,
-                                pins: [],  // 필기 중 핀 숨김
+                                pins: song.pins(forImageIndex: index),
                                 isAnnotating: true,
                                 drawing: $currentDrawing,
                                 onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
@@ -529,8 +534,11 @@ struct ImageViewer: View {
                             ZoomableImageView(
                                 image: uiImage,
                                 pins: song.pins(forImageIndex: index),
-                                annotationDrawing: song.annotation(forImageIndex: index),
-                                storedAnnotationCanvasSize: song.annotationCanvasSize(forImageIndex: index)
+                                annotationDrawing: annotationBuffer.hasEntry(forImageIndex: index)
+                                    ? annotationBuffer.drawing(forImageIndex: index)
+                                    : song.annotation(forImageIndex: index),
+                                storedAnnotationCanvasSize: resolvedCanvasSizes[index]
+                                    ?? song.annotationCanvasSize(forImageIndex: index)
                             )
                             .tag(index)
                         }

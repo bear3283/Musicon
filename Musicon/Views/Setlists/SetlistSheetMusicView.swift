@@ -29,9 +29,12 @@ struct SetlistSheetMusicView: View {
 
     // 필기 편집
     @State private var isAnnotating = false
-    @State private var annotationBuffer = AnnotationEditBuffer()
     @State private var currentDrawing: PKDrawing = PKDrawing()
     @State private var showClearAnnotationAlert = false
+    // 세션 내 필기 캐시 — @Attribute(.externalStorage) 즉시 반영 문제 우회
+    @State private var sessionAnnotations: [Int: PKDrawing] = [:]
+    // 세션 내 캔버스 크기 캐시 — PKToolPicker 등장으로 줄어든 실제 draw-time 크기 보존
+    @State private var sessionAnnotationCanvasSizes: [Int: CGSize] = [:]
 
     // 핀 편집
     @State private var isEditingPins = false
@@ -107,13 +110,20 @@ struct SetlistSheetMusicView: View {
                         let data = allSheetMusicData[index]
                         if isAnnotating && index == currentPage,
                            let uiImage = UIImage(data: data.imageData) {
-                            // 필기 편집 모드
+                            // 필기 편집 모드 — 핀도 참조용으로 표시
+                            let capturedItem = data.item
+                            let capturedImageIndex = data.imageIndex
+                            let capturedPageIndex = index   // 전체 페이지 기준 절대 인덱스 (세션 캐시 키)
                             AnnotatableSheetMusicPageView(
                                 image: uiImage,
                                 imageIndex: data.imageIndex,
-                                pins: [],
+                                pins: data.item.sectionPins.filter { $0.imageIndex == data.imageIndex },
                                 isAnnotating: true,
-                                drawing: $currentDrawing
+                                drawing: $currentDrawing,
+                                onCanvasSizeResolved: { size in
+                                    capturedItem.setAnnotationCanvasSize(size, forImageIndex: capturedImageIndex)
+                                    sessionAnnotationCanvasSizes[capturedPageIndex] = size
+                                }
                             )
                             .tag(index)
                             .ignoresSafeArea()
@@ -126,7 +136,16 @@ struct SetlistSheetMusicView: View {
                                 selectedLabel: activePinLabel,
                                 selectedColorHex: activePinColorHex,
                                 pinSize: $pinSize,
-                                editBuffer: pinEditBuffer
+                                editBuffer: pinEditBuffer,
+                                previewDrawing: {
+                                    // 세션 캐시는 pageIndex(=index)로 조회 — imageIndex 충돌 방지
+                                    if let s = sessionAnnotations[index], !s.strokes.isEmpty {
+                                        return s
+                                    }
+                                    return data.item.annotation(forImageIndex: data.imageIndex)
+                                }(),
+                                previewCanvasSize: sessionAnnotationCanvasSizes[index]
+                                    ?? data.item.annotationCanvasSize(forImageIndex: data.imageIndex)
                             )
                             .tag(index)
                             .ignoresSafeArea()
@@ -139,7 +158,10 @@ struct SetlistSheetMusicView: View {
                                 imageData: data.imageData,
                                 currentPage: index + 1,
                                 totalPages: allSheetMusicData.count,
-                                isDarkMode: false
+                                isDarkMode: false,
+                                // 세션 캐시는 pageIndex(=index)로 조회 — imageIndex 충돌 방지
+                                sessionAnnotation: sessionAnnotations[index],
+                                sessionCanvasSize: sessionAnnotationCanvasSizes[index]
                             )
                             .tag(index)
                         }
@@ -310,11 +332,7 @@ struct SetlistSheetMusicView: View {
                         }
                     }
                 }
-                .onChange(of: currentPage) { _, newPage in
-                    if isAnnotating {
-                        annotationBuffer.setDrawing(currentDrawing, forImageIndex: allSheetMusicData[currentPage].imageIndex)
-                        currentDrawing = loadDrawing(forPage: newPage)
-                    }
+                .onChange(of: currentPage) { _, _ in
                     showIndicatorTemporarily()
                 }
                 .onAppear {
@@ -406,7 +424,7 @@ struct SetlistSheetMusicView: View {
                     }
 
                     Button {
-                        saveAnnotationsAndDismiss()
+                        dismiss()
                     } label: {
                         Text(LocalizedString.actionDone.localized)
                             .fontWeight(.semibold)
@@ -419,10 +437,8 @@ struct SetlistSheetMusicView: View {
         .alert("필기 삭제", isPresented: $showClearAnnotationAlert) {
             Button("삭제", role: .destructive) {
                 currentDrawing = PKDrawing()
-                if currentPage < allSheetMusicData.count {
-                    let data = allSheetMusicData[currentPage]
-                    annotationBuffer.setDrawing(PKDrawing(), forImageIndex: data.imageIndex)
-                }
+                // 세션 캐시도 pageIndex 기준으로 삭제
+                sessionAnnotations[currentPage] = PKDrawing()
             }
             Button(LocalizedString.actionCancel.localized, role: .cancel) { }
         } message: {
@@ -477,26 +493,44 @@ struct SetlistSheetMusicView: View {
 
     private func toggleAnnotating() {
         if isAnnotating {
+            // 종료 시: 핀 버튼과 동일한 직접 저장 패턴
             if currentPage < allSheetMusicData.count {
                 let data = allSheetMusicData[currentPage]
-                annotationBuffer.setDrawing(currentDrawing, forImageIndex: data.imageIndex)
+                print("🖊 [EXIT] pageIndex=\(currentPage) imageIndex=\(data.imageIndex) strokes=\(currentDrawing.strokes.count) canvasSize=\(sessionAnnotationCanvasSizes[currentPage] as Any)")
+                // full array assignment — subscript 변경은 @externalStorage 변경 감지 누락됨
+                var updated = data.item.annotationDataPerImage
+                while updated.count <= data.imageIndex {
+                    updated.append(Data())
+                }
+                updated[data.imageIndex] = currentDrawing.strokes.isEmpty
+                    ? Data() : currentDrawing.dataRepresentation()
+                data.item.annotationDataPerImage = updated
+                print("🖊 [EXIT] annotationDataPerImage updated count=\(updated.count)")
+                // 캔버스 크기 저장 — 세션 캐시도 pageIndex 기준
+                if let canvasSize = sessionAnnotationCanvasSizes[currentPage] {
+                    data.item.setAnnotationCanvasSize(canvasSize, forImageIndex: data.imageIndex)
+                    print("🖊 [EXIT] canvasSize saved=\(canvasSize)")
+                } else {
+                    print("🖊 [EXIT] ⚠️ canvasSize NOT in session cache")
+                }
+                try? modelContext.save()
+                print("🖊 [EXIT] modelContext.save() done")
+                // 세션 캐시 — pageIndex 기준으로 저장 (imageIndex 충돌 방지)
+                sessionAnnotations[currentPage] = currentDrawing
             }
         } else {
-            currentDrawing = loadDrawing(forPage: currentPage)
+            // 진입 시: 세션 캐시(pageIndex) → 모델 순으로 로드
+            if currentPage < allSheetMusicData.count {
+                let data = allSheetMusicData[currentPage]
+                let loaded = sessionAnnotations[currentPage]
+                    ?? data.item.annotation(forImageIndex: data.imageIndex)
+                print("🖊 [ENTER] pageIndex=\(currentPage) imageIndex=\(data.imageIndex) loaded strokes=\(loaded.strokes.count) fromSession=\(sessionAnnotations[currentPage] != nil)")
+                currentDrawing = loaded
+            }
         }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             isAnnotating.toggle()
         }
-    }
-
-    private func loadDrawing(forPage page: Int) -> PKDrawing {
-        guard page < allSheetMusicData.count else { return PKDrawing() }
-        let data = allSheetMusicData[page]
-        // 버퍼에 명시적 항목이 있으면 사용 (빈 드로잉 포함 → 삭제한 경우도 반영)
-        if annotationBuffer.hasEntry(forImageIndex: data.imageIndex) {
-            return annotationBuffer.drawing(forImageIndex: data.imageIndex)
-        }
-        return data.item.annotation(forImageIndex: data.imageIndex)
     }
 
     // MARK: - Pin Helpers
@@ -519,30 +553,6 @@ struct SetlistSheetMusicView: View {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             isEditingPins.toggle()
         }
-    }
-
-    // MARK: - Save & Dismiss
-
-    private func saveAnnotationsAndDismiss() {
-        // 필기 저장
-        if isAnnotating, currentPage < allSheetMusicData.count {
-            let data = allSheetMusicData[currentPage]
-            annotationBuffer.setDrawing(currentDrawing, forImageIndex: data.imageIndex)
-        }
-        var processedItems = Set<ObjectIdentifier>()
-        for pageData in allSheetMusicData {
-            let itemId = ObjectIdentifier(pageData.item)
-            guard !processedItems.contains(itemId) else { continue }
-            processedItems.insert(itemId)
-            pageData.item.saveAnnotations(from: annotationBuffer)
-        }
-        // 핀 저장
-        if isEditingPins, currentPage < allSheetMusicData.count {
-            let data = allSheetMusicData[currentPage]
-            data.item.sectionPins = pinEditBuffer.pins
-        }
-        try? modelContext.save()
-        dismiss()
     }
 
     private func showIndicatorTemporarily() {
@@ -569,6 +579,8 @@ struct SheetMusicPageView: View {
     let currentPage: Int
     let totalPages: Int
     let isDarkMode: Bool
+    var sessionAnnotation: PKDrawing? = nil
+    var sessionCanvasSize: CGSize? = nil
 
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
@@ -793,7 +805,10 @@ struct SheetMusicPageView: View {
     private func sheetMusicImageView(geometry: GeometryProxy? = nil) -> some View {
         if let uiImage = UIImage(data: imageData) {
             let imagePins = item.pins(forImageIndex: imageIndex)
-            let annotationDrawing = item.annotation(forImageIndex: imageIndex)
+            let annotationDrawing: PKDrawing = {
+                if let s = sessionAnnotation, !s.strokes.isEmpty { return s }
+                return item.annotation(forImageIndex: imageIndex)
+            }()
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFit()
@@ -805,8 +820,9 @@ struct SheetMusicPageView: View {
                         // 필기 오버레이 (크로스 디바이스 정확한 위치)
                         // draw-time 캔버스 내 이미지 rect 기준으로 annotation 크롭 후 display rect에 맞게 표시
                         if !annotationDrawing.strokes.isEmpty {
-                            let canvasSize = item.annotationCanvasSize(forImageIndex: imageIndex)
-                                ?? annotationCanvasSize()
+                            let canvasSize = sessionCanvasSize
+                                ?? item.annotationCanvasSize(forImageIndex: imageIndex)
+                                ?? geo.size
                             let drawTimeImageRect = renderedImageRect(imageSize: uiImage.size, in: canvasSize)
                             let annotationImage = annotationDrawing.image(
                                 from: CGRect(origin: drawTimeImageRect.origin, size: drawTimeImageRect.size),

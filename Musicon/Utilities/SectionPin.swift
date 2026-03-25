@@ -368,6 +368,11 @@ struct PinEditPageView: View {
     let selectedColorHex: String
     @Binding var pinSize: Double   // 부모 @AppStorage와 양방향 동기화
     let editBuffer: PinEditBuffer
+    /// 참조용 필기 미리보기 (read-only). 없으면 표시 안 함.
+    var previewDrawing: PKDrawing = PKDrawing()
+    /// 필기가 그려질 당시의 캔버스 크기 — 크로스모드 정확한 좌표 재현용.
+    /// nil이면 현재 imageRect 크기를 fallback으로 사용.
+    var previewCanvasSize: CGSize? = nil
 
     // 이 뷰만의 로컬 표시 상태 — 변경 시 ImageViewer 재렌더링 없음
     @State private var displayPins: [SectionPin]
@@ -381,7 +386,9 @@ struct PinEditPageView: View {
         selectedLabel: String,
         selectedColorHex: String,
         pinSize: Binding<Double>,
-        editBuffer: PinEditBuffer
+        editBuffer: PinEditBuffer,
+        previewDrawing: PKDrawing = PKDrawing(),
+        previewCanvasSize: CGSize? = nil
     ) {
         self.image = image
         self.imageIndex = imageIndex
@@ -389,6 +396,8 @@ struct PinEditPageView: View {
         self.selectedColorHex = selectedColorHex
         self._pinSize = pinSize
         self.editBuffer = editBuffer
+        self.previewDrawing = previewDrawing
+        self.previewCanvasSize = previewCanvasSize
         // 이 페이지의 핀만 초기화 (뷰가 재생성될 때도 버퍼에서 최신 상태 복원)
         self._displayPins = State(initialValue: editBuffer.pins.filter { $0.imageIndex == imageIndex })
     }
@@ -400,6 +409,24 @@ struct PinEditPageView: View {
             ZStack {
                 Color.black
                 Image(uiImage: image).resizable().scaledToFit()
+
+                // ① 필기 미리보기 레이어 (read-only, 참조용)
+                if !previewDrawing.strokes.isEmpty {
+                    // previewCanvasSize: 필기 당시 PKToolPicker가 줄인 실제 캔버스 크기
+                    // 없으면 현재 imageRect 크기를 fallback (좌표 오차 발생 가능)
+                    let canvasForDraw = previewCanvasSize ?? imageRect.size
+                    let drawTimeRect = renderedImageRect(imageSize: image.size, in: canvasForDraw)
+                    let annotationImage = previewDrawing.image(
+                        from: CGRect(origin: drawTimeRect.origin, size: drawTimeRect.size),
+                        scale: UIScreen.main.scale
+                    )
+                    Image(uiImage: annotationImage)
+                        .resizable()
+                        .frame(width: imageRect.width, height: imageRect.height)
+                        .position(x: imageRect.midX, y: imageRect.midY)
+                        .opacity(0.55)
+                        .allowsHitTesting(false)
+                }
 
                 // ① 빈 영역 탭 — 선택 핀 있으면 선택 해제, 없으면 새 핀 추가
                 Color.clear
@@ -622,13 +649,16 @@ extension Song {
 
     /// AnnotationEditBuffer의 내용을 모델에 일괄 저장
     func saveAnnotations(from buffer: AnnotationEditBuffer) {
+        guard !buffer.drawings.isEmpty else { return }
+        var updated = annotationDataPerImage
         for (index, data) in buffer.drawings {
             guard index >= 0 else { continue }
-            while annotationDataPerImage.count <= index {
-                annotationDataPerImage.append(Data())
+            while updated.count <= index {
+                updated.append(Data())
             }
-            annotationDataPerImage[index] = data
+            updated[index] = data
         }
+        annotationDataPerImage = updated
         updatedAt = Date()
     }
 }
@@ -655,12 +685,15 @@ extension SetlistItem {
 
     /// AnnotationEditBuffer의 내용을 모델에 일괄 저장
     func saveAnnotations(from buffer: AnnotationEditBuffer) {
+        guard !buffer.drawings.isEmpty else { return }
+        var updated = annotationDataPerImage
         for (index, data) in buffer.drawings {
             guard index >= 0 else { continue }
-            while annotationDataPerImage.count <= index {
-                annotationDataPerImage.append(Data())
+            while updated.count <= index {
+                updated.append(Data())
             }
-            annotationDataPerImage[index] = data
+            updated[index] = data
         }
+        annotationDataPerImage = updated
     }
 }
