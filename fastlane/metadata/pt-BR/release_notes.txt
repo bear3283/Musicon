@@ -6,6 +6,9 @@ v1.17.0
 • Novo: Tamanho dos chips de seção ajustável com controle deslizante no visualizador de partituras.
 • Novo: Abra a partitura diretamente do cartão do setlist para adicionar pinos ou escrita.
 • Novo: Página de guia dedicada a pinos e escrita manual adicionada ao tutorial de uso.
+• Melhorado: As anotações agora aparecem imediatamente ao pressionar o botão de lápis.
+• Melhorado: Os pinos ficam visíveis durante a edição de anotações, e as anotações durante a edição de pinos — ambos com opacidade reduzida como referência.
+• Melhorado: A ferramenta de caneta aparece instantaneamente ao entrar no modo de anotação.
 • Melhorado: O painel lateral do visualizador no iPad exibe título, tom e BPM de forma maior e mais legível.
 • Melhorado: A posição da escrita manual agora é precisa no iPhone e iPad em todas as orientações.
 • Melhorado: Barra de ferramentas do setlist no iPhone exibe todos os botões individualmente, igual ao iPad.
