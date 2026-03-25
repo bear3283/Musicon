@@ -1,0 +1,237 @@
+//
+//  ImageViewer.swift
+//  Musicon
+//
+//  곡 악보 전체화면 뷰어. 핀 편집 · 필기 편집 · 뷰어 모드 전환.
+//  SheetMusicSection에서 sheet/fullScreenCover로 표시.
+//
+
+import SwiftUI
+import SwiftData
+import PencilKit
+
+// MARK: - ImageIndex
+
+/// sheet/fullScreenCover item으로 사용하기 위한 Identifiable 래퍼.
+/// UUID() 사용 시 song 변경 → 부모 재렌더링 → 새 UUID → sheet dismiss 버그 방지
+struct ImageIndex: Identifiable {
+    var id: Int { value }
+    let value: Int
+}
+
+// MARK: - ImageViewer
+
+struct ImageViewer: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    let song: Song
+    let images: [Data]
+    @State var currentIndex: Int
+    @State private var showPageIndicator = true
+    @State private var hideTask: Task<Void, Never>?
+
+    // 핀 편집
+    @State private var isEditingPins = false
+    @State private var activePinLabel: String = ""
+    @State private var activePinColorHex: String = "#808080"
+    @State private var pinEditBuffer = PinEditBuffer()
+    @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
+
+    // 필기 편집
+    @State private var isAnnotating = false
+    @State private var annotationBuffer = AnnotationEditBuffer()
+    @State private var currentDrawing: PKDrawing = PKDrawing()
+    @State private var resolvedCanvasSizes: [Int: CGSize] = [:]
+    @State private var showClearAnnotationAlert = false
+
+    var body: some View {
+        NavigationStack {
+            TabView(selection: $currentIndex) {
+                ForEach(Array(images.enumerated()), id: \.offset) { index, imageData in
+                    if let uiImage = UIImage(data: imageData) {
+                        if isEditingPins {
+                            PinEditPageView(
+                                image: uiImage,
+                                imageIndex: index,
+                                selectedLabel: activePinLabel,
+                                selectedColorHex: activePinColorHex,
+                                pinSize: $pinSize,
+                                editBuffer: pinEditBuffer,
+                                previewDrawing: annotationBuffer.hasEntry(forImageIndex: index)
+                                    ? annotationBuffer.drawing(forImageIndex: index)
+                                    : song.annotation(forImageIndex: index),
+                                previewCanvasSize: resolvedCanvasSizes[index]
+                                    ?? song.annotationCanvasSize(forImageIndex: index)
+                            )
+                            .tag(index)
+                        } else if isAnnotating {
+                            AnnotatableSheetMusicPageView(
+                                image: uiImage,
+                                imageIndex: index,
+                                pins: song.pins(forImageIndex: index),
+                                isAnnotating: true,
+                                drawing: $currentDrawing,
+                                onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
+                            )
+                            .tag(index)
+                        } else {
+                            ZoomableImageView(
+                                image: uiImage,
+                                pins: song.pins(forImageIndex: index),
+                                annotationDrawing: annotationBuffer.hasEntry(forImageIndex: index)
+                                    ? annotationBuffer.drawing(forImageIndex: index)
+                                    : song.annotation(forImageIndex: index),
+                                storedAnnotationCanvasSize: resolvedCanvasSizes[index]
+                                    ?? song.annotationCanvasSize(forImageIndex: index)
+                            )
+                            .tag(index)
+                        }
+                    }
+                }
+            }
+            .tabViewStyle(.page)
+            .indexViewStyle(.page(backgroundDisplayMode: .never))
+            // 필기 편집 중 TabView 페이지 스와이프 비활성 (PencilKit 제스처 충돌 방지)
+            .scrollDisabled(isAnnotating)
+            .navigationTitle(String(format: LocalizedString.sheetMusicImageOf.localized, currentIndex + 1, images.count))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(LocalizedString.actionDone.localized) {
+                        saveAndDismiss()
+                    }
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    // 핀 편집 토글
+                    Button {
+                        if isAnnotating { return }
+                        if !isEditingPins {
+                            pinEditBuffer.pins = song.sectionPins
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isEditingPins.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
+                            .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    // 필기 편집 토글
+                    Button {
+                        if isEditingPins { return }
+                        if isAnnotating {
+                            annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                        } else {
+                            if annotationBuffer.hasEntry(forImageIndex: currentIndex) {
+                                currentDrawing = annotationBuffer.drawing(forImageIndex: currentIndex)
+                            } else {
+                                currentDrawing = song.annotation(forImageIndex: currentIndex)
+                            }
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isAnnotating.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
+                            .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+                }
+                if isAnnotating {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showClearAnnotationAlert = true
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(.red)
+                        }
+                        .accessibilityLabel("필기 삭제")
+                    }
+                }
+            }
+            .onChange(of: isEditingPins) { _, newValue in
+                if !newValue {
+                    song.sectionPins = pinEditBuffer.pins
+                    song.updatedAt = Date()
+                    try? modelContext.save()
+                }
+            }
+            .onChange(of: currentIndex) { _, newIndex in
+                if isAnnotating {
+                    annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                    currentDrawing = annotationBuffer.drawing(forImageIndex: newIndex)
+                }
+                showIndicatorTemporarily()
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if isEditingPins {
+                    PinTypePicker(
+                        activePinLabel: $activePinLabel,
+                        activePinColorHex: $activePinColorHex,
+                        pinSize: $pinSize
+                    )
+                } else if !isAnnotating, let sections = song.sections, !sections.isEmpty {
+                    SectionStructureHeader(sections: sections, modelContext: modelContext)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if showPageIndicator && !isEditingPins && !isAnnotating && images.count > 1 {
+                    HStack(spacing: 8) {
+                        ForEach(0..<images.count, id: \.self) { index in
+                            Circle()
+                                .fill(index == currentIndex ? Color.white : Color.white.opacity(0.5))
+                                .frame(width: 8, height: 8)
+                        }
+                    }
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 16)
+                    .background(Color.black.opacity(0.45))
+                    .clipShape(Capsule())
+                    .padding(.bottom, 16)
+                    .transition(.opacity)
+                }
+            }
+            .onAppear {
+                showIndicatorTemporarily()
+            }
+            .alert("필기 삭제", isPresented: $showClearAnnotationAlert) {
+                Button("삭제", role: .destructive) {
+                    currentDrawing = PKDrawing()
+                    annotationBuffer.setDrawing(PKDrawing(), forImageIndex: currentIndex)
+                }
+                Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            } message: {
+                Text("현재 페이지의 필기를 모두 삭제합니다.")
+            }
+        }
+    }
+
+    private func saveAndDismiss() {
+        if isAnnotating {
+            annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+        }
+        song.saveAnnotations(from: annotationBuffer)
+        for (index, size) in resolvedCanvasSizes {
+            song.setAnnotationCanvasSize(size, forImageIndex: index)
+        }
+        if isEditingPins {
+            song.sectionPins = pinEditBuffer.pins
+        }
+        song.updatedAt = Date()
+        try? modelContext.save()
+        dismiss()
+    }
+
+    private func showIndicatorTemporarily() {
+        hideTask?.cancel()
+        withAnimation { showPageIndicator = true }
+        hideTask = Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if !Task.isCancelled {
+                withAnimation { showPageIndicator = false }
+            }
+        }
+    }
+}

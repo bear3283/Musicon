@@ -569,4 +569,4 @@ struct SetlistItemSectionStructureHeader: View {
     }
 }
 
-// ZoomableImageView는 SheetMusicSection.swift에 정의되어 있음
+// ZoomableImageView는 Components/Shared/ZoomableImageView.swift에 정의되어 있음
