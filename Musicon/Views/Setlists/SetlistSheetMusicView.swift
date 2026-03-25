@@ -496,7 +496,6 @@ struct SetlistSheetMusicView: View {
             // 종료 시: 핀 버튼과 동일한 직접 저장 패턴
             if currentPage < allSheetMusicData.count {
                 let data = allSheetMusicData[currentPage]
-                print("🖊 [EXIT] pageIndex=\(currentPage) imageIndex=\(data.imageIndex) strokes=\(currentDrawing.strokes.count) canvasSize=\(sessionAnnotationCanvasSizes[currentPage] as Any)")
                 // full array assignment — subscript 변경은 @externalStorage 변경 감지 누락됨
                 var updated = data.item.annotationDataPerImage
                 while updated.count <= data.imageIndex {
@@ -505,16 +504,11 @@ struct SetlistSheetMusicView: View {
                 updated[data.imageIndex] = currentDrawing.strokes.isEmpty
                     ? Data() : currentDrawing.dataRepresentation()
                 data.item.annotationDataPerImage = updated
-                print("🖊 [EXIT] annotationDataPerImage updated count=\(updated.count)")
                 // 캔버스 크기 저장 — 세션 캐시도 pageIndex 기준
                 if let canvasSize = sessionAnnotationCanvasSizes[currentPage] {
                     data.item.setAnnotationCanvasSize(canvasSize, forImageIndex: data.imageIndex)
-                    print("🖊 [EXIT] canvasSize saved=\(canvasSize)")
-                } else {
-                    print("🖊 [EXIT] ⚠️ canvasSize NOT in session cache")
                 }
                 try? modelContext.save()
-                print("🖊 [EXIT] modelContext.save() done")
                 // 세션 캐시 — pageIndex 기준으로 저장 (imageIndex 충돌 방지)
                 sessionAnnotations[currentPage] = currentDrawing
             }
@@ -524,7 +518,6 @@ struct SetlistSheetMusicView: View {
                 let data = allSheetMusicData[currentPage]
                 let loaded = sessionAnnotations[currentPage]
                     ?? data.item.annotation(forImageIndex: data.imageIndex)
-                print("🖊 [ENTER] pageIndex=\(currentPage) imageIndex=\(data.imageIndex) loaded strokes=\(loaded.strokes.count) fromSession=\(sessionAnnotations[currentPage] != nil)")
                 currentDrawing = loaded
             }
         }
