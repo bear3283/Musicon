@@ -1,6 +1,6 @@
 # Musicon 제품 로드맵
 
-> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-24 | 기준 버전: v1.17.0 (build 7)
+> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-26 | 기준 버전: v1.17.0 (build 8)
 > 개발전문가 · UX전문가 · 기획전문가 · 비즈니스전문가 종합 분석 기반
 > 실사용자 피드백 반영 (콘티곰 피드백.pdf)
 
@@ -110,15 +110,15 @@ SetlistItem의 Snapshot Clone 패턴이 핵심 기술적 차별점:
 
 | 파일 | 현재 크기 | 문제 | 분리 계획 |
 |------|----------|------|----------|
-| `SongListView.swift` | 1,552줄 | 단일 파일 과부하 | SongRow + SongFilterBar + SongSortBar 분리 |
-| `CloudKitSharingService.swift` | 1,510줄 | 테스트 어려움 | SongSharingService + SetlistSharingService + CloudKitCore |
-| `SetlistItemDetailView.swift` | 1,157줄 | 확장 시 복잡도 증가 | Tab 기반 3-섹션 분리 |
+| ~~`SongListView.swift` 1,552줄~~ | ✅ 229줄 | ~~단일 파일 과부하~~ | SongListViewModel 분리 완료 (2026-03-26) |
+| ~~`CloudKitSharingService.swift` 1,510줄~~ | ✅ 243줄 | ~~테스트 어려움~~ | 4개 파일 분리 완료 (2026-03-26) |
+| `SetlistItemDetailView.swift` | ~1,100줄 | 확장 시 복잡도 증가 | Tab 기반 3-섹션 분리 → Phase 2 잔여 항목 |
 
 ### 중간 (품질)
 
-- ViewModel 레이어 부재 → 뷰에 비즈니스 로직 혼재
-- Unit test 없음 → 리그레션 발견 어려움
-- `AcceptShareView.swift:25` — `rootRecordID` deprecated API 사용
+- ~~ViewModel 레이어 부재~~ → ✅ `SetlistDetailViewModel` + `SongListViewModel` 완료 (2026-03-26)
+- ~~`AcceptShareView.swift:25` — `rootRecordID` deprecated API~~ → ✅ `hierarchicalRootRecordID` 교체 완료
+- Unit test 없음 → 리그레션 발견 어려움 (Phase 2 잔여)
 
 ---
 
@@ -371,21 +371,18 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
 
 #### 기술 개선
 
-- [ ] **Massive View 분리 완결** (View Component 분리)
-  - `SetlistItemDetailView.swift` (1,157줄) → Tab 기반 3섹션 분리
-  - `SheetMusicSection.swift` → 뷰 로직과 핀/주석 로직 분리
-  - 재사용 가능한 `ViewModifier` 패턴 도입
-  ```swift
-  // Before: 뷰에 직접 조건 분기
-  .font(isIPad ? .title2 : .body)
-  // After: ViewModifier로 추상화
-  .adaptiveFont(.body, iPadStyle: .title2)
-  ```
-- [ ] `@Observable` ViewModel 레이어 도입
-  - `SongListViewModel`, `SetlistDetailViewModel` 등
-  - 뷰에서 비즈니스 로직 분리
-- [ ] `CloudKitSharingService` 분리 리팩토링
-- [ ] Unit test 커버리지 50% 목표
+- [x] **[완료]** `@Observable` ViewModel 레이어 도입 ✅ 2026-03-26
+  - `SetlistDetailViewModel`: 18개 UI 상태 + PDF/복제/공유 비즈니스 로직
+  - `SongListViewModel`: 15개 필터/선택 상태 + filteredSongs/toggleFavorite/shareSelectedSongs
+  - `@MainActor` + 파라미터 주입 패턴으로 SwiftData 데이터 안전성 확보
+- [x] **[완료]** `CloudKitSharingService` 분리 리팩토링 ✅ 2026-03-26
+  - 1,526줄 → 4개 파일 분리 (Core 243줄 + SongSharing + SetlistSharing + ShareManagement)
+  - `private` → `fileprivate`으로 extension 파일 간 접근 가능
+- [x] **[완료]** **Massive View 분리 (부분)** ✅ 2026-03-26
+  - `SheetMusicSection.swift` (859줄) → `ImageViewer`, `SectionStructureHeader`, `ZoomableImageView` 분리 완료
+  - `ZoomableImageView` → `Components/Shared/`에 배치 (Song + Setlist 양쪽 공유)
+- [ ] **Massive View 분리 (잔여)** — `SetlistItemDetailView.swift` (~1,100줄) Tab 기반 3섹션 분리
+- [ ] Unit test 커버리지 50% 목표 (`inMemory: true` ModelContainer 기반)
 
 #### UX 개선
 
@@ -599,36 +596,42 @@ Step 3: "지금 시작해볼까요?" (샘플 데이터 선택)
 
 ## 7. 기술 아키텍처 개선 계획
 
-### 파일 분리 계획 (Phase 1)
+### 파일 분리 — 완료 현황 ✅
 
 ```
-SongListView.swift (1,552줄) 분리:
-├── SongListView.swift          (컨테이너, 200줄 목표)
-├── SongRow.swift               (개별 행 컴포넌트)
-├── SongFilterBar.swift         (필터 UI)
-└── SongSortBar.swift           (정렬 UI)
+SongListView.swift (1,552줄) → 완료 ✅
+├── SongListView.swift          (229줄 — ViewModel 적용 후)
+├── SongRowView.swift           (개별 행 컴포넌트)
+├── SongFilterView.swift        (필터 UI)
+└── SongListViewModel.swift     (비즈니스 로직 분리)
 
-CloudKitSharingService.swift (1,510줄) 분리:
-├── CloudKitCore.swift          (공통 CloudKit 로직)
-├── SongSharingService.swift    (곡 공유)
-└── SetlistSharingService.swift (콘티 공유)
+CloudKitSharingService.swift (1,526줄) → 완료 ✅
+├── CloudKitSharingService.swift        (Core, 243줄)
+├── +SongSharing.swift                  (곡 공유/내보내기/가져오기)
+├── +SetlistSharing.swift               (콘티 공유/내보내기/가져오기)
+└── +ShareManagement.swift              (수락/삭제/조회/유지보수)
+
+SheetMusicSection.swift (859줄) → 완료 ✅
+├── SheetMusicSection.swift     (핵심 뷰, 478줄)
+├── ImageViewer.swift           (이미지 뷰어 + ImageIndex)
+├── SectionStructureHeader.swift (섹션 구조 헤더)
+└── Components/Shared/ZoomableImageView.swift (공유 컴포넌트)
+
+SetlistItemDetailView.swift (~1,100줄) → 미완료 🔲
+└── Tab 기반 3섹션 분리 예정
 ```
 
-### ViewModel 도입 계획 (Phase 2)
+### ViewModel 도입 — 완료 (2026-03-26) ✅
 
 ```swift
-// 현재: 뷰에 직접 @Query + 비즈니스 로직
-// 개선: @Observable ViewModel 분리
+// 적용된 패턴: @Observable @MainActor ViewModel
+// - 모델/ModelContext는 메서드 파라미터로 전달 (ViewModel에 저장 안 함)
+// - @Query는 View에 유지 (SwiftData 요구사항)
+// - View에서 @Bindable var vm = vm 선언으로 바인딩 사용
 
-@Observable
-class SongListViewModel {
-    var songs: [Song] = []
-    var filterOptions: FilterOptions = .default
-    var sortOption: SongSortOption = .recentlyUpdated
-
-    func deleteSong(_ song: Song) { ... }
-    func toggleFavorite(_ song: Song) { ... }
-}
+// 적용 완료:
+// - SetlistDetailViewModel (18개 UI 상태, 6개 비즈니스 메서드)
+// - SongListViewModel (15개 필터/선택 상태, 4개 비즈니스 메서드)
 ```
 
 ### SwiftData 마이그레이션 주의사항 (변경 금지)
@@ -732,3 +735,4 @@ class SongListViewModel {
 | 2026-03-23 | 1.9 | API 키 보안 주의사항 추가 — `GeminiConfig.swift` `.gitignore` 처리 필요성 명시 (기술 리스크 테이블 + AI 악보 분석 섹션) |
 | 2026-03-24 | 2.0 | v1.17.0 (build 7) 배포 준비 완료 기준 전면 업데이트 — 기준 버전 v1.17.0으로 갱신, 기능 완성도 표 업데이트, Phase 2 핵심 2개(OG Image, PencilKit 필기) 조기 완료 반영 |
 | 2026-03-25 | 2.1 | 팀 실시간 공유 + 콘티 댓글/피드백 → Phase 2에서 Phase 3으로 이동 (시기 조정) |
+| 2026-03-26 | 2.2 | Phase 2 기술 개선 반영 — CloudKitSharingService 4파일 분리, SetlistDetailViewModel + SongListViewModel 도입, SheetMusicSection 분리 완료. 기술 부채 섹션 정리 (완료 항목 처리). SetlistItemDetailView 분리 + Unit test가 잔여 항목으로 명시. |
