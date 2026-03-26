@@ -126,27 +126,6 @@ struct SettingsView: View {
                         }
                     }
 
-                    NavigationLink {
-                        PDFExportSettingsView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "doc.text")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.settingsPDFExport.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.settingsPDFExportDesc.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
                     HStack(spacing: Spacing.md) {
                         Image(systemName: "rectangle.on.rectangle.angled")
                             .font(.title3)
@@ -172,6 +151,53 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         .frame(width: 130)
                     }
+                }
+
+                // 공유 및 내보내기 섹션
+                Section {
+                    NavigationLink {
+                        PDFExportSettingsView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "doc.text")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedString.settingsPDFExport.localized)
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text(LocalizedString.settingsPDFExportDesc.localized)
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+
+                    NavigationLink {
+                        SharingSettingsView()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentGold)
+                                .frame(width: 28)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("공유 설정")
+                                    .font(.bodyLarge)
+                                    .foregroundStyle(Color.textPrimary)
+
+                                Text("앱 간 공유 시 포함할 정보 선택")
+                                    .font(.labelMedium)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("공유 및 내보내기")
                 }
 
                 // iCloud 동기화 섹션

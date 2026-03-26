@@ -13,6 +13,16 @@ struct PDFExportSettingsView: View {
 
     var body: some View {
         List {
+            // 미리보기 섹션
+            Section {
+                PDFPreviewCard(settings: settings)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+            } header: {
+                Text("미리보기")
+            } footer: {
+                Text("현재 설정 기준 PDF 샘플입니다. 항목을 켜고 끄면 즉시 반영됩니다.")
+            }
+
             // 헤더 정보 섹션
             Section {
                 ToggleRow(
@@ -29,7 +39,7 @@ struct PDFExportSettingsView: View {
 
                 ToggleRow(
                     title: LocalizedString.pdfSettingsSetlistNotes.localized,
-                    description: LocalizedString.pdfSettingsSetlistNotesDesc.localized,
+                    description: LocalizedString.pdfSettingsSetlistNotes.localized,
                     isOn: $settings.includeSetlistNotes
                 )
             } header: {
@@ -94,42 +104,6 @@ struct PDFExportSettingsView: View {
                 Text(LocalizedString.pdfSettingsSongDetailInfoFooter.localized)
             }
 
-            // 핀 크기 섹션
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(LocalizedString.pdfSettingsPinSize.localized)
-                                .font(.bodyLarge)
-                                .foregroundStyle(Color.textPrimary)
-                            Text(LocalizedString.pdfSettingsPinSizeDesc.localized)
-                                .font(.labelSmall)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-                        Spacer()
-                        Text(pinSizeLabel(settings.pinSizeMultiplier))
-                            .font(.subheadline)
-                            .foregroundStyle(Color.accentGold)
-                            .frame(minWidth: 72, alignment: .trailing)
-                    }
-                    HStack(spacing: 10) {
-                        Image(systemName: "textformat.size.smaller")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Slider(value: $settings.pinSizeMultiplier, in: 0.5...2.0, step: 0.25)
-                            .tint(Color.accentGold)
-                        Image(systemName: "textformat.size.larger")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.vertical, 4)
-            } header: {
-                Text(LocalizedString.pdfSettingsPinSection.localized)
-            } footer: {
-                Text(LocalizedString.pdfSettingsPinSectionFooter.localized)
-            }
-
             // 초기화 섹션
             Section {
                 Button(role: .destructive) {
@@ -148,16 +122,150 @@ struct PDFExportSettingsView: View {
         .navigationTitle(LocalizedString.pdfSettingsNavTitle.localized)
         .navigationBarTitleDisplayMode(.inline)
     }
+}
 
-    private func pinSizeLabel(_ value: Double) -> String {
-        switch value {
-        case ..<0.75: return LocalizedString.pdfPinVerySmall.localized
-        case ..<1.0:  return LocalizedString.pdfPinSmall.localized
-        case 1.0:     return LocalizedString.pdfPinNormal.localized
-        case ..<1.5:  return LocalizedString.pdfPinLarge.localized
-        case ..<2.0:  return LocalizedString.pdfPinVeryLarge.localized
-        default:      return LocalizedString.pdfPinMax.localized
+// MARK: - PDF Preview Card
+
+struct PDFPreviewCard: View {
+    @ObservedObject var settings: PDFExportSettings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // 헤더 영역
+            VStack(alignment: .leading, spacing: 3) {
+                if settings.includeSetlistTitle {
+                    Text("주일 예배")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Color.textPrimary)
+                }
+                if settings.includePerformanceDate {
+                    Text("2026. 3. 24.")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.textSecondary)
+                }
+                if settings.includeSetlistNotes {
+                    Text("1부 예배 / 오전 11시")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+            .padding(.bottom, 8)
+
+            Divider()
+
+            // 곡 1행
+            VStack(alignment: .leading, spacing: 4) {
+                // 곡 번호 + 제목
+                HStack(spacing: 4) {
+                    if settings.includeSongNumber {
+                        Text("1.")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.accentGold)
+                    }
+                    if settings.includeSongTitle {
+                        Text("주님의 이름 높이세")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.textPrimary)
+                    }
+                }
+
+                // 곡 상세 뱃지들
+                let hasDetail = settings.includeKey || settings.includeTempo || settings.includeTimeSignature
+                if hasDetail {
+                    HStack(spacing: 4) {
+                        if settings.includeKey {
+                            PreviewBadge(text: "G")
+                        }
+                        if settings.includeTempo {
+                            PreviewBadge(text: "120 BPM")
+                        }
+                        if settings.includeTimeSignature {
+                            PreviewBadge(text: "4/4")
+                        }
+                    }
+                }
+
+                // 곡 구조
+                if settings.includeSongStructure {
+                    HStack(spacing: 2) {
+                        ForEach(["인트로", "→", "절", "→", "코러스", "→", "절", "→", "코러스"], id: \.self) { part in
+                            if part == "→" {
+                                Text(part)
+                                    .font(.system(size: 8))
+                                    .foregroundStyle(Color.textTertiary)
+                            } else {
+                                Text(part)
+                                    .font(.system(size: 8, weight: .medium))
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 2)
+                                    .background(Color.accentGold.opacity(0.15))
+                                    .clipShape(RoundedRectangle(cornerRadius: 3))
+                                    .foregroundStyle(Color.accentGold)
+                            }
+                        }
+                    }
+                }
+
+                // 곡 메모
+                if settings.includeSongNotes {
+                    Text("2절부터 전조 (G → A)")
+                        .font(.system(size: 9))
+                        .foregroundStyle(Color.textSecondary)
+                        .italic()
+                }
+            }
+            .padding(.top, 8)
+
+            // 아무것도 표시되지 않을 때
+            if !settings.includeSongTitle && !settings.includeSongNumber &&
+               !settings.includeKey && !settings.includeTempo && !settings.includeTimeSignature &&
+               !settings.includeSongStructure && !settings.includeSongNotes &&
+               !settings.includeSetlistTitle && !settings.includePerformanceDate && !settings.includeSetlistNotes {
+                HStack {
+                    Spacer()
+                    VStack(spacing: 6) {
+                        Image(systemName: "doc.text")
+                            .font(.title2)
+                            .foregroundStyle(Color.textTertiary)
+                        Text("모든 항목이 꺼져 있습니다")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .padding(.vertical, 20)
+                    Spacer()
+                }
+            }
         }
+        .padding(12)
+        .background(Color.backgroundSecondary)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color(UIColor.separator).opacity(0.5), lineWidth: 0.5)
+        )
+        .animation(.easeInOut(duration: 0.2), value: settings.includeSetlistTitle)
+        .animation(.easeInOut(duration: 0.2), value: settings.includePerformanceDate)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeSetlistNotes)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeSongNumber)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeSongTitle)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeKey)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeTempo)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeTimeSignature)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeSongStructure)
+        .animation(.easeInOut(duration: 0.2), value: settings.includeSongNotes)
+    }
+}
+
+private struct PreviewBadge: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 8, weight: .medium))
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(Color.accentGold.opacity(0.12))
+            .foregroundStyle(Color.accentGold)
+            .clipShape(Capsule())
     }
 }
 

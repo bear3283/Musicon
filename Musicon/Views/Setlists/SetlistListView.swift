@@ -146,11 +146,12 @@ struct SetlistListView: View {
                                 SetlistRowView(setlist: setlist)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) {
+                                Button {
                                     setlistToDelete = setlist
                                 } label: {
                                     Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                 }
+                                .tint(.red)
                             }
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                                 Button {
@@ -163,7 +164,6 @@ struct SetlistListView: View {
                                 }
                                 .tint(setlist.isFavorite ? .gray : .yellow)
                             }
-                            .transition(.opacity.combined(with: .move(edge: .trailing)))
                         }
                     }
                     .animation(.easeInOut(duration: 0.3), value: filteredSetlists.count)

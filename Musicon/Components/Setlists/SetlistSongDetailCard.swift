@@ -110,7 +110,6 @@ struct SetlistSongDetailCard: View {
     private var portraitLayout: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             songHeaderView
-            songInfoView
             if !(item.sections ?? []).isEmpty { sectionStructureView }
             if !item.sheetMusicImages.isEmpty {
                 sheetMusicPortraitView
@@ -130,7 +129,6 @@ struct SetlistSongDetailCard: View {
             // ── 왼쪽 열: 나머지 공간 채움 (사이드바 있으면 자동으로 좁아짐)
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 songHeaderView
-                songInfoView
                 if !(item.sections ?? []).isEmpty {
                     sectionStructureView
                 }
@@ -169,12 +167,26 @@ struct SetlistSongDetailCard: View {
                     .font(isIPad ? .title3 : .titleSmall)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                // 조표 / BPM / 박자 두 번째 줄
-                if item.key != nil || item.tempo != nil || item.timeSignature != nil {
+                // 조표 / BPM / 박자 / YouTube 두 번째 줄
+                let hasYouTube = item.youtubeLink.map { !$0.isEmpty } ?? false
+                if item.key != nil || item.tempo != nil || item.timeSignature != nil || hasYouTube {
                     HStack(spacing: 6) {
                         if let key = item.key { Badge(key, style: .code, isLarge: isIPad) }
                         if let tempo = item.tempo { Badge("\(tempo) BPM", style: .tempo, isLarge: isIPad) }
                         if let ts = item.timeSignature { Badge(ts, style: .signature, isLarge: isIPad) }
+                        if let youtubeLink = item.youtubeLink, !youtubeLink.isEmpty,
+                           let youtubeURL = URL(string: youtubeLink) {
+                            Link(destination: youtubeURL) {
+                                Image(systemName: "play.circle.fill")
+                                    .font(isIPad ? .callout : .caption2)
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, isIPad ? 8 : 6)
+                                    .padding(.vertical, isIPad ? 5 : 4)
+                                    .background(Color.red)
+                                    .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
                 }
             }
@@ -203,26 +215,6 @@ struct SetlistSongDetailCard: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(LocalizedString.setlistSongDeleteLabel.localized)
                 .accessibilityHint(LocalizedString.a11ySetlistItemDeleteHint.localized(item.title))
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var songInfoView: some View {
-        HStack(spacing: Spacing.sm) {
-            if let youtubeLink = item.youtubeLink, !youtubeLink.isEmpty,
-               let youtubeURL = URL(string: youtubeLink) {
-                Link(destination: youtubeURL) {
-                    Image(systemName: "play.circle.fill")
-                        .font(isIPad ? .title3 : .callout)
-                        .foregroundStyle(.red)
-                }
-            }
-            // 조표/BPM/박자는 songHeaderView로 이동 — 여기서는 YouTube/메모 아이콘만
-            if item.notes != nil {
-                Image(systemName: "note.text")
-                    .font(isIPad ? .title3 : .labelMedium)
-                    .foregroundStyle(Color.textSecondary)
             }
         }
     }
