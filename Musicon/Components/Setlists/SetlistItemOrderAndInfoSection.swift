@@ -14,7 +14,6 @@ struct SetlistItemOrderAndInfoSection: View {
     let order: Int
     let total: Int
     let item: SetlistItem
-    @Binding var isEditing: Bool
 
     @State private var editedKey: String = "C"
     @State private var editedTempo: Int = 120

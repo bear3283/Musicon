@@ -3,14 +3,11 @@
 //  Musicon
 //
 //  Created by bear on 10/13/25.
-//  Updated on 2025-11-01 - Componentized and fixed scroll UX
+//  Updated on 2026-03-26 — Tab 기반 3섹션 UX (악보/구조/정보)
 //
 
 import SwiftUI
 import SwiftData
-
-// Component now imported from Components/Setlists/
-// - SetlistItemSheetMusicSection (with scroll UX fix)
 
 struct SetlistItemDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -18,7 +15,7 @@ struct SetlistItemDetailView: View {
 
     let item: SetlistItem
 
-    @State private var isEditing = true
+    @State private var selectedTab: Int = 0
     @State private var showingOriginalSong = false
 
     var sortedItems: [SetlistItem] {
@@ -31,46 +28,52 @@ struct SetlistItemDetailView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
-                    // 패딩이 필요한 상단 섹션들
+            TabView(selection: $selectedTab) {
+                // MARK: - 탭 1: 악보
+                SetlistItemSheetMusicSection(item: item)
+                    .tag(0)
+                    .tabItem {
+                        Label(LocalizedString.sheetMusicSectionTitle.localized, systemImage: "music.note.list")
+                    }
+
+                // MARK: - 탭 2: 구조
+                ScrollView {
+                    SetlistItemStructureSection(item: item)
+                        .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                        .padding(.vertical, Spacing.xl)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .tag(1)
+                .tabItem {
+                    Label(LocalizedString.songStructure.localized, systemImage: "list.bullet.rectangle")
+                }
+
+                // MARK: - 탭 3: 정보
+                ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.xl) {
-                        // 순서 + 곡 정보 (한 행에 배치)
                         SetlistItemOrderAndInfoSection(
                             order: currentOrder,
                             total: sortedItems.count,
-                            item: item,
-                            isEditing: $isEditing
+                            item: item
                         )
 
                         Divider()
 
-                        // 곡 구조 섹션
-                        SetlistItemStructureSection(item: item, isEditing: $isEditing)
-
-                        Divider()
-                    }
-                    .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
-
-                    // 악보 섹션 - 전체 너비 사용 (패딩 없음)
-                    SetlistItemSheetMusicSection(item: item)
-
-                    // 패딩이 필요한 하단 섹션들
-                    VStack(alignment: .leading, spacing: Spacing.xl) {
-                        Divider()
-
-                        // 콘티 메모 섹션
                         SetlistItemNotesSection(item: item)
                     }
                     .padding(.horizontal, DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+                    .padding(.vertical, Spacing.xl)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .tag(2)
+                .tabItem {
+                    Label(LocalizedString.songInfo.localized, systemImage: "info.circle")
                 }
             }
-            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
             .tint(.accentGold)
             .toolbar {
-                // 원곡 바로가기 버튼 (원곡이 있을 때만)
                 if item.originalSong != nil {
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
