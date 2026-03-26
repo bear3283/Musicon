@@ -3,7 +3,7 @@
 //  Musicon
 //
 //  Created by Claude Code on 2026-01-25.
-//  Statistics dashboard for songs and setlists (Phase 4)
+//  Updated on 2026-03-27 — 공연 캘린더 히트맵 추가 (Phase 2 인사이트 대시보드)
 //
 
 import SwiftUI
@@ -32,6 +32,11 @@ struct StatisticsView: View {
                 // 곡 통계
                 if !songs.isEmpty {
                     SongStatisticsSection(songs: songs)
+                }
+
+                // 공연 캘린더 히트맵
+                if !setlists.isEmpty {
+                    PerformanceCalendarSection(setlists: setlists)
                 }
 
                 // 콘티 통계
@@ -489,6 +494,141 @@ struct RecentActivitySection: View {
             .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
         }
+    }
+}
+
+// MARK: - Performance Calendar Section
+
+struct PerformanceCalendarSection: View {
+    let setlists: [Setlist]
+
+    // 오늘부터 소급 16주(약 4개월) 범위
+    private let weekCount = 16
+    private let calendar = Calendar.current
+
+    // 날짜 → 공연 수 딕셔너리
+    private var countByDate: [DateComponents: Int] {
+        var result: [DateComponents: Int] = [:]
+        for setlist in setlists {
+            guard let date = setlist.performanceDate else { continue }
+            let components = calendar.dateComponents([.year, .month, .day], from: date)
+            result[components, default: 0] += 1
+        }
+        return result
+    }
+
+    // 16주를 일요일 시작 기준 주(week) 배열로 반환
+    private var weeks: [[Date?]] {
+        let today = calendar.startOfDay(for: Date())
+        // 현재 주의 일요일 찾기
+        let weekday = calendar.component(.weekday, from: today)
+        let daysToSunday = weekday - 1
+        guard let lastSunday = calendar.date(byAdding: .day, value: -daysToSunday, to: today),
+              let startSunday = calendar.date(byAdding: .weekOfYear, value: -(weekCount - 1), to: lastSunday)
+        else { return [] }
+
+        var result: [[Date?]] = []
+        for w in 0..<weekCount {
+            var week: [Date?] = []
+            for d in 0..<7 {
+                if let date = calendar.date(byAdding: .day, value: w * 7 + d, to: startSunday) {
+                    // 미래 날짜는 nil
+                    week.append(date <= today ? date : nil)
+                } else {
+                    week.append(nil)
+                }
+            }
+            result.append(week)
+        }
+        return result
+    }
+
+    private func count(for date: Date) -> Int {
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        return countByDate[components] ?? 0
+    }
+
+    private func cellColor(for count: Int) -> Color {
+        switch count {
+        case 0: return Color(.systemGray5)
+        case 1: return Color.accentGold.opacity(0.4)
+        case 2: return Color.accentGold.opacity(0.65)
+        default: return Color.accentGold
+        }
+    }
+
+    // 월 레이블 위치 계산: 해당 주의 1일이 포함된 경우
+    private func monthLabel(for weekIndex: Int) -> String? {
+        guard let firstDay = weeks[weekIndex].compactMap({ $0 }).first else { return nil }
+        let day = calendar.component(.day, from: firstDay)
+        guard day <= 7 else { return nil }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "M월"
+        return formatter.string(from: firstDay)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text(LocalizedString.statisticsPerformanceCalendar.localized)
+                .font(.titleMedium)
+                .foregroundStyle(Color.textPrimary)
+
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                // 월 레이블 행
+                HStack(alignment: .bottom, spacing: 3) {
+                    ForEach(0..<weekCount, id: \.self) { w in
+                        Text(monthLabel(for: w) ?? "")
+                            .font(.system(size: 9))
+                            .foregroundStyle(Color.textTertiary)
+                            .frame(width: 14)
+                    }
+                }
+
+                // 히트맵 그리드 (주 × 요일)
+                HStack(alignment: .top, spacing: 3) {
+                    ForEach(0..<weekCount, id: \.self) { w in
+                        VStack(spacing: 3) {
+                            ForEach(0..<7, id: \.self) { d in
+                                if let date = weeks[w][d] {
+                                    let c = count(for: date)
+                                    RoundedRectangle(cornerRadius: 2)
+                                        .fill(cellColor(for: c))
+                                        .frame(width: 14, height: 14)
+                                        .accessibilityLabel(
+                                            c > 0
+                                                ? String(format: LocalizedString.statisticsCalendarA11yHasEvent.localized, c)
+                                                : LocalizedString.statisticsCalendarA11yNoEvent.localized
+                                        )
+                                } else {
+                                    Color.clear
+                                        .frame(width: 14, height: 14)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 범례
+                HStack(spacing: Spacing.sm) {
+                    Text(LocalizedString.statisticsCalendarLessLabel.localized)
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.textTertiary)
+                    ForEach([0, 1, 2, 3], id: \.self) { level in
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(cellColor(for: level))
+                            .frame(width: 12, height: 12)
+                    }
+                    Text(LocalizedString.statisticsCalendarMoreLabel.localized)
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.textTertiary)
+                }
+                .padding(.top, 4)
+            }
+            .padding()
+            .background(Color(.systemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+        }
+        .accessibilityElement(children: .contain)
     }
 }
 

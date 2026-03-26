@@ -145,6 +145,7 @@
 "a11y.filter.inactive" = "Filtrar lista de canciones";
 "a11y.filter.setlist.active" = "Filtros activos. Puedes modificarlos o eliminarlos";
 "a11y.filter.setlist.inactive" = "Filtrar lista de listas";
+"a11y.sortMenu" = "Ordenar";
 "a11y.song.add" = "Agregar nueva canción";
 "a11y.song.add.hint" = "Agregar una canción nueva";
 "a11y.song.view" = "Ver detalles de la canción";
@@ -313,6 +314,11 @@
 "statistics.upcoming" = "Próximas actuaciones";
 "statistics.topTags" = "Etiquetas populares";
 "statistics.recentActivity" = "Actividad reciente";
+"statistics.performanceCalendar" = "Calendario de actuaciones";
+"statistics.calendar.lessLabel" = "Menos";
+"statistics.calendar.moreLabel" = "Más";
+"statistics.calendar.a11y.hasEvent" = "%d actuación(es)";
+"statistics.calendar.a11y.noEvent" = "Sin actuación";
 
 /* Onboarding */
 "onboarding.next" = "Siguiente";

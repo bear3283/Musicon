@@ -145,6 +145,7 @@
 "a11y.filter.inactive" = "Filtrar lista de músicas";
 "a11y.filter.setlist.active" = "Filtros ativos. Você pode modificar ou remover os filtros";
 "a11y.filter.setlist.inactive" = "Filtrar lista de setlists";
+"a11y.sortMenu" = "Ordenar";
 "a11y.song.add" = "Adicionar nova música";
 "a11y.song.add.hint" = "Adicionar uma nova música";
 "a11y.song.view" = "Ver detalhes da música";
@@ -313,6 +314,11 @@
 "statistics.upcoming" = "Shows próximos";
 "statistics.topTags" = "Tags populares";
 "statistics.recentActivity" = "Atividade recente";
+"statistics.performanceCalendar" = "Calendário de shows";
+"statistics.calendar.lessLabel" = "Menos";
+"statistics.calendar.moreLabel" = "Mais";
+"statistics.calendar.a11y.hasEvent" = "%d show(s)";
+"statistics.calendar.a11y.noEvent" = "Sem show";
 
 /* Onboarding */
 "onboarding.next" = "Próximo";

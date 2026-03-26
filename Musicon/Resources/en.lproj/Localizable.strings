@@ -145,6 +145,7 @@
 "a11y.filter.inactive" = "Filter the song list";
 "a11y.filter.setlist.active" = "Filters are active. You can modify or remove filters";
 "a11y.filter.setlist.inactive" = "Filter the setlist list";
+"a11y.sortMenu" = "Sort";
 "a11y.song.add" = "Add new song";
 "a11y.song.add.hint" = "Add a new song";
 "a11y.song.view" = "View song details";
@@ -307,6 +308,11 @@
 "statistics.upcoming" = "Upcoming Performances";
 "statistics.topTags" = "Top Tags";
 "statistics.recentActivity" = "Recent Activity";
+"statistics.performanceCalendar" = "Performance Calendar";
+"statistics.calendar.lessLabel" = "Less";
+"statistics.calendar.moreLabel" = "More";
+"statistics.calendar.a11y.hasEvent" = "%d performance(s)";
+"statistics.calendar.a11y.noEvent" = "No performance";
 
 /* Sheet Music View */
 "sheetMusic.imageOf" = "Sheet %d/%d";

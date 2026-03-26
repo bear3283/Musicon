@@ -143,6 +143,7 @@ struct SongListView: View {
                                 Image(systemName: "arrow.up.arrow.down.circle")
                                     .foregroundStyle(Color.accentGold)
                             }
+                            .accessibilityLabel(LocalizedString.a11ySortMenu.localized)
 
                             Button {
                                 vm.showingCreateSheet = true

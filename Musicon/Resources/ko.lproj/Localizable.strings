@@ -145,6 +145,7 @@
 "a11y.filter.inactive" = "곡 목록을 필터링합니다";
 "a11y.filter.setlist.active" = "활성화된 필터가 있습니다. 필터를 변경하거나 제거할 수 있습니다";
 "a11y.filter.setlist.inactive" = "콘티 목록을 필터링합니다";
+"a11y.sortMenu" = "정렬";
 "a11y.song.add" = "새 곡 추가";
 "a11y.song.add.hint" = "새로운 곡을 추가합니다";
 "a11y.song.view" = "곡 상세 정보를 확인합니다";
@@ -307,6 +308,11 @@
 "statistics.upcoming" = "예정된 공연";
 "statistics.topTags" = "인기 태그";
 "statistics.recentActivity" = "최근 활동";
+"statistics.performanceCalendar" = "공연 캘린더";
+"statistics.calendar.lessLabel" = "적음";
+"statistics.calendar.moreLabel" = "많음";
+"statistics.calendar.a11y.hasEvent" = "%d번 공연";
+"statistics.calendar.a11y.noEvent" = "공연 없음";
 
 /* Sheet Music View */
 "sheetMusic.imageOf" = "악보 %d/%d";

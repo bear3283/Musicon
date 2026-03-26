@@ -229,6 +229,11 @@ enum LocalizedString {
     static let statisticsUpcoming = "statistics.upcoming"
     static let statisticsTopTags = "statistics.topTags"
     static let statisticsRecentActivity = "statistics.recentActivity"
+    static let statisticsPerformanceCalendar = "statistics.performanceCalendar"
+    static let statisticsCalendarLessLabel = "statistics.calendar.lessLabel"
+    static let statisticsCalendarMoreLabel = "statistics.calendar.moreLabel"
+    static let statisticsCalendarA11yHasEvent = "statistics.calendar.a11y.hasEvent"
+    static let statisticsCalendarA11yNoEvent = "statistics.calendar.a11y.noEvent"
 
     // MARK: - Tag Management (Phase 1)
     static let tagManagement = "tag.management"
@@ -265,6 +270,7 @@ enum LocalizedString {
     static let a11yFilterInactive = "a11y.filter.inactive"
     static let a11yFilterSetlistActive = "a11y.filter.setlist.active"
     static let a11yFilterSetlistInactive = "a11y.filter.setlist.inactive"
+    static let a11ySortMenu = "a11y.sortMenu"
     static let a11ySongAdd = "a11y.song.add"
     static let a11ySongAddHint = "a11y.song.add.hint"
     static let a11ySongView = "a11y.song.view"

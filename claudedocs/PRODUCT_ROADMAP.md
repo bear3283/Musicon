@@ -1,6 +1,6 @@
 # Musicon 제품 로드맵
 
-> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-26 | 기준 버전: v1.17.0 (build 8)
+> 최초 작성: 2026-03-13 | 최종 업데이트: 2026-03-27 | 기준 버전: v1.17.0 (build 8)
 > 개발전문가 · UX전문가 · 기획전문가 · 비즈니스전문가 종합 분석 기반
 > 실사용자 피드백 반영 (콘티곰 피드백.pdf)
 
@@ -381,8 +381,15 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
 - [x] **[완료]** **Massive View 분리 (부분)** ✅ 2026-03-26
   - `SheetMusicSection.swift` (859줄) → `ImageViewer`, `SectionStructureHeader`, `ZoomableImageView` 분리 완료
   - `ZoomableImageView` → `Components/Shared/`에 배치 (Song + Setlist 양쪽 공유)
-- [ ] **Massive View 분리 (잔여)** — `SetlistItemDetailView.swift` (~1,100줄) Tab 기반 3섹션 분리
-- [ ] Unit test 커버리지 50% 목표 (`inMemory: true` ModelContainer 기반)
+- [x] **[완료]** **Massive View 분리 (잔여)** ✅ 2026-03-27
+  - `SetlistItemDetailView.swift` → TabView 3탭 (악보/구조/정보)
+  - `AddSetlistItemSectionView.swift` / `EditSetlistItemSectionLabelView.swift` / `SetlistItemImageViewer.swift` 분리
+  - `SetlistItemStructureSection`: `isEditing` 외부 바인딩 → 내부 `@State` 이동
+  - `SetlistItemOrderAndInfoSection`: 미사용 `isEditing` 파라미터 제거
+- [x] Unit test 커버리지 기반 구축 (`inMemory: true` ModelContainer 기반)
+  - SongListViewModelTests: 필터/정렬/선택 로직 20+개 테스트
+  - StatisticsTests: 키 분포/템포/콘티 통계/캘린더 그룹핑 테스트
+  - SetlistDetailViewModelTests: 아이템 이동/삭제/복제 로직 테스트
 
 #### UX 개선
 
@@ -617,8 +624,14 @@ SheetMusicSection.swift (859줄) → 완료 ✅
 ├── SectionStructureHeader.swift (섹션 구조 헤더)
 └── Components/Shared/ZoomableImageView.swift (공유 컴포넌트)
 
-SetlistItemDetailView.swift (~1,100줄) → 미완료 🔲
-└── Tab 기반 3섹션 분리 예정
+SetlistItemDetailView.swift (~1,100줄) → 완료 ✅
+├── SetlistItemDetailView.swift         (TabView 3탭, ~75줄)
+├── SetlistItemSheetMusicSection.swift  (악보 탭, 183줄)
+├── SetlistItemStructureSection.swift   (구조 탭, ~455줄)
+├── AddSetlistItemSectionView.swift     (섹션 추가 시트)
+├── EditSetlistItemSectionLabelView.swift (섹션 편집 시트)
+├── SetlistItemImageViewer.swift        (전체화면 뷰어 + 구조 헤더)
+└── SetlistItemOrderAndInfoSection.swift / SetlistItemNotesSection.swift (정보 탭)
 ```
 
 ### ViewModel 도입 — 완료 (2026-03-26) ✅
@@ -736,3 +749,5 @@ SetlistItemDetailView.swift (~1,100줄) → 미완료 🔲
 | 2026-03-24 | 2.0 | v1.17.0 (build 7) 배포 준비 완료 기준 전면 업데이트 — 기준 버전 v1.17.0으로 갱신, 기능 완성도 표 업데이트, Phase 2 핵심 2개(OG Image, PencilKit 필기) 조기 완료 반영 |
 | 2026-03-25 | 2.1 | 팀 실시간 공유 + 콘티 댓글/피드백 → Phase 2에서 Phase 3으로 이동 (시기 조정) |
 | 2026-03-26 | 2.2 | Phase 2 기술 개선 반영 — CloudKitSharingService 4파일 분리, SetlistDetailViewModel + SongListViewModel 도입, SheetMusicSection 분리 완료. 기술 부채 섹션 정리 (완료 항목 처리). SetlistItemDetailView 분리 + Unit test가 잔여 항목으로 명시. |
+| 2026-03-27 | 2.3 | SetlistItemDetailView Massive View 분리 완료 — TabView 3탭(악보/구조/정보), 7개 파일 분리. isEditing 외부 의존성 제거. Phase 2 기술 개선 Unit test만 잔여. |
+| 2026-03-27 | 2.4 | Phase 2 완료 — PerformanceCalendarSection 히트맵, VoiceOver 정렬 메뉴 접근성, Unit test 3파일(SongListViewModelTests/StatisticsTests/SetlistDetailViewModelTests) 작성 완료. |

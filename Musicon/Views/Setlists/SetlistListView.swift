@@ -218,6 +218,7 @@ struct SetlistListView: View {
                             Image(systemName: "arrow.up.arrow.down.circle")
                                 .foregroundStyle(Color.accentGold)
                         }
+                        .accessibilityLabel(LocalizedString.a11ySortMenu.localized)
 
                         // 추가 버튼
                         Button {
