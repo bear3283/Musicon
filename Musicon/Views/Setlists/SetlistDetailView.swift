@@ -4,6 +4,7 @@
 //
 //  Created by bear on 10/13/25.
 //  Updated on 2025-11-01 - Componentized inline views
+//  Updated on 2026-03-26 - Phase 2: ViewModel 레이어 도입
 //
 
 import SwiftUI
@@ -20,28 +21,15 @@ struct SetlistDetailView: View {
     @Environment(\.modelContext) private var modelContext
     let setlist: Setlist
 
-    @State private var isEditing = false
-    @State private var showingAddSong = false
-    @State private var showingSheetMusicView = false
-    @State private var showingShareSheet = false
-    @State private var showingShareActivity = false
-    @State private var pdfURL: URL?
-    @State private var showingExportError = false
-    @State private var isExportingPDF = false
-    @State private var shareURLToPresent: URL?
-    @State private var shareCardImage: UIImage?      // LPLinkMetadata 미리보기용 (OG 카드)
-    @State private var shareDetailImage: UIImage?    // activityItems 전송용 (상세 카드)
-    @State private var isCreatingShare = false
-    @State private var sharingError: Error?
-    @State private var showingDuplicateSuccess = false
-    @State private var duplicatedSetlistTitle: String?
-    @State private var showAnnotationShareChoice = false  // 필기 포함 여부 선택 다이얼로그
+    @State private var vm = SetlistDetailViewModel()
+
+    @AppStorage("shareIncludeAnnotations") private var shareIncludeAnnotations: Bool = true
+    @AppStorage("shareIncludePins") private var shareIncludePins: Bool = true
 
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
     }
 
-    // 공유 시 표시할 제목: "콘티제목 (날짜)" 형식
     var setlistShareTitle: String {
         if let date = setlist.performanceDate {
             let formatter = DateFormatter()
@@ -52,16 +40,8 @@ struct SetlistDetailView: View {
         return setlist.title
     }
 
-    // 악보가 있는지 확인
     var hasSheetMusic: Bool {
         sortedItems.contains { !$0.sheetMusicImages.isEmpty }
-    }
-
-    // 필기 데이터가 있는지 확인 (공유 시 포함 여부 선택에 사용)
-    var hasAnnotations: Bool {
-        sortedItems.contains { item in
-            item.annotationDataPerImage.contains { !$0.isEmpty }
-        }
     }
 
     var emptyStateView: some View {
@@ -85,7 +65,7 @@ struct SetlistDetailView: View {
 
     var addSongButton: some View {
         Button {
-            showingAddSong = true
+            vm.showingAddSong = true
         } label: {
             HStack {
                 Image(systemName: "plus.circle")
@@ -102,8 +82,10 @@ struct SetlistDetailView: View {
     }
 
     var body: some View {
+        @Bindable var vm = vm
+
         Group {
-            if isEditing {
+            if vm.isEditing {
                 editingListView
             } else if sortedItems.isEmpty {
                 emptyContentView
@@ -115,12 +97,11 @@ struct SetlistDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(Color.accentGold)
         .toolbar {
-            if isEditing {
-                // 편집 모드: 완료 버튼
+            if vm.isEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(.easeInOut(duration: 0.3)) {
-                            isEditing = false
+                            vm.isEditing = false
                         }
                     } label: {
                         Text(LocalizedString.actionDone.localized)
@@ -130,26 +111,24 @@ struct SetlistDetailView: View {
                     .accessibilityLabel(LocalizedString.actionDone.localized)
                     .accessibilityHint(LocalizedString.a11ySetlistEditHintEnabled.localized)
                 }
-            } else if isCreatingShare || isExportingPDF {
-                // 로딩 중: 스피너
+            } else if vm.isCreatingShare || vm.isExportingPDF {
                 ToolbarItem(placement: .topBarTrailing) {
                     ProgressView()
                         .scaleEffect(0.8)
                         .tint(Color.accentGold)
                 }
             } else if DeviceType.isIPad {
-                // iPad: 모든 액션을 개별 버튼으로 표시
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.3)) { isEditing = true }
+                        withAnimation(.easeInOut(duration: 0.3)) { vm.isEditing = true }
                     } label: {
-                        Image(systemName: "pencil")
+                        Image(systemName: "pencil").font(.title2)
                     }
                     .foregroundStyle(Color.accentGold)
                     .accessibilityLabel(LocalizedString.actionEdit.localized)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { duplicateSetlist() } label: {
+                    Button { vm.showDuplicateOptionsSheet = true } label: {
                         Image(systemName: "doc.on.doc")
                     }
                     .foregroundStyle(Color.accentGold)
@@ -157,7 +136,7 @@ struct SetlistDetailView: View {
                 }
                 if hasSheetMusic {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { showingSheetMusicView = true } label: {
+                        Button { vm.showingSheetMusicView = true } label: {
                             Image(systemName: "music.note.list")
                         }
                         .foregroundStyle(Color.accentGold)
@@ -165,40 +144,11 @@ struct SetlistDetailView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            exportToPDF(layout: .landscape2Column)
-                        } label: {
-                            Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
-                        }
-                        Button {
-                            exportToPDF(layout: .portrait1Column)
-                        } label: {
-                            Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-                        }
-                    } label: {
-                        ZStack(alignment: .bottomTrailing) {
-                            Image(systemName: "doc")
-                                .font(.body)
-                            Text("PDF")
-                                .font(.system(size: 7, weight: .bold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 2)
-                                .padding(.vertical, 1)
-                                .background(Color.accentGold, in: RoundedRectangle(cornerRadius: 2))
-                                .offset(x: 4, y: 3)
-                        }
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.actionExportPDF.localized)
+                    pdfMenu
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        if hasAnnotations {
-                            showAnnotationShareChoice = true
-                        } else {
-                            Task { await createOrPresentShare(includeAnnotations: false) }
-                        }
+                        Task { await vm.createOrPresentShare(setlist: setlist, sortedItems: sortedItems, includeAnnotations: shareIncludeAnnotations, includePins: shareIncludePins, modelContext: modelContext) }
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
@@ -206,18 +156,17 @@ struct SetlistDetailView: View {
                     .accessibilityLabel(LocalizedString.setlistShareAction.localized)
                 }
             } else {
-                // iPhone: iPad와 동일하게 개별 버튼으로 나열
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.3)) { isEditing = true }
+                        withAnimation(.easeInOut(duration: 0.3)) { vm.isEditing = true }
                     } label: {
-                        Image(systemName: "pencil")
+                        Image(systemName: "pencil").font(.title2)
                     }
                     .foregroundStyle(Color.accentGold)
                     .accessibilityLabel(LocalizedString.actionEdit.localized)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { duplicateSetlist() } label: {
+                    Button { vm.showDuplicateOptionsSheet = true } label: {
                         Image(systemName: "doc.on.doc")
                     }
                     .foregroundStyle(Color.accentGold)
@@ -225,7 +174,7 @@ struct SetlistDetailView: View {
                 }
                 if hasSheetMusic {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { showingSheetMusicView = true } label: {
+                        Button { vm.showingSheetMusicView = true } label: {
                             Image(systemName: "music.note.list")
                         }
                         .foregroundStyle(Color.accentGold)
@@ -233,40 +182,11 @@ struct SetlistDetailView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            exportToPDF(layout: .landscape2Column)
-                        } label: {
-                            Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
-                        }
-                        Button {
-                            exportToPDF(layout: .portrait1Column)
-                        } label: {
-                            Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-                        }
-                    } label: {
-                        ZStack(alignment: .bottomTrailing) {
-                            Image(systemName: "doc")
-                                .font(.body)
-                            Text("PDF")
-                                .font(.system(size: 7, weight: .bold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 2)
-                                .padding(.vertical, 1)
-                                .background(Color.accentGold, in: RoundedRectangle(cornerRadius: 2))
-                                .offset(x: 4, y: 3)
-                        }
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.actionExportPDF.localized)
+                    pdfMenu
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        if hasAnnotations {
-                            showAnnotationShareChoice = true
-                        } else {
-                            Task { await createOrPresentShare(includeAnnotations: false) }
-                        }
+                        Task { await vm.createOrPresentShare(setlist: setlist, sortedItems: sortedItems, includeAnnotations: shareIncludeAnnotations, includePins: shareIncludePins, modelContext: modelContext) }
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
@@ -275,110 +195,125 @@ struct SetlistDetailView: View {
                 }
             }
         }
-        .alert(LocalizedString.setlistDuplicateAlertTitle.localized, isPresented: $showingDuplicateSuccess) {
+        .alert(LocalizedString.setlistDuplicateAlertTitle.localized, isPresented: $vm.showingDuplicateSuccess) {
             Button(LocalizedString.setlistDuplicateAlertConfirm.localized, role: .cancel) {}
         } message: {
-            if let title = duplicatedSetlistTitle {
+            if let title = vm.duplicatedSetlistTitle {
                 Text(LocalizedString.setlistDuplicateSuccessMessage.localized(title))
             }
         }
-        .sheet(isPresented: $showingAddSong) {
+        .sheet(isPresented: $vm.showingAddSong) {
             AddSongToSetlistView(setlist: setlist)
         }
-        // 악보 보기 모드 — NavigationStack push (실수 dismiss 방지)
-        .navigationDestination(isPresented: $showingSheetMusicView) {
+        .navigationDestination(isPresented: $vm.showingSheetMusicView) {
             SetlistSheetMusicView(setlist: setlist)
         }
-        .sheet(isPresented: $showingShareSheet) {
-            if let pdfURL = pdfURL {
+        .sheet(isPresented: $vm.showingShareSheet) {
+            if let pdfURL = vm.pdfURL {
                 ShareSheet(items: [pdfURL])
             }
         }
-        .alert(LocalizedString.alertPDFExportErrorTitle.localized, isPresented: $showingExportError) {
+        .alert(LocalizedString.alertPDFExportErrorTitle.localized, isPresented: $vm.showingExportError) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
             Text(LocalizedString.alertPDFExportErrorMessage.localized)
         }
-        .sheet(isPresented: $showingShareActivity) {
-            if let shareURL = shareURLToPresent {
+        .sheet(isPresented: $vm.showingShareActivity) {
+            if let shareURL = vm.shareURLToPresent {
                 ShareActivityView(
                     url: shareURL,
                     title: setlistShareTitle,
                     subtitle: LocalizedString.setlistShareFromApp.localized,
-                    previewImage: shareCardImage,
-                    detailImage: shareDetailImage,
+                    previewImage: vm.shareCardImage,
+                    detailImage: vm.shareDetailImage,
                     onComplete: { _ in
-                        showingShareActivity = false
-                        shareURLToPresent = nil
-                        shareCardImage = nil
-                        shareDetailImage = nil
+                        vm.showingShareActivity = false
+                        vm.shareURLToPresent = nil
+                        vm.shareCardImage = nil
+                        vm.shareDetailImage = nil
                     }
                 )
             }
         }
-        // 필기 포함 여부 선택 (필기 데이터가 있을 때만 표시됨)
-        .confirmationDialog("필기를 공유에 포함할까요?", isPresented: $showAnnotationShareChoice, titleVisibility: .visible) {
-            Button("필기 포함") {
-                Task { await createOrPresentShare(includeAnnotations: true) }
+        .sheet(isPresented: $vm.showDuplicateOptionsSheet) {
+            DuplicateOptionsSheet(
+                includePins: $vm.duplicateIncludePins,
+                includeAnnotations: $vm.duplicateIncludeAnnotations
+            ) {
+                vm.duplicateSetlist(setlist, sortedItems: sortedItems, includePins: vm.duplicateIncludePins, includeAnnotations: vm.duplicateIncludeAnnotations, modelContext: modelContext)
             }
-            Button("필기 미포함") {
-                Task { await createOrPresentShare(includeAnnotations: false) }
-            }
-            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
-        } message: {
-            Text("필기를 포함하면 받는 사람도 필기 내용을 볼 수 있습니다.")
         }
-        .alert(LocalizedString.setlistShareErrorTitle.localized, isPresented: .constant(sharingError != nil)) {
+        .alert(LocalizedString.setlistShareErrorTitle.localized, isPresented: .constant(vm.sharingError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {
-                sharingError = nil
+                vm.sharingError = nil
             }
         } message: {
-            if let error = sharingError {
+            if let error = vm.sharingError {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(error.localizedDescription)
-
                     if let recoverySuggestion = (error as? CloudKitSharingService.SharingError)?.recoverySuggestion {
-                        Text(recoverySuggestion)
-                            .font(.caption)
+                        Text(recoverySuggestion).font(.caption)
                     }
                 }
             }
         }
         .overlay {
-            if isExportingPDF {
-                // 로딩 오버레이
+            if vm.isExportingPDF {
                 ZStack {
-                    Color.black.opacity(0.4)
-                        .ignoresSafeArea()
-
+                    Color.black.opacity(0.4).ignoresSafeArea()
                     VStack(spacing: 16) {
                         ProgressView()
                             .progressViewStyle(.circular)
                             .scaleEffect(1.5)
                             .tint(.white)
-
                         Text(LocalizedString.alertPDFExportProgress.localized)
                             .font(.headline)
                             .foregroundStyle(.white)
                     }
                     .padding(32)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(.ultraThinMaterial)
-                    )
+                    .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial))
                 }
                 .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: isExportingPDF)
-        .environment(\.editMode, isEditing ? .constant(.active) : .constant(.inactive))
+        .animation(.easeInOut(duration: 0.2), value: vm.isExportingPDF)
+        .environment(\.editMode, vm.isEditing ? .constant(.active) : .constant(.inactive))
     }
 
     // MARK: - Sub Views
 
+    private var pdfMenu: some View {
+        Menu {
+            Button {
+                vm.exportToPDF(setlist: setlist, layout: .landscape2Column)
+            } label: {
+                Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+            }
+            Button {
+                vm.exportToPDF(setlist: setlist, layout: .portrait1Column)
+            } label: {
+                Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+            }
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                Image(systemName: "doc").font(.body)
+                Text("PDF")
+                    .font(.system(size: 7, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 2)
+                    .padding(.vertical, 1)
+                    .background(Color.accentGold, in: RoundedRectangle(cornerRadius: 2))
+                    .offset(x: 4, y: 3)
+            }
+        }
+        .foregroundStyle(Color.accentGold)
+        .accessibilityLabel(LocalizedString.actionExportPDF.localized)
+    }
+
     private var editingListView: some View {
-        List {
-            SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+        @Bindable var vm = vm
+        return List {
+            SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -387,13 +322,15 @@ struct SetlistDetailView: View {
                 SetlistSongSimpleCard(
                     index: index + 1,
                     item: item,
-                    onDelete: { deleteItem(item) }
+                    onDelete: { vm.deleteItem(item, sortedItems: sortedItems, setlist: setlist, modelContext: modelContext) }
                 )
                 .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }
-            .onMove(perform: moveItem)
+            .onMove { from, to in
+                vm.moveItem(from: from, to: to, sortedItems: sortedItems, setlist: setlist, modelContext: modelContext)
+            }
 
             addSongButton
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
@@ -404,9 +341,10 @@ struct SetlistDetailView: View {
     }
 
     private var emptyContentView: some View {
-        ScrollView {
+        @Bindable var vm = vm
+        return ScrollView {
             VStack(spacing: Spacing.lg) {
-                SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
                 Divider()
                 emptyStateView
                 addSongButton
@@ -416,154 +354,83 @@ struct SetlistDetailView: View {
     }
 
     private var songPagerView: some View {
-        SetlistSongPagerView(
+        @Bindable var vm = vm
+        return SetlistSongPagerView(
             setlist: setlist,
             sortedItems: sortedItems,
-            isEditing: $isEditing,
-            onDeleteItem: { deleteItem($0) }
+            isEditing: $vm.isEditing,
+            onDeleteItem: { vm.deleteItem($0, sortedItems: sortedItems, setlist: setlist, modelContext: modelContext) }
         )
     }
+}
 
-    private func moveItem(from: IndexSet, to: Int) {
-        var items = sortedItems
-        items.move(fromOffsets: from, toOffset: to)
+// MARK: - Duplicate Options Sheet
 
-        // 순서 재정렬
-        for (index, item) in items.enumerated() {
-            item.order = index
-        }
+struct DuplicateOptionsSheet: View {
+    @Binding var includePins: Bool
+    @Binding var includeAnnotations: Bool
+    let onDuplicate: () -> Void
+    @Environment(\.dismiss) private var dismiss
 
-        setlist.updatedAt = Date()
-        try? modelContext.save()
-    }
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Toggle(isOn: $includePins) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("섹션 핀")
+                                    .foregroundStyle(Color.textPrimary)
+                                Text("악보에 배치한 구조 핀을 포함합니다")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        } icon: {
+                            Image(systemName: "mappin")
+                                .foregroundStyle(Color.accentGold)
+                        }
+                    }
+                    .tint(Color.accentGold)
 
-    private func deleteItem(_ item: SetlistItem) {
-        if let index = setlist.items?.firstIndex(where: { $0.id == item.id }) {
-            setlist.items?.remove(at: index)
-            modelContext.delete(item)
-
-            // 순서 재정렬
-            for (index, item) in sortedItems.enumerated() {
-                item.order = index
+                    Toggle(isOn: $includeAnnotations) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("필기")
+                                    .foregroundStyle(Color.textPrimary)
+                                Text("악보에 작성한 필기를 포함합니다")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                        } icon: {
+                            Image(systemName: "pencil.tip")
+                                .foregroundStyle(Color.accentGold)
+                        }
+                    }
+                    .tint(Color.accentGold)
+                } header: {
+                    Text("복제에 포함할 항목")
+                } footer: {
+                    Text("선택한 항목이 복제된 콘티에 함께 복사됩니다.")
+                }
             }
-
-            setlist.updatedAt = Date()
-            try? modelContext.save()
-        }
-    }
-
-    private func exportToPDF(layout: PDFLayout) {
-        isExportingPDF = true
-
-        Task { @MainActor in
-            let pdfRenderer = SetlistPDFRenderer(setlist: setlist)
-            let url = pdfRenderer.generatePDF(layout: layout)
-
-            isExportingPDF = false
-
-            if let url = url {
-                pdfURL = url
-                showingShareSheet = true
-                AppReviewManager.shared.didExportPDF()
-            } else {
-                showingExportError = true
+            .navigationTitle("콘티 복제")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("취소") { dismiss() }
+                        .foregroundStyle(Color.accentGold)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("복제") {
+                        onDuplicate()
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.accentGold)
+                }
             }
         }
-    }
-
-    // MARK: - Duplication Methods
-
-    private func duplicateSetlist() {
-        // 새 제목 생성 (원본 제목 + " 복사본")
-        let newTitle = "\(setlist.title)\(LocalizedString.setlistDuplicateSuffix.localized)"
-
-        // 새 세트리스트 생성
-        let newSetlist = Setlist(
-            title: newTitle,
-            performanceDate: setlist.performanceDate,
-            notes: setlist.notes
-        )
-
-        // 세트리스트 아이템들 복제
-        var newItems: [SetlistItem] = []
-        for item in sortedItems {
-            let newItem = SetlistItem(
-                order: item.order,
-                title: item.title,
-                key: item.key,
-                tempo: item.tempo,
-                timeSignature: item.timeSignature,
-                notes: item.notes,
-                youtubeLink: item.youtubeLink,
-                sheetMusicImages: item.sheetMusicImages
-            )
-            newItem.originalSong = item.originalSong
-            newItem.setlist = newSetlist
-
-            // 섹션들 복제
-            var newSections: [SetlistItemSection] = []
-            for section in (item.sections ?? []).sorted(by: { $0.order < $1.order }) {
-                let newSection = SetlistItemSection(
-                    type: section.type ?? .verse,
-                    order: section.order,
-                    customLabel: section.customLabel,
-                    customName: section.customName
-                )
-                newSection.setlistItem = newItem
-                newSections.append(newSection)
-                modelContext.insert(newSection)
-            }
-            newItem.sections = newSections
-
-            newItems.append(newItem)
-            modelContext.insert(newItem)
-        }
-
-        newSetlist.items = newItems
-        modelContext.insert(newSetlist)
-
-        do {
-            try modelContext.save()
-            duplicatedSetlistTitle = newTitle
-            showingDuplicateSuccess = true
-        } catch {
-            // 복제 실패 시 조용히 처리 (UI 피드백 없음)
-        }
-    }
-
-    // MARK: - Sharing Methods
-
-    @MainActor
-    private func generateShareImages() -> (preview: UIImage?, detail: UIImage?) {
-        let previewRenderer = ImageRenderer(content:
-            SetlistShareCardView(setlist: setlist, sortedItems: sortedItems)
-        )
-        previewRenderer.scale = 2.0
-
-        let detailRenderer = ImageRenderer(content:
-            SetlistShareDetailView(setlist: setlist, sortedItems: sortedItems)
-        )
-        detailRenderer.scale = 2.0
-
-        return (previewRenderer.uiImage, detailRenderer.uiImage)
-    }
-
-    @MainActor
-    private func createOrPresentShare(includeAnnotations: Bool = false) async {
-        isCreatingShare = true
-        defer { isCreatingShare = false }
-
-        let images = generateShareImages()
-
-        do {
-            let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(setlist: setlist, modelContext: modelContext, includeAnnotations: includeAnnotations)
-            shareURLToPresent = shareURL
-            shareCardImage = images.preview
-            shareDetailImage = images.detail
-            showingShareActivity = true
-        } catch {
-            sharingError = error
-        }
+        .presentationDetents([.medium])
     }
 }
 
