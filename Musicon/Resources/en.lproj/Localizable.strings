@@ -314,6 +314,12 @@
 "statistics.calendar.a11y.hasEvent" = "%d performance(s)";
 "statistics.calendar.a11y.noEvent" = "No performance";
 
+/* Chord Preview */
+"chord.preview.title" = "Chord Preview";
+"chord.preview.root" = "Root";
+"chord.preview.quality" = "Quality";
+"chord.preview.play" = "Play";
+
 /* Sheet Music View */
 "sheetMusic.imageOf" = "Sheet %d/%d";
 "sheetMusic.order" = "Order";

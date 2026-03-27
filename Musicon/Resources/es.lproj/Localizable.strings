@@ -320,6 +320,12 @@
 "statistics.calendar.a11y.hasEvent" = "%d actuación(es)";
 "statistics.calendar.a11y.noEvent" = "Sin actuación";
 
+/* Chord Preview */
+"chord.preview.title" = "Vista previa de acorde";
+"chord.preview.root" = "Acorde";
+"chord.preview.quality" = "Calidad";
+"chord.preview.play" = "Reproducir";
+
 /* Onboarding */
 "onboarding.next" = "Siguiente";
 "onboarding.start" = "Comenzar";

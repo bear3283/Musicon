@@ -235,6 +235,12 @@ enum LocalizedString {
     static let statisticsCalendarA11yHasEvent = "statistics.calendar.a11y.hasEvent"
     static let statisticsCalendarA11yNoEvent = "statistics.calendar.a11y.noEvent"
 
+    // MARK: - Chord Preview
+    static let chordPreviewTitle = "chord.preview.title"
+    static let chordPreviewRootLabel = "chord.preview.root"
+    static let chordPreviewQualityLabel = "chord.preview.quality"
+    static let chordPreviewPlayButton = "chord.preview.play"
+
     // MARK: - Tag Management (Phase 1)
     static let tagManagement = "tag.management"
     static let tagManagementDescription = "tag.management.description"

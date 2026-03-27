@@ -314,6 +314,12 @@
 "statistics.calendar.a11y.hasEvent" = "%d번 공연";
 "statistics.calendar.a11y.noEvent" = "공연 없음";
 
+/* Chord Preview */
+"chord.preview.title" = "코드 미리 듣기";
+"chord.preview.root" = "코드";
+"chord.preview.quality" = "변주";
+"chord.preview.play" = "재생";
+
 /* Sheet Music View */
 "sheetMusic.imageOf" = "악보 %d/%d";
 "sheetMusic.order" = "순서";

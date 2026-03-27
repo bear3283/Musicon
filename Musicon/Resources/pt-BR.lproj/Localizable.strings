@@ -320,6 +320,12 @@
 "statistics.calendar.a11y.hasEvent" = "%d show(s)";
 "statistics.calendar.a11y.noEvent" = "Sem show";
 
+/* Chord Preview */
+"chord.preview.title" = "Prévia do acorde";
+"chord.preview.root" = "Acorde";
+"chord.preview.quality" = "Qualidade";
+"chord.preview.play" = "Reproduzir";
+
 /* Onboarding */
 "onboarding.next" = "Próximo";
 "onboarding.start" = "Começar";
