@@ -33,7 +33,7 @@ final class ChordSoundPlayer: ObservableObject {
 
         do {
             try engine.start()
-            if let sfURL = Bundle.main.url(forResource: "KAWAI good piano", withExtension: "sf2") {
+            if let sfURL = Bundle.main.url(forResource: "pianosound", withExtension: "sf2") {
                 try sampler.loadSoundBankInstrument(
                     at: sfURL,
                     program: 0,
