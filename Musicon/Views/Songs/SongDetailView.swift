@@ -18,6 +18,8 @@ struct SongDetailView: View {
     @State private var shareURLToPresent: URL?
     @State private var isCreatingShare = false
     @State private var sharingError: Error?
+    @State private var showChordPreview = false
+
     var body: some View {
         GeometryReader { outerGeometry in
             ScrollView {
@@ -31,12 +33,32 @@ struct SongDetailView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
+        .overlay(alignment: .center) {
+            if showChordPreview {
+                FloatingChordPreviewView(
+                    isPresented: $showChordPreview,
+                    initialRoot: song.key ?? "C"
+                )
+            }
+        }
         .navigationTitle(song.title)
         .navigationBarTitleDisplayMode(DeviceType.isIPad ? .inline : .large)
         .tint(.accentGold)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 12) {
+                    // 코드 미리듣기 버튼
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            showChordPreview.toggle()
+                        }
+                    } label: {
+                        Image(systemName: "pianokeys")
+                            .symbolEffect(.bounce, value: showChordPreview)
+                    }
+                    .foregroundStyle(showChordPreview ? Color.accentGold : Color.accentGold.opacity(0.6))
+                    .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
+
                     // CloudKit 공유 버튼
                     Button {
                         Task {

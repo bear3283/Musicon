@@ -195,9 +195,6 @@ struct SongInfoSection: View {
                 }
             }
 
-            // 코드 미리 듣기 (편집/보기 공통)
-            ChordPreviewView(initialRoot: song.key ?? "C")
-
             // 태그 섹션 (편집 모드)
             if isEditing {
                 VStack(alignment: .leading, spacing: Spacing.sm) {

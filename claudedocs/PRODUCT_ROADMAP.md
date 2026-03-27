@@ -390,6 +390,13 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
   - SongListViewModelTests: 필터/정렬/선택 로직 20+개 테스트
   - StatisticsTests: 키 분포/템포/콘티 통계/캘린더 그룹핑 테스트
   - SetlistDetailViewModelTests: 아이템 이동/삭제/복제 로직 테스트
+- [x] **[완료]** **코드 미리듣기 (PiP 플로팅)** ✅ 2026-03-27
+  - `ChordAnalyzer.swift`: 코드명 → MIDI 피치 변환, 12가지 변주 지원
+  - `ChordSoundPlayer.swift`: AVAudioEngine + SF2 피아노 음원 2초 재생 (`@Observable`)
+  - `FloatingChordPreviewView.swift`: PiP 스타일 드래그 이동 가능 플로팅 카드
+  - 코드 피커 | 변주 피커 | 재생 버튼 UI
+  - 툴바 `pianokeys` 버튼으로 열기, 닫기 버튼으로 닫기, 스크롤과 무관하게 유지
+  - `SongDetailView` + `SetlistItemDetailView` 양쪽 적용
 
 #### UX 개선
 
@@ -467,6 +474,36 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
   - 공유된 콘티를 브라우저에서 보기 (읽기 전용)
   - 별도 앱 설치 없이 팀원과 공유 가능
 - [ ] **macOS Catalyst 검토**
+
+#### 음악 이론 도구 (Music Theory Tools)
+
+> Phase 2에서 코드 미리듣기(피아노 음원)가 완료됨. Phase 4에서 시각적 운지법으로 확장.
+
+- [ ] **기타 운지법 다이어그램**
+  - 12 루트 × 12 변주(Major, m, 7, maj7, m7, dim, aug, sus2, sus4, m7b5, dim7, mM7) = 144개 포지션 데이터
+  - `GuitarChordVoicing`: frets(6현), fingers(손가락 번호), baseFret 구조체
+  - 다이어그램 UI: 프렛보드 격자 + 손가락 위치 원 표시 + 개방/뮤트 현 표시
+  - 1st position 포지션 + 대표 barre chord 포지션 제공
+  ```swift
+  struct GuitarChordVoicing {
+      let frets: [Int?]    // 6현, nil = 뮤트, 0 = 개방
+      let fingers: [Int?]  // 1~4, nil = 없음
+      let baseFret: Int
+  }
+  ```
+
+- [ ] **피아노 건반 시각화**
+  - 코드 구성음 강조 표시 (코드 미리듣기와 연동)
+  - 현재 `ChordAnalyzer.midiPitches` 결과를 건반 위치로 매핑
+
+- [ ] **FloatingChordPreviewView 탭 확장**
+  - 현재: 피커 + 재생 버튼 (소리만)
+  - 확장: 소리 | 피아노 | 기타 탭 구조
+  - 기타 운지법과 피아노 건반이 완성된 후 탭으로 통합
+  ```
+  [소리] [피아노] [기타]   ← 탭
+   코드 피커 + 재생
+  ```
   - 대형 화면 최적화
   - 키보드 단축키 지원
   - 맥에서 콘티 편집 가능

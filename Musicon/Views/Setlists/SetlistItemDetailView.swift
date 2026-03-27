@@ -17,6 +17,7 @@ struct SetlistItemDetailView: View {
 
     @State private var selectedTab: Int = 0
     @State private var showingOriginalSong = false
+    @State private var showChordPreview = false
 
     var sortedItems: [SetlistItem] {
         (item.setlist?.items ?? []).sorted { $0.order < $1.order }
@@ -70,6 +71,14 @@ struct SetlistItemDetailView: View {
                     Label(LocalizedString.songInfo.localized, systemImage: "info.circle")
                 }
             }
+            .overlay(alignment: .center) {
+                if showChordPreview {
+                    FloatingChordPreviewView(
+                        isPresented: $showChordPreview,
+                        initialRoot: item.key ?? "C"
+                    )
+                }
+            }
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
             .tint(.accentGold)
@@ -89,11 +98,25 @@ struct SetlistItemDetailView: View {
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(LocalizedString.actionDone.localized) {
-                        dismiss()
+                    HStack(spacing: 12) {
+                        // 코드 미리듣기 버튼
+                        Button {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                showChordPreview.toggle()
+                            }
+                        } label: {
+                            Image(systemName: "pianokeys")
+                                .symbolEffect(.bounce, value: showChordPreview)
+                        }
+                        .foregroundStyle(showChordPreview ? Color.accentGold : Color.accentGold.opacity(0.6))
+                        .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
+
+                        Button(LocalizedString.actionDone.localized) {
+                            dismiss()
+                        }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.accentGold)
                     }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Color.accentGold)
                 }
             }
             .navigationDestination(isPresented: $showingOriginalSong) {
