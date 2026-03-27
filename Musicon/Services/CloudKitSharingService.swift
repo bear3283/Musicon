@@ -34,28 +34,28 @@ final class CloudKitSharingService: ObservableObject {
 
     // MARK: - CloudKit Properties
 
-    fileprivate let containerIdentifier = "iCloud.com.bear3745.Musicon.v2"
+    let containerIdentifier = "iCloud.com.bear3745.Musicon.v2"
 
-    fileprivate lazy var container: CKContainer = {
+    lazy var container: CKContainer = {
         CKContainer(identifier: containerIdentifier)
     }()
 
-    fileprivate lazy var privateDatabase: CKDatabase = {
+    lazy var privateDatabase: CKDatabase = {
         container.privateCloudDatabase
     }()
 
-    fileprivate lazy var sharedDatabase: CKDatabase = {
+    lazy var sharedDatabase: CKDatabase = {
         container.sharedCloudDatabase
     }()
 
-    fileprivate lazy var publicDatabase: CKDatabase = {
+    lazy var publicDatabase: CKDatabase = {
         container.publicCloudDatabase
     }()
 
     // MARK: - Error Handling
 
     /// Convert CloudKit error to user-friendly SharingError
-    fileprivate func handleCloudKitError(_ error: Error) -> Error {
+    func handleCloudKitError(_ error: Error) -> Error {
         // production schema 에러 감지: CKError 여부와 무관하게 먼저 확인
         let errorDescription = error.localizedDescription
         if errorDescription.contains("production schema") || errorDescription.contains("PublicSharedSetlist") {
@@ -96,7 +96,7 @@ final class CloudKitSharingService: ObservableObject {
     // MARK: - Validation
 
     /// Validate sharing prerequisites
-    fileprivate func validateSharingPrerequisites() async throws {
+    func validateSharingPrerequisites() async throws {
         let accountStatus = try await container.accountStatus()
 
         guard accountStatus == .available else {
@@ -116,14 +116,14 @@ final class CloudKitSharingService: ObservableObject {
     }
 
     /// Validate song before sharing
-    fileprivate func validateSong(_ song: Song) throws {
+    func validateSong(_ song: Song) throws {
         if song.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             throw SharingError.invalidData(reason: "곡 제목이 비어있습니다")
         }
     }
 
     /// Validate setlist before sharing
-    fileprivate func validateSetlist(_ setlist: Setlist) throws {
+    func validateSetlist(_ setlist: Setlist) throws {
         if setlist.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             throw SharingError.invalidData(reason: "콘티 제목이 비어있습니다")
         }
@@ -136,7 +136,7 @@ final class CloudKitSharingService: ObservableObject {
     // MARK: - Serialization Helpers
 
     /// Create CKAssets from image data array
-    fileprivate func createAssets(from images: [Data]) throws -> [CKAsset] {
+    func createAssets(from images: [Data]) throws -> [CKAsset] {
         var assets: [CKAsset] = []
         let tempDir = FileManager.default.temporaryDirectory
 
@@ -151,7 +151,7 @@ final class CloudKitSharingService: ObservableObject {
     }
 
     /// Load image data from CKAssets
-    fileprivate func loadImages(from assets: [CKAsset]) throws -> [Data] {
+    func loadImages(from assets: [CKAsset]) throws -> [Data] {
         return try assets.compactMap { asset in
             guard let fileURL = asset.fileURL else { return nil }
             return try Data(contentsOf: fileURL)
@@ -159,7 +159,7 @@ final class CloudKitSharingService: ObservableObject {
     }
 
     /// Serialize song sections to JSON data
-    fileprivate func serializeSections(_ sections: [SongSection]) throws -> Data {
+    func serializeSections(_ sections: [SongSection]) throws -> Data {
         let sectionsData = sections.compactMap { section -> [String: Any]? in
             guard let type = section.type else { return nil }
             return [
@@ -173,7 +173,7 @@ final class CloudKitSharingService: ObservableObject {
     }
 
     /// Deserialize song sections from JSON data
-    fileprivate func deserializeSections(_ data: Data) throws -> [[String: Any]] {
+    func deserializeSections(_ data: Data) throws -> [[String: Any]] {
         guard let sectionsArray = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
             throw SharingError.conversionFailed
         }

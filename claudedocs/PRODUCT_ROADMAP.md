@@ -407,75 +407,50 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
 
 ---
 
-### Phase 3 — 공연 도구 강화 + 협업 (v2.5)
-**기간**: 2026 Q4 | **목표**: 공연 현장 완성도 극대화 + 팀 협업 기반
+### Phase 3 — 공연 현장 UX + 성능 (v2.5)
+**기간**: 2026 Q4 | **목표**: 무대 위 경험 완성도 극대화
 
-#### 협업 기능 (Phase 2에서 이동)
-
-- [ ] **[피드백 5-2] 밴드/팀 실시간 공유** ⭐ 성장 동력
-  - 팀 생성 및 초대 시스템
-  - 역할 구분: 리더 (편집 권한) / 멤버 (읽기 권한)
-  - CloudKit Shared Database 활용
-  - 인도자가 송폼 수정 → 팀원 화면에 실시간 반영
-- [ ] **콘티 댓글/피드백 시스템**
-  - 곡별 간단 메모 공유
-  - 연습 때 피드백 남기기
+> **범위 조정 (2026-03-27)**: 전조 계산·타이머·메트로놈·팀 공유·댓글은 제거.
+> 리허설/퍼포먼스 모드는 UX 설계 완성 후 별도 일정으로 재착수.
 
 #### 핵심 기능
 
 - [ ] **악보 렌더링 성능 최적화** ⭐ 무대 위 딜레이 0 목표
-  - 고해상도 PDF 악보를 여러 장 스와이프할 때 메모리 스파이크 방지
+  - 고해상도 악보를 여러 장 스와이프할 때 메모리 스파이크 방지
   - **Pre-fetching**: 현재 페이지 ±1장을 미리 렌더링하여 버퍼에 캐싱
   - **Lazy 해제**: 보이지 않는 페이지(±3장 이상)는 메모리에서 해제
-  - **PDFKit 활용**: `PDFPage` 단위 렌더링 → `UIImage` 캐시로 변환
   ```swift
-  // 페이지 프리페치 전략
   actor SheetMusicPageCache {
       private var cache: [Int: UIImage] = [:]
-
-      func prefetch(around index: Int, images: [Data]) async {
-          let range = max(0, index-1)...min(images.count-1, index+1)
-          for i in range where cache[i] == nil {
-              cache[i] = await UIImage(data: images[i])
-          }
-          // 범위 밖 페이지 메모리 해제
-          cache = cache.filter { range.contains($0.key) }
-      }
+      func prefetch(around index: Int, images: [Data]) async { ... }
   }
   ```
-  - 공연 모드 진입 시 전체 악보 사전 렌더링 옵션 (WiFi 연결 시)
 
-- [ ] **리허설 모드 vs 퍼포먼스 모드 분리**
-  - 리허설: 편집 가능, 메모 표시, 일반 밝기
-  - 퍼포먼스: 편집 잠금, 초고대비, 핵심 정보만 표시
-- [ ] **BPM 메트로놈 내장**
-  - 탭 템포 입력
-  - 백그라운드 오디오 지원
-  - 공연 모드에서 하단 미니 컨트롤
-- [ ] **전조 자동 계산 (Transpose)**
-  - 키 변경 시 코드 자동 변환 (C → D 등)
-  - 반음 단위 전조 지원
-- [ ] **세트리스트 타이머**
-  - 총 공연 예상 시간 계산 (곡별 길이 입력 기반)
-  - 공연 중 경과 시간 표시
-- [ ] **코드 다이어그램** (선택)
-  - 기타/피아노 코드 다이어그램 표시
-  - 섹션별 코드 입력 지원
 - [ ] **watchOS Companion App**
   - 다음 곡 이름 / 키 / 템포 표시
-  - 손목에서 다음 곡으로 이동 가능
+  - 손목에서 이전/다음 곡 이동
+  - WatchConnectivity 기반 iOS ↔ Watch 동기화
 
 #### UX 개선
 
 - [ ] 공연 모드 제스처 개선
   - 좌우 스와이프로 곡 이동 (현재는 버튼만)
-  - 세 손가락 탭으로 퍼포먼스 모드 전환
-- [ ] 빠른 키/BPM 변경 위젯 (공연 시작 전 마지막 조정)
+- [ ] VoiceOver 완전 지원 실기기 검증
+
+#### 보류 항목 (UX 재설계 후 재착수)
+
+> 아래 기능은 충분한 UX 설계와 사용자 검증 후 별도 일정으로 진행.
+
+- ⏸ **리허설 vs 퍼포먼스 모드** — UX 컨셉 구체화 필요
+- ⏸ **BPM 메트로놈** — 공연 모드 UX 확정 후 연동 설계
+- ⏸ **전조 자동 계산** — 코드 입력 체계 선행 필요
+- ⏸ **세트리스트 타이머** — 퍼포먼스 모드 설계와 묶어서
+- ⏸ **밴드/팀 공유 + 댓글** — 사용자 규모 확보 후 재검토
 
 #### 성공 지표
 
-- 공연 모드 평균 사용 시간 증가
-- 메트로놈 기능 주간 활성 사용자 > 30%
+- 악보 페이지 전환 지연 0.1초 이하
+- watchOS 앱 출시
 
 ---
 
@@ -751,3 +726,4 @@ SetlistItemDetailView.swift (~1,100줄) → 완료 ✅
 | 2026-03-26 | 2.2 | Phase 2 기술 개선 반영 — CloudKitSharingService 4파일 분리, SetlistDetailViewModel + SongListViewModel 도입, SheetMusicSection 분리 완료. 기술 부채 섹션 정리 (완료 항목 처리). SetlistItemDetailView 분리 + Unit test가 잔여 항목으로 명시. |
 | 2026-03-27 | 2.3 | SetlistItemDetailView Massive View 분리 완료 — TabView 3탭(악보/구조/정보), 7개 파일 분리. isEditing 외부 의존성 제거. Phase 2 기술 개선 Unit test만 잔여. |
 | 2026-03-27 | 2.4 | Phase 2 완료 — PerformanceCalendarSection 히트맵, VoiceOver 정렬 메뉴 접근성, Unit test 3파일(SongListViewModelTests/StatisticsTests/SetlistDetailViewModelTests) 작성 완료. |
+| 2026-03-27 | 2.5 | Phase 3 범위 축소 — 전조·타이머·메트로놈·팀 공유·댓글 제거. 리허설/퍼포먼스 모드 보류. Phase 3 = 악보 성능 최적화 + watchOS로 집중. |
