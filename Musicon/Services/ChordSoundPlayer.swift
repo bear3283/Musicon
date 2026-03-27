@@ -7,15 +7,17 @@
 //
 
 import AVFoundation
+import Observation
 
 // MARK: - ChordSoundPlayer
 
+@Observable
 @MainActor
-final class ChordSoundPlayer: ObservableObject {
+final class ChordSoundPlayer {
 
     static let shared = ChordSoundPlayer()
 
-    @Published private(set) var isPlaying = false
+    private(set) var isPlaying = false
 
     private let engine = AVAudioEngine()
     private let sampler = AVAudioUnitSampler()

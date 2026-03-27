@@ -14,7 +14,7 @@ struct ChordPreviewView: View {
 
     @State private var selectedRoot = "C"
     @State private var selectedQuality = ""
-    @ObservedObject private var player: ChordSoundPlayer = .shared
+    @State private var player = ChordSoundPlayer.shared
 
     // 루트 음 12개 (flat 기반 — ChordAnalyzer와 동일)
     private let roots = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
