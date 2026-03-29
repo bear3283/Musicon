@@ -238,6 +238,8 @@ struct PinTypePicker: View {
     @Binding var activePinLabel: String
     @Binding var activePinColorHex: String
     @Binding var pinSize: Double
+    /// 곡의 기존 구조 섹션 — 있으면 프리셋보다 먼저 표시됨
+    var structureSections: [(label: String, colorHex: String)] = []
     @State private var selectedTypeId: String = ""
 
     private let presetTypes: [SectionType] = [
@@ -259,6 +261,36 @@ struct PinTypePicker: View {
             // ② 섹션 타입 (가로 스크롤 한 줄)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
+                    // 곡 구조 섹션 (있을 때만, 프리셋보다 먼저)
+                    if !structureSections.isEmpty {
+                        ForEach(Array(structureSections.enumerated()), id: \.offset) { _, item in
+                            let itemColor = Color(hex: item.colorHex) ?? .accentGold
+                            let isSelected = selectedTypeId == "struct_\(item.label)"
+                            Button {
+                                selectedTypeId = "struct_\(item.label)"
+                                activePinLabel = item.label
+                                activePinColorHex = item.colorHex
+                            } label: {
+                                Text(item.label)
+                                    .font(.callout.bold())
+                                    .foregroundStyle(isSelected ? .white : itemColor)
+                                    .frame(minWidth: 44)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 7)
+                                    .background(isSelected ? itemColor : itemColor.opacity(0.2))
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .stroke(isSelected ? Color.clear : itemColor.opacity(0.5), lineWidth: 1)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        // 구분선
+                        Color(.separator)
+                            .frame(width: 1, height: 28)
+                            .padding(.horizontal, 2)
+                    }
                     // 프리셋
                     ForEach(presetTypes, id: \.self) { type in
                         let typeColor = type.color(context: modelContext)

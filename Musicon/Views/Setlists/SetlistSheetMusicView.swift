@@ -65,6 +65,14 @@ struct SetlistSheetMusicView: View {
         return allSheetMusicData[currentPage].order
     }
 
+    // 현재 페이지의 핀 편집용 구조 섹션
+    private var currentStructureSections: [(label: String, colorHex: String)] {
+        currentSortedSections.map { section in
+            let color = getSectionColor(for: section)
+            return (label: section.displayLabel, colorHex: color.hexString)
+        }
+    }
+
     // iPad 세로 safeAreaInset 헤더에서 사용하는 chip 크기 helpers (SheetMusicPageView와 동일)
     private var chipFont: Font { .system(size: 18 * chipScale) }
     private var chipPadH: CGFloat { 16 * chipScale }
@@ -177,7 +185,8 @@ struct SetlistSheetMusicView: View {
                         PinTypePicker(
                             activePinLabel: $activePinLabel,
                             activePinColorHex: $activePinColorHex,
-                            pinSize: $pinSize
+                            pinSize: $pinSize,
+                            structureSections: currentStructureSections
                         )
                     } else if !DeviceType.isIPad, let item = currentItem {
                         // iPhone: 제목 + 조표/BPM + 구조 칩

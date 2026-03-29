@@ -44,6 +44,16 @@ struct ImageViewer: View {
     @State private var resolvedCanvasSizes: [Int: CGSize] = [:]
     @State private var showClearAnnotationAlert = false
 
+    private var structureSections: [(label: String, colorHex: String)] {
+        guard let sections = song.sections, !sections.isEmpty else { return [] }
+        return sections
+            .sorted { $0.order < $1.order }
+            .map { section in
+                let color = section.color(context: modelContext)
+                return (label: section.displayLabel, colorHex: color.hexString)
+            }
+    }
+
     var body: some View {
         NavigationStack {
             TabView(selection: $currentIndex) {
@@ -170,7 +180,8 @@ struct ImageViewer: View {
                     PinTypePicker(
                         activePinLabel: $activePinLabel,
                         activePinColorHex: $activePinColorHex,
-                        pinSize: $pinSize
+                        pinSize: $pinSize,
+                        structureSections: structureSections
                     )
                 } else if !isAnnotating, let sections = song.sections, !sections.isEmpty {
                     SectionStructureHeader(sections: sections, modelContext: modelContext)

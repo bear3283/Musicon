@@ -64,13 +64,13 @@ struct CreateSongStructureSection: View {
                                 showingTemplateSheet = true
                             } label: {
                                 Image(systemName: "square.stack")
-                                    .font(DeviceType.isIPad ? .body : .callout)
+                                    .font(DeviceType.isIPad ? .title3 : .callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(Color.accentGold)
-                                    .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                                    .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                                    .padding(.horizontal, DeviceType.isIPad ? 22 : 8)
+                                    .padding(.vertical, DeviceType.isIPad ? 12 : 4)
                                     .background(Color.accentGold.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 10 : 4))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(LocalizedString.structureApplyTemplate.localized)
@@ -86,13 +86,13 @@ struct CreateSongStructureSection: View {
                             } label: {
                                 let typeColor = type.color(context: modelContext)
                                 Text(SectionDefaultsManager.getButtonText(for: type, context: modelContext))
-                                    .font(DeviceType.isIPad ? .body : .callout)
+                                    .font(DeviceType.isIPad ? .title3 : .callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(typeColor)
-                                    .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                                    .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                                    .padding(.horizontal, DeviceType.isIPad ? 22 : 8)
+                                    .padding(.vertical, DeviceType.isIPad ? 12 : 4)
                                     .background(typeColor.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 10 : 4))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("\(type.displayName) \(LocalizedString.structureAddFreeSection.localized)")
@@ -107,13 +107,13 @@ struct CreateSongStructureSection: View {
                                 }
                             } label: {
                                 Text(customSection.buttonText ?? customSection.name)
-                                    .font(DeviceType.isIPad ? .body : .callout)
+                                    .font(DeviceType.isIPad ? .title3 : .callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(customSection.color)
-                                    .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                                    .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                                    .padding(.horizontal, DeviceType.isIPad ? 22 : 8)
+                                    .padding(.vertical, DeviceType.isIPad ? 12 : 4)
                                     .background(customSection.color.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 10 : 4))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("\(customSection.name) \(LocalizedString.structureAddFreeSection.localized)")
@@ -125,13 +125,13 @@ struct CreateSongStructureSection: View {
                             showingAddSection = true
                         } label: {
                             Image(systemName: "pencil")
-                                .font(DeviceType.isIPad ? .body : .callout)
+                                .font(DeviceType.isIPad ? .title3 : .callout)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(Color.accentGold)
-                                .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                                .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                                .padding(.horizontal, DeviceType.isIPad ? 22 : 8)
+                                .padding(.vertical, DeviceType.isIPad ? 12 : 4)
                                 .background(Color.accentGold.opacity(0.1))
-                                .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                                .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 10 : 4))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(LocalizedString.structureAddFreeSection.localized)
@@ -147,13 +147,13 @@ struct CreateSongStructureSection: View {
                         }
                     } label: {
                         Image(systemName: isEditing ? "checkmark" : "arrow.up.arrow.down")
-                            .font(DeviceType.isIPad ? .body : .callout)
+                            .font(DeviceType.isIPad ? .title3 : .callout)
                             .fontWeight(.semibold)
                             .foregroundStyle(isEditing ? Color.accentGold : .secondary)
-                            .padding(.horizontal, DeviceType.isIPad ? 12 : 8)
-                            .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                            .padding(.horizontal, DeviceType.isIPad ? 18 : 8)
+                            .padding(.vertical, DeviceType.isIPad ? 12 : 4)
                             .background(isEditing ? Color.accentGold.opacity(0.15) : Color(.systemGray5))
-                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 10 : 4))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(isEditing ? LocalizedString.structureReorderDone.localized : LocalizedString.structureReorder.localized)
@@ -335,13 +335,13 @@ struct CreateSongStructureSection: View {
                             } label: {
                                 let sectionColor = getSectionColor(for: section)
                                 Text(section.displayLabel)
-                                    .font(.callout)
+                                    .font(DeviceType.isIPad ? .body : .callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(sectionColor)
-                                    .padding(.horizontal, Spacing.md)
-                                    .padding(.vertical, Spacing.sm)
+                                    .padding(.horizontal, DeviceType.isIPad ? 16 : Spacing.md)
+                                    .padding(.vertical, DeviceType.isIPad ? 10 : Spacing.sm)
                                     .background(sectionColor.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                                    .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 10 : CornerRadius.small))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(section.displayLabel)

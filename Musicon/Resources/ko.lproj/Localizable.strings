@@ -134,8 +134,8 @@
 /* Photo/Image Selection */
 "photo.library" = "사진 라이브러리";
 "photo.select" = "사진 선택";
-"photo.selectFrom" = "사진에서 선택";
-"photo.fileSelect" = "파일에서 선택";
+"photo.selectFrom" = "이미지 추가";
+"photo.fileSelect" = "PDF / 파일 추가";
 "photo.maxSelection" = "최대 10장까지 선택 가능합니다";
 "photo.addOptions.title" = "악보 이미지 추가";
 
@@ -498,8 +498,8 @@
 "sheetMusic.sectionEmptyHint" = "악보 사진을 추가하여 연습할 수 있습니다";
 "sheetMusic.addFromSource" = "이미지 로딩 중";
 "sheetMusic.addFromSourceHint" = "사진 라이브러리에서 악보 이미지를 선택합니다";
-"sheetMusic.photoButton" = "사진";
-"sheetMusic.fileButton" = "파일/PDF";
+"sheetMusic.photoButton" = "이미지 추가";
+"sheetMusic.fileButton" = "PDF / 파일 추가";
 "sheetMusic.deleteTitle" = "악보 이미지 삭제";
 "sheetMusic.deleteMessage" = "이 악보 이미지를 삭제하시겠습니까?";
 "sheetMusic.fromOriginal" = "원본 곡에서 악보를 추가해주세요";

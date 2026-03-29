@@ -9,6 +9,7 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import PDFKit
 
 struct CreateSongView: View {
     @Environment(\.modelContext) private var modelContext
@@ -29,6 +30,7 @@ struct CreateSongView: View {
     @State private var sheetMusicImages: [Data] = []
     @State private var showFileImporter = false
     @State private var isLoadingImages = false
+    @State private var isLoadingFiles = false
     @State private var showingImageLimitError = false
 
     // 메모
@@ -362,13 +364,19 @@ struct CreateSongView: View {
                 .accessibilityLabel(isLoadingImages ? LocalizedString.songSheetMusicLoading.localized : LocalizedString.photoSelectFrom.localized)
                 .accessibilityHint(isLoadingImages ? LocalizedString.songSheetMusicLoadingHint.localized : LocalizedString.songSheetMusicPhotoHint.localized)
 
-                // 파일 선택 버튼
+                // 파일 선택 버튼 (이미지 + PDF 지원)
                 Button {
                     showFileImporter = true
                 } label: {
                     HStack {
-                        Image(systemName: "folder")
-                        Text(LocalizedString.photoFileSelect.localized)
+                        if isLoadingFiles {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                            Text(LocalizedString.songSheetMusicLoading.localized)
+                        } else {
+                            Image(systemName: "doc")
+                            Text(LocalizedString.photoFileSelect.localized)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -376,8 +384,8 @@ struct CreateSongView: View {
                     .foregroundStyle(Color.accentGold)
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
-                .disabled(isLoadingImages)
-                .accessibilityLabel(LocalizedString.photoFileSelect.localized)
+                .disabled(isLoadingFiles)
+                .accessibilityLabel(isLoadingFiles ? LocalizedString.songSheetMusicLoading.localized : LocalizedString.photoFileSelect.localized)
                 .accessibilityHint(LocalizedString.songSheetMusicFileHint.localized)
             }
         }
@@ -390,7 +398,7 @@ struct CreateSongView: View {
         }
         .fileImporter(
             isPresented: $showFileImporter,
-            allowedContentTypes: [.image],
+            allowedContentTypes: [.image, .pdf],
             allowsMultipleSelection: true
         ) { result in
             Task {
@@ -428,30 +436,65 @@ struct CreateSongView: View {
         guard let urls = try? result.get() else { return }
 
         await MainActor.run {
-            isLoadingImages = true
+            isLoadingFiles = true
         }
 
         for url in urls {
-            if sheetMusicImages.count >= 10 {
-                await MainActor.run {
-                    showingImageLimitError = true
-                }
+            let currentCount = await MainActor.run { sheetMusicImages.count }
+            if currentCount >= 10 {
+                await MainActor.run { showingImageLimitError = true }
                 break
             }
 
-            guard url.startAccessingSecurityScopedResource() else { continue }
-            defer { url.stopAccessingSecurityScopedResource() }
+            // startAccessingSecurityScopedResource: returns false when no scope needed — proceed anyway
+            let needsScope = url.startAccessingSecurityScopedResource()
 
-            if let data = try? Data(contentsOf: url) {
-                await MainActor.run {
-                    sheetMusicImages.append(data)
+            if url.pathExtension.lowercased() == "pdf" {
+                let pdfImages = convertPDFToImages(url: url)
+                for imageData in pdfImages {
+                    let count = await MainActor.run { sheetMusicImages.count }
+                    if count >= 10 {
+                        await MainActor.run { showingImageLimitError = true }
+                        break
+                    }
+                    await MainActor.run { sheetMusicImages.append(imageData) }
+                }
+            } else {
+                if let data = try? Data(contentsOf: url) {
+                    await MainActor.run { sheetMusicImages.append(data) }
                 }
             }
+
+            if needsScope { url.stopAccessingSecurityScopedResource() }
         }
 
         await MainActor.run {
-            isLoadingImages = false
+            isLoadingFiles = false
         }
+    }
+
+    private func convertPDFToImages(url: URL) -> [Data] {
+        guard let document = PDFDocument(url: url) else { return [] }
+        var images: [Data] = []
+        let scale: CGFloat = 2.0
+
+        for i in 0..<document.pageCount {
+            guard let page = document.page(at: i) else { continue }
+            let pageRect = page.bounds(for: .mediaBox)
+            let scaledSize = CGSize(width: pageRect.width * scale, height: pageRect.height * scale)
+            let renderer = UIGraphicsImageRenderer(size: scaledSize)
+            let image = renderer.image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: scaledSize))
+                ctx.cgContext.translateBy(x: 0, y: scaledSize.height)
+                ctx.cgContext.scaleBy(x: scale, y: -scale)
+                page.draw(with: .mediaBox, to: ctx.cgContext)
+            }
+            if let jpegData = image.jpegData(compressionQuality: 0.85) {
+                images.append(jpegData)
+            }
+        }
+        return images
     }
 
     private func loadImagesFromPhotos(from items: [PhotosPickerItem]) async {

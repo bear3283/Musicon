@@ -134,8 +134,8 @@
 /* Photo/Image Selection */
 "photo.library" = "Photo Library";
 "photo.select" = "Select Photos";
-"photo.selectFrom" = "Choose from Photo Library";
-"photo.fileSelect" = "Choose from Files";
+"photo.selectFrom" = "Add Image";
+"photo.fileSelect" = "PDF / Add File";
 "photo.maxSelection" = "Select up to 10 images";
 "photo.addOptions.title" = "Add Sheet Music Images";
 
@@ -498,8 +498,8 @@
 "sheetMusic.sectionEmptyHint" = "You can add sheet music images for practice";
 "sheetMusic.addFromSource" = "Image loading in progress";
 "sheetMusic.addFromSourceHint" = "Select sheet music images from photo library";
-"sheetMusic.photoButton" = "Photo";
-"sheetMusic.fileButton" = "File/PDF";
+"sheetMusic.photoButton" = "Add Image";
+"sheetMusic.fileButton" = "PDF / File";
 "sheetMusic.deleteTitle" = "Delete Sheet Music Image";
 "sheetMusic.deleteMessage" = "Delete this sheet music image?";
 "sheetMusic.fromOriginal" = "Please add sheet music from the original song";

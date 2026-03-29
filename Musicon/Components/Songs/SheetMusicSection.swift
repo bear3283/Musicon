@@ -25,6 +25,7 @@ struct SheetMusicSection: View {
 
     @State private var showingImageLimitError = false
     @State private var isLoadingImages = false
+    @State private var isLoadingFiles = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -195,8 +196,14 @@ struct SheetMusicSection: View {
                     showFileImporter = true
                 } label: {
                     HStack {
-                        Image(systemName: "doc")
-                        Text(LocalizedString.sheetMusicFileButton.localized)
+                        if isLoadingFiles {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                            Text(LocalizedString.sheetMusicAddFromSource.localized)
+                        } else {
+                            Image(systemName: "doc")
+                            Text(LocalizedString.sheetMusicFileButton.localized)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -204,8 +211,8 @@ struct SheetMusicSection: View {
                     .foregroundStyle(Color.accentGold)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                .disabled(isLoadingImages)
-                .accessibilityLabel(LocalizedString.sheetMusicFileButton.localized)
+                .disabled(isLoadingFiles)
+                .accessibilityLabel(isLoadingFiles ? LocalizedString.sheetMusicAddFromSource.localized : LocalizedString.sheetMusicFileButton.localized)
                 .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
             }
 
@@ -319,7 +326,7 @@ struct SheetMusicSection: View {
         guard let urls = try? result.get() else { return }
 
         await MainActor.run {
-            isLoadingImages = true
+            isLoadingFiles = true
         }
 
         var addedCount = 0
@@ -380,7 +387,7 @@ struct SheetMusicSection: View {
             }
             song.updatedAt = Date()
             try? modelContext.save()
-            isLoadingImages = false
+            isLoadingFiles = false
         }
     }
 

@@ -11,6 +11,7 @@
 
 import SwiftUI
 import SwiftData
+import PencilKit
 
 struct SetlistItemSheetMusicSection: View {
     let item: SetlistItem

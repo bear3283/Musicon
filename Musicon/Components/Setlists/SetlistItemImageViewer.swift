@@ -46,6 +46,15 @@ struct SetlistItemImageViewer: View {
         (item.sections ?? []).sorted { $0.order < $1.order }
     }
 
+    private var structureSections: [(label: String, colorHex: String)] {
+        let sections = sortedSections
+        guard !sections.isEmpty else { return [] }
+        return sections.map { section in
+            let color = getSectionColor(for: section)
+            return (label: section.displayLabel, colorHex: color.hexString)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -61,7 +70,8 @@ struct SetlistItemImageViewer: View {
                                 PinTypePicker(
                                     activePinLabel: $activePinLabel,
                                     activePinColorHex: $activePinColorHex,
-                                    pinSize: $pinSize
+                                    pinSize: $pinSize,
+                                    structureSections: structureSections
                                 )
                             }
                         }
@@ -196,7 +206,8 @@ struct SetlistItemImageViewer: View {
                 PinTypePicker(
                     activePinLabel: $activePinLabel,
                     activePinColorHex: $activePinColorHex,
-                    pinSize: $pinSize
+                    pinSize: $pinSize,
+                    structureSections: structureSections
                 )
             } else if !isAnnotating, let sections = item.sections, !sections.isEmpty {
                 SetlistItemSectionStructureHeader(sections: sections)
@@ -271,7 +282,8 @@ struct SetlistItemImageViewer: View {
             PinTypePicker(
                 activePinLabel: $activePinLabel,
                 activePinColorHex: $activePinColorHex,
-                pinSize: $pinSize
+                pinSize: $pinSize,
+                structureSections: structureSections
             )
         } else if !isAnnotating, let sections = item.sections, !sections.isEmpty {
             SetlistItemSectionStructureHeader(sections: sections)

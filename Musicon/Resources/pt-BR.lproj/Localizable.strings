@@ -134,8 +134,8 @@
 /* Photo/Image Selection */
 "photo.library" = "Biblioteca de fotos";
 "photo.select" = "Selecionar fotos";
-"photo.selectFrom" = "Escolher da biblioteca de fotos";
-"photo.fileSelect" = "Escolher dos arquivos";
+"photo.selectFrom" = "Adicionar imagem";
+"photo.fileSelect" = "PDF / Adicionar arquivo";
 "photo.maxSelection" = "Selecione até 10 imagens";
 "photo.addOptions.title" = "Adicionar imagens de partitura";
 
@@ -496,8 +496,8 @@
 "sheetMusic.sectionEmptyHint" = "Você pode adicionar imagens de partitura para praticar";
 "sheetMusic.addFromSource" = "Carregando imagem";
 "sheetMusic.addFromSourceHint" = "Selecionar imagens de partitura da biblioteca de fotos";
-"sheetMusic.photoButton" = "Foto";
-"sheetMusic.fileButton" = "Arquivo/PDF";
+"sheetMusic.photoButton" = "Adicionar imagem";
+"sheetMusic.fileButton" = "PDF / Arquivo";
 "sheetMusic.deleteTitle" = "Excluir imagem de partitura";
 "sheetMusic.deleteMessage" = "Excluir esta imagem de partitura?";
 "sheetMusic.fromOriginal" = "Por favor adicione partituras da música original";
