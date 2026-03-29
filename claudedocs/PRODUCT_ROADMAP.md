@@ -86,7 +86,7 @@ SetlistItem의 Snapshot Clone 패턴이 핵심 기술적 차별점:
 | 악보 필기 (PencilKit) | ●●●●○ | 완성 (v1.17.0, Phase 2 조기 완료) |
 | 악보 핀 시스템 | ●●●●○ | 완성 (iCloud 동기화 포함) |
 | 팀 협업 | ●○○○○ | 미착수 |
-| 음악 이론 도구 | ●○○○○ | 미착수 |
+| 음악 이론 도구 | ●●●○○ | 진행 중 (코드 미리듣기 PiP + 기타 다이어그램 완료, 피아노 건반·통합 탭 미착수) |
 | 플랫폼 확장 | ○○○○○ | 미착수 |
 
 ### 코드베이스 현황
@@ -477,24 +477,27 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
 
 #### 음악 이론 도구 (Music Theory Tools)
 
-> Phase 2에서 코드 미리듣기(피아노 음원)가 완료됨. Phase 4에서 시각적 운지법으로 확장.
+> Phase 2에서 코드 미리듣기(피아노 음원 + PiP 플로팅) 완료.
+> Phase 4에서 기타 운지법 다이어그램 데이터·UI 완료. 피아노 건반 + 통합 탭은 미착수.
 
-- [ ] **기타 운지법 다이어그램**
-  - 12 루트 × 12 변주(Major, m, 7, maj7, m7, dim, aug, sus2, sus4, m7b5, dim7, mM7) = 144개 포지션 데이터
-  - `GuitarChordVoicing`: frets(6현), fingers(손가락 번호), baseFret 구조체
-  - 다이어그램 UI: 프렛보드 격자 + 손가락 위치 원 표시 + 개방/뮤트 현 표시
-  - 1st position 포지션 + 대표 barre chord 포지션 제공
-  ```swift
-  struct GuitarChordVoicing {
-      let frets: [Int?]    // 6현, nil = 뮤트, 0 = 개방
-      let fingers: [Int?]  // 1~4, nil = 없음
-      let baseFret: Int
-  }
-  ```
+- [x] **[완료]** **기타 운지법 데이터베이스** ✅ 2026-03-29
+  - `GuitarChordVoicing.swift`: 6현 프렛/손가락 위치 구조체
+  - `GuitarChordDatabase.swift`: 12루트 × 12변주 = 144코드, 각 2-3 포지션
+    - 개방 코드 (C, D, E, G, A, Am, Em, Dm, E7, A7, G7, D7, B7, Amaj7 등)
+    - E-shape 바레 (6번줄 루트 기반), A-shape 바레 (5번줄 루트 기반)
+    - 패턴 헬퍼 함수로 중복 최소화 (`eM`, `aM`, `em`, `am`, `e7`, `a7` 등)
+  - 조회: `GuitarChordDatabase.voicings(root: "A", quality: "m7")`
+
+- [x] **[완료]** **기타 코드 다이어그램 UI** ✅ 2026-03-29
+  - `GuitarChordDiagramView.swift`: Canvas 기반 지판 렌더링
+  - 가로=프렛 진행, 세로=현, 상단=1번줄, 하단=6번줄 (레퍼런스 동일 방향)
+  - 어두운 갈색 지판 + 회색 운지 점 + 빨간 루트 점 + 회색 바레 막대
+  - baseFret=1 → 너트 두꺼운 선, baseFret>1 → 하단 프렛 번호 표시
+  - 뮤트(x) / 개방현(○) 왼쪽 컬럼
 
 - [ ] **피아노 건반 시각화**
   - 코드 구성음 강조 표시 (코드 미리듣기와 연동)
-  - 현재 `ChordAnalyzer.midiPitches` 결과를 건반 위치로 매핑
+  - `ChordAnalyzer.midiPitches` 결과를 건반 위치로 매핑
 
 - [ ] **FloatingChordPreviewView 탭 확장**
   - 현재: 피커 + 재생 버튼 (소리만)
@@ -504,9 +507,6 @@ v1.13~v1.14    v2.0                 v2.5                 v3.0           TBD
   [소리] [피아노] [기타]   ← 탭
    코드 피커 + 재생
   ```
-  - 대형 화면 최적화
-  - 키보드 단축키 지원
-  - 맥에서 콘티 편집 가능
 
 #### AI 기능 (탐색)
 
