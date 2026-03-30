@@ -68,7 +68,7 @@ struct SetlistSheetMusicView: View {
     // 현재 페이지의 핀 편집용 구조 섹션
     private var currentStructureSections: [(label: String, colorHex: String)] {
         currentSortedSections.map { section in
-            let color = getSectionColor(for: section)
+            let color = (section.type ?? .verse).color
             return (label: section.displayLabel, colorHex: color.hexString)
         }
     }

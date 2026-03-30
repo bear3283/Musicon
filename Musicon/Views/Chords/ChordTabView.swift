@@ -1,0 +1,939 @@
+//
+//  ChordTabView.swift
+//  Musicon
+//
+//  코드 전용 탭.
+//  코드표 (기타 다이어그램 브라우저) / 추천 진행 두 섹션으로 구성.
+//  iPhone: 세그먼트 피커 / iPad: 사이드바 + 2컬럼 레이아웃.
+//
+
+import SwiftUI
+
+// MARK: - ChordTabView
+
+struct ChordTabView: View {
+    @State private var selectedSegment: ChordTabSegment = .chordBook
+
+    enum ChordTabSegment: CaseIterable {
+        case chordBook
+        case slashChords
+        case progressions
+
+        var title: String {
+            switch self {
+            case .chordBook:    return "코드표"
+            case .slashChords:  return "분수 코드"
+            case .progressions: return "추천 진행"
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .chordBook:    return "guitars"
+            case .slashChords:  return "divide"
+            case .progressions: return "music.note.list"
+            }
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            if DeviceType.isIPad {
+                iPadLayout
+            } else {
+                iPhoneLayout
+            }
+        }
+    }
+
+    // MARK: - iPhone Layout
+
+    @ViewBuilder
+    private var iPhoneLayout: some View {
+        VStack(spacing: 0) {
+            Picker("", selection: $selectedSegment) {
+                ForEach(ChordTabSegment.allCases, id: \.self) { seg in
+                    Text(seg.title).tag(seg)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+
+            Divider()
+
+            switch selectedSegment {
+            case .chordBook:
+                ChordBookView()
+            case .slashChords:
+                SlashChordView()
+            case .progressions:
+                ChordProgressionsView()
+            }
+        }
+        .navigationTitle("코드")
+        .navigationBarTitleDisplayMode(.large)
+    }
+
+    // MARK: - iPad Layout
+
+    @ViewBuilder
+    private var iPadLayout: some View {
+        HStack(spacing: 0) {
+            // 왼쪽 사이드바 내비게이션
+            VStack(alignment: .leading, spacing: 0) {
+                Text("카테고리")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
+                    .padding(.bottom, 8)
+
+                ForEach(ChordTabSegment.allCases, id: \.self) { seg in
+                    Button {
+                        selectedSegment = seg
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: seg.icon)
+                                .font(.body)
+                                .frame(width: 22, alignment: .center)
+                                .foregroundStyle(selectedSegment == seg ? Color.accentGold : .secondary)
+                            Text(seg.title)
+                                .font(.body)
+                            Spacer()
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(selectedSegment == seg ? Color.accentGold.opacity(0.12) : Color.clear)
+                        )
+                        .foregroundStyle(selectedSegment == seg ? Color.accentGold : .primary)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 8)
+                }
+
+                Spacer()
+            }
+            .frame(width: 200)
+            .background(Color(.secondarySystemBackground))
+
+            Divider()
+
+            // 오른쪽 콘텐츠 영역
+            Group {
+                switch selectedSegment {
+                case .chordBook:
+                    ChordBookView(isIPad: true)
+                case .slashChords:
+                    SlashChordView(isIPad: true)
+                case .progressions:
+                    ChordProgressionsView(isIPad: true)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .navigationTitle("코드")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - ChordBookView (기타 코드표 브라우저)
+
+struct ChordBookView: View {
+    var isIPad: Bool = false
+
+    // F# / Gb 둘 다 표시 (DB는 Gb로 저장, enharmonic 정규화로 동일 운지법 반환)
+    private let roots = ["C", "Db", "D", "Eb", "E", "F", "F#", "Gb", "G", "Ab", "A", "Bb", "B"]
+
+    private let basicQualities: [(raw: String, display: String)] = [
+        ("",     "Major"),
+        ("m",    "minor"),
+        ("7",    "7"),
+        ("m7",   "m7"),
+        ("maj7", "maj7"),
+        ("dim",  "dim"),
+        ("aug",  "aug"),
+        ("sus4", "sus4"),
+        ("sus2", "sus2"),
+        ("m7b5", "m7♭5"),
+        ("dim7", "dim7"),
+    ]
+
+    private let advancedQualities: [(raw: String, display: String)] = [
+        ("mM7", "mM7"),
+    ]
+
+    private enum InstrumentMode: String, CaseIterable {
+        case guitar = "기타"
+        case piano  = "피아노"
+    }
+
+    @State private var selectedRoot: String = "C"
+    @State private var selectedQuality: String = ""
+    @State private var showAdvanced: Bool = false
+    @State private var instrumentMode: InstrumentMode = .guitar
+
+    private var allQualities: [(raw: String, display: String)] {
+        showAdvanced ? basicQualities + advancedQualities : basicQualities
+    }
+
+    private var chordName: String { selectedRoot + selectedQuality }
+    private var voicings: [GuitarChordVoicing] {
+        GuitarChordDatabase.voicings(root: selectedRoot, quality: selectedQuality)
+    }
+
+    var body: some View {
+        if isIPad {
+            iPadBody
+        } else {
+            iPhoneBody
+        }
+    }
+
+    // MARK: iPhone Body (기존 레이아웃)
+
+    private var iPhoneBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+
+                // 루트음 선택
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("루트음")
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(roots, id: \.self) { root in
+                                rootButton(root)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                }
+
+                // 퀄리티 선택
+                VStack(alignment: .leading, spacing: 8) {
+                    qualitySectionHeader
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(allQualities, id: \.raw) { quality in
+                                qualityButton(quality)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                }
+
+                Divider()
+                    .padding(.horizontal, 16)
+
+                // 악기 선택
+                Picker("", selection: $instrumentMode) {
+                    ForEach(InstrumentMode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+
+                // 코드 다이어그램 (가로 스크롤)
+                chordDiagramSection(useGrid: false)
+
+                Spacer(minLength: 40)
+            }
+            .padding(.top, 12)
+        }
+    }
+
+    // MARK: iPad Body (2컬럼 레이아웃)
+
+    private var iPadBody: some View {
+        HStack(spacing: 0) {
+            // 왼쪽: 셀렉터 패널 (고정)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+
+                    // 루트음 — 그리드
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("루트음")
+                            .font(.caption.bold())
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 16)
+
+                        LazyVGrid(
+                            columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4),
+                            spacing: 6
+                        ) {
+                            ForEach(roots, id: \.self) { root in
+                                rootButton(root)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+
+                    Divider().padding(.horizontal, 16)
+
+                    // 퀄리티 — 그리드
+                    VStack(alignment: .leading, spacing: 8) {
+                        qualitySectionHeader
+                        LazyVGrid(
+                            columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3),
+                            spacing: 6
+                        ) {
+                            ForEach(allQualities, id: \.raw) { quality in
+                                qualityButton(quality)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                }
+                .padding(.vertical, 16)
+            }
+            .frame(width: 280)
+            .background(Color(.tertiarySystemBackground))
+
+            Divider()
+
+            // 오른쪽: 다이어그램 그리드
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack {
+                        Text(chordName)
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(Color.accentGold)
+                        Spacer()
+                        Picker("", selection: $instrumentMode) {
+                            ForEach(InstrumentMode.allCases, id: \.self) { mode in
+                                Text(mode.rawValue).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 140)
+                    }
+                    .padding(.horizontal, 20)
+
+                    chordDiagramSection(useGrid: true)
+
+                    Spacer(minLength: 40)
+                }
+                .padding(.top, 16)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    // MARK: - Shared Components
+
+    @ViewBuilder
+    private func rootButton(_ root: String) -> some View {
+        Button {
+            selectedRoot = root
+        } label: {
+            Text(root)
+                .font(.callout.bold())
+                .frame(minWidth: 44)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
+                .foregroundStyle(selectedRoot == root ? .white : .primary)
+                .background(selectedRoot == root ? Color.accentGold : Color(.systemGray5))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var qualitySectionHeader: some View {
+        HStack {
+            Text("종류")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button {
+                withAnimation(.spring(response: 0.25)) {
+                    showAdvanced.toggle()
+                    if !showAdvanced && advancedQualities.map(\.raw).contains(selectedQuality) {
+                        selectedQuality = ""
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text("심화")
+                        .font(.caption.bold())
+                    Image(systemName: showAdvanced ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                }
+                .foregroundStyle(showAdvanced ? Color.accentGold : .secondary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(showAdvanced ? Color.accentGold.opacity(0.12) : Color(.systemGray6))
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder
+    private func qualityButton(_ quality: (raw: String, display: String)) -> some View {
+        Button {
+            selectedQuality = quality.raw
+        } label: {
+            Text(quality.display)
+                .font(.callout.bold())
+                .frame(minWidth: 52, maxWidth: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
+                .foregroundStyle(selectedQuality == quality.raw ? .white : .primary)
+                .background(selectedQuality == quality.raw ? Color.accentGold : Color(.systemGray5))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func chordDiagramSection(useGrid: Bool) -> some View {
+        if instrumentMode == .piano {
+            // 피아노: 단일 다이어그램
+            HStack(spacing: 0) {
+                PianoChordDiagramView(root: selectedRoot, quality: selectedQuality, chordName: chordName)
+                    .padding(12)
+                    .background(Color(.secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                Spacer()
+            }
+            .padding(.horizontal, useGrid ? 20 : 16)
+        } else if voicings.isEmpty {
+            Text("등록된 운지법이 없습니다")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, 40)
+        } else if useGrid {
+            // iPad: LazyVGrid
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 4),
+                spacing: 16
+            ) {
+                ForEach(Array(voicings.enumerated()), id: \.offset) { index, voicing in
+                    diagramCard(voicing: voicing, index: index)
+                }
+            }
+            .padding(.horizontal, 20)
+        } else {
+            // iPhone: 가로 스크롤
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 20) {
+                    ForEach(Array(voicings.enumerated()), id: \.offset) { index, voicing in
+                        diagramCard(voicing: voicing, index: index)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func diagramCard(voicing: GuitarChordVoicing, index: Int) -> some View {
+        VStack(spacing: 6) {
+            GuitarChordDiagramView(voicing: voicing, chordName: chordName)
+                .padding(8)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+            Text("포지션 \(index + 1)")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - ChordProgressionsView (추천 코드 진행)
+
+struct ChordProgressionsView: View {
+    var isIPad: Bool = false
+
+    @State private var selectedKey: String = "C"
+
+    private let popularKeys = [
+        "C", "G", "D", "A", "E", "F", "Bb", "Eb",
+        "Am", "Em", "Dm", "Bm", "Cm", "Gm"
+    ]
+
+    private var diatonicChords: [DiatonicChord] {
+        KeyChordRecommender.diatonicChords(forKey: selectedKey)
+    }
+
+    private var recommendedProgressions: [(progression: CommonProgression, chords: [String])] {
+        KeyChordRecommender.progressions(forKey: selectedKey)
+    }
+
+    var body: some View {
+        if isIPad {
+            iPadBody
+        } else {
+            iPhoneBody
+        }
+    }
+
+    // MARK: iPhone Body (기존 레이아웃)
+
+    private var iPhoneBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                keyPickerSection(horizontal: true)
+                Divider().padding(.horizontal, 16)
+                diatonicSection
+                Divider().padding(.horizontal, 16)
+                progressionListSection
+                Spacer(minLength: 40)
+            }
+            .padding(.top, 12)
+        }
+    }
+
+    // MARK: iPad Body (2컬럼 레이아웃)
+
+    private var iPadBody: some View {
+        HStack(alignment: .top, spacing: 0) {
+            // 왼쪽: 조표 선택 + 다이어토닉 코드
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    keyPickerSection(horizontal: false)
+                    Divider().padding(.horizontal, 16)
+                    diatonicSection
+                }
+                .padding(.vertical, 16)
+            }
+            .frame(width: 360)
+            .background(Color(.tertiarySystemBackground))
+
+            Divider()
+
+            // 오른쪽: 추천 코드 진행
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    progressionListSection
+                    Spacer(minLength: 40)
+                }
+                .padding(.vertical, 16)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    // MARK: - Shared Sections
+
+    @ViewBuilder
+    private func keyPickerSection(horizontal: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("조표 선택")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+
+            if horizontal {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(popularKeys, id: \.self) { key in
+                            keyButton(key)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            } else {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5),
+                    spacing: 6
+                ) {
+                    ForEach(popularKeys, id: \.self) { key in
+                        keyButton(key)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func keyButton(_ key: String) -> some View {
+        Button {
+            selectedKey = key
+        } label: {
+            Text(key)
+                .font(.callout.bold())
+                .frame(minWidth: 44, maxWidth: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
+                .foregroundStyle(selectedKey == key ? .white : .primary)
+                .background(selectedKey == key ? Color.accentGold : Color(.systemGray5))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var diatonicSection: some View {
+        if !diatonicChords.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("\(selectedKey) 조 다이어토닉 코드")
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 16)
+
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
+                    spacing: 8
+                ) {
+                    ForEach(diatonicChords) { diatonic in
+                        diatonicCard(diatonic)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func diatonicCard(_ diatonic: DiatonicChord) -> some View {
+        VStack(spacing: 5) {
+            Text(diatonic.degree)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.secondary)
+
+            Divider()
+
+            VStack(spacing: 1) {
+                Text(diatonic.triad)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color.accentGold)
+                Text(diatonic.triadLabel)
+                    .font(.system(size: 8))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+
+            VStack(spacing: 1) {
+                Text(diatonic.seventh)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 3)
+                    .background(Color.accentGold.opacity(0.8))
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                Text(diatonic.seventhLabel)
+                    .font(.system(size: 7))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .background(Color.accentGold.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color.accentGold.opacity(0.2), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private var progressionListSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("추천 코드 진행")
+                .font(.subheadline.bold())
+                .padding(.horizontal, 16)
+
+            if recommendedProgressions.isEmpty {
+                Text("해당 조표의 추천 진행이 없습니다")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 20)
+            } else {
+                ForEach(recommendedProgressions, id: \.progression.id) { item in
+                    ProgressionCard(
+                        name: item.progression.name,
+                        degreePattern: item.progression.degreePattern,
+                        chords: item.chords
+                    )
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - ProgressionCard
+
+struct ProgressionCard: View {
+    let name: String
+    let degreePattern: String
+    let chords: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(name)
+                    .font(.callout.bold())
+                Spacer()
+                Text(degreePattern)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Array(chords.enumerated()), id: \.offset) { index, chord in
+                        if index > 0 {
+                            Image(systemName: "arrow.right")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        Text(chord)
+                            .font(.callout.bold())
+                            .foregroundStyle(Color.accentGold)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.accentGold.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.accentGold.opacity(0.3), lineWidth: 1)
+                            )
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+// MARK: - SlashChordView (분수 코드 브라우저)
+
+struct SlashChordView: View {
+    var isIPad: Bool = false
+
+    // MARK: - 데이터 모델
+    struct SlashEntry: Identifiable {
+        let id = UUID()
+        let key: String
+        let category: Category
+
+        enum Category: String, CaseIterable {
+            case first  = "1전위 (3음 베이스)"
+            case second = "2전위 (5음 베이스)"
+            case pedal  = "페달 베이스"
+        }
+    }
+
+    private let entries: [SlashEntry] = [
+        // 1전위
+        .init(key: "G/B",   category: .first),
+        .init(key: "D/F#",  category: .first),
+        .init(key: "C/E",   category: .first),
+        .init(key: "F/A",   category: .first),
+        .init(key: "Am/E",  category: .first),
+        .init(key: "Em/B",  category: .first),
+        .init(key: "Dm/F",  category: .first),
+        .init(key: "A/C#",  category: .first),
+        .init(key: "Bm/F#", category: .first),
+        .init(key: "E/G#",  category: .first),
+        // 2전위
+        .init(key: "C/G",   category: .second),
+        .init(key: "D/A",   category: .second),
+        .init(key: "G/D",   category: .second),
+        .init(key: "F/C",   category: .second),
+        .init(key: "Am/C",  category: .second),
+        .init(key: "Bm/A",  category: .second),
+        .init(key: "Bb/D",  category: .second),
+        // 페달 베이스
+        .init(key: "Am/G",  category: .pedal),
+        .init(key: "G/F#",  category: .pedal),
+        .init(key: "Em/G",  category: .pedal),
+    ]
+
+    @State private var selectedKey: String = "G/B"
+
+    private var selectedVoicings: [GuitarChordVoicing] {
+        GuitarChordDatabase.slashVoicings(key: selectedKey)
+    }
+
+    var body: some View {
+        if isIPad {
+            iPadBody
+        } else {
+            iPhoneBody
+        }
+    }
+
+    // MARK: - iPhone Body
+
+    private var iPhoneBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                chordListPanel
+                Divider().padding(.horizontal, 16)
+                diagramPanel(useGrid: false)
+                Spacer(minLength: 40)
+            }
+            .padding(.top, 12)
+        }
+    }
+
+    // MARK: - iPad Body
+
+    private var iPadBody: some View {
+        HStack(spacing: 0) {
+            // 왼쪽: 분수 코드 목록
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    chordListPanel
+                }
+                .padding(.vertical, 16)
+            }
+            .frame(width: 280)
+            .background(Color(.tertiarySystemBackground))
+
+            Divider()
+
+            // 오른쪽: 다이어그램
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    diagramPanel(useGrid: true)
+                    Spacer(minLength: 40)
+                }
+                .padding(.top, 16)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    // MARK: - Chord List Panel (카테고리별)
+
+    @ViewBuilder
+    private var chordListPanel: some View {
+        ForEach(SlashEntry.Category.allCases, id: \.self) { cat in
+            let catEntries = entries.filter { $0.category == cat }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(cat.rawValue)
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4),
+                    spacing: 6
+                ) {
+                    ForEach(catEntries) { entry in
+                        Button {
+                            selectedKey = entry.key
+                        } label: {
+                            Text(entry.key)
+                                .font(.system(size: 12, weight: .bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .foregroundStyle(selectedKey == entry.key ? .white : .primary)
+                                .background(selectedKey == entry.key ? Color.accentGold : Color(.systemGray5))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(selectedKey == entry.key ? Color.clear : Color(.systemGray4), lineWidth: 0.5)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+    }
+
+    // MARK: - Diagram Panel
+
+    @ViewBuilder
+    private func diagramPanel(useGrid: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(selectedKey)
+                        .font(.title2.bold())
+                        .foregroundStyle(Color.accentGold)
+                    Text(categoryLabel(for: selectedKey))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text("기타")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color(.systemGray6))
+                    .clipShape(Capsule())
+            }
+            .padding(.horizontal, 16)
+
+            if selectedVoicings.isEmpty {
+                Text("등록된 운지법이 없습니다")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 40)
+            } else if useGrid {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 3),
+                    spacing: 16
+                ) {
+                    ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
+                        diagramCard(voicing: voicing, index: index)
+                    }
+                }
+                .padding(.horizontal, 20)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 20) {
+                        ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
+                            diagramCard(voicing: voicing, index: index)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func diagramCard(voicing: GuitarChordVoicing, index: Int) -> some View {
+        VStack(spacing: 6) {
+            GuitarChordDiagramView(voicing: voicing, chordName: selectedKey)
+                .padding(8)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+            if selectedVoicings.count > 1 {
+                Text("포지션 \(index + 1)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: - Helper
+
+    private func categoryLabel(for key: String) -> String {
+        guard let entry = entries.first(where: { $0.key == key }) else { return "" }
+        return entry.category.rawValue
+    }
+}

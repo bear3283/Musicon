@@ -12,10 +12,17 @@ import Foundation
 
 struct GuitarChordDatabase {
 
+    /// 이명동음 정규화 (F# → Gb 등, DB는 플랫 표기로 저장)
+    private static let enharmonicMap: [String: String] = [
+        "F#": "Gb"
+    ]
+
     /// root + quality(rawValue) 로 운지법 목록 조회
     /// 예: voicings(root: "A", quality: "m7")
+    /// 예: voicings(root: "F#", quality: "") → "Gb" 엔트리 반환
     static func voicings(root: String, quality: String) -> [GuitarChordVoicing] {
-        return data[root + quality] ?? []
+        let normalizedRoot = enharmonicMap[root] ?? root
+        return data[normalizedRoot + quality] ?? []
     }
 
     // MARK: - Barre Shape Helpers
@@ -461,6 +468,172 @@ struct GuitarChordDatabase {
         ]
         d["Bdim7"] = [ dim7(1), dim7(4) ]
         d["BmM7"] = [ mmaj7(2), mmaj7(7) ]
+
+        return d
+    }()
+
+    // MARK: - Slash Chord Data (분수 코드)
+    // key = "Chord/Bass" (예: "G/B", "D/F#")
+    // frets 순서: [6번줄(낮은E), 5번줄(A), 4번줄(D), 3번줄(G), 2번줄(B), 1번줄(높은e)]
+
+    static func slashVoicings(key: String) -> [GuitarChordVoicing] {
+        return slashData[key] ?? []
+    }
+
+    static let slashData: [String: [GuitarChordVoicing]] = {
+        var d: [String: [GuitarChordVoicing]] = [:]
+
+        // ─────────────────────────────────────────────
+        // MARK: 1전위 (3음 베이스) — 가장 많이 쓰임
+        // ─────────────────────────────────────────────
+
+        // G/B  : x-B-D-G-B-G
+        d["G/B"] = [GuitarChordVoicing(
+            frets:   [nil, 2, 0, 0, 0, 3],
+            fingers: [nil, 2, nil, nil, nil, 4],
+            baseFret: 1
+        )]
+
+        // D/F# : F#-A-D-A-D-F#
+        d["D/F#"] = [GuitarChordVoicing(
+            frets:   [2, 0, 0, 2, 3, 2],
+            fingers: [1, nil, nil, 2, 4, 3],
+            baseFret: 1
+        )]
+
+        // C/E  : E-C-E-G-C-E
+        d["C/E"] = [GuitarChordVoicing(
+            frets:   [0, 3, 2, 0, 1, 0],
+            fingers: [nil, 3, 2, nil, 1, nil],
+            baseFret: 1
+        )]
+
+        // F/A  : x-A-F-A-C-F
+        d["F/A"] = [GuitarChordVoicing(
+            frets:   [nil, 0, 3, 2, 1, 1],
+            fingers: [nil, nil, 4, 3, 1, 1],
+            baseFret: 1
+        )]
+
+        // Am/E : E-A-E-A-C-E
+        d["Am/E"] = [GuitarChordVoicing(
+            frets:   [0, 0, 2, 2, 1, 0],
+            fingers: [nil, nil, 2, 3, 1, nil],
+            baseFret: 1
+        )]
+
+        // Em/B : x-B-E-G-B-E
+        d["Em/B"] = [GuitarChordVoicing(
+            frets:   [nil, 2, 2, 0, 0, 0],
+            fingers: [nil, 1, 2, nil, nil, nil],
+            baseFret: 1
+        )]
+
+        // Dm/F : F-x-D-A-D-F
+        d["Dm/F"] = [GuitarChordVoicing(
+            frets:   [1, nil, 0, 2, 3, 1],
+            fingers: [1, nil, nil, 2, 4, 1],
+            baseFret: 1
+        )]
+
+        // A/C# : x-C#-E-A-C#-E
+        d["A/C#"] = [GuitarChordVoicing(
+            frets:   [nil, 4, 2, 2, 2, 0],
+            fingers: [nil, 4, 1, 2, 3, nil],
+            baseFret: 1
+        )]
+
+        // Bm/F#: F#-B-F#-B-D-F# (바레 2프렛)
+        d["Bm/F#"] = [GuitarChordVoicing(
+            frets:   [2, 2, 4, 4, 3, 2],
+            fingers: [1, 1, 3, 4, 2, 1],
+            baseFret: 2
+        )]
+
+        // E/G# : G#-x-E-G#-B-E
+        d["E/G#"] = [GuitarChordVoicing(
+            frets:   [4, nil, 2, 1, 0, 0],
+            fingers: [4, nil, 3, 1, nil, nil],
+            baseFret: 1
+        )]
+
+        // ─────────────────────────────────────────────
+        // MARK: 2전위 (5음 베이스)
+        // ─────────────────────────────────────────────
+
+        // C/G  : G-C-E-G-C-E
+        d["C/G"] = [GuitarChordVoicing(
+            frets:   [3, 3, 2, 0, 1, 0],
+            fingers: [3, 4, 2, nil, 1, nil],
+            baseFret: 1
+        )]
+
+        // D/A  : x-A-D-A-D-F#
+        d["D/A"] = [GuitarChordVoicing(
+            frets:   [nil, 0, 0, 2, 3, 2],
+            fingers: [nil, nil, nil, 1, 3, 2],
+            baseFret: 1
+        )]
+
+        // G/D  : x-x-D-G-B-G
+        d["G/D"] = [GuitarChordVoicing(
+            frets:   [nil, nil, 0, 0, 0, 3],
+            fingers: [nil, nil, nil, nil, nil, 4],
+            baseFret: 1
+        )]
+
+        // F/C  : x-C-F-A-C-F
+        d["F/C"] = [GuitarChordVoicing(
+            frets:   [nil, 3, 3, 2, 1, 1],
+            fingers: [nil, 3, 4, 2, 1, 1],
+            baseFret: 1
+        )]
+
+        // Am/C : x-C-E-A-C-E
+        d["Am/C"] = [GuitarChordVoicing(
+            frets:   [nil, 3, 2, 2, 1, 0],
+            fingers: [nil, 3, 2, 3, 1, nil],
+            baseFret: 1
+        )]
+
+        // Bm/A : x-A-F#-B-D-F# (2프렛 기준)
+        d["Bm/A"] = [GuitarChordVoicing(
+            frets:   [nil, 0, 4, 4, 3, 2],
+            fingers: [nil, nil, 3, 4, 2, 1],
+            baseFret: 2
+        )]
+
+        // Bb/D : x-x-D-Bb-D-F
+        d["Bb/D"] = [GuitarChordVoicing(
+            frets:   [nil, nil, 0, 3, 3, 1],
+            fingers: [nil, nil, nil, 2, 3, 1],
+            baseFret: 1
+        )]
+
+        // ─────────────────────────────────────────────
+        // MARK: 페달 베이스 (경과음)
+        // ─────────────────────────────────────────────
+
+        // Am/G : G-A-E-A-C-E
+        d["Am/G"] = [GuitarChordVoicing(
+            frets:   [3, 0, 2, 2, 1, 0],
+            fingers: [3, nil, 2, 3, 1, nil],
+            baseFret: 1
+        )]
+
+        // G/F# : F#-x-D-G-B-G (5번줄 뮤트)
+        d["G/F#"] = [GuitarChordVoicing(
+            frets:   [2, nil, 0, 0, 0, 3],
+            fingers: [1, nil, nil, nil, nil, 4],
+            baseFret: 1
+        )]
+
+        // Em/G : G-x-E-G-B-E
+        d["Em/G"] = [GuitarChordVoicing(
+            frets:   [3, nil, 2, 0, 0, 0],
+            fingers: [3, nil, 2, nil, nil, nil],
+            baseFret: 1
+        )]
 
         return d
     }()

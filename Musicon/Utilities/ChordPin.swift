@@ -1,0 +1,321 @@
+//
+//  ChordPin.swift
+//  Musicon
+//
+//  악보 이미지 위에 배치하는 코드 진행 핀.
+//  SectionPin과 동일한 좌표 시스템(0.0~1.0 normalized) 사용.
+//  섹션과 무관하게 악보 어느 위치에나 배치 가능.
+//
+
+import SwiftUI
+import SwiftData
+import PencilKit
+
+// MARK: - ChordPin Model
+
+struct ChordPin: Codable, Identifiable {
+    var id: UUID = UUID()
+    var imageIndex: Int
+    var chords: [String]        // e.g. ["Am", "F", "C", "G"]
+    var normalizedX: Double     // 0.0 ~ 1.0 (이미지 너비 기준)
+    var normalizedY: Double     // 0.0 ~ 1.0 (이미지 높이 기준)
+    var scale: Double = 1.0     // 배지 크기 배율
+}
+
+// MARK: - ChordPin Edit Buffer
+
+final class ChordPinEditBuffer {
+    var pins: [ChordPin]
+    init(pins: [ChordPin] = []) {
+        self.pins = pins
+    }
+}
+
+// MARK: - Song ChordPin Helpers
+
+extension Song {
+    var chordPins: [ChordPin] {
+        get {
+            guard let json = chordPinsJSON,
+                  let data = json.data(using: .utf8),
+                  let pins = try? JSONDecoder().decode([ChordPin].self, from: data) else {
+                return []
+            }
+            return pins
+        }
+        set {
+            if newValue.isEmpty {
+                chordPinsJSON = nil
+                return
+            }
+            guard let data = try? JSONEncoder().encode(newValue),
+                  let json = String(data: data, encoding: .utf8) else { return }
+            chordPinsJSON = json
+        }
+    }
+
+    func chordPins(forImageIndex index: Int) -> [ChordPin] {
+        chordPins.filter { $0.imageIndex == index }
+    }
+}
+
+// MARK: - SetlistItem ChordPin Helpers
+
+extension SetlistItem {
+    var chordPins: [ChordPin] {
+        get {
+            guard let json = chordPinsJSON,
+                  let data = json.data(using: .utf8),
+                  let pins = try? JSONDecoder().decode([ChordPin].self, from: data) else {
+                return []
+            }
+            return pins
+        }
+        set {
+            if newValue.isEmpty {
+                chordPinsJSON = nil
+                return
+            }
+            guard let data = try? JSONEncoder().encode(newValue),
+                  let json = String(data: data, encoding: .utf8) else { return }
+            chordPinsJSON = json
+        }
+    }
+
+    func chordPins(forImageIndex index: Int) -> [ChordPin] {
+        chordPins.filter { $0.imageIndex == index }
+    }
+}
+
+// MARK: - ChordPin Badge View
+//
+// 악보 위에 표시되는 코드 진행 배지.
+// 음표 아이콘 + 코드명 나열 형태.
+
+struct ChordPinBadgeView: View {
+    let pin: ChordPin
+    var isEditing: Bool = false
+    /// 썸네일 등 추가 축소 배율
+    var baseScale: CGFloat = 1.0
+    var onDelete: (() -> Void)? = nil
+    var onTap: (() -> Void)? = nil
+
+    @State private var showDeleteConfirm = false
+
+    private var effectiveScale: CGFloat {
+        CGFloat(pin.scale) * baseScale
+    }
+
+    var body: some View {
+        HStack(spacing: 4 * effectiveScale) {
+            Image(systemName: "music.quarternote.3")
+                .font(.system(size: max(6, 9 * effectiveScale), weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+
+            ForEach(Array(pin.chords.enumerated()), id: \.offset) { index, chord in
+                if index > 0 {
+                    Text("·")
+                        .font(.system(size: max(7, 11 * effectiveScale), weight: .bold))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                Text(chord)
+                    .font(.system(size: max(8, 12 * effectiveScale), weight: .bold))
+                    .foregroundStyle(.white)
+                    .fixedSize()
+            }
+        }
+        .padding(.horizontal, 10 * effectiveScale)
+        .padding(.vertical, 5 * effectiveScale)
+        .background(Color.accentGold.opacity(0.9))
+        .clipShape(RoundedRectangle(cornerRadius: 8 * effectiveScale))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8 * effectiveScale)
+                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 2)
+        .overlay(alignment: .topTrailing) {
+            if isEditing {
+                Button {
+                    showDeleteConfirm = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 14 * effectiveScale))
+                        .foregroundStyle(.white)
+                        .background(Circle().fill(Color.red.opacity(0.9)))
+                }
+                .buttonStyle(.plain)
+                .offset(x: 10 * effectiveScale, y: -6 * effectiveScale)
+            }
+        }
+        .onTapGesture {
+            if isEditing { onTap?() }
+        }
+        .confirmationDialog("코드 핀 삭제", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("삭제", role: .destructive) { onDelete?() }
+            Button("취소", role: .cancel) { }
+        }
+    }
+}
+
+// MARK: - ChordPin Edit Page View
+//
+// 코드 핀 편집 모드의 이미지 페이지 뷰.
+// 빈 곳 탭 → ChordPickerSheet (코드 선택) → 핀 배치
+// 기존 핀 탭 → ChordPickerSheet (코드 편집)
+// 핀 드래그 → 위치 이동
+
+struct ChordPinEditPageView: View {
+    let image: UIImage
+    let imageIndex: Int
+    let songKey: String?
+    let editBuffer: ChordPinEditBuffer
+    var previewDrawing: PKDrawing = PKDrawing()
+    var previewCanvasSize: CGSize? = nil
+
+    @State private var displayPins: [ChordPin]
+    @State private var draggingPinId: UUID? = nil
+    @State private var dragOffset: CGSize = .zero
+    @State private var pendingNX: Double = 0
+    @State private var pendingNY: Double = 0
+    @State private var editingPin: ChordPin? = nil
+    @State private var showChordPicker = false
+
+    init(
+        image: UIImage,
+        imageIndex: Int,
+        songKey: String?,
+        editBuffer: ChordPinEditBuffer,
+        previewDrawing: PKDrawing = PKDrawing(),
+        previewCanvasSize: CGSize? = nil
+    ) {
+        self.image = image
+        self.imageIndex = imageIndex
+        self.songKey = songKey
+        self.editBuffer = editBuffer
+        self.previewDrawing = previewDrawing
+        self.previewCanvasSize = previewCanvasSize
+        self._displayPins = State(initialValue: editBuffer.pins.filter { $0.imageIndex == imageIndex })
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let imageRect = renderedImageRect(imageSize: image.size, in: geometry.size)
+
+            ZStack {
+                Color.black
+                Image(uiImage: image).resizable().scaledToFit()
+
+                // 필기 미리보기
+                if !previewDrawing.strokes.isEmpty {
+                    let canvasForDraw = previewCanvasSize ?? imageRect.size
+                    let drawTimeRect = renderedImageRect(imageSize: image.size, in: canvasForDraw)
+                    let annotationImage = previewDrawing.image(
+                        from: CGRect(origin: drawTimeRect.origin, size: drawTimeRect.size),
+                        scale: UIScreen.main.scale
+                    )
+                    Image(uiImage: annotationImage)
+                        .resizable()
+                        .frame(width: imageRect.width, height: imageRect.height)
+                        .position(x: imageRect.midX, y: imageRect.midY)
+                        .opacity(0.55)
+                        .allowsHitTesting(false)
+                }
+
+                // 빈 영역 탭 → 새 코드 핀 추가
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { location in
+                        guard imageRect.contains(location) else { return }
+                        // 기존 핀 근처 탭은 무시
+                        let hitRadius: CGFloat = 32.0
+                        for pin in displayPins {
+                            let px = imageRect.minX + pin.normalizedX * imageRect.width
+                            let py = imageRect.minY + pin.normalizedY * imageRect.height
+                            if hypot(location.x - px, location.y - py) < hitRadius { return }
+                        }
+                        // 위치 저장 후 피커 표시
+                        pendingNX = max(0, min(1, (location.x - imageRect.minX) / imageRect.width))
+                        pendingNY = max(0, min(1, (location.y - imageRect.minY) / imageRect.height))
+                        editingPin = nil
+                        showChordPicker = true
+                    }
+
+                // 기존 코드 핀들
+                ForEach(displayPins) { pin in
+                    let isDragging = draggingPinId == pin.id
+                    let baseX = imageRect.minX + pin.normalizedX * imageRect.width
+                    let baseY = imageRect.minY + pin.normalizedY * imageRect.height
+                    let displayX = isDragging ? baseX + dragOffset.width : baseX
+                    let displayY = isDragging ? baseY + dragOffset.height : baseY
+
+                    ChordPinBadgeView(
+                        pin: pin,
+                        isEditing: true,
+                        onDelete: {
+                            displayPins.removeAll { $0.id == pin.id }
+                            editBuffer.pins.removeAll { $0.id == pin.id }
+                        },
+                        onTap: {
+                            editingPin = pin
+                            showChordPicker = true
+                        }
+                    )
+                    .scaleEffect(isDragging ? 1.1 : 1.0)
+                    .animation(.spring(response: 0.2), value: isDragging)
+                    .position(x: displayX, y: displayY)
+                    .gesture(
+                        DragGesture(minimumDistance: 5)
+                            .onChanged { value in
+                                draggingPinId = pin.id
+                                dragOffset = value.translation
+                            }
+                            .onEnded { value in
+                                let newNX = max(0, min(1, (baseX + value.translation.width - imageRect.minX) / imageRect.width))
+                                let newNY = max(0, min(1, (baseY + value.translation.height - imageRect.minY) / imageRect.height))
+                                if let idx = displayPins.firstIndex(where: { $0.id == pin.id }) {
+                                    displayPins[idx].normalizedX = newNX
+                                    displayPins[idx].normalizedY = newNY
+                                }
+                                if let idx = editBuffer.pins.firstIndex(where: { $0.id == pin.id }) {
+                                    editBuffer.pins[idx].normalizedX = newNX
+                                    editBuffer.pins[idx].normalizedY = newNY
+                                }
+                                draggingPinId = nil
+                                dragOffset = .zero
+                            }
+                    )
+                }
+            }
+        }
+        .background(Color.black)
+        .sheet(isPresented: $showChordPicker) {
+            ChordPickerSheet(
+                songKey: songKey,
+                existingChords: editingPin?.chords ?? [],
+                onConfirm: { chords in
+                    guard !chords.isEmpty else { return }
+                    if let existing = editingPin {
+                        // 기존 핀 수정
+                        if let idx = displayPins.firstIndex(where: { $0.id == existing.id }) {
+                            displayPins[idx].chords = chords
+                        }
+                        if let idx = editBuffer.pins.firstIndex(where: { $0.id == existing.id }) {
+                            editBuffer.pins[idx].chords = chords
+                        }
+                        editingPin = nil
+                    } else {
+                        // 새 핀 추가
+                        let pin = ChordPin(
+                            imageIndex: imageIndex,
+                            chords: chords,
+                            normalizedX: pendingNX,
+                            normalizedY: pendingNY
+                        )
+                        displayPins.append(pin)
+                        editBuffer.pins.append(pin)
+                    }
+                }
+            )
+        }
+    }
+}
