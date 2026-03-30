@@ -107,11 +107,7 @@ struct ChordPinBadgeView: View {
     }
 
     var body: some View {
-        HStack(spacing: 4 * effectiveScale) {
-            Image(systemName: "music.quarternote.3")
-                .font(.system(size: max(6, 9 * effectiveScale), weight: .semibold))
-                .foregroundStyle(.white.opacity(0.85))
-
+        HStack(spacing: 5 * effectiveScale) {
             ForEach(Array(pin.chords.enumerated()), id: \.offset) { index, chord in
                 if index > 0 {
                     Text("·")
