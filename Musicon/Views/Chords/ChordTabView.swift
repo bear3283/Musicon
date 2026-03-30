@@ -17,6 +17,28 @@ enum InstrumentMode: String, CaseIterable {
     case piano  = "피아노"
 }
 
+// MARK: - AccidentalMode
+
+enum AccidentalMode: String, CaseIterable {
+    case flat  = "♭"
+    case sharp = "♯"
+
+    var roots: [String] {
+        switch self {
+        case .flat:  return ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"]
+        case .sharp: return ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
+        }
+    }
+
+    /// 반대 모드로 전환할 때 이명동음 매핑
+    var enharmonicMap: [String: String] {
+        switch self {
+        case .sharp: return ["Db":"C#","Eb":"D#","Gb":"F#","Ab":"G#","Bb":"A#"]
+        case .flat:  return ["C#":"Db","D#":"Eb","F#":"Gb","G#":"Ab","A#":"Bb"]
+        }
+    }
+}
+
 // MARK: - ChordSaveInfo (저장 시트 전달용 값 타입)
 
 struct ChordSaveInfo: Identifiable {
@@ -330,9 +352,9 @@ struct ChordBookView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var savedChords: [SavedChord]
     @State private var saveInfo: ChordSaveInfo? = nil
+    @State private var accidentalMode: AccidentalMode = .flat
 
-    // F# / Gb 둘 다 표시 (DB는 Gb로 저장, enharmonic 정규화로 동일 운지법 반환)
-    private let roots = ["C", "Db", "D", "Eb", "E", "F", "F#", "Gb", "G", "Ab", "A", "Bb", "B"]
+    private var displayRoots: [String] { accidentalMode.roots }
 
     private let basicQualities: [(raw: String, display: String)] = [
         ("",     "Major"),
@@ -382,14 +404,11 @@ struct ChordBookView: View {
 
                 // 루트음 선택
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("루트음")
-                        .font(.caption.bold())
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 16)
+                    rootSectionHeader
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            ForEach(roots, id: \.self) { root in
+                            ForEach(displayRoots, id: \.self) { root in
                                 rootButton(root)
                             }
                         }
@@ -447,16 +466,13 @@ struct ChordBookView: View {
 
                     // 루트음 — 그리드
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("루트음")
-                            .font(.caption.bold())
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 16)
+                        rootSectionHeader
 
                         LazyVGrid(
                             columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4),
                             spacing: 6
                         ) {
-                            ForEach(roots, id: \.self) { root in
+                            ForEach(displayRoots, id: \.self) { root in
                                 rootButton(root)
                             }
                         }
@@ -519,6 +535,37 @@ struct ChordBookView: View {
     }
 
     // MARK: - Shared Components
+
+    /// 루트음 섹션 헤더 (♭/♯ 토글 포함)
+    @ViewBuilder
+    private var rootSectionHeader: some View {
+        HStack {
+            Text("루트음")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+            Spacer()
+            HStack(spacing: 3) {
+                ForEach(AccidentalMode.allCases, id: \.self) { mode in
+                    let isSelected = accidentalMode == mode
+                    Button {
+                        guard accidentalMode != mode else { return }
+                        // 이명동음 자동 전환 (예: Gb → F#)
+                        selectedRoot = mode.enharmonicMap[selectedRoot] ?? selectedRoot
+                        accidentalMode = mode
+                    } label: {
+                        Text(mode.rawValue)
+                            .font(.callout.bold())
+                            .frame(width: 34, height: 26)
+                            .foregroundStyle(isSelected ? .white : .secondary)
+                            .background(isSelected ? Color.accentGold : Color(.systemGray6))
+                            .clipShape(RoundedRectangle(cornerRadius: 7))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+    }
 
     /// 저장 별 버튼
     private var saveStarButton: some View {
