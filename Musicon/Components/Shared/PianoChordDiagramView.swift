@@ -15,6 +15,8 @@ struct PianoChordDiagramView: View {
     let root: String
     let quality: String
     let chordName: String
+    /// 분수 코드 등 베이스음이 별도일 때 루트 강조 오버라이드 (예: "G/B" → rootOverride: "B")
+    var rootOverride: String? = nil
 
     // MARK: - 건반 레이아웃 상수
 
@@ -38,7 +40,10 @@ struct PianoChordDiagramView: View {
     }
 
     private var rootPitch: Int {
-        PianoChordDatabase.rootToPitchClass[root] ?? 0
+        if let override = rootOverride {
+            return PianoChordDatabase.rootToPitchClass[override] ?? (PianoChordDatabase.rootToPitchClass[root] ?? 0)
+        }
+        return PianoChordDatabase.rootToPitchClass[root] ?? 0
     }
 
     // MARK: - Body

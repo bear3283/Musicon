@@ -39,6 +39,7 @@ struct SavedChordsView: View {
             Divider()
             if filtered.isEmpty {
                 emptyState
+                Spacer()
             } else {
                 List {
                     ForEach(filtered) { saved in
@@ -51,6 +52,7 @@ struct SavedChordsView: View {
                 .listStyle(.plain)
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: - iPad

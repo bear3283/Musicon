@@ -10,6 +10,13 @@
 import SwiftUI
 import SwiftData
 
+// MARK: - InstrumentMode
+
+enum InstrumentMode: String, CaseIterable {
+    case guitar = "기타"
+    case piano  = "피아노"
+}
+
 // MARK: - ChordSaveInfo (저장 시트 전달용 값 타입)
 
 struct ChordSaveInfo: Identifiable {
@@ -345,11 +352,6 @@ struct ChordBookView: View {
         ("mM7", "mM7"),
     ]
 
-    private enum InstrumentMode: String, CaseIterable {
-        case guitar = "기타"
-        case piano  = "피아노"
-    }
-
     @State private var selectedRoot: String = "C"
     @State private var selectedQuality: String = ""
     @State private var showAdvanced: Bool = false
@@ -615,27 +617,17 @@ struct ChordBookView: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, 40)
-        } else if useGrid {
-            // iPad: LazyVGrid
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 4),
-                spacing: 16
-            ) {
+        } else {
+            // iPhone / iPad 공통: 그리드 (모든 포지션 한눈에)
+            let columns = useGrid
+                ? Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 4)
+                : Array(repeating: GridItem(.flexible(), spacing: 16), count: 2)
+            LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(Array(voicings.enumerated()), id: \.offset) { index, voicing in
                     diagramCard(voicing: voicing, index: index)
                 }
             }
-            .padding(.horizontal, 20)
-        } else {
-            // iPhone: 가로 스크롤
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 20) {
-                    ForEach(Array(voicings.enumerated()), id: \.offset) { index, voicing in
-                        diagramCard(voicing: voicing, index: index)
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
+            .padding(.horizontal, useGrid ? 20 : 16)
         }
     }
 
@@ -958,6 +950,7 @@ struct SlashChordView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var savedChords: [SavedChord]
     @State private var saveInfo: ChordSaveInfo? = nil
+    @State private var instrumentMode: InstrumentMode = .guitar
 
     // MARK: - 데이터 모델
     struct SlashEntry: Identifiable {
@@ -1116,6 +1109,13 @@ struct SlashChordView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                Picker("", selection: $instrumentMode) {
+                    ForEach(InstrumentMode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 130)
                 let isSaved = savedChords.contains(where: { $0.name == selectedKey && $0.type == .slash })
                 Button {
                     saveInfo = ChordSaveInfo(slashKey: selectedKey)
@@ -1128,7 +1128,27 @@ struct SlashChordView: View {
             }
             .padding(.horizontal, 16)
 
-            if selectedVoicings.isEmpty {
+            if instrumentMode == .piano {
+                // 피아노 다이어그램 — 슬래시 키에서 코드 + 베이스음 파싱
+                let parts = selectedKey.components(separatedBy: "/")
+                let chordPart = parts.first ?? selectedKey
+                let bassNote = parts.count > 1 ? parts[1] : nil
+                let chordRoot = slashParseRoot(chordPart)
+                let chordQuality = String(chordPart.dropFirst(chordRoot.count))
+                HStack(spacing: 0) {
+                    PianoChordDiagramView(
+                        root: chordRoot,
+                        quality: chordQuality,
+                        chordName: selectedKey,
+                        rootOverride: bassNote
+                    )
+                    .padding(12)
+                    .background(Color(.secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+            } else if selectedVoicings.isEmpty {
                 Text("등록된 운지법이 없습니다")
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -1155,6 +1175,17 @@ struct SlashChordView: View {
                 }
             }
         }
+    }
+
+    /// 슬래시 코드 문자열에서 루트음 파싱 (예: "Am" → "A", "Bm" → "B", "Bb" → "Bb")
+    private func slashParseRoot(_ chord: String) -> String {
+        var root = ""
+        for (i, c) in chord.enumerated() {
+            if i == 0 { root.append(c); continue }
+            if c == "#" || c == "b" { root.append(c); continue }
+            break
+        }
+        return root.isEmpty ? chord : root
     }
 
     @ViewBuilder
