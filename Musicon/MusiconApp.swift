@@ -49,7 +49,9 @@ struct MusiconApp: App {
             ShareMetadata.self,  // Track shared items metadata
             // MARK: - Organization & Management (Phase 1-2)
             Tag.self,  // 태그 시스템
-            Folder.self  // 폴더 시스템 (Phase 2)
+            Folder.self,  // 폴더 시스템 (Phase 2)
+            // MARK: - Chord
+            SavedChord.self  // 저장된 코드 (코드표, 분수 코드, 추천 진행 북마크)
         ])
 
         // CloudKit 환경별 설정

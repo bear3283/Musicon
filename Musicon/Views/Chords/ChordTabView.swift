@@ -8,6 +8,177 @@
 //
 
 import SwiftUI
+import SwiftData
+
+// MARK: - ChordSaveInfo (저장 시트 전달용 값 타입)
+
+struct ChordSaveInfo: Identifiable {
+    let id = UUID()
+    let type: SavedChordType
+    let name: String
+    let root: String
+    let quality: String
+    let progressionKey: String
+    let progressionName: String
+    let progressionChords: [String]
+
+    /// 기타/피아노 코드용
+    init(root: String, quality: String) {
+        self.type = .chord
+        self.name = root + quality
+        self.root = root
+        self.quality = quality
+        self.progressionKey = ""
+        self.progressionName = ""
+        self.progressionChords = []
+    }
+
+    /// 분수 코드용
+    init(slashKey: String) {
+        self.type = .slash
+        self.name = slashKey
+        self.root = slashKey
+        self.quality = ""
+        self.progressionKey = ""
+        self.progressionName = ""
+        self.progressionChords = []
+    }
+
+    /// 추천 진행용
+    init(progressionName: String, key: String, chords: [String]) {
+        self.type = .progression
+        self.name = "\(progressionName) (\(key))"
+        self.root = ""
+        self.quality = ""
+        self.progressionKey = key
+        self.progressionName = progressionName
+        self.progressionChords = chords
+    }
+}
+
+// MARK: - ChordSaveSheet
+
+struct ChordSaveSheet: View {
+    let info: ChordSaveInfo
+
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Query private var savedChords: [SavedChord]
+
+    @State private var memo: String = ""
+
+    private var existingSaved: SavedChord? {
+        savedChords.first { $0.name == info.name && $0.type == info.type }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 24) {
+                // 코드 미리보기
+                VStack(spacing: 6) {
+                    Text(info.name)
+                        .font(.title.bold())
+                        .foregroundStyle(Color.accentGold)
+                    Label(info.type.label, systemImage: info.type.icon)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    if info.type == .progression && !info.progressionChords.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(Array(info.progressionChords.enumerated()), id: \.offset) { i, chord in
+                                    if i > 0 {
+                                        Image(systemName: "arrow.right")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Text(chord)
+                                        .font(.callout.bold())
+                                        .foregroundStyle(Color.accentGold)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 5)
+                                        .background(Color.accentGold.opacity(0.12))
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                }
+                            }
+                        }
+                        .padding(.top, 4)
+                    }
+                }
+                .padding(.top, 8)
+
+                // 메모 입력
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("메모 (선택)")
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                    TextField("예: 쉬운 코드, 자주 쓰는 진행...", text: $memo)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+
+                Spacer()
+
+                // 저장 / 삭제 버튼
+                if existingSaved != nil {
+                    Button(role: .destructive) {
+                        if let saved = existingSaved { modelContext.delete(saved) }
+                        dismiss()
+                    } label: {
+                        Label("저장 해제", systemImage: "star.slash")
+                            .font(.body.bold())
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color(.systemGray5))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.red)
+                } else {
+                    Button {
+                        let saved = SavedChord(
+                            type: info.type,
+                            name: info.name,
+                            root: info.root,
+                            quality: info.quality,
+                            progressionKey: info.progressionKey,
+                            progressionName: info.progressionName,
+                            progressionChords: info.progressionChords,
+                            memo: memo
+                        )
+                        modelContext.insert(saved)
+                        dismiss()
+                    } label: {
+                        Label("저장하기", systemImage: "star.fill")
+                            .font(.body.bold())
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color.accentGold)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.white)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+            .navigationTitle("코드 저장")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("취소") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.fraction(0.5)])
+        .presentationDragIndicator(.visible)
+        .onAppear {
+            memo = existingSaved?.memo ?? ""
+        }
+    }
+}
 
 // MARK: - ChordTabView
 
@@ -18,12 +189,14 @@ struct ChordTabView: View {
         case chordBook
         case slashChords
         case progressions
+        case saved
 
         var title: String {
             switch self {
             case .chordBook:    return "코드표"
             case .slashChords:  return "분수 코드"
             case .progressions: return "추천 진행"
+            case .saved:        return "저장된 코드"
             }
         }
 
@@ -32,6 +205,7 @@ struct ChordTabView: View {
             case .chordBook:    return "guitars"
             case .slashChords:  return "divide"
             case .progressions: return "music.note.list"
+            case .saved:        return "star.fill"
             }
         }
     }
@@ -69,10 +243,11 @@ struct ChordTabView: View {
                 SlashChordView()
             case .progressions:
                 ChordProgressionsView()
+            case .saved:
+                SavedChordsView()
             }
         }
-        .navigationTitle("코드")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: - iPad Layout
@@ -130,11 +305,12 @@ struct ChordTabView: View {
                     SlashChordView(isIPad: true)
                 case .progressions:
                     ChordProgressionsView(isIPad: true)
+                case .saved:
+                    SavedChordsView(isIPad: true)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .navigationTitle("코드")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -143,6 +319,10 @@ struct ChordTabView: View {
 
 struct ChordBookView: View {
     var isIPad: Bool = false
+
+    @Environment(\.modelContext) private var modelContext
+    @Query private var savedChords: [SavedChord]
+    @State private var saveInfo: ChordSaveInfo? = nil
 
     // F# / Gb 둘 다 표시 (DB는 Gb로 저장, enharmonic 정규화로 동일 운지법 반환)
     private let roots = ["C", "Db", "D", "Eb", "E", "F", "F#", "Gb", "G", "Ab", "A", "Bb", "B"]
@@ -231,13 +411,16 @@ struct ChordBookView: View {
                 Divider()
                     .padding(.horizontal, 16)
 
-                // 악기 선택
-                Picker("", selection: $instrumentMode) {
-                    ForEach(InstrumentMode.allCases, id: \.self) { mode in
-                        Text(mode.rawValue).tag(mode)
+                // 악기 선택 + 저장 버튼
+                HStack(spacing: 8) {
+                    Picker("", selection: $instrumentMode) {
+                        ForEach(InstrumentMode.allCases, id: \.self) { mode in
+                            Text(mode.rawValue).tag(mode)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    saveStarButton
                 }
-                .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
 
                 // 코드 다이어그램 (가로 스크롤)
@@ -246,6 +429,9 @@ struct ChordBookView: View {
                 Spacer(minLength: 40)
             }
             .padding(.top, 12)
+        }
+        .sheet(item: $saveInfo) { info in
+            ChordSaveSheet(info: info)
         }
     }
 
@@ -313,6 +499,7 @@ struct ChordBookView: View {
                         }
                         .pickerStyle(.segmented)
                         .frame(width: 140)
+                        saveStarButton
                     }
                     .padding(.horizontal, 20)
 
@@ -324,9 +511,25 @@ struct ChordBookView: View {
             }
             .frame(maxWidth: .infinity)
         }
+        .sheet(item: $saveInfo) { info in
+            ChordSaveSheet(info: info)
+        }
     }
 
     // MARK: - Shared Components
+
+    /// 저장 별 버튼
+    private var saveStarButton: some View {
+        let isSaved = savedChords.contains(where: { $0.name == chordName && $0.type == .chord })
+        return Button {
+            saveInfo = ChordSaveInfo(root: selectedRoot, quality: selectedQuality)
+        } label: {
+            Image(systemName: isSaved ? "star.fill" : "star")
+                .font(.system(size: 18))
+                .foregroundStyle(isSaved ? Color.accentGold : .secondary)
+        }
+        .buttonStyle(.plain)
+    }
 
     @ViewBuilder
     private func rootButton(_ root: String) -> some View {
@@ -456,6 +659,10 @@ struct ChordBookView: View {
 struct ChordProgressionsView: View {
     var isIPad: Bool = false
 
+    @Environment(\.modelContext) private var modelContext
+    @Query private var savedChords: [SavedChord]
+    @State private var saveInfo: ChordSaveInfo? = nil
+
     @State private var selectedKey: String = "C"
 
     private let popularKeys = [
@@ -472,10 +679,15 @@ struct ChordProgressionsView: View {
     }
 
     var body: some View {
-        if isIPad {
-            iPadBody
-        } else {
-            iPhoneBody
+        Group {
+            if isIPad {
+                iPadBody
+            } else {
+                iPhoneBody
+            }
+        }
+        .sheet(item: $saveInfo) { info in
+            ChordSaveSheet(info: info)
         }
     }
 
@@ -657,10 +869,20 @@ struct ChordProgressionsView: View {
                     .padding(.vertical, 20)
             } else {
                 ForEach(recommendedProgressions, id: \.progression.id) { item in
+                    let savedName = "\(item.progression.name) (\(selectedKey))"
+                    let isSaved = savedChords.contains(where: { $0.name == savedName && $0.type == .progression })
                     ProgressionCard(
                         name: item.progression.name,
                         degreePattern: item.progression.degreePattern,
-                        chords: item.chords
+                        chords: item.chords,
+                        isSaved: isSaved,
+                        onSave: {
+                            saveInfo = ChordSaveInfo(
+                                progressionName: item.progression.name,
+                                key: selectedKey,
+                                chords: item.chords
+                            )
+                        }
                     )
                     .padding(.horizontal, 16)
                 }
@@ -675,6 +897,8 @@ struct ProgressionCard: View {
     let name: String
     let degreePattern: String
     let chords: [String]
+    var isSaved: Bool = false
+    var onSave: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -687,6 +911,14 @@ struct ProgressionCard: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                if let onSave {
+                    Button(action: onSave) {
+                        Image(systemName: isSaved ? "star.fill" : "star")
+                            .font(.system(size: 14))
+                            .foregroundStyle(isSaved ? Color.accentGold : .secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -722,6 +954,10 @@ struct ProgressionCard: View {
 
 struct SlashChordView: View {
     var isIPad: Bool = false
+
+    @Environment(\.modelContext) private var modelContext
+    @Query private var savedChords: [SavedChord]
+    @State private var saveInfo: ChordSaveInfo? = nil
 
     // MARK: - 데이터 모델
     struct SlashEntry: Identifiable {
@@ -769,10 +1005,15 @@ struct SlashChordView: View {
     }
 
     var body: some View {
-        if isIPad {
-            iPadBody
-        } else {
-            iPhoneBody
+        Group {
+            if isIPad {
+                iPadBody
+            } else {
+                iPhoneBody
+            }
+        }
+        .sheet(item: $saveInfo) { info in
+            ChordSaveSheet(info: info)
         }
     }
 
@@ -875,13 +1116,15 @@ struct SlashChordView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("기타")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color(.systemGray6))
-                    .clipShape(Capsule())
+                let isSaved = savedChords.contains(where: { $0.name == selectedKey && $0.type == .slash })
+                Button {
+                    saveInfo = ChordSaveInfo(slashKey: selectedKey)
+                } label: {
+                    Image(systemName: isSaved ? "star.fill" : "star")
+                        .font(.system(size: 18))
+                        .foregroundStyle(isSaved ? Color.accentGold : .secondary)
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 16)
 
