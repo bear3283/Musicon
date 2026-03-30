@@ -12,6 +12,7 @@ import PencilKit
 struct ZoomableImageView: View {
     let image: UIImage
     var pins: [SectionPin] = []
+    var chordPins: [ChordPin] = []
     var annotationDrawing: PKDrawing = PKDrawing()
     /// draw-time 캔버스 크기 — nil이면 현재 viewport 기반 fallback
     var storedAnnotationCanvasSize: CGSize? = nil
@@ -103,11 +104,20 @@ struct ZoomableImageView: View {
                         .allowsHitTesting(false)
                 }
 
-                // 핀 오버레이
+                // 섹션 핀 오버레이
                 ForEach(pins) { pin in
                     let pinX = frameTLX + imageRect.minX + pin.normalizedX * imageRect.width
                     let pinY = frameTLY + imageRect.minY + pin.normalizedY * imageRect.height
                     PinBadgeView(pin: pin)
+                        .position(x: pinX, y: pinY)
+                        .allowsHitTesting(false)
+                }
+
+                // 코드 핀 오버레이
+                ForEach(chordPins) { pin in
+                    let pinX = frameTLX + imageRect.minX + pin.normalizedX * imageRect.width
+                    let pinY = frameTLY + imageRect.minY + pin.normalizedY * imageRect.height
+                    ChordPinBadgeView(pin: pin)
                         .position(x: pinX, y: pinY)
                         .allowsHitTesting(false)
                 }

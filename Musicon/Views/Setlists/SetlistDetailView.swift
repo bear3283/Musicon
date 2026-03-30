@@ -111,12 +111,6 @@ struct SetlistDetailView: View {
                     .accessibilityLabel(LocalizedString.actionDone.localized)
                     .accessibilityHint(LocalizedString.a11ySetlistEditHintEnabled.localized)
                 }
-            } else if vm.isCreatingShare || vm.isExportingPDF {
-                ToolbarItem(placement: .topBarTrailing) {
-                    ProgressView()
-                        .scaleEffect(0.8)
-                        .tint(Color.accentGold)
-                }
             } else if DeviceType.isIPad {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -258,25 +252,19 @@ struct SetlistDetailView: View {
             }
         }
         .overlay {
-            if vm.isExportingPDF {
+            if vm.isExportingPDF || vm.isCreatingShare {
                 ZStack {
-                    Color.black.opacity(0.4).ignoresSafeArea()
-                    VStack(spacing: 16) {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                            .scaleEffect(1.5)
-                            .tint(.white)
-                        Text(LocalizedString.alertPDFExportProgress.localized)
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                    }
-                    .padding(32)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial))
+                    Color.black.opacity(0.3).ignoresSafeArea()
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .scaleEffect(1.8)
+                        .tint(.accentGold)
                 }
                 .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.2), value: vm.isExportingPDF)
+        .animation(.easeInOut(duration: 0.2), value: vm.isCreatingShare)
         .environment(\.editMode, vm.isEditing ? .constant(.active) : .constant(.inactive))
     }
 

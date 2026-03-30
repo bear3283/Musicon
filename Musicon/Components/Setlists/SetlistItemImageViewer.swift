@@ -21,12 +21,16 @@ struct SetlistItemImageViewer: View {
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
 
-    // 핀 편집
+    // 섹션 핀 편집
     @State private var isEditingPins = false
     @State private var activePinLabel: String = ""
     @State private var activePinColorHex: String = "#808080"
     @State private var pinEditBuffer = PinEditBuffer()
     @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
+
+    // 코드 핀 편집
+    @State private var isEditingChordPins = false
+    @State private var chordPinEditBuffer = ChordPinEditBuffer()
 
     // 필기 편집
     @State private var isAnnotating = false
@@ -102,7 +106,7 @@ struct SetlistItemImageViewer: View {
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        if isAnnotating { return }
+                        if isAnnotating || isEditingChordPins { return }
                         if !isEditingPins {
                             pinEditBuffer.pins = item.sectionPins
                         }
@@ -111,13 +115,28 @@ struct SetlistItemImageViewer: View {
                         }
                     } label: {
                         Image(systemName: isEditingPins ? "checkmark.circle.fill" : "pin.circle")
-                            .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
+                            .foregroundStyle(isEditingPins ? Color.accentGold : ((isAnnotating || isEditingChordPins) ? .secondary.opacity(0.4) : .secondary))
                     }
                     .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDoneA11y.localized : LocalizedString.sheetMusicPinAddA11y.localized)
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        if isEditingPins { return }
+                        if isAnnotating || isEditingPins { return }
+                        if !isEditingChordPins {
+                            chordPinEditBuffer.pins = item.chordPins
+                        }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            isEditingChordPins.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditingChordPins ? "checkmark.circle.fill" : "music.quarternote.3")
+                            .foregroundStyle(isEditingChordPins ? Color.accentGold : ((isAnnotating || isEditingPins) ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isEditingChordPins ? "코드 핀 편집 완료" : "코드 핀 추가")
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        if isEditingPins || isEditingChordPins { return }
                         if isAnnotating {
                             annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
                         } else {
@@ -132,7 +151,7 @@ struct SetlistItemImageViewer: View {
                         }
                     } label: {
                         Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
-                            .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                            .foregroundStyle(isAnnotating ? Color.accentGold : ((isEditingPins || isEditingChordPins) ? .secondary.opacity(0.4) : .secondary))
                     }
                     .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
                 }
@@ -151,6 +170,12 @@ struct SetlistItemImageViewer: View {
             .onChange(of: isEditingPins) { _, newValue in
                 if !newValue {
                     item.sectionPins = pinEditBuffer.pins
+                    try? modelContext.save()
+                }
+            }
+            .onChange(of: isEditingChordPins) { _, newValue in
+                if !newValue {
+                    item.chordPins = chordPinEditBuffer.pins
                     try? modelContext.save()
                 }
             }
@@ -246,6 +271,19 @@ struct SetlistItemImageViewer: View {
                                 ?? item.annotationCanvasSize(forImageIndex: index)
                         )
                         .tag(index)
+                    } else if isEditingChordPins {
+                        ChordPinEditPageView(
+                            image: uiImage,
+                            imageIndex: index,
+                            songKey: item.key,
+                            editBuffer: chordPinEditBuffer,
+                            previewDrawing: annotationBuffer.hasEntry(forImageIndex: index)
+                                ? annotationBuffer.drawing(forImageIndex: index)
+                                : item.annotation(forImageIndex: index),
+                            previewCanvasSize: resolvedCanvasSizes[index]
+                                ?? item.annotationCanvasSize(forImageIndex: index)
+                        )
+                        .tag(index)
                     } else if isAnnotating {
                         AnnotatableSheetMusicPageView(
                             image: uiImage,
@@ -260,6 +298,7 @@ struct SetlistItemImageViewer: View {
                         ZoomableImageView(
                             image: uiImage,
                             pins: item.pins(forImageIndex: index),
+                            chordPins: item.chordPins(forImageIndex: index),
                             annotationDrawing: annotationBuffer.hasEntry(forImageIndex: index)
                                 ? annotationBuffer.drawing(forImageIndex: index)
                                 : item.annotation(forImageIndex: index),
@@ -300,6 +339,9 @@ struct SetlistItemImageViewer: View {
         }
         if isEditingPins {
             item.sectionPins = pinEditBuffer.pins
+        }
+        if isEditingChordPins {
+            item.chordPins = chordPinEditBuffer.pins
         }
         try? modelContext.save()
         dismiss()

@@ -57,6 +57,10 @@ final class Song {
     // 악보 이미지 위 섹션 핀 위치 (JSON 직렬화)
     var sectionPinsJSON: String? = nil
 
+    // MARK: - Chord Pins (Phase 6)
+    // 악보 이미지 위 코드 진행 핀 (JSON 직렬화)
+    var chordPinsJSON: String? = nil
+
     // MARK: - Sheet Music Annotations (Phase 5 - PencilKit)
     // ⚠️ CRITICAL WARNING: DO NOT REMOVE @Attribute(.externalStorage) ⚠️
     // 악보 필기 데이터 — PKDrawing.dataRepresentation() 이진 데이터
