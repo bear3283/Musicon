@@ -377,7 +377,6 @@ struct ChordBookView: View {
     @State private var selectedRoot: String = "C"
     @State private var selectedQuality: String = ""
     @State private var showAdvanced: Bool = false
-    @State private var instrumentMode: InstrumentMode = .guitar
 
     private var allQualities: [(raw: String, display: String)] {
         showAdvanced ? basicQualities + advancedQualities : basicQualities
@@ -432,19 +431,17 @@ struct ChordBookView: View {
                 Divider()
                     .padding(.horizontal, 16)
 
-                // 악기 선택 + 저장 버튼
-                HStack(spacing: 8) {
-                    Picker("", selection: $instrumentMode) {
-                        ForEach(InstrumentMode.allCases, id: \.self) { mode in
-                            Text(mode.rawValue).tag(mode)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                // 코드명 + 저장 버튼
+                HStack {
+                    Text(chordName)
+                        .font(.title2.bold())
+                        .foregroundStyle(Color.accentGold)
+                    Spacer()
                     saveStarButton
                 }
                 .padding(.horizontal, 16)
 
-                // 코드 다이어그램 (가로 스크롤)
+                // 기타 + 피아노 다이어그램
                 chordDiagramSection(useGrid: false)
 
                 Spacer(minLength: 40)
@@ -510,13 +507,6 @@ struct ChordBookView: View {
                             .font(.largeTitle.bold())
                             .foregroundStyle(Color.accentGold)
                         Spacer()
-                        Picker("", selection: $instrumentMode) {
-                            ForEach(InstrumentMode.allCases, id: \.self) { mode in
-                                Text(mode.rawValue).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(width: 140)
                         saveStarButton
                     }
                     .padding(.horizontal, 20)
@@ -648,24 +638,21 @@ struct ChordBookView: View {
 
     @ViewBuilder
     private func chordDiagramSection(useGrid: Bool) -> some View {
-        if instrumentMode == .piano {
-            // 피아노: 단일 다이어그램
-            HStack(spacing: 0) {
-                PianoChordDiagramView(root: selectedRoot, quality: selectedQuality, chordName: chordName)
-                    .padding(12)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                Spacer()
-            }
-            .padding(.horizontal, useGrid ? 20 : 16)
-        } else if voicings.isEmpty {
+        let hPad: CGFloat = useGrid ? 20 : 16
+
+        // ── 기타 ───────────────────────────────────────
+        Label("기타", systemImage: "guitars")
+            .font(.caption.bold())
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, hPad)
+
+        if voicings.isEmpty {
             Text("등록된 운지법이 없습니다")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, 40)
+                .padding(.vertical, 20)
         } else {
-            // iPhone / iPad 공통: 그리드 (모든 포지션 한눈에)
             let columns = useGrid
                 ? Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 4)
                 : Array(repeating: GridItem(.flexible(), spacing: 16), count: 2)
@@ -674,8 +661,27 @@ struct ChordBookView: View {
                     diagramCard(voicing: voicing, index: index)
                 }
             }
-            .padding(.horizontal, useGrid ? 20 : 16)
+            .padding(.horizontal, hPad)
         }
+
+        Divider()
+            .padding(.horizontal, hPad)
+            .padding(.vertical, 4)
+
+        // ── 피아노 ─────────────────────────────────────
+        Label("피아노", systemImage: "pianokeys")
+            .font(.caption.bold())
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, hPad)
+
+        HStack(spacing: 0) {
+            PianoChordDiagramView(root: selectedRoot, quality: selectedQuality, chordName: chordName)
+                .padding(12)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            Spacer()
+        }
+        .padding(.horizontal, hPad)
     }
 
     @ViewBuilder
@@ -997,7 +1003,6 @@ struct SlashChordView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var savedChords: [SavedChord]
     @State private var saveInfo: ChordSaveInfo? = nil
-    @State private var instrumentMode: InstrumentMode = .guitar
 
     // MARK: - 데이터 모델
     struct SlashEntry: Identifiable {
@@ -1156,13 +1161,6 @@ struct SlashChordView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Picker("", selection: $instrumentMode) {
-                    ForEach(InstrumentMode.allCases, id: \.self) { mode in
-                        Text(mode.rawValue).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 130)
                 let isSaved = savedChords.contains(where: { $0.name == selectedKey && $0.type == .slash })
                 Button {
                     saveInfo = ChordSaveInfo(slashKey: selectedKey)
@@ -1175,32 +1173,18 @@ struct SlashChordView: View {
             }
             .padding(.horizontal, 16)
 
-            if instrumentMode == .piano {
-                // 피아노 다이어그램 — 슬래시 키에서 코드 + 베이스음 파싱
-                let parts = selectedKey.components(separatedBy: "/")
-                let chordPart = parts.first ?? selectedKey
-                let bassNote = parts.count > 1 ? parts[1] : nil
-                let chordRoot = slashParseRoot(chordPart)
-                let chordQuality = String(chordPart.dropFirst(chordRoot.count))
-                HStack(spacing: 0) {
-                    PianoChordDiagramView(
-                        root: chordRoot,
-                        quality: chordQuality,
-                        chordName: selectedKey,
-                        rootOverride: bassNote
-                    )
-                    .padding(12)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    Spacer()
-                }
+            // ── 기타 ───────────────────────────────────────
+            Label("기타", systemImage: "guitars")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, 16)
-            } else if selectedVoicings.isEmpty {
+
+            if selectedVoicings.isEmpty {
                 Text("등록된 운지법이 없습니다")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 40)
+                    .padding(.vertical, 20)
             } else if useGrid {
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 3),
@@ -1212,15 +1196,43 @@ struct SlashChordView: View {
                 }
                 .padding(.horizontal, 20)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 20) {
-                        ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
-                            diagramCard(voicing: voicing, index: index)
-                        }
+                let cols = Array(repeating: GridItem(.flexible(), spacing: 16), count: 2)
+                LazyVGrid(columns: cols, spacing: 16) {
+                    ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
+                        diagramCard(voicing: voicing, index: index)
                     }
-                    .padding(.horizontal, 16)
                 }
+                .padding(.horizontal, 16)
             }
+
+            Divider()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+
+            // ── 피아노 ─────────────────────────────────────
+            Label("피아노", systemImage: "pianokeys")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+
+            let parts = selectedKey.components(separatedBy: "/")
+            let chordPart = parts.first ?? selectedKey
+            let bassNote = parts.count > 1 ? parts[1] : nil
+            let chordRoot = slashParseRoot(chordPart)
+            let chordQuality = String(chordPart.dropFirst(chordRoot.count))
+            HStack(spacing: 0) {
+                PianoChordDiagramView(
+                    root: chordRoot,
+                    quality: chordQuality,
+                    chordName: selectedKey,
+                    rootOverride: bassNote
+                )
+                .padding(12)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                Spacer()
+            }
+            .padding(.horizontal, 16)
         }
     }
 

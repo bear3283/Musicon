@@ -13,7 +13,7 @@ struct SavedChordsView: View {
     var isIPad: Bool = false
 
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \SavedChord.createdAt, order: .reverse) private var savedChords: [SavedChord]
+    @Query(sort: [SortDescriptor(\SavedChord.createdAt, order: .reverse)]) private var savedChords: [SavedChord]
 
     @State private var selectedType: SavedChordType? = nil
     @State private var deletionTarget: SavedChord? = nil
