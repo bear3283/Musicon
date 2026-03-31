@@ -177,25 +177,22 @@ class SetlistPDFRenderer {
     ) {
         var currentY = y
 
-        // 첫 번째 악보일 때만 곡 정보 표시
-        if isFirstSheet {
-            let sortedItems = (item.setlist?.items ?? []).sorted { $0.order < $1.order }
-            let songNumber = (sortedItems.firstIndex(where: { $0.id == item.id }) ?? 0) + 1
+        let isMultiSheet = item.sheetMusicImages.count > 1
+        let sortedItems = (item.setlist?.items ?? []).sorted { $0.order < $1.order }
+        let songNumber = (sortedItems.firstIndex(where: { $0.id == item.id }) ?? 0) + 1
 
+        // 첫 번째 악보: 곡 번호 + 제목 + 상세 정보 전체 표시
+        if isFirstSheet {
             // 1행: 번호 + 제목 + 기본 정보
             var firstLineParts: [String] = []
 
-            // 곡 번호
             if settings.includeSongNumber {
                 firstLineParts.append("\(songNumber).")
             }
-
-            // 곡 제목
             if settings.includeSongTitle {
                 firstLineParts.append(item.title)
             }
 
-            // 상세 정보 (코드, 템포, 박자)
             var infoText = ""
             if settings.includeKey, let key = item.key {
                 infoText += "코드: \(key)"
@@ -209,20 +206,17 @@ class SetlistPDFRenderer {
                 infoText += "박자: \(timeSignature)"
             }
 
-            // 첫 줄 구성 (headerPrefix가 있으면 콘티정보 + 곡정보를 한 줄로 통합)
             if !firstLineParts.isEmpty || headerPrefix != nil {
                 var songPart = firstLineParts.joined(separator: " ")
                 if !infoText.isEmpty {
                     songPart += "  (\(infoText))"
                 }
-
                 let firstLine: String
                 if let prefix = headerPrefix, !prefix.isEmpty {
                     firstLine = songPart.isEmpty ? prefix : "\(prefix)  |  \(songPart)"
                 } else {
                     firstLine = songPart
                 }
-
                 let titleAttributes: [NSAttributedString.Key: Any] = [
                     .font: titleFont,
                     .foregroundColor: UIColor.black
@@ -230,83 +224,89 @@ class SetlistPDFRenderer {
                 firstLine.draw(at: CGPoint(x: x, y: currentY), withAttributes: titleAttributes)
                 currentY += 18
             }
+        }
+        // 두 번째 이상 악보: 악보가 여러 장인 경우 곡 제목 + 페이지 표시
+        else if isMultiSheet {
+            var compactParts: [String] = []
+            if settings.includeSongNumber { compactParts.append("\(songNumber).") }
+            if settings.includeSongTitle  { compactParts.append(item.title) }
+            compactParts.append("(\(sheetIndex + 1)/\(item.sheetMusicImages.count))")
 
-            // 2행: 곡 순서 (색상 박스)
-            if settings.includeSongStructure {
-                let sortedSections = (item.sections ?? []).sorted { $0.order < $1.order }
-                if !sortedSections.isEmpty {
-                    // "순서:" 라벨
-                    let labelText = "순서: "
-                    let structureLabelFont = UIFont.systemFont(ofSize: 13, weight: .medium)
-                    let labelAttributes: [NSAttributedString.Key: Any] = [
-                        .font: structureLabelFont,
-                        .foregroundColor: UIColor.darkGray
+            let compactLine = compactParts.joined(separator: " ")
+            let compactAttrs: [NSAttributedString.Key: Any] = [
+                .font: titleFont,
+                .foregroundColor: UIColor.darkGray
+            ]
+            compactLine.draw(at: CGPoint(x: x, y: currentY), withAttributes: compactAttrs)
+            currentY += 18
+        }
+
+        // 곡 구조: 첫 장이거나 악보가 여러 장인 경우 모든 슬롯에 표시
+        if settings.includeSongStructure && (isFirstSheet || isMultiSheet) {
+            let sortedSections = (item.sections ?? []).sorted { $0.order < $1.order }
+            if !sortedSections.isEmpty {
+                let labelText = "순서: "
+                let structureLabelFont = UIFont.systemFont(ofSize: 13, weight: .medium)
+                let labelAttributes: [NSAttributedString.Key: Any] = [
+                    .font: structureLabelFont,
+                    .foregroundColor: UIColor.darkGray
+                ]
+                let labelSize = (labelText as NSString).size(withAttributes: labelAttributes)
+                (labelText as NSString).draw(at: CGPoint(x: x, y: currentY), withAttributes: labelAttributes)
+
+                var boxX = x + labelSize.width
+                let boxHeight: CGFloat = 22
+                let boxPadding: CGFloat = 8
+                let arrowSpacing: CGFloat = 5
+                var currentRowY = currentY
+                let rowStartX = boxX
+
+                for (index, section) in sortedSections.enumerated() {
+                    let sectionText = section.displayLabel
+                    let textAttributes: [NSAttributedString.Key: Any] = [
+                        .font: UIFont.systemFont(ofSize: 13, weight: .semibold),
+                        .foregroundColor: UIColor.white
                     ]
-                    let labelSize = (labelText as NSString).size(withAttributes: labelAttributes)
-                    (labelText as NSString).draw(at: CGPoint(x: x, y: currentY), withAttributes: labelAttributes)
+                    let textSize = (sectionText as NSString).size(withAttributes: textAttributes)
+                    let boxWidth = textSize.width + boxPadding * 2
+                    let arrowWidth: CGFloat = index < sortedSections.count - 1 ? 12 : 0
+                    let totalItemWidth = boxWidth + arrowSpacing + arrowWidth + arrowSpacing
 
-                    // 색상 박스로 섹션 표시
-                    var boxX = x + labelSize.width
-                    let boxHeight: CGFloat = 22
-                    let boxPadding: CGFloat = 8
-                    let arrowSpacing: CGFloat = 5
-                    var currentRowY = currentY
-                    let rowStartX = boxX
-
-                    for (index, section) in sortedSections.enumerated() {
-                        let sectionText = section.displayLabel
-                        let textAttributes: [NSAttributedString.Key: Any] = [
-                            .font: UIFont.systemFont(ofSize: 13, weight: .semibold),
-                            .foregroundColor: UIColor.white
-                        ]
-                        let textSize = (sectionText as NSString).size(withAttributes: textAttributes)
-                        let boxWidth = textSize.width + boxPadding * 2
-
-                        // 화살표 너비 계산
-                        let arrowWidth: CGFloat = index < sortedSections.count - 1 ? 12 : 0
-                        let totalItemWidth = boxWidth + arrowSpacing + arrowWidth + arrowSpacing
-
-                        // 줄바꿈 필요 여부 확인
-                        if boxX + totalItemWidth > x + width && boxX > rowStartX {
-                            currentRowY += boxHeight + 5
-                            boxX = x + labelSize.width
-                        }
-
-                        // 섹션 색상 가져오기
-                        let sectionColor = self.getSectionUIColor(for: section)
-
-                        // 박스 그리기
-                        let boxRect = CGRect(x: boxX, y: currentRowY, width: boxWidth, height: boxHeight)
-                        let boxPath = UIBezierPath(roundedRect: boxRect, cornerRadius: 5)
-                        sectionColor.setFill()
-                        boxPath.fill()
-
-                        // 텍스트 그리기 (박스 중앙)
-                        let textX = boxX + boxPadding
-                        let textY = currentRowY + (boxHeight - textSize.height) / 2
-                        (sectionText as NSString).draw(at: CGPoint(x: textX, y: textY), withAttributes: textAttributes)
-
-                        boxX += boxWidth + arrowSpacing
-
-                        // 화살표 그리기 (마지막 아닌 경우)
-                        if index < sortedSections.count - 1 {
-                            let arrowAttributes: [NSAttributedString.Key: Any] = [
-                                .font: UIFont.systemFont(ofSize: 13, weight: .medium),
-                                .foregroundColor: UIColor.gray
-                            ]
-                            let arrowText = "→"
-                            let arrowY = currentRowY + (boxHeight - 15) / 2
-                            (arrowText as NSString).draw(at: CGPoint(x: boxX, y: arrowY), withAttributes: arrowAttributes)
-                            boxX += arrowWidth + arrowSpacing
-                        }
+                    if boxX + totalItemWidth > x + width && boxX > rowStartX {
+                        currentRowY += boxHeight + 5
+                        boxX = x + labelSize.width
                     }
 
-                    // 실제 높이만큼 currentY 업데이트
-                    currentY = currentRowY + boxHeight + 6
-                }
-            }
+                    let sectionColor = self.getSectionUIColor(for: section)
+                    let boxRect = CGRect(x: boxX, y: currentRowY, width: boxWidth, height: boxHeight)
+                    let boxPath = UIBezierPath(roundedRect: boxRect, cornerRadius: 5)
+                    sectionColor.setFill()
+                    boxPath.fill()
 
-            // 곡 정보와 악보 사이 간격
+                    let textX = boxX + boxPadding
+                    let textY = currentRowY + (boxHeight - textSize.height) / 2
+                    (sectionText as NSString).draw(at: CGPoint(x: textX, y: textY), withAttributes: textAttributes)
+
+                    boxX += boxWidth + arrowSpacing
+
+                    if index < sortedSections.count - 1 {
+                        let arrowAttributes: [NSAttributedString.Key: Any] = [
+                            .font: UIFont.systemFont(ofSize: 13, weight: .medium),
+                            .foregroundColor: UIColor.gray
+                        ]
+                        let arrowText = "→"
+                        let arrowY = currentRowY + (boxHeight - 15) / 2
+                        (arrowText as NSString).draw(at: CGPoint(x: boxX, y: arrowY), withAttributes: arrowAttributes)
+                        boxX += arrowWidth + arrowSpacing
+                    }
+                }
+
+                currentY = currentRowY + boxHeight + 6
+            }
+        }
+
+        // 곡 정보와 악보 사이 간격
+        if isFirstSheet || isMultiSheet {
             currentY += 5
         }
 
