@@ -96,6 +96,88 @@ struct GuitarChordDatabase {
         GuitarChordVoicing(frets: [nil,n,n+2,n+1,n+1,n], fingers: [nil,1,4,2,3,1], baseFret: n)
     }
 
+    // MARK: - 확장 코드 Shape Helpers
+
+    // add9 (E-shape / A-shape)
+    private static func eadd9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n+2,n+1,n,n+2], fingers: [1,3,4,2,1,1], baseFret: n)
+    }
+    private static func aadd9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n+2,n,n+2], fingers: [nil,1,3,4,1,1], baseFret: n)
+    }
+
+    // 6 major (E-shape / A-shape)
+    private static func e6(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n+2,n+1,n+2,n], fingers: [1,3,4,2,3,1], baseFret: n)
+    }
+    private static func a6(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n+1,n+2,n], fingers: [nil,1,3,2,4,1], baseFret: n)
+    }
+
+    // m6 (E-shape / A-shape)
+    private static func em6(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n+2,n,n+2,n], fingers: [1,3,4,1,3,1], baseFret: n)
+    }
+    private static func am6(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n+2,n+1,n+2], fingers: [nil,1,3,4,2,3], baseFret: n)
+    }
+
+    // 9 dominant (E-shape / A-shape)
+    private static func e9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n,n+1,n,n+2], fingers: [1,3,1,2,1,4], baseFret: n)
+    }
+    private static func a9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n,n+2,n+2], fingers: [nil,1,3,1,3,4], baseFret: n)
+    }
+
+    // maj9 (E-shape / A-shape)
+    private static func emaj9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n+1,n+1,n,n+2], fingers: [1,4,2,3,1,1], baseFret: n)
+    }
+    private static func amaj9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n+1,n+2,n+2], fingers: [nil,1,3,2,4,4], baseFret: n)
+    }
+
+    // m9 (E-shape / A-shape)
+    private static func em9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n,n,n,n+2], fingers: [1,3,1,1,1,4], baseFret: n)
+    }
+    private static func am9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n,n+1,n+2], fingers: [nil,1,3,1,2,4], baseFret: n)
+    }
+
+    // 7sus4 (E-shape / A-shape)
+    private static func e7sus4(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n,n+2,n,n], fingers: [1,3,1,4,1,1], baseFret: n)
+    }
+    private static func a7sus4(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n,n+2,n], fingers: [nil,1,3,1,4,1], baseFret: n)
+    }
+
+    // 7b9 (E-shape / A-shape)
+    private static func e7b9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n,n+1,n,n+1], fingers: [1,3,1,2,1,2], baseFret: n)
+    }
+    private static func a7b9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n,n+2,n+1], fingers: [nil,1,3,1,4,2], baseFret: n)
+    }
+
+    // 7#9 Hendrix (E-shape / A-shape)
+    private static func e7s9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n,n+1,n+3,n], fingers: [1,3,1,2,4,1], baseFret: n)
+    }
+    private static func a7s9(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n,n+2,n+3], fingers: [nil,1,3,1,3,4], baseFret: n)
+    }
+
+    // 13 dominant (E-shape / A-shape)
+    private static func e13(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [n,n+2,n,n+1,n+2,n+2], fingers: [1,3,1,2,4,4], baseFret: n)
+    }
+    private static func a13(_ n: Int) -> GuitarChordVoicing {
+        GuitarChordVoicing(frets: [nil,n,n+2,n,n+2,n+2], fingers: [nil,1,3,1,3,4], baseFret: n)
+    }
+
     // MARK: - Data
     // key = root + ChordQuality.rawValue
     // 예: "C" = C Major, "Cm" = C minor, "Cmaj7" = C major7
@@ -468,6 +550,236 @@ struct GuitarChordDatabase {
         ]
         d["Bdim7"] = [ dim7(1), dim7(4) ]
         d["BmM7"] = [ mmaj7(2), mmaj7(7) ]
+
+        // ─────────────────────────────────────────────
+        // MARK: 확장 코드 (add9 / 6 / m6 / 9 / maj9 / m9 / 7sus4 / 7b9 / 7#9 / 13)
+        // E-shape fret / A-shape fret: C=8/3, Db=9/4, D=10/5, Eb=11/6,
+        //   E=12/7, F=1/8, Gb=2/9, G=3/10, Ab=4/11, A=5/12, Bb=6/1, B=7/2
+        // ─────────────────────────────────────────────
+
+        // add9
+        d["Cadd9"]  = [ aadd9(3),  eadd9(8)  ]
+        d["Dbadd9"] = [ aadd9(4),  eadd9(9)  ]
+        d["Dadd9"]  = [ aadd9(5),  eadd9(10) ]
+        d["Ebadd9"] = [ aadd9(6),  eadd9(11) ]
+        d["Eadd9"]  = [
+            GuitarChordVoicing(frets: [0,2,2,1,0,2], fingers: [nil,2,3,1,nil,4], baseFret: 1),
+            aadd9(7)
+        ]
+        d["Fadd9"]  = [ aadd9(8),  eadd9(1)  ]
+        d["Gbadd9"] = [ aadd9(9),  eadd9(2)  ]
+        d["Gadd9"]  = [
+            GuitarChordVoicing(frets: [3,2,0,2,0,3], fingers: [3,2,nil,1,nil,4], baseFret: 1),
+            aadd9(10)
+        ]
+        d["Abadd9"] = [ aadd9(11), eadd9(4)  ]
+        d["Aadd9"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,2,0,2], fingers: [nil,nil,1,2,nil,3], baseFret: 1),
+            aadd9(12)
+        ]
+        d["Bbadd9"] = [ aadd9(1),  eadd9(6)  ]
+        d["Badd9"]  = [ aadd9(2),  eadd9(7)  ]
+
+        // 6
+        d["C6"]  = [ a6(3),  e6(8)  ]
+        d["Db6"] = [ a6(4),  e6(9)  ]
+        d["D6"]  = [ a6(5),  e6(10) ]
+        d["Eb6"] = [ a6(6),  e6(11) ]
+        d["E6"]  = [
+            GuitarChordVoicing(frets: [0,2,2,1,2,0], fingers: [nil,2,3,1,4,nil], baseFret: 1),
+            a6(7)
+        ]
+        d["F6"]  = [ a6(8),  e6(1)  ]
+        d["Gb6"] = [ a6(9),  e6(2)  ]
+        d["G6"]  = [
+            GuitarChordVoicing(frets: [3,2,0,0,0,0], fingers: [3,2,nil,nil,nil,nil], baseFret: 1),
+            a6(10)
+        ]
+        d["Ab6"] = [ a6(11), e6(4)  ]
+        d["A6"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,2,2,2], fingers: [nil,nil,1,2,3,4], baseFret: 1),
+            a6(12)
+        ]
+        d["Bb6"] = [ a6(1),  e6(6)  ]
+        d["B6"]  = [ a6(2),  e6(7)  ]
+
+        // m6
+        d["Cm6"]  = [ am6(3),  em6(8)  ]
+        d["Dbm6"] = [ am6(4),  em6(9)  ]
+        d["Dm6"]  = [
+            GuitarChordVoicing(frets: [nil,nil,0,2,3,1], fingers: [nil,nil,nil,1,3,2], baseFret: 1),
+            am6(5)
+        ]
+        d["Ebm6"] = [ am6(6),  em6(11) ]
+        d["Em6"]  = [
+            GuitarChordVoicing(frets: [0,2,2,0,2,0], fingers: [nil,2,3,nil,4,nil], baseFret: 1),
+            am6(7)
+        ]
+        d["Fm6"]  = [ am6(8),  em6(1)  ]
+        d["Gbm6"] = [ am6(9),  em6(2)  ]
+        d["Gm6"]  = [ am6(10), em6(3)  ]
+        d["Abm6"] = [ am6(11), em6(4)  ]
+        d["Am6"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,2,1,2], fingers: [nil,nil,2,3,1,4], baseFret: 1),
+            am6(12)
+        ]
+        d["Bbm6"] = [ am6(1),  em6(6)  ]
+        d["Bm6"]  = [ am6(2),  em6(7)  ]
+
+        // 9
+        d["C9"]  = [ a9(3),  e9(8)  ]
+        d["Db9"] = [ a9(4),  e9(9)  ]
+        d["D9"]  = [ a9(5),  e9(10) ]
+        d["Eb9"] = [ a9(6),  e9(11) ]
+        d["E9"]  = [
+            GuitarChordVoicing(frets: [0,2,0,1,0,2], fingers: [nil,2,nil,1,nil,3], baseFret: 1),
+            a9(7)
+        ]
+        d["F9"]  = [ a9(8),  e9(1)  ]
+        d["Gb9"] = [ a9(9),  e9(2)  ]
+        d["G9"]  = [
+            GuitarChordVoicing(frets: [3,2,0,0,0,1], fingers: [3,2,nil,nil,nil,1], baseFret: 1),
+            a9(10)
+        ]
+        d["Ab9"] = [ a9(11), e9(4)  ]
+        d["A9"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,0,2,2], fingers: [nil,nil,2,nil,3,4], baseFret: 1),
+            a9(12)
+        ]
+        d["Bb9"] = [ a9(1),  e9(6)  ]
+        d["B9"]  = [ a9(2),  e9(7)  ]
+
+        // maj9
+        d["Cmaj9"]  = [ amaj9(3),  emaj9(8)  ]
+        d["Dbmaj9"] = [ amaj9(4),  emaj9(9)  ]
+        d["Dmaj9"]  = [ amaj9(5),  emaj9(10) ]
+        d["Ebmaj9"] = [ amaj9(6),  emaj9(11) ]
+        d["Emaj9"]  = [
+            GuitarChordVoicing(frets: [0,2,1,1,0,2], fingers: [nil,3,1,2,nil,4], baseFret: 1),
+            amaj9(7)
+        ]
+        d["Fmaj9"]  = [ amaj9(8),  emaj9(1)  ]
+        d["Gbmaj9"] = [ amaj9(9),  emaj9(2)  ]
+        d["Gmaj9"]  = [
+            GuitarChordVoicing(frets: [3,2,0,2,0,2], fingers: [3,2,nil,1,nil,4], baseFret: 1),
+            amaj9(10)
+        ]
+        d["Abmaj9"] = [ amaj9(11), emaj9(4)  ]
+        d["Amaj9"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,1,2,2], fingers: [nil,nil,2,1,3,4], baseFret: 1),
+            amaj9(12)
+        ]
+        d["Bbmaj9"] = [ amaj9(1),  emaj9(6)  ]
+        d["Bmaj9"]  = [ amaj9(2),  emaj9(7)  ]
+
+        // m9
+        d["Cm9"]  = [ am9(3),  em9(8)  ]
+        d["Dbm9"] = [ am9(4),  em9(9)  ]
+        d["Dm9"]  = [ am9(5),  em9(10) ]
+        d["Ebm9"] = [ am9(6),  em9(11) ]
+        d["Em9"]  = [
+            GuitarChordVoicing(frets: [0,2,0,0,0,2], fingers: [nil,2,nil,nil,nil,3], baseFret: 1),
+            am9(7)
+        ]
+        d["Fm9"]  = [ am9(8),  em9(1)  ]
+        d["Gbm9"] = [ am9(9),  em9(2)  ]
+        d["Gm9"]  = [ am9(10), em9(3)  ]
+        d["Abm9"] = [ am9(11), em9(4)  ]
+        d["Am9"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,0,1,2], fingers: [nil,nil,2,nil,1,3], baseFret: 1),
+            am9(12)
+        ]
+        d["Bbm9"] = [ am9(1),  em9(6)  ]
+        d["Bm9"]  = [ am9(2),  em9(7)  ]
+
+        // 7sus4
+        d["C7sus4"]  = [ a7sus4(3),  e7sus4(8)  ]
+        d["Db7sus4"] = [ a7sus4(4),  e7sus4(9)  ]
+        d["D7sus4"]  = [
+            GuitarChordVoicing(frets: [nil,nil,0,2,1,3], fingers: [nil,nil,nil,1,1,3], baseFret: 1),
+            a7sus4(5)
+        ]
+        d["Eb7sus4"] = [ a7sus4(6),  e7sus4(11) ]
+        d["E7sus4"]  = [
+            GuitarChordVoicing(frets: [0,2,0,2,0,0], fingers: [nil,2,nil,3,nil,nil], baseFret: 1),
+            a7sus4(7)
+        ]
+        d["F7sus4"]  = [ a7sus4(8),  e7sus4(1)  ]
+        d["Gb7sus4"] = [ a7sus4(9),  e7sus4(2)  ]
+        d["G7sus4"]  = [
+            GuitarChordVoicing(frets: [3,3,0,0,1,1], fingers: [3,4,nil,nil,1,2], baseFret: 1),
+            a7sus4(10)
+        ]
+        d["Ab7sus4"] = [ a7sus4(11), e7sus4(4)  ]
+        d["A7sus4"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,0,3,0], fingers: [nil,nil,2,nil,3,nil], baseFret: 1),
+            a7sus4(12)
+        ]
+        d["Bb7sus4"] = [ a7sus4(1),  e7sus4(6)  ]
+        d["B7sus4"]  = [ a7sus4(2),  e7sus4(7)  ]
+
+        // 7b9
+        d["C7b9"]  = [ a7b9(3),  e7b9(8)  ]
+        d["Db7b9"] = [ a7b9(4),  e7b9(9)  ]
+        d["D7b9"]  = [ a7b9(5),  e7b9(10) ]
+        d["Eb7b9"] = [ a7b9(6),  e7b9(11) ]
+        d["E7b9"]  = [
+            GuitarChordVoicing(frets: [0,2,0,1,0,1], fingers: [nil,2,nil,1,nil,1], baseFret: 1),
+            a7b9(7)
+        ]
+        d["F7b9"]  = [ a7b9(8),  e7b9(1)  ]
+        d["Gb7b9"] = [ a7b9(9),  e7b9(2)  ]
+        d["G7b9"]  = [ a7b9(10), e7b9(3)  ]
+        d["Ab7b9"] = [ a7b9(11), e7b9(4)  ]
+        d["A7b9"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,0,2,1], fingers: [nil,nil,2,nil,3,1], baseFret: 1),
+            a7b9(12)
+        ]
+        d["Bb7b9"] = [ a7b9(1),  e7b9(6)  ]
+        d["B7b9"]  = [ a7b9(2),  e7b9(7)  ]
+
+        // 7#9
+        d["C7#9"]  = [ a7s9(3),  e7s9(8)  ]
+        d["Db7#9"] = [ a7s9(4),  e7s9(9)  ]
+        d["D7#9"]  = [ a7s9(5),  e7s9(10) ]
+        d["Eb7#9"] = [ a7s9(6),  e7s9(11) ]
+        d["E7#9"]  = [
+            GuitarChordVoicing(frets: [0,2,0,1,3,0], fingers: [nil,2,nil,1,4,nil], baseFret: 1),
+            a7s9(7)
+        ]
+        d["F7#9"]  = [ a7s9(8),  e7s9(1)  ]
+        d["Gb7#9"] = [ a7s9(9),  e7s9(2)  ]
+        d["G7#9"]  = [ a7s9(10), e7s9(3)  ]
+        d["Ab7#9"] = [ a7s9(11), e7s9(4)  ]
+        d["A7#9"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,0,2,3], fingers: [nil,nil,2,nil,3,4], baseFret: 1),
+            a7s9(12)
+        ]
+        d["Bb7#9"] = [ a7s9(1),  e7s9(6)  ]
+        d["B7#9"]  = [ a7s9(2),  e7s9(7)  ]
+
+        // 13
+        d["C13"]  = [ a13(3),  e13(8)  ]
+        d["Db13"] = [ a13(4),  e13(9)  ]
+        d["D13"]  = [ a13(5),  e13(10) ]
+        d["Eb13"] = [ a13(6),  e13(11) ]
+        d["E13"]  = [
+            GuitarChordVoicing(frets: [0,2,0,1,2,2], fingers: [nil,2,nil,1,3,4], baseFret: 1),
+            a13(7)
+        ]
+        d["F13"]  = [ a13(8),  e13(1)  ]
+        d["Gb13"] = [ a13(9),  e13(2)  ]
+        d["G13"]  = [
+            GuitarChordVoicing(frets: [3,2,0,0,0,0], fingers: [3,2,nil,nil,nil,nil], baseFret: 1),
+            a13(10)
+        ]
+        d["Ab13"] = [ a13(11), e13(4)  ]
+        d["A13"]  = [
+            GuitarChordVoicing(frets: [nil,0,2,0,2,2], fingers: [nil,nil,2,nil,3,4], baseFret: 1),
+            a13(12)
+        ]
+        d["Bb13"] = [ a13(1),  e13(6)  ]
+        d["B13"]  = [ a13(2),  e13(7)  ]
 
         return d
     }()

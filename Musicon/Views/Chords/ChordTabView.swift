@@ -371,7 +371,17 @@ struct ChordBookView: View {
     ]
 
     private let advancedQualities: [(raw: String, display: String)] = [
-        ("mM7", "mM7"),
+        ("mM7",   "mM7"),
+        ("add9",  "add9"),
+        ("6",     "6"),
+        ("m6",    "m6"),
+        ("9",     "9"),
+        ("maj9",  "maj9"),
+        ("m9",    "m9"),
+        ("7sus4", "7sus4"),
+        ("7b9",   "7♭9"),
+        ("7#9",   "7♯9"),
+        ("13",    "13"),
     ]
 
     @State private var selectedRoot: String = "C"
