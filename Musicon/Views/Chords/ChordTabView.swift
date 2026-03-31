@@ -721,14 +721,37 @@ struct ChordBookView: View {
 
     @ViewBuilder
     private func diagramCard(voicing: GuitarChordVoicing, index: Int) -> some View {
+        DiagramCardButton(voicing: voicing, chordName: chordName, label: "포지션 \(index + 1)")
+    }
+}
+
+// MARK: - DiagramCardButton (탭 시 소리 재생 + 피드백)
+
+private struct DiagramCardButton: View {
+    let voicing: GuitarChordVoicing
+    let chordName: String
+    let label: String
+
+    @State private var isPressed = false
+
+    var body: some View {
         VStack(spacing: 6) {
             GuitarChordDiagramView(voicing: voicing, chordName: chordName)
                 .padding(8)
-                .background(Color(.secondarySystemBackground))
+                .background(isPressed ? Color.accentGold.opacity(0.15) : Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-            Text("포지션 \(index + 1)")
+                .animation(.easeOut(duration: 0.15), value: isPressed)
+            Text(label)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isPressed = true
+            GuitarChordPlayer.shared.playVoicing(voicing)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                isPressed = false
+            }
         }
     }
 }
