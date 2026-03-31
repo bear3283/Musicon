@@ -36,12 +36,16 @@ struct SetlistSheetMusicView: View {
     // 세션 내 캔버스 크기 캐시 — PKToolPicker 등장으로 줄어든 실제 draw-time 크기 보존
     @State private var sessionAnnotationCanvasSizes: [Int: CGSize] = [:]
 
-    // 핀 편집
+    // 섹션 핀 편집
     @State private var isEditingPins = false
     @State private var activePinLabel: String = ""
     @State private var activePinColorHex: String = "#808080"
     @State private var pinEditBuffer = PinEditBuffer()
     @AppStorage("sectionPinSize") private var pinSize: Double = 1.0
+
+    // 코드 핀 편집
+    @State private var isEditingChordPins = false
+    @State private var chordPinEditBuffer = ChordPinEditBuffer()
     // 구조 칩 크기 배율 (0.5=최소 ~ 2.0=최대, 기본 1.0)
     @AppStorage("sheetMusicChipScale") private var chipScale: Double = 1.0
     // 칩 크기 슬라이더 팝오버 표시 여부
@@ -157,6 +161,25 @@ struct SetlistSheetMusicView: View {
                             )
                             .tag(index)
                             .ignoresSafeArea()
+                        } else if isEditingChordPins,
+                                  let uiImage = UIImage(data: data.imageData) {
+                            // 코드 핀 편집 모드
+                            ChordPinEditPageView(
+                                image: uiImage,
+                                imageIndex: data.imageIndex,
+                                songKey: data.item.key,
+                                editBuffer: chordPinEditBuffer,
+                                previewDrawing: {
+                                    if let s = sessionAnnotations[index], !s.strokes.isEmpty {
+                                        return s
+                                    }
+                                    return data.item.annotation(forImageIndex: data.imageIndex)
+                                }(),
+                                previewCanvasSize: sessionAnnotationCanvasSizes[index]
+                                    ?? data.item.annotationCanvasSize(forImageIndex: data.imageIndex)
+                            )
+                            .tag(index)
+                            .ignoresSafeArea()
                         } else {
                             SheetMusicPageView(
                                 item: data.item,
@@ -177,7 +200,7 @@ struct SetlistSheetMusicView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .ignoresSafeArea(edges: .bottom)
-                .scrollDisabled(isAnnotating || isEditingPins)
+                .scrollDisabled(isAnnotating || isEditingPins || isEditingChordPins)
                 // 핀 편집 시 PinTypePicker 상단 고정
                 // iPad 세로 헤더도 여기서 처리 (TabView(.page) 외부에서 safeArea 기준 배치)
                 .safeAreaInset(edge: .top, spacing: 0) {
@@ -358,7 +381,7 @@ struct SetlistSheetMusicView: View {
                     }
                 }
                 .overlay(alignment: .bottom) {
-                    if showPageIndicator && !isAnnotating && !isEditingPins {
+                    if showPageIndicator && !isAnnotating && !isEditingPins && !isEditingChordPins {
                         performanceHUD
                     }
                 }
@@ -372,23 +395,33 @@ struct SetlistSheetMusicView: View {
             // 좌측: 핀 편집 + 필기 편집
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: 12) {
-                    // 핀 편집 토글
+                    // 섹션 핀 편집 토글
                     Button {
-                        if isAnnotating { return }
+                        if isAnnotating || isEditingChordPins { return }
                         togglePinEditing()
                     } label: {
                         Image(systemName: isEditingPins ? "pin.circle.fill" : "pin.circle")
-                            .foregroundStyle(isEditingPins ? Color.accentGold : (isAnnotating ? .secondary.opacity(0.4) : .secondary))
+                            .foregroundStyle(isEditingPins ? Color.accentGold : ((isAnnotating || isEditingChordPins) ? .secondary.opacity(0.4) : .secondary))
                     }
                     .accessibilityLabel(isEditingPins ? LocalizedString.sheetMusicPinEditDone.localized : LocalizedString.sheetMusicPinAdd.localized)
 
+                    // 코드 핀 편집 토글
+                    Button {
+                        if isAnnotating || isEditingPins { return }
+                        toggleChordPinEditing()
+                    } label: {
+                        Image(systemName: isEditingChordPins ? "checkmark.circle.fill" : "music.quarternote.3")
+                            .foregroundStyle(isEditingChordPins ? Color.accentGold : ((isAnnotating || isEditingPins) ? .secondary.opacity(0.4) : .secondary))
+                    }
+                    .accessibilityLabel(isEditingChordPins ? "코드 핀 편집 완료" : "코드 핀 추가")
+
                     // 필기 편집 토글
                     Button {
-                        if isEditingPins { return }
+                        if isEditingPins || isEditingChordPins { return }
                         toggleAnnotating()
                     } label: {
                         Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
-                            .foregroundStyle(isAnnotating ? Color.accentGold : (isEditingPins ? .secondary.opacity(0.4) : .secondary))
+                            .foregroundStyle(isAnnotating ? Color.accentGold : ((isEditingPins || isEditingChordPins) ? .secondary.opacity(0.4) : .secondary))
                     }
                     .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
 
@@ -554,6 +587,26 @@ struct SetlistSheetMusicView: View {
         }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             isEditingPins.toggle()
+        }
+    }
+
+    // MARK: - Chord Pin Helpers
+
+    private func toggleChordPinEditing() {
+        if isEditingChordPins {
+            if currentPage < allSheetMusicData.count {
+                let data = allSheetMusicData[currentPage]
+                data.item.chordPins = chordPinEditBuffer.pins
+                try? modelContext.save()
+            }
+        } else {
+            if currentPage < allSheetMusicData.count {
+                let data = allSheetMusicData[currentPage]
+                chordPinEditBuffer = ChordPinEditBuffer(pins: data.item.chordPins)
+            }
+        }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+            isEditingChordPins.toggle()
         }
     }
 
@@ -807,6 +860,7 @@ struct SheetMusicPageView: View {
     private func sheetMusicImageView(geometry: GeometryProxy? = nil) -> some View {
         if let uiImage = UIImage(data: imageData) {
             let imagePins = item.pins(forImageIndex: imageIndex)
+            let imageChordPins = item.chordPins(forImageIndex: imageIndex)
             let annotationDrawing: PKDrawing = {
                 if let s = sessionAnnotation, !s.strokes.isEmpty { return s }
                 return item.annotation(forImageIndex: imageIndex)
@@ -838,6 +892,7 @@ struct SheetMusicPageView: View {
                         }
 
                         // 핀 오버레이
+                        // 섹션 핀 오버레이
                         if !imagePins.isEmpty {
                             ForEach(imagePins) { pin in
                                 PinBadgeView(pin: pin)
@@ -847,6 +902,16 @@ struct SheetMusicPageView: View {
                                     )
                                     .allowsHitTesting(false)
                             }
+                        }
+
+                        // 코드 핀 오버레이
+                        ForEach(imageChordPins) { pin in
+                            ChordPinBadgeView(pin: pin)
+                                .position(
+                                    x: rect.minX + pin.normalizedX * rect.width,
+                                    y: rect.minY + pin.normalizedY * rect.height
+                                )
+                                .allowsHitTesting(false)
                         }
                     }
                 }

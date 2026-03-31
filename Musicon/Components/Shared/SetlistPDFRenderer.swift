@@ -413,6 +413,63 @@ class SetlistPDFRenderer {
                     )
                 }
 
+                // 코드 핀 렌더링
+                let pdfChordPins = item.chordPins.filter { $0.imageIndex == sheetIndex }
+                for pin in pdfChordPins {
+                    let pinX = drawRect.minX + pin.normalizedX * drawRect.width
+                    let pinY = drawRect.minY + pin.normalizedY * drawRect.height
+                    let effectiveScale = CGFloat(pin.scale) * CGFloat(settings.pinSizeMultiplier)
+                    let badgeFontSize = max(8, 12 * effectiveScale)
+                    let badgeFont = UIFont.boldSystemFont(ofSize: badgeFontSize)
+                    let separatorAttrs: [NSAttributedString.Key: Any] = [
+                        .font: badgeFont,
+                        .foregroundColor: UIColor.white.withAlphaComponent(0.55)
+                    ]
+                    let textAttrs: [NSAttributedString.Key: Any] = [
+                        .font: badgeFont,
+                        .foregroundColor: UIColor.white
+                    ]
+                    let pH: CGFloat = 10 * effectiveScale
+                    let pV: CGFloat = 5 * effectiveScale
+
+                    // 전체 배지 너비 계산
+                    var totalTextWidth: CGFloat = 0
+                    for (i, chord) in pin.chords.enumerated() {
+                        if i > 0 {
+                            totalTextWidth += ("·" as NSString).size(withAttributes: separatorAttrs).width + 5 * effectiveScale
+                        }
+                        totalTextWidth += (chord as NSString).size(withAttributes: textAttrs).width
+                    }
+                    let textHeight = badgeFont.lineHeight
+                    let badgeW = totalTextWidth + pH * 2
+                    let badgeH = textHeight + pV * 2
+                    let badgeRect = CGRect(
+                        x: pinX - badgeW / 2,
+                        y: pinY - badgeH / 2,
+                        width: badgeW,
+                        height: badgeH
+                    )
+                    let cornerR = 8 * effectiveScale
+                    let path = UIBezierPath(roundedRect: badgeRect, cornerRadius: cornerR)
+                    UIColor(Color.accentGold).withAlphaComponent(0.9).setFill()
+                    path.fill()
+
+                    // 코드명 순서대로 그리기
+                    var curX = badgeRect.minX + pH
+                    let textY = badgeRect.minY + pV
+                    for (i, chord) in pin.chords.enumerated() {
+                        if i > 0 {
+                            let sep = "·" as NSString
+                            let sepW = sep.size(withAttributes: separatorAttrs).width
+                            sep.draw(at: CGPoint(x: curX, y: textY), withAttributes: separatorAttrs)
+                            curX += sepW + 5 * effectiveScale
+                        }
+                        let chordStr = chord as NSString
+                        chordStr.draw(at: CGPoint(x: curX, y: textY), withAttributes: textAttrs)
+                        curX += chordStr.size(withAttributes: textAttrs).width
+                    }
+                }
+
                 imageEndY = drawRect.maxY
             }
         }

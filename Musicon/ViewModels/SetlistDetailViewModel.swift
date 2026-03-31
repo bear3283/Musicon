@@ -124,7 +124,10 @@ final class SetlistDetailViewModel {
             newItem.originalSong = item.originalSong
             newItem.setlist = newSetlist
 
-            if includePins { newItem.sectionPinsJSON = item.sectionPinsJSON }
+            if includePins {
+                newItem.sectionPinsJSON = item.sectionPinsJSON
+                newItem.chordPinsJSON = item.chordPinsJSON
+            }
             if includeAnnotations {
                 newItem.annotationDataPerImage = item.annotationDataPerImage
                 newItem.annotationCanvasSizesJSON = item.annotationCanvasSizesJSON

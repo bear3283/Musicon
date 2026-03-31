@@ -106,6 +106,7 @@ final class SetlistItem: Identifiable {
             sections: clonedSections
         )
         self.sectionPinsJSON = song.sectionPinsJSON
+        self.chordPinsJSON = song.chordPinsJSON
         self.annotationDataPerImage = song.annotationDataPerImage
         self.annotationCanvasSizesJSON = song.annotationCanvasSizesJSON
     }
