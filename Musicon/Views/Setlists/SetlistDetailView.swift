@@ -192,7 +192,7 @@ struct SetlistDetailView: View {
             }
         }
         .sheet(isPresented: $showingChordView) {
-            ChordTabView()
+            SetlistChordPreviewSheet(sortedItems: sortedItems)
         }
         .sheet(isPresented: $vm.showDuplicateOptionsSheet) {
             DuplicateOptionsSheet(

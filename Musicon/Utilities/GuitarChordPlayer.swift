@@ -3,126 +3,110 @@
 //  Musicon
 //
 //  기타 코드 포지션 재생기.
-//  AVAudioEngine으로 PCM 버퍼를 직접 합성하여 플렉 사운드를 재현.
-//  각 줄을 70ms 간격으로 아르페지오 재생, 음 길이 약 1.5초.
+//  핵심 규칙: AVAudioPlayerNode는 반드시 engine.start() 전에 attach/connect 해야 함.
+//  → setupEngine()에서 6개 노드를 모두 붙인 뒤 start.
+//  버퍼 합성은 백그라운드 스레드, 노드 스케줄링은 메인 스레드.
 //
 
 import AVFoundation
-import SwiftUI
 
 @MainActor
 final class GuitarChordPlayer {
 
     static let shared = GuitarChordPlayer()
 
-    // MARK: - Audio Engine
+    private var engine: AVAudioEngine?
+    private var playerNodes: [AVAudioPlayerNode] = []
 
-    private let engine     = AVAudioEngine()
     private let sampleRate: Double = 44100
-    private lazy var format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+    private let openMidi: [Int] = [40, 45, 50, 55, 59, 64]   // 6번줄 E2 → 1번줄 e4
 
-    /// 현별 플레이어 노드 (최대 6현)
-    private var nodes: [AVAudioPlayerNode] = []
-    private var isEngineStarted = false
-
-    // MARK: - 표준 튜닝 개방현 MIDI 번호 (6번줄 E2 → 1번줄 e4)
-    private let openMidi: [Int] = [40, 45, 50, 55, 59, 64]
-
-    // MARK: - Init
-
-    private init() {}
+    private init() {
+        setupEngine()
+    }
 
     // MARK: - Public
 
     func playVoicing(_ voicing: GuitarChordVoicing) {
-        ensureEngineStarted()
+        // 엔진이 꺼졌으면 재시도
+        if engine?.isRunning != true { setupEngine() }
+        guard let engine, engine.isRunning else { return }
 
-        // 뮤트 현 제외, 낮은 줄(index 0)부터 순서대로 수집
-        let notes: [(nodeSlot: Int, midi: Int)] = voicing.frets.enumerated()
-            .compactMap { idx, fret in
-                guard let fret else { return nil }
-                return (idx, openMidi[idx] + fret)
-            }
-
+        let notes: [Int] = voicing.frets.enumerated().compactMap { idx, fret in
+            guard let fret, idx < openMidi.count else { return nil }
+            return openMidi[idx] + fret
+        }
         guard !notes.isEmpty else { return }
 
-        // 필요한 노드 수 보장
-        ensureNodes(count: notes.count)
+        let sr = sampleRate
+        let fmt = AVAudioFormat(standardFormatWithSampleRate: sr, channels: 1)!
 
-        let delayPerString: TimeInterval = 0.07
+        for (slot, midi) in notes.enumerated() {
+            guard slot < playerNodes.count else { break }
+            let node = playerNodes[slot]
+            let delay = Double(slot) * 0.07
 
-        for (slot, (_, midi)) in notes.enumerated() {
-            let node = nodes[slot]
-            let delay = Double(slot) * delayPerString
-
-            guard let buffer = makePluckBuffer(midiNote: midi) else { continue }
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                node.stop()
-                node.scheduleBuffer(buffer, completionHandler: nil)
-                if !node.isPlaying { node.play() }
+            // 버퍼 생성은 백그라운드
+            DispatchQueue.global(qos: .userInitiated).async {
+                guard let buf = Self.makePluckBuffer(midi: midi, sampleRate: sr, format: fmt) else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    node.stop()
+                    node.scheduleBuffer(buf, completionHandler: nil)
+                    if !node.isPlaying { node.play() }
+                }
             }
         }
     }
 
-    // MARK: - Private
+    // MARK: - Setup
 
-    private func ensureEngineStarted() {
-        guard !isEngineStarted else { return }
+    private func setupEngine() {
+        let eng = AVAudioEngine()
+        let fmt = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+
+        // ⚠️ 모든 노드를 start() 전에 attach/connect
+        var nodes: [AVAudioPlayerNode] = []
+        for _ in 0..<6 {
+            let node = AVAudioPlayerNode()
+            eng.attach(node)
+            eng.connect(node, to: eng.mainMixerNode, format: fmt)
+            node.volume = 0.5
+            nodes.append(node)
+        }
+
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default, options: .mixWithOthers)
             try session.setActive(true)
-            try engine.start()
-            isEngineStarted = true
+            try eng.start()
+            self.engine = eng
+            self.playerNodes = nodes
         } catch {
-            // 오디오 세션 오류는 조용히 처리
+            // 오디오 초기화 실패 — 조용히 처리
         }
     }
 
-    private func ensureNodes(count: Int) {
-        while nodes.count < count {
-            let node = AVAudioPlayerNode()
-            engine.attach(node)
-            engine.connect(node, to: engine.mainMixerNode, format: format)
-            node.volume = 0.55
-            nodes.append(node)
-            if isEngineStarted, !node.isPlaying {
-                node.play()
-                node.pause()   // 재생 준비 상태로
-            }
-        }
-    }
+    // MARK: - PCM Buffer (static: 백그라운드 스레드에서 안전)
 
-    /// MIDI 번호 → 주파수
-    private func midiToHz(_ midi: Int) -> Float {
-        440.0 * pow(2.0, Float(midi - 69) / 12.0)
-    }
+    private static func makePluckBuffer(midi: Int, sampleRate: Double, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        let count = Int(sampleRate * 1.5)
+        guard let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)) else { return nil }
+        buf.frameLength = AVAudioFrameCount(count)
 
-    /// 플렉 사운드 PCM 버퍼 생성
-    /// 여러 배음의 합 × 지수 감쇠 (약 1.5초)
-    private func makePluckBuffer(midiNote: Int) -> AVAudioPCMBuffer? {
-        let totalSamples = Int(sampleRate * 1.5)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format,
-                                             frameCapacity: AVAudioFrameCount(totalSamples)) else { return nil }
-        buffer.frameLength = AVAudioFrameCount(totalSamples)
-
-        let out    = buffer.floatChannelData![0]
-        let freq   = midiToHz(midiNote)
+        let out   = buf.floatChannelData![0]
+        let freq  = 440.0 * pow(2.0, Float(midi - 69) / 12.0)
         let decay: Float = 3.8
 
-        for t in 0..<totalSamples {
+        for t in 0..<count {
             let time    = Float(t) / Float(sampleRate)
             let env     = exp(-decay * time)
             var sample: Float = 0
-            // 배음 7개 합성 (짝수 배음 약화 → 기타 음색 근사)
             for n in 1...7 {
-                let weight: Float = (n % 2 == 0) ? 0.6 / Float(n) : 1.0 / Float(n)
-                sample += weight * sin(2.0 * .pi * Float(n) * freq * time)
+                let w: Float = (n % 2 == 0) ? 0.6 / Float(n) : 1.0 / Float(n)
+                sample += w * sin(2.0 * .pi * Float(n) * freq * time)
             }
             out[t] = sample * env * 0.22
         }
-
-        return buffer
+        return buf
     }
 }

@@ -727,7 +727,7 @@ struct ChordBookView: View {
 
 // MARK: - DiagramCardButton (탭 시 소리 재생 + 피드백)
 
-private struct DiagramCardButton: View {
+struct DiagramCardButton: View {
     let voicing: GuitarChordVoicing
     let chordName: String
     let label: String
