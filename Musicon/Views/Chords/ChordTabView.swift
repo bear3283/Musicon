@@ -411,31 +411,33 @@ struct ChordBookView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
 
-                // 루트음 선택
+                // 루트음 선택 — 6컬럼 2행 그리드
                 VStack(alignment: .leading, spacing: 8) {
                     rootSectionHeader
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(displayRoots, id: \.self) { root in
-                                rootButton(root)
-                            }
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6),
+                        spacing: 6
+                    ) {
+                        ForEach(displayRoots, id: \.self) { root in
+                            rootButton(root)
                         }
-                        .padding(.horizontal, 16)
                     }
+                    .padding(.horizontal, 16)
                 }
 
-                // 퀄리티 선택
+                // 퀄리티 선택 — 어댑티브 그리드 (2행 내외)
                 VStack(alignment: .leading, spacing: 8) {
                     qualitySectionHeader
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(allQualities, id: \.raw) { quality in
-                                qualityButton(quality)
-                            }
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 62), spacing: 6)],
+                        spacing: 6
+                    ) {
+                        ForEach(allQualities, id: \.raw) { quality in
+                            qualityButton(quality)
                         }
-                        .padding(.horizontal, 16)
                     }
+                    .padding(.horizontal, 16)
                 }
 
                 Divider()

@@ -19,6 +19,10 @@ struct SetlistListView: View {
     @State private var showingCreateSheet = false
     @State private var showingFilterSheet = false
     @State private var setlistToDelete: Setlist?
+    @State private var setlistToDuplicate: Setlist?
+    @State private var duplicateOptionsTarget: Setlist?
+    @State private var duplicateIncludePins = true
+    @State private var duplicateIncludeAnnotations = true
     @State private var searchText: String = ""
 
     // 필터 상태
@@ -152,6 +156,13 @@ struct SetlistListView: View {
                                     Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                 }
                                 .tint(.red)
+
+                                Button {
+                                    duplicateOptionsTarget = setlist
+                                } label: {
+                                    Label(LocalizedString.setlistDuplicateAction.localized, systemImage: "doc.on.doc")
+                                }
+                                .tint(.blue)
                             }
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                                 Button {
@@ -236,6 +247,14 @@ struct SetlistListView: View {
             .sheet(isPresented: $showingCreateSheet) {
                 CreateSetlistView()
             }
+            .sheet(item: $duplicateOptionsTarget) { target in
+                DuplicateOptionsSheet(
+                    includePins: $duplicateIncludePins,
+                    includeAnnotations: $duplicateIncludeAnnotations
+                ) {
+                    duplicateSetlist(target, includePins: duplicateIncludePins, includeAnnotations: duplicateIncludeAnnotations)
+                }
+            }
             .sheet(isPresented: $showingFilterSheet) {
                 SetlistFilterView(
                     startDate: $startDate,
@@ -279,6 +298,40 @@ struct SetlistListView: View {
     private func toggleFavorite(_ setlist: Setlist) {
         setlist.isFavorite.toggle()
         setlist.updatedAt = Date()
+        try? modelContext.save()
+    }
+
+    private func duplicateSetlist(_ setlist: Setlist, includePins: Bool, includeAnnotations: Bool) {
+        let sortedItems = (setlist.items ?? []).sorted { $0.order < $1.order }
+        let newTitle = "\(setlist.title)\(LocalizedString.setlistDuplicateSuffix.localized)"
+        let newSetlist = Setlist(title: newTitle, performanceDate: setlist.performanceDate, notes: setlist.notes)
+
+        var newItems: [SetlistItem] = []
+        for item in sortedItems {
+            let newItem = SetlistItem(order: item.order, title: item.title, key: item.key, tempo: item.tempo,
+                                      timeSignature: item.timeSignature, notes: item.notes,
+                                      youtubeLink: item.youtubeLink, sheetMusicImages: item.sheetMusicImages)
+            newItem.originalSong = item.originalSong
+            newItem.setlist = newSetlist
+            if includePins {
+                newItem.sectionPinsJSON = item.sectionPinsJSON
+                newItem.chordPinsJSON = item.chordPinsJSON
+            }
+            if includeAnnotations {
+                newItem.annotationDataPerImage = item.annotationDataPerImage
+                newItem.annotationCanvasSizesJSON = item.annotationCanvasSizesJSON
+            }
+            for section in (item.sections ?? []).sorted(by: { $0.order < $1.order }) {
+                let newSection = SetlistItemSection(type: section.type ?? .verse, order: section.order,
+                                                    customLabel: section.customLabel, customName: section.customName)
+                newSection.setlistItem = newItem
+                modelContext.insert(newSection)
+            }
+            newItems.append(newItem)
+            modelContext.insert(newItem)
+        }
+        newSetlist.items = newItems
+        modelContext.insert(newSetlist)
         try? modelContext.save()
     }
 }

@@ -22,6 +22,7 @@ struct SetlistDetailView: View {
     let setlist: Setlist
 
     @State private var vm = SetlistDetailViewModel()
+    @State private var showingChordView = false
 
     @AppStorage("shareIncludeAnnotations") private var shareIncludeAnnotations: Bool = true
     @AppStorage("shareIncludePins") private var shareIncludePins: Bool = true
@@ -111,81 +112,42 @@ struct SetlistDetailView: View {
                     .accessibilityLabel(LocalizedString.actionDone.localized)
                     .accessibilityHint(LocalizedString.a11ySetlistEditHintEnabled.localized)
                 }
-            } else if DeviceType.isIPad {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.3)) { vm.isEditing = true }
-                    } label: {
-                        Image(systemName: "pencil").font(.title2)
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.actionEdit.localized)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { vm.showDuplicateOptionsSheet = true } label: {
-                        Image(systemName: "doc.on.doc")
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.setlistDuplicateAction.localized)
-                }
-                if hasSheetMusic {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button { vm.showingSheetMusicView = true } label: {
-                            Image(systemName: "music.note.list")
-                        }
-                        .foregroundStyle(Color.accentGold)
-                        .accessibilityLabel(LocalizedString.setlistSheetMusicView.localized)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    pdfMenu
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        Task { await vm.createOrPresentShare(setlist: setlist, sortedItems: sortedItems, includeAnnotations: shareIncludeAnnotations, includePins: shareIncludePins, modelContext: modelContext) }
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.setlistShareAction.localized)
-                }
             } else {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.3)) { vm.isEditing = true }
-                    } label: {
-                        Image(systemName: "pencil").font(.title2)
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.actionEdit.localized)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { vm.showDuplicateOptionsSheet = true } label: {
-                        Image(systemName: "doc.on.doc")
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.setlistDuplicateAction.localized)
-                }
-                if hasSheetMusic {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button { vm.showingSheetMusicView = true } label: {
-                            Image(systemName: "music.note.list")
+                    HStack(spacing: 4) {
+                        // 코드 눌러보기
+                        Button { showingChordView = true } label: {
+                            Image(systemName: "guitars")
                         }
                         .foregroundStyle(Color.accentGold)
-                        .accessibilityLabel(LocalizedString.setlistSheetMusicView.localized)
+
+                        // 악보 보기
+                        if hasSheetMusic {
+                            Button { vm.showingSheetMusicView = true } label: {
+                                Image(systemName: "music.note.list")
+                            }
+                            .foregroundStyle(Color.accentGold)
+                        }
+
+                        // PDF 내보내기 메뉴
+                        pdfMenu
+
+                        // 공유
+                        Button {
+                            Task { await vm.createOrPresentShare(setlist: setlist, sortedItems: sortedItems, includeAnnotations: shareIncludeAnnotations, includePins: shareIncludePins, modelContext: modelContext) }
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .foregroundStyle(Color.accentGold)
+
+                        // 편집
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.3)) { vm.isEditing = true }
+                        } label: {
+                            Image(systemName: "pencil")
+                        }
+                        .foregroundStyle(Color.accentGold)
                     }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    pdfMenu
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        Task { await vm.createOrPresentShare(setlist: setlist, sortedItems: sortedItems, includeAnnotations: shareIncludeAnnotations, includePins: shareIncludePins, modelContext: modelContext) }
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(LocalizedString.setlistShareAction.localized)
                 }
             }
         }
@@ -228,6 +190,9 @@ struct SetlistDetailView: View {
                     }
                 )
             }
+        }
+        .sheet(isPresented: $showingChordView) {
+            ChordTabView()
         }
         .sheet(isPresented: $vm.showDuplicateOptionsSheet) {
             DuplicateOptionsSheet(
