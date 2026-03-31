@@ -636,52 +636,53 @@ struct ChordBookView: View {
         .buttonStyle(.plain)
     }
 
+    // 기타 + 피아노를 동일한 카드 스타일로 나란히 표시
     @ViewBuilder
     private func chordDiagramSection(useGrid: Bool) -> some View {
         let hPad: CGFloat = useGrid ? 20 : 16
 
-        // ── 기타 ───────────────────────────────────────
-        Label("기타", systemImage: "guitars")
-            .font(.caption.bold())
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, hPad)
-
-        if voicings.isEmpty {
-            Text("등록된 운지법이 없습니다")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, 20)
-        } else {
-            let columns = useGrid
-                ? Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 4)
-                : Array(repeating: GridItem(.flexible(), spacing: 16), count: 2)
-            LazyVGrid(columns: columns, spacing: 16) {
+        if useGrid {
+            // iPad: 동일한 어댑티브 그리드에 기타 + 피아노 카드
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 16)], spacing: 16) {
                 ForEach(Array(voicings.enumerated()), id: \.offset) { index, voicing in
                     diagramCard(voicing: voicing, index: index)
                 }
+                pianoCard
             }
             .padding(.horizontal, hPad)
+        } else {
+            // iPhone: 가로 스크롤 — 기타 포지션들 + 피아노 카드
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    if voicings.isEmpty {
+                        Text("등록된 운지법이 없습니다")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .frame(height: 80, alignment: .center)
+                    } else {
+                        ForEach(Array(voicings.enumerated()), id: \.offset) { index, voicing in
+                            diagramCard(voicing: voicing, index: index)
+                        }
+                    }
+                    pianoCard
+                }
+                .padding(.horizontal, hPad)
+                .padding(.vertical, 4)
+            }
         }
+    }
 
-        Divider()
-            .padding(.horizontal, hPad)
-            .padding(.vertical, 4)
-
-        // ── 피아노 ─────────────────────────────────────
-        Label("피아노", systemImage: "pianokeys")
-            .font(.caption.bold())
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, hPad)
-
-        HStack(spacing: 0) {
+    @ViewBuilder
+    private var pianoCard: some View {
+        VStack(spacing: 6) {
             PianoChordDiagramView(root: selectedRoot, quality: selectedQuality, chordName: chordName)
-                .padding(12)
+                .padding(8)
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-            Spacer()
+            Text("피아노")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, hPad)
     }
 
     @ViewBuilder
@@ -691,7 +692,6 @@ struct ChordBookView: View {
                 .padding(8)
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-
             Text("포지션 \(index + 1)")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -1173,66 +1173,58 @@ struct SlashChordView: View {
             }
             .padding(.horizontal, 16)
 
-            // ── 기타 ───────────────────────────────────────
-            Label("기타", systemImage: "guitars")
-                .font(.caption.bold())
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-
-            if selectedVoicings.isEmpty {
-                Text("등록된 운지법이 없습니다")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 20)
-            } else if useGrid {
-                LazyVGrid(
-                    columns: Array(repeating: GridItem(.adaptive(minimum: 140), spacing: 16), count: 3),
-                    spacing: 16
-                ) {
-                    ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
-                        diagramCard(voicing: voicing, index: index)
-                    }
-                }
-                .padding(.horizontal, 20)
-            } else {
-                let cols = Array(repeating: GridItem(.flexible(), spacing: 16), count: 2)
-                LazyVGrid(columns: cols, spacing: 16) {
-                    ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
-                        diagramCard(voicing: voicing, index: index)
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-
-            Divider()
-                .padding(.horizontal, 16)
-                .padding(.vertical, 4)
-
-            // ── 피아노 ─────────────────────────────────────
-            Label("피아노", systemImage: "pianokeys")
-                .font(.caption.bold())
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-
+            // 기타 + 피아노를 동일한 카드 스타일로 나란히 표시
             let parts = selectedKey.components(separatedBy: "/")
             let chordPart = parts.first ?? selectedKey
             let bassNote = parts.count > 1 ? parts[1] : nil
             let chordRoot = slashParseRoot(chordPart)
             let chordQuality = String(chordPart.dropFirst(chordRoot.count))
-            HStack(spacing: 0) {
-                PianoChordDiagramView(
-                    root: chordRoot,
-                    quality: chordQuality,
-                    chordName: selectedKey,
-                    rootOverride: bassNote
-                )
-                .padding(12)
-                .background(Color(.secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                Spacer()
+
+            if useGrid {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 16)], spacing: 16) {
+                    ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
+                        diagramCard(voicing: voicing, index: index)
+                    }
+                    VStack(spacing: 6) {
+                        PianoChordDiagramView(root: chordRoot, quality: chordQuality,
+                                              chordName: selectedKey, rootOverride: bassNote)
+                            .padding(8)
+                            .background(Color(.secondarySystemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        Text("피아노")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.horizontal, 20)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 12) {
+                        if selectedVoicings.isEmpty {
+                            Text("등록된 운지법이 없습니다")
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                                .frame(height: 80, alignment: .center)
+                        } else {
+                            ForEach(Array(selectedVoicings.enumerated()), id: \.offset) { index, voicing in
+                                diagramCard(voicing: voicing, index: index)
+                            }
+                        }
+                        VStack(spacing: 6) {
+                            PianoChordDiagramView(root: chordRoot, quality: chordQuality,
+                                                  chordName: selectedKey, rootOverride: bassNote)
+                                .padding(8)
+                                .background(Color(.secondarySystemBackground))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                            Text("피아노")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 4)
+                }
             }
-            .padding(.horizontal, 16)
         }
     }
 
