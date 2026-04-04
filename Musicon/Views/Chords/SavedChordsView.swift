@@ -17,6 +17,8 @@ struct SavedChordsView: View {
 
     @State private var selectedType: SavedChordType? = nil
     @State private var deletionTarget: SavedChord? = nil
+    @State private var player = ChordSoundPlayer.shared
+    @State private var playingID: UUID? = nil
 
     private var filtered: [SavedChord] {
         guard let type = selectedType else { return savedChords }
@@ -24,10 +26,15 @@ struct SavedChordsView: View {
     }
 
     var body: some View {
-        if isIPad {
-            iPadBody
-        } else {
-            iPhoneBody
+        Group {
+            if isIPad {
+                iPadBody
+            } else {
+                iPhoneBody
+            }
+        }
+        .onChange(of: player.isPlaying) { _, isPlaying in
+            if !isPlaying { playingID = nil }
         }
     }
 
@@ -174,6 +181,8 @@ struct SavedChordsView: View {
 
     @ViewBuilder
     private func savedRow(_ saved: SavedChord) -> some View {
+        let isThisPlaying = playingID == saved.id && player.isPlaying
+
         HStack(spacing: 14) {
             // 타입 아이콘
             ZStack {
@@ -217,9 +226,59 @@ struct SavedChordsView: View {
             }
 
             Spacer()
+
+            // 재생 버튼
+            Button {
+                if isThisPlaying {
+                    player.stop()
+                    playingID = nil
+                } else {
+                    playingID = saved.id
+                    playSaved(saved)
+                }
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(isThisPlaying ? Color(.systemGray3) : Color.accentGold)
+                        .frame(width: 34, height: 34)
+                    if isThisPlaying {
+                        ProgressView().scaleEffect(0.65).tint(.white)
+                    } else {
+                        Image(systemName: saved.type == .progression ? "play.fill" : "play.fill")
+                            .font(.caption)
+                            .foregroundStyle(.white)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(player.isPlaying && !isThisPlaying)
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+    }
+
+    // MARK: - 재생 디스패치
+
+    private func playSaved(_ saved: SavedChord) {
+        switch saved.type {
+        case .chord:
+            player.play(root: saved.root, quality: saved.quality)
+
+        case .progression:
+            guard !saved.progressionChords.isEmpty else { return }
+            player.playProgression(saved.progressionChords)
+
+        case .slash:
+            // "C/E", "Am/C" 형태 → "/" 앞부분만 재생
+            let chordPart = saved.name.components(separatedBy: "/").first?
+                .trimmingCharacters(in: .whitespaces) ?? saved.name
+            let notes = ChordAnalyzer.noteNames
+            if chordPart.count >= 2, notes.contains(String(chordPart.prefix(2))) {
+                player.play(root: String(chordPart.prefix(2)), quality: String(chordPart.dropFirst(2)))
+            } else if !chordPart.isEmpty {
+                player.play(root: String(chordPart.prefix(1)), quality: String(chordPart.dropFirst(1)))
+            }
+        }
     }
 
     // MARK: - 빈 상태

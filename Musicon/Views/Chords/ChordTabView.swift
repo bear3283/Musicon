@@ -708,15 +708,7 @@ struct ChordBookView: View {
 
     @ViewBuilder
     private var pianoCard: some View {
-        VStack(spacing: 6) {
-            PianoChordDiagramView(root: selectedRoot, quality: selectedQuality, chordName: chordName)
-                .padding(8)
-                .background(Color(.secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            Text("피아노")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
+        PianoCardButton(root: selectedRoot, quality: selectedQuality, chordName: chordName)
     }
 
     @ViewBuilder
@@ -725,7 +717,7 @@ struct ChordBookView: View {
     }
 }
 
-// MARK: - DiagramCardButton (탭 시 소리 재생 + 피드백)
+// MARK: - DiagramCardButton (탭 시 기타 소리 재생 + 피드백)
 
 struct DiagramCardButton: View {
     let voicing: GuitarChordVoicing
@@ -738,6 +730,7 @@ struct DiagramCardButton: View {
         VStack(spacing: 6) {
             GuitarChordDiagramView(voicing: voicing, chordName: chordName)
                 .padding(8)
+                .frame(minHeight: 98)
                 .background(isPressed ? Color.accentGold.opacity(0.15) : Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .animation(.easeOut(duration: 0.15), value: isPressed)
@@ -745,10 +738,49 @@ struct DiagramCardButton: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
+        .frame(width: 119)
         .contentShape(Rectangle())
         .onTapGesture {
             isPressed = true
             GuitarChordPlayer.shared.playVoicing(voicing)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                isPressed = false
+            }
+        }
+    }
+}
+
+// MARK: - PianoCardButton (탭 시 피아노 소리 재생 + 피드백)
+
+struct PianoCardButton: View {
+    let root: String
+    let quality: String
+    let chordName: String
+
+    @State private var isPressed = false
+    @State private var player = ChordSoundPlayer.shared
+
+    var body: some View {
+        VStack(spacing: 6) {
+            PianoChordDiagramView(
+                root: root, quality: quality, chordName: chordName,
+                canvasSize: CGSize(width: 90, height: 54)
+            )
+            .padding(8)
+            .frame(minHeight: 98)
+            .background(isPressed ? Color.accentGold.opacity(0.15) : Color(.secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .animation(.easeOut(duration: 0.15), value: isPressed)
+            Text("피아노")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .frame(width: 119)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard !player.isPlaying else { return }
+            isPressed = true
+            player.play(root: root, quality: quality)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                 isPressed = false
             }
@@ -1002,6 +1034,10 @@ struct ProgressionCard: View {
     var isSaved: Bool = false
     var onSave: (() -> Void)? = nil
 
+    @State private var isPlayingProgression = false
+    @State private var playingIndex: Int? = nil
+    @State private var progressionTask: Task<Void, Never>? = nil
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -1013,6 +1049,17 @@ struct ProgressionCard: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+
+                // 순차 재생 버튼
+                Button {
+                    toggleProgressionPlay()
+                } label: {
+                    Image(systemName: isPlayingProgression ? "stop.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(isPlayingProgression ? Color.red : Color.accentGold)
+                }
+                .buttonStyle(.plain)
+
                 if let onSave {
                     Button(action: onSave) {
                         Image(systemName: isSaved ? "star.fill" : "star")
@@ -1033,15 +1080,16 @@ struct ProgressionCard: View {
                         }
                         Text(chord)
                             .font(.callout.bold())
-                            .foregroundStyle(Color.accentGold)
+                            .foregroundStyle(playingIndex == index ? .white : Color.accentGold)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(Color.accentGold.opacity(0.12))
+                            .background(playingIndex == index ? Color.accentGold : Color.accentGold.opacity(0.12))
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8)
                                     .stroke(Color.accentGold.opacity(0.3), lineWidth: 1)
                             )
+                            .animation(.easeInOut(duration: 0.15), value: playingIndex)
                     }
                 }
             }
@@ -1049,6 +1097,52 @@ struct ProgressionCard: View {
         .padding(14)
         .background(Color(.secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .onDisappear { stopProgressionPlay() }
+    }
+
+    // MARK: - 순차 재생 로직
+
+    private func toggleProgressionPlay() {
+        if isPlayingProgression {
+            stopProgressionPlay()
+        } else {
+            startProgressionPlay()
+        }
+    }
+
+    private func startProgressionPlay() {
+        isPlayingProgression = true
+        let chordList = chords
+        progressionTask = Task { @MainActor in
+            for (index, chord) in chordList.enumerated() {
+                guard !Task.isCancelled else { break }
+                playingIndex = index
+                let parsed = Self.parseChord(chord)
+                ChordSoundPlayer.shared.playForced(root: parsed.root, quality: parsed.quality)
+                try? await Task.sleep(nanoseconds: 1_500_000_000) // 1.5초
+            }
+            playingIndex = nil
+            isPlayingProgression = false
+        }
+    }
+
+    private func stopProgressionPlay() {
+        progressionTask?.cancel()
+        progressionTask = nil
+        ChordSoundPlayer.shared.stop()
+        playingIndex = nil
+        isPlayingProgression = false
+    }
+
+    /// 코드명을 루트 + 변주로 파싱 (예: "Am7" → ("A", "m7"), "Gmaj7" → ("G", "maj7"))
+    private static func parseChord(_ chord: String) -> (root: String, quality: String) {
+        var root = String(chord.prefix(1))
+        var rest = String(chord.dropFirst(1))
+        if let first = rest.first, first == "#" || first == "b" {
+            root.append(first)
+            rest = String(rest.dropFirst(1))
+        }
+        return (root: root, quality: rest)
     }
 }
 

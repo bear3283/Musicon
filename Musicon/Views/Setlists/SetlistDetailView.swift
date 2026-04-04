@@ -114,12 +114,18 @@ struct SetlistDetailView: View {
                 }
             } else {
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 4) {
-                        // 코드 눌러보기
-                        Button { showingChordView = true } label: {
-                            Image(systemName: "guitars")
+                    HStack(spacing: 12) {
+                        // 코드 미리듣기
+                        Button {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                showingChordView.toggle()
+                            }
+                        } label: {
+                            Image(systemName: "pianokeys")
+                                .symbolEffect(.bounce, value: showingChordView)
                         }
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(showingChordView ? Color.accentGold : Color.accentGold.opacity(0.6))
+                        .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
 
                         // 악보 보기
                         if hasSheetMusic {
@@ -191,8 +197,14 @@ struct SetlistDetailView: View {
                 )
             }
         }
-        .sheet(isPresented: $showingChordView) {
-            SetlistChordPreviewSheet(sortedItems: sortedItems)
+        .overlay {
+            if showingChordView {
+                FloatingChordPreviewView(
+                    isPresented: $showingChordView,
+                    initialRoot: sortedItems.first?.key.flatMap { $0.isEmpty ? nil : $0 } ?? "C"
+                )
+                .transition(.scale(scale: 0.85).combined(with: .opacity))
+            }
         }
         .sheet(isPresented: $vm.showDuplicateOptionsSheet) {
             DuplicateOptionsSheet(
