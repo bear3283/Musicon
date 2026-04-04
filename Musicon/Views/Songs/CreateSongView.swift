@@ -598,95 +598,63 @@ struct CreateSongView: View {
 // MARK: - Create Section View
 
 struct CreateSectionView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Binding var sections: [TempSection]
 
+    @State private var selectedType: SectionType = .custom
     @State private var customName: String = ""
     @State private var customLabel: String = ""
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section(LocalizedString.sectionCustomName.localized) {
-                    TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
-                        .autocapitalization(.none)
-                }
-
-                Section {
-                    TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
-                        .autocapitalization(.none)
-                } header: {
-                    Text(LocalizedString.sectionLabel.localized)
-                } footer: {
-                    Text(LocalizedString.sectionLabelInputFooter.localized)
-                }
-
-                Section {
-                    HStack {
-                        Text(LocalizedString.sectionPreviewName.localized)
-                        Spacer()
-                        Text(previewLabel)
-                            .font(.headline)
-                            .foregroundStyle(Color.accentGold)
-                    }
-                } header: {
-                    Text(LocalizedString.sectionPreview.localized)
-                }
-            }
-            .navigationTitle(LocalizedString.sectionAdd.localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(LocalizedString.actionCancel.localized) {
-                        dismiss()
-                    }
-                }
-
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(LocalizedString.actionAdd.localized) {
-                        addSection()
-                    }
-                }
+            if DeviceType.isIPad {
+                iPadLayout
+            } else {
+                iPhoneLayout
             }
         }
     }
 
-    private var previewLabel: String {
-        let baseName = !customName.isEmpty ? customName : "Custom"
-        return customLabel.isEmpty ? baseName : "\(baseName)\(customLabel)"
+    // MARK: iPhone
+
+    private var iPhoneLayout: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                previewBlock
+
+                VStack(spacing: 24) {
+                    typeSelectorBlock
+
+                    if selectedType == .custom {
+                        customNameBlock
+                    }
+
+                    labelBlock
+                }
+                .padding()
+            }
+        }
+        .navigationTitle(LocalizedString.sectionAdd.localized)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { addToolbar }
     }
 
-    private func addSection() {
-        let section = TempSection(
-            type: .custom,
-            order: sections.count,
-            customLabel: customLabel.isEmpty ? nil : customLabel,
-            customName: customName.isEmpty ? nil : customName,
-            customColor: nil
-        )
-        sections.append(section)
-        dismiss()
-    }
-}
+    // MARK: iPad
 
-// MARK: - Edit Temp Section View
-
-struct EditTempSectionView: View {
-    @Environment(\.dismiss) private var dismiss
-    let section: TempSection
-    @Binding var sections: [TempSection]
-
-    @State private var selectedType: SectionType = .verse
-    @State private var customLabel: String = ""
-    @State private var customName: String = ""
-
-    var body: some View {
-        NavigationStack {
+    private var iPadLayout: some View {
+        HStack(spacing: 0) {
             Form {
                 Section(LocalizedString.sectionType.localized) {
-                    Picker(LocalizedString.sectionType.localized, selection: $selectedType) {
+                    Picker(LocalizedString.sectionTypePicker.localized, selection: $selectedType) {
                         ForEach(SectionType.allCases) { type in
-                            Text("\(type.displayName) (\(type.rawValue))").tag(type)
+                            Label {
+                                Text(type.displayName)
+                            } icon: {
+                                Image(systemName: type.icon)
+                                    .foregroundStyle(type.color(context: modelContext))
+                            }
+                            .tag(type)
                         }
                     }
                     .pickerStyle(.menu)
@@ -694,7 +662,7 @@ struct EditTempSectionView: View {
 
                 if selectedType == .custom {
                     Section(LocalizedString.sectionCustomName.localized) {
-                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
+                        TextField(LocalizedString.sectionCustomNameInput.localized, text: $customName)
                             .autocapitalization(.none)
                     }
                 }
@@ -703,48 +671,376 @@ struct EditTempSectionView: View {
                     TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
                         .autocapitalization(.none)
                 } header: {
-                    Text(LocalizedString.sectionLabel.localized)
+                    Text(LocalizedString.sectionNumberOptional.localized)
+                } footer: {
+                    Text(LocalizedString.sectionLabelInputFooter.localized)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            Divider()
+
+            VStack {
+                Text(LocalizedString.sectionPreview.localized)
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                VStack(spacing: 16) {
+                    let c = selectedType.color(context: modelContext)
+                    Image(systemName: selectedType.icon).font(.system(size: 60)).foregroundStyle(c)
+                    Text(previewLabel).font(.system(size: 48, weight: .bold)).foregroundStyle(c)
+                }
+                .padding(32)
+                .background(RoundedRectangle(cornerRadius: 24).fill(selectedType.color(context: modelContext).opacity(0.15)))
+                Spacer()
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color(.systemGray6).opacity(0.3))
+        }
+        .navigationTitle(LocalizedString.sectionAdd.localized)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { addToolbar }
+    }
+
+    @ToolbarContentBuilder
+    private var addToolbar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(LocalizedString.actionCancel.localized) { dismiss() }
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            Button(LocalizedString.actionAdd.localized) { addSection() }
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.accentGold)
+        }
+    }
+
+    // MARK: Shared Blocks
+
+    private var previewBlock: some View {
+        VStack(spacing: 12) {
+            Text(LocalizedString.sectionPreview.localized)
+                .font(.caption).foregroundStyle(.secondary)
+
+            HStack(spacing: 8) {
+                let c = selectedType.color(context: modelContext)
+                Image(systemName: selectedType.icon).font(.title).foregroundStyle(c)
+                Text(previewLabel).font(.title2).fontWeight(.semibold).foregroundStyle(c)
+            }
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(selectedType.color(context: modelContext).opacity(0.15))
+                    .overlay(RoundedRectangle(cornerRadius: 16)
+                        .stroke(selectedType.color(context: modelContext).opacity(0.3), lineWidth: 2))
+            )
+        }
+        .padding()
+        .background(Color(.systemGray6).opacity(0.3))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var typeSelectorBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(LocalizedString.sectionType.localized).font(.headline)
+            Menu {
+                ForEach(SectionType.allCases) { type in
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { selectedType = type }
+                    } label: {
+                        Label {
+                            Text(type.displayName)
+                        } icon: {
+                            Image(systemName: type.icon).foregroundStyle(type.color(context: modelContext))
+                        }
+                    }
+                }
+            } label: {
+                HStack {
+                    Image(systemName: selectedType.icon).foregroundStyle(selectedType.color(context: modelContext))
+                    Text(selectedType.displayName).foregroundStyle(.primary)
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(.secondary)
+                }
+                .padding()
+                .background(Color(.systemGray6))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+        }
+    }
+
+    private var customNameBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LocalizedString.sectionCustomName.localized).font(.subheadline).foregroundStyle(.secondary)
+            TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
+                .textFieldStyle(.roundedBorder).autocapitalization(.none)
+        }
+    }
+
+    private var labelBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LocalizedString.sectionNumberOptional.localized).font(.subheadline).foregroundStyle(.secondary)
+            TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
+                .textFieldStyle(.roundedBorder).autocapitalization(.none)
+        }
+    }
+
+    private var previewLabel: String {
+        let baseName: String
+        if selectedType == .custom && !customName.isEmpty {
+            baseName = customName
+        } else {
+            baseName = SectionDefaultsManager.getButtonText(for: selectedType, context: modelContext)
+        }
+        return customLabel.isEmpty ? baseName : "\(baseName)\(customLabel)"
+    }
+
+    private func addSection() {
+        let newSection = TempSection(
+            type: selectedType,
+            order: sections.count,
+            customLabel: customLabel.isEmpty ? nil : customLabel,
+            customName: customName.isEmpty ? nil : customName,
+            customColor: nil
+        )
+        sections.append(newSection)
+        dismiss()
+    }
+}
+
+// MARK: - Edit Temp Section View
+
+struct EditTempSectionView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    let section: TempSection
+    @Binding var sections: [TempSection]
+
+    @State private var selectedType: SectionType = .verse
+    @State private var customLabel: String = ""
+    @State private var customName: String = ""
+    @State private var showingDeleteAlert = false
+
+    var body: some View {
+        NavigationStack {
+            if DeviceType.isIPad {
+                iPadLayout
+            } else {
+                iPhoneLayout
+            }
+        }
+        .onAppear {
+            selectedType = section.type
+            customLabel = section.customLabel ?? ""
+            customName = section.customName ?? ""
+        }
+    }
+
+    // MARK: iPhone
+
+    private var iPhoneLayout: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                previewBlock
+
+                VStack(spacing: 24) {
+                    typeSelectorBlock
+
+                    if selectedType == .custom {
+                        customNameBlock
+                    }
+
+                    labelBlock
+
+                    Button(role: .destructive) {
+                        showingDeleteAlert = true
+                    } label: {
+                        Label(LocalizedString.sectionDelete.localized, systemImage: "trash")
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.red.opacity(0.1))
+                            .foregroundStyle(.red)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+                .padding()
+            }
+        }
+        .navigationTitle(LocalizedString.sectionEdit.localized)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { editToolbar }
+        .alert(LocalizedString.sectionDelete.localized, isPresented: $showingDeleteAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            Button(LocalizedString.actionDelete.localized, role: .destructive) { deleteSection() }
+        } message: {
+            Text(LocalizedString.sectionDeleteConfirm.localized)
+        }
+    }
+
+    // MARK: iPad
+
+    private var iPadLayout: some View {
+        HStack(spacing: 0) {
+            Form {
+                Section(LocalizedString.sectionType.localized) {
+                    Picker(LocalizedString.sectionTypePicker.localized, selection: $selectedType) {
+                        ForEach(SectionType.allCases) { type in
+                            Label {
+                                Text(type.displayName)
+                            } icon: {
+                                Image(systemName: type.icon)
+                                    .foregroundStyle(type.color(context: modelContext))
+                            }
+                            .tag(type)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+
+                if selectedType == .custom {
+                    Section(LocalizedString.sectionCustomName.localized) {
+                        TextField(LocalizedString.sectionCustomNameInput.localized, text: $customName)
+                            .autocapitalization(.none)
+                    }
+                }
+
+                Section {
+                    TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
+                        .autocapitalization(.none)
+                } header: {
+                    Text(LocalizedString.sectionNumberOptional.localized)
                 } footer: {
                     Text(LocalizedString.sectionLabelInputFooter.localized)
                 }
 
                 Section {
-                    HStack {
-                        Text(LocalizedString.sectionPreviewName.localized)
-                        Spacer()
-                        Text(previewLabel)
-                            .font(.headline)
-                            .foregroundStyle(Color.accentGold)
+                    Button(role: .destructive) {
+                        showingDeleteAlert = true
+                    } label: {
+                        Label(LocalizedString.sectionDelete.localized, systemImage: "trash")
                     }
-                } header: {
-                    Text(LocalizedString.sectionPreview.localized)
                 }
             }
-            .navigationTitle(LocalizedString.sectionEdit.localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(LocalizedString.actionCancel.localized) {
-                        dismiss()
-                    }
-                }
+            .frame(maxWidth: .infinity)
 
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(LocalizedString.actionDone.localized) {
-                        saveSection()
+            Divider()
+
+            VStack {
+                Text(LocalizedString.sectionPreview.localized)
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                VStack(spacing: 16) {
+                    let c = selectedType.color(context: modelContext)
+                    Image(systemName: selectedType.icon).font(.system(size: 60)).foregroundStyle(c)
+                    Text(previewLabel).font(.system(size: 48, weight: .bold)).foregroundStyle(c)
+                }
+                .padding(32)
+                .background(RoundedRectangle(cornerRadius: 24).fill(selectedType.color(context: modelContext).opacity(0.15)))
+                Spacer()
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color(.systemGray6).opacity(0.3))
+        }
+        .navigationTitle(LocalizedString.sectionEdit.localized)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { editToolbar }
+        .alert(LocalizedString.sectionDelete.localized, isPresented: $showingDeleteAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            Button(LocalizedString.actionDelete.localized, role: .destructive) { deleteSection() }
+        } message: {
+            Text(LocalizedString.sectionDeleteConfirm.localized)
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var editToolbar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(LocalizedString.actionCancel.localized) { dismiss() }
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            Button(LocalizedString.actionDone.localized) { saveSection() }
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.accentGold)
+        }
+    }
+
+    // MARK: Shared Blocks
+
+    private var previewBlock: some View {
+        VStack(spacing: 12) {
+            Text(LocalizedString.sectionPreview.localized)
+                .font(.caption).foregroundStyle(.secondary)
+
+            HStack(spacing: 8) {
+                let c = selectedType.color(context: modelContext)
+                Image(systemName: selectedType.icon).font(.title).foregroundStyle(c)
+                Text(previewLabel).font(.title2).fontWeight(.semibold).foregroundStyle(c)
+            }
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(selectedType.color(context: modelContext).opacity(0.15))
+                    .overlay(RoundedRectangle(cornerRadius: 16)
+                        .stroke(selectedType.color(context: modelContext).opacity(0.3), lineWidth: 2))
+            )
+        }
+        .padding()
+        .background(Color(.systemGray6).opacity(0.3))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var typeSelectorBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(LocalizedString.sectionType.localized).font(.headline)
+            Menu {
+                ForEach(SectionType.allCases) { type in
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { selectedType = type }
+                    } label: {
+                        Label {
+                            Text(type.displayName)
+                        } icon: {
+                            Image(systemName: type.icon).foregroundStyle(type.color(context: modelContext))
+                        }
                     }
                 }
-            }
-            .onAppear {
-                selectedType = section.type
-                customLabel = section.customLabel ?? ""
-                customName = section.customName ?? ""
+            } label: {
+                HStack {
+                    Image(systemName: selectedType.icon).foregroundStyle(selectedType.color(context: modelContext))
+                    Text(selectedType.displayName).foregroundStyle(.primary)
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(.secondary)
+                }
+                .padding()
+                .background(Color(.systemGray6))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
         }
     }
 
+    private var customNameBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LocalizedString.sectionCustomName.localized).font(.subheadline).foregroundStyle(.secondary)
+            TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $customName)
+                .textFieldStyle(.roundedBorder).autocapitalization(.none)
+        }
+    }
+
+    private var labelBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LocalizedString.sectionNumberOptional.localized).font(.subheadline).foregroundStyle(.secondary)
+            TextField(LocalizedString.sectionNumberPlaceholder.localized, text: $customLabel)
+                .textFieldStyle(.roundedBorder).autocapitalization(.none)
+        }
+    }
+
     private var previewLabel: String {
-        let baseName = selectedType == .custom && !customName.isEmpty ? customName : selectedType.rawValue
+        let baseName: String
+        if selectedType == .custom && !customName.isEmpty {
+            baseName = customName
+        } else {
+            baseName = SectionDefaultsManager.getButtonText(for: selectedType, context: modelContext)
+        }
         return customLabel.isEmpty ? baseName : "\(baseName)\(customLabel)"
     }
 
@@ -753,6 +1049,14 @@ struct EditTempSectionView: View {
             sections[index].type = selectedType
             sections[index].customLabel = customLabel.isEmpty ? nil : customLabel
             sections[index].customName = customName.isEmpty ? nil : customName
+        }
+        dismiss()
+    }
+
+    private func deleteSection() {
+        sections.removeAll { $0.id == section.id }
+        for (i, _) in sections.enumerated() {
+            sections[i].order = i
         }
         dismiss()
     }

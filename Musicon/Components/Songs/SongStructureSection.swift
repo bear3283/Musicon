@@ -140,6 +140,27 @@ struct SongStructureSection: View {
                         .accessibilityHint(LocalizedString.structureAddFreeSectionHint.localized)
                     }
                 }
+
+                // 순서 변경 토글 버튼 (섹션이 2개 이상일 때만 표시)
+                if sortedSections.count >= 2 {
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            isEditing.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditing ? "checkmark" : "arrow.up.arrow.down")
+                            .font(DeviceType.isIPad ? .body : .callout)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(isEditing ? Color.accentGold : .secondary)
+                            .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                            .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                            .background(isEditing ? Color.accentGold.opacity(0.15) : Color(.systemGray5))
+                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(isEditing ? LocalizedString.structureReorderDone.localized : LocalizedString.structureReorder.localized)
+                    .accessibilityHint(isEditing ? LocalizedString.structureReorderDoneHint.localized : LocalizedString.structureReorderHint.localized)
+                }
             }
 
             if sortedSections.isEmpty {
