@@ -1,15 +1,10 @@
-v1.17.0
+v1.18.0
 
-• New: Handwrite directly on sheet music — draw, highlight, and erase on your score using Apple Pencil or your finger. Annotations sync across all devices via iCloud.
-• New: Full pin support — place colored markers anywhere on sheet music to mark sections at a glance. Pin positions and labels sync via iCloud.
-• New: Performance mode redesigned — section structure always visible (top bar for landscape scores, side panel for portrait scores).
-• New: Adjustable section chip size in the score viewer — drag the slider to find your perfect size.
-• New: Open sheet music directly from setlist cards to add pins or handwriting.
-• New: Dedicated pin & handwriting guide page added to the usage walkthrough.
-• Improved: Annotations now appear immediately after pressing the pencil button.
-• Improved: Pins are visible during annotation mode, and annotations visible during pin editing — both at reduced opacity for reference.
-• Improved: The pen tool now appears instantly when entering annotation mode.
-• Improved: iPad score viewer side panel now shows song title, key, and BPM in a larger, easier-to-read layout.
-• Improved: Handwriting position is now pixel-accurate across iPhone and iPad in all orientations.
-• Improved: iPhone setlist toolbar shows all action buttons individually, matching the iPad layout.
-• Changed: Support contact moved to Instagram DM (@mordecai_kwan).
+• New: Add section pins to sheet music during song creation — place pins before the song is even saved.
+• New: Chord progression builder — create, save, and play your own chord progressions.
+• New: Saved Chords tab — manage bookmarked chord diagrams, slash chords, and progressions in one place with instant playback.
+• New: Chord preview sheet — tap any chord position to instantly see guitar and piano diagrams.
+• New: Guitar arpeggio sound plays when tapping a chord position.
+• Improved: Unified section add/edit UI — song creation and editing now share the same rich layout with a large preview and intuitive type selector.
+• Improved: Reorder sections with the ↑↓ button available wherever sections are listed.
+• Improved: Chord chart 2-column grid with 10 additional extended chords; setlist card UI refinements.
