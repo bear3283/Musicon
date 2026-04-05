@@ -3,6 +3,9 @@ Musicon is the all-in-one setlist and sheet music manager built for worship team
 ── SONG LIBRARY ──
 Organize every song in one place. Record the title, key, tempo, time signature, and song structure (verse, chorus, bridge, and more). Attach sheet music images, mark sections with custom pins, and annotate scores with handwriting — all without touching copyright-protected material.
 
+── CHORD TOOLS ──
+Explore guitar and piano chord diagrams, browse slash chords, and build your own chord progressions to hear how they sound. Save your favorite chords and progressions to a personal collection for instant playback anytime.
+
 ── HANDWRITING ON SHEET MUSIC ──
 Write, highlight, and draw directly on your scores using Apple Pencil or your finger. Add fingering, cues, or personal notes right where you need them. Annotations sync across all your devices via iCloud and can be included when sharing or exporting to PDF.
 

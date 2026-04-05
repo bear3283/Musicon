@@ -3,6 +3,9 @@ Musicon es el gestor todo-en-uno de setlists y partituras diseñado para equipos
 ── BIBLIOTECA DE CANCIONES ──
 Organiza todas tus canciones en un solo lugar. Registra el título, tonalidad, tempo, compás y estructura de la canción (verso, coro, puente y más). Adjunta imágenes de partituras, marca secciones con marcadores personalizados y anota con escritura manual — sin tocar material protegido por derechos de autor.
 
+── HERRAMIENTAS DE ACORDES ──
+Explora diagramas de guitarra y piano, navega por acordes slash y crea tus propias progresiones para escucharlas. Guarda tus acordes y progresiones favoritas en una colección personal para reproducirlos al instante en cualquier momento.
+
 ── ESCRITURA MANUAL EN PARTITURAS ──
 Escribe, resalta y dibuja directamente en tus partituras con Apple Pencil o el dedo. Añade digitaciones, señales o notas personales justo donde las necesitas. Las anotaciones se sincronizan en todos tus dispositivos vía iCloud y pueden incluirse al compartir o exportar a PDF.
 

@@ -1,15 +1,10 @@
-v1.17.0
+v1.18.0
 
-• Nuevo: Escribe a mano directamente en la partitura — dibuja, resalta y borra con Apple Pencil o el dedo. Las anotaciones se sincronizan en todos los dispositivos vía iCloud.
-• Nuevo: Soporte completo de pines — coloca marcadores de color en cualquier posición de la partitura. Las posiciones y etiquetas se sincronizan vía iCloud.
-• Nuevo: Modo actuación rediseñado — estructura de la canción siempre visible (barra superior para partituras horizontales, panel lateral para verticales).
-• Nuevo: Tamaño de chips de sección ajustable con deslizador en el visor de partituras.
-• Nuevo: Abre la partitura directamente desde la tarjeta del setlist para añadir pines o escritura.
-• Nuevo: Página de guía dedicada a pines y escritura manual añadida al tutorial de uso.
-• Mejorado: Las anotaciones ahora aparecen inmediatamente al pulsar el botón de lápiz.
-• Mejorado: Los pines se muestran durante la edición de anotaciones, y las anotaciones durante la edición de pines — ambos con opacidad reducida como referencia.
-• Mejorado: La herramienta de lápiz aparece al instante al entrar en el modo de anotación.
-• Mejorado: El panel lateral del visor de partituras en iPad muestra el título, tonalidad y BPM de forma más grande y legible.
-• Mejorado: La posición de la escritura manual ahora es precisa en iPhone y iPad en todas las orientaciones.
-• Mejorado: La barra de herramientas del setlist en iPhone muestra todos los botones individualmente, igual que en iPad.
-• Cambiado: El contacto de soporte se ha movido a Instagram DM (@mordecai_kwan).
+• Nuevo: Añade pines de sección a las partituras durante la creación de la canción — coloca marcadores antes de guardarla.
+• Nuevo: Constructor de progresiones de acordes — crea, guarda y reproduce tus propias progresiones.
+• Nuevo: Pestaña Acordes guardados — gestiona diagramas de acordes, acordes slash y progresiones favoritas en un solo lugar, con reproducción instantánea.
+• Nuevo: Vista previa de acordes — toca cualquier posición para ver al instante los diagramas de guitarra y piano.
+• Nuevo: Sonido de arpegio de guitarra al tocar una posición de acorde.
+• Mejorado: Interfaz de sección unificada — añadir y editar secciones tiene el mismo diseño completo con vista previa grande y selector de tipo intuitivo.
+• Mejorado: Reordena secciones con el botón ↑↓ disponible en cualquier lista de secciones.
+• Mejorado: Cuadrícula de dos columnas en el diagrama de acordes con 10 acordes extendidos adicionales; mejoras visuales en las tarjetas de setlist.

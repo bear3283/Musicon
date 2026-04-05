@@ -1,15 +1,10 @@
-v1.17.0
+v1.18.0
 
-• Novo: Escreva à mão diretamente na partitura — desenhe, destaque e apague com Apple Pencil ou dedo. As anotações sincronizam em todos os dispositivos via iCloud.
-• Novo: Suporte completo a pinos — coloque marcadores coloridos em qualquer posição da partitura. Posições e rótulos sincronizam via iCloud.
-• Novo: Modo performance redesenhado — estrutura da música sempre visível (barra superior para partituras horizontais, painel lateral para verticais).
-• Novo: Tamanho dos chips de seção ajustável com controle deslizante no visualizador de partituras.
-• Novo: Abra a partitura diretamente do cartão do setlist para adicionar pinos ou escrita.
-• Novo: Página de guia dedicada a pinos e escrita manual adicionada ao tutorial de uso.
-• Melhorado: As anotações agora aparecem imediatamente ao pressionar o botão de lápis.
-• Melhorado: Os pinos ficam visíveis durante a edição de anotações, e as anotações durante a edição de pinos — ambos com opacidade reduzida como referência.
-• Melhorado: A ferramenta de caneta aparece instantaneamente ao entrar no modo de anotação.
-• Melhorado: O painel lateral do visualizador no iPad exibe título, tom e BPM de forma maior e mais legível.
-• Melhorado: A posição da escrita manual agora é precisa no iPhone e iPad em todas as orientações.
-• Melhorado: Barra de ferramentas do setlist no iPhone exibe todos os botões individualmente, igual ao iPad.
-• Alterado: Contato de suporte movido para Instagram DM (@mordecai_kwan).
+• Novo: Adicione pinos de seção às partituras durante a criação da música — posicione marcadores antes de salvar.
+• Novo: Construtor de progressões de acordes — crie, salve e reproduza suas próprias progressões.
+• Novo: Aba Acordes salvos — gerencie diagramas de acordes, acordes slash e progressões favoritas em um só lugar, com reprodução instantânea.
+• Novo: Prévia de acordes — toque em qualquer posição para ver instantaneamente os diagramas de guitarra e piano.
+• Novo: Som de arpejo de guitarra ao tocar uma posição de acorde.
+• Melhorado: Interface de seção unificada — adicionar e editar seções agora tem o mesmo layout completo com prévia grande e seletor de tipo intuitivo.
+• Melhorado: Reordene seções com o botão ↑↓ disponível em qualquer lista de seções.
+• Melhorado: Grade de duas colunas no diagrama de acordes com 10 acordes estendidos adicionais; melhorias visuais nos cartões de setlist.
