@@ -33,6 +33,10 @@ struct CreateSongView: View {
     @State private var isLoadingFiles = false
     @State private var showingImageLimitError = false
 
+    // 핀
+    @State private var sectionPins: [SectionPin] = []
+    @State private var selectedImageIndex: Int? = nil
+
     // 메모
     @State private var notes = ""
     @FocusState private var isNotesFocused: Bool
@@ -200,6 +204,17 @@ struct CreateSongView: View {
             .sheet(isPresented: $showingFolderSelection) {
                 FolderSelectionSheet(selectedFolder: $selectedFolder)
             }
+            .sheet(item: Binding(
+                get: { selectedImageIndex.map { ImageIndexWrapper(value: $0) } },
+                set: { selectedImageIndex = $0?.value }
+            )) { wrapper in
+                CreateSongImageViewer(
+                    images: sheetMusicImages,
+                    sectionPins: $sectionPins,
+                    sections: sections,
+                    currentIndex: wrapper.value
+                )
+            }
         }
     }
 
@@ -308,6 +323,7 @@ struct CreateSongView: View {
                     HStack(spacing: Spacing.md) {
                         ForEach(Array(sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
                             if let uiImage = UIImage(data: imageData) {
+                                let pinCount = sectionPins.filter { $0.imageIndex == index }.count
                                 Image(uiImage: uiImage)
                                     .resizable()
                                     .scaledToFit()
@@ -316,6 +332,12 @@ struct CreateSongView: View {
                                     .overlay(alignment: .topTrailing) {
                                         Button {
                                             sheetMusicImages.remove(at: index)
+                                            sectionPins.removeAll { $0.imageIndex == index }
+                                            sectionPins = sectionPins.map { pin in
+                                                var p = pin
+                                                if p.imageIndex > index { p.imageIndex -= 1 }
+                                                return p
+                                            }
                                         } label: {
                                             Image(systemName: "xmark.circle.fill")
                                                 .font(.system(size: 20))
@@ -327,6 +349,21 @@ struct CreateSongView: View {
                                                 )
                                         }
                                         .padding(8)
+                                    }
+                                    .overlay(alignment: .bottomTrailing) {
+                                        if pinCount > 0 {
+                                            Label("\(pinCount)", systemImage: "pin.fill")
+                                                .font(.caption2.bold())
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 8)
+                                                .padding(.vertical, 4)
+                                                .background(Color.accentGold)
+                                                .clipShape(Capsule())
+                                                .padding(8)
+                                        }
+                                    }
+                                    .onTapGesture {
+                                        selectedImageIndex = index
                                     }
                             }
                         }
@@ -564,6 +601,9 @@ struct CreateSongView: View {
 
         // 악보 추가
         song.sheetMusicImages = sheetMusicImages
+        if !sectionPins.isEmpty {
+            song.sectionPins = sectionPins
+        }
 
         // 메모 추가
         if !notes.isEmpty {
@@ -1138,4 +1178,11 @@ struct CreatePhotoPickerView: View {
             isLoadingImages = false
         }
     }
+}
+
+// MARK: - Helpers
+
+fileprivate struct ImageIndexWrapper: Identifiable {
+    let id = UUID()
+    let value: Int
 }
