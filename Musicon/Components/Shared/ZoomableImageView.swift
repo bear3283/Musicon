@@ -16,6 +16,8 @@ struct ZoomableImageView: View {
     var annotationDrawing: PKDrawing = PKDrawing()
     /// draw-time 캔버스 크기 — nil이면 현재 viewport 기반 fallback
     var storedAnnotationCanvasSize: CGSize? = nil
+    /// 코드 핀 배지 탭 콜백 — nil이면 배지 터치 비활성
+    var onChordPinTap: ((ChordPin) -> Void)? = nil
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
@@ -117,9 +119,9 @@ struct ZoomableImageView: View {
                 ForEach(chordPins) { pin in
                     let pinX = frameTLX + imageRect.minX + pin.normalizedX * imageRect.width
                     let pinY = frameTLY + imageRect.minY + pin.normalizedY * imageRect.height
-                    ChordPinBadgeView(pin: pin)
+                    ChordPinBadgeView(pin: pin, onTap: onChordPinTap.map { handler in { handler(pin) } })
                         .position(x: pinX, y: pinY)
-                        .allowsHitTesting(false)
+                        .allowsHitTesting(onChordPinTap != nil)
                 }
             }
         }

@@ -144,7 +144,7 @@ struct ChordPinBadgeView: View {
             }
         }
         .onTapGesture {
-            if isEditing { onTap?() }
+            onTap?()
         }
         .confirmationDialog("코드 핀 삭제", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
             Button("삭제", role: .destructive) { onDelete?() }
@@ -167,6 +167,8 @@ struct ChordPinEditPageView: View {
     let editBuffer: ChordPinEditBuffer
     var previewDrawing: PKDrawing = PKDrawing()
     var previewCanvasSize: CGSize? = nil
+    /// 참조용 섹션 핀 미리보기 (read-only, 흐리게 표시)
+    var previewSectionPins: [SectionPin] = []
 
     @State private var displayPins: [ChordPin]
     @State private var draggingPinId: UUID? = nil
@@ -182,7 +184,8 @@ struct ChordPinEditPageView: View {
         songKey: String?,
         editBuffer: ChordPinEditBuffer,
         previewDrawing: PKDrawing = PKDrawing(),
-        previewCanvasSize: CGSize? = nil
+        previewCanvasSize: CGSize? = nil,
+        previewSectionPins: [SectionPin] = []
     ) {
         self.image = image
         self.imageIndex = imageIndex
@@ -190,6 +193,7 @@ struct ChordPinEditPageView: View {
         self.editBuffer = editBuffer
         self.previewDrawing = previewDrawing
         self.previewCanvasSize = previewCanvasSize
+        self.previewSectionPins = previewSectionPins
         self._displayPins = State(initialValue: editBuffer.pins.filter { $0.imageIndex == imageIndex })
     }
 
@@ -213,6 +217,17 @@ struct ChordPinEditPageView: View {
                         .resizable()
                         .frame(width: imageRect.width, height: imageRect.height)
                         .position(x: imageRect.midX, y: imageRect.midY)
+                        .opacity(0.55)
+                        .allowsHitTesting(false)
+                }
+
+                // 섹션 핀 미리보기 (read-only, 참조용)
+                ForEach(previewSectionPins) { pin in
+                    PinBadgeView(pin: pin)
+                        .position(
+                            x: imageRect.minX + pin.normalizedX * imageRect.width,
+                            y: imageRect.minY + pin.normalizedY * imageRect.height
+                        )
                         .opacity(0.55)
                         .allowsHitTesting(false)
                 }

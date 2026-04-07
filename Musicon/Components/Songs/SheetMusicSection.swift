@@ -93,15 +93,13 @@ struct SheetMusicSection: View {
                                             .frame(width: imageWidth)
                                             .overlay {
                                                 let imagePins = song.pins(forImageIndex: index)
+                                                let imageChordPins = song.chordPins(forImageIndex: index)
                                                 let annotationDrawing = song.annotation(forImageIndex: index)
-                                                if !imagePins.isEmpty || !annotationDrawing.strokes.isEmpty {
+                                                if !imagePins.isEmpty || !imageChordPins.isEmpty || !annotationDrawing.strokes.isEmpty {
                                                     GeometryReader { geo in
                                                         let rect = renderedImageRect(imageSize: uiImage.size, in: geo.size)
 
                                                         // 필기 오버레이
-                                                        // 드로잉은 전체화면 뷰어 좌표계로 저장됨.
-                                                        // UIScreen 크기 기반으로 원래 캔버스 크기를 추정한 뒤
-                                                        // 썸네일 rect에 맞게 스케일링해 표시한다.
                                                         if !annotationDrawing.strokes.isEmpty {
                                                             let canvasSize = song.annotationCanvasSize(forImageIndex: index)
                                                                 ?? annotationCanvasSize()
@@ -117,9 +115,19 @@ struct SheetMusicSection: View {
                                                                 .allowsHitTesting(false)
                                                         }
 
-                                                        // 핀 오버레이
+                                                        // 섹션 핀 오버레이
                                                         ForEach(imagePins) { pin in
                                                             PinBadgeView(pin: pin, baseScale: 0.6)
+                                                                .position(
+                                                                    x: rect.minX + pin.normalizedX * rect.width,
+                                                                    y: rect.minY + pin.normalizedY * rect.height
+                                                                )
+                                                                .allowsHitTesting(false)
+                                                        }
+
+                                                        // 코드 핀 오버레이
+                                                        ForEach(imageChordPins) { pin in
+                                                            ChordPinBadgeView(pin: pin, baseScale: 0.6)
                                                                 .position(
                                                                     x: rect.minX + pin.normalizedX * rect.width,
                                                                     y: rect.minY + pin.normalizedY * rect.height

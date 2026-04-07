@@ -112,7 +112,7 @@ struct SetlistItemSheetMusicSection: View {
                                                     .allowsHitTesting(false)
                                             }
 
-                                            // 핀 오버레이
+                                            // 섹션 핀 오버레이
                                             let pins = item.pins(forImageIndex: index)
                                             ForEach(pins) { pin in
                                                 PinBadgeView(pin: pin, baseScale: 0.75)
@@ -120,6 +120,18 @@ struct SetlistItemSheetMusicSection: View {
                                                         x: imageRect.minX + pin.normalizedX * imageRect.width,
                                                         y: imageRect.minY + pin.normalizedY * imageRect.height
                                                     )
+                                                    .allowsHitTesting(false)
+                                            }
+
+                                            // 코드 핀 오버레이
+                                            let chordPins = item.chordPins(forImageIndex: index)
+                                            ForEach(chordPins) { pin in
+                                                ChordPinBadgeView(pin: pin, baseScale: 0.75)
+                                                    .position(
+                                                        x: imageRect.minX + pin.normalizedX * imageRect.width,
+                                                        y: imageRect.minY + pin.normalizedY * imageRect.height
+                                                    )
+                                                    .allowsHitTesting(false)
                                             }
                                         }
                                         .frame(width: perImageWidth, height: height)

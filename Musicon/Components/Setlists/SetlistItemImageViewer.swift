@@ -31,6 +31,7 @@ struct SetlistItemImageViewer: View {
     // 코드 핀 편집
     @State private var isEditingChordPins = false
     @State private var chordPinEditBuffer = ChordPinEditBuffer()
+    @State private var tappedChordPin: ChordPin? = nil
 
     // 필기 편집
     @State private var isAnnotating = false
@@ -213,6 +214,9 @@ struct SetlistItemImageViewer: View {
             } message: {
                 Text("현재 페이지의 필기를 모두 삭제합니다.")
             }
+            .sheet(item: $tappedChordPin) { pin in
+                ChordPinDiagramSheet(pin: pin)
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
                 DispatchQueue.main.async {
                     guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
@@ -268,7 +272,8 @@ struct SetlistItemImageViewer: View {
                                 ? annotationBuffer.drawing(forImageIndex: index)
                                 : item.annotation(forImageIndex: index),
                             previewCanvasSize: resolvedCanvasSizes[index]
-                                ?? item.annotationCanvasSize(forImageIndex: index)
+                                ?? item.annotationCanvasSize(forImageIndex: index),
+                            previewChordPins: item.chordPins(forImageIndex: index)
                         )
                         .tag(index)
                     } else if isEditingChordPins {
@@ -281,7 +286,8 @@ struct SetlistItemImageViewer: View {
                                 ? annotationBuffer.drawing(forImageIndex: index)
                                 : item.annotation(forImageIndex: index),
                             previewCanvasSize: resolvedCanvasSizes[index]
-                                ?? item.annotationCanvasSize(forImageIndex: index)
+                                ?? item.annotationCanvasSize(forImageIndex: index),
+                            previewSectionPins: item.pins(forImageIndex: index)
                         )
                         .tag(index)
                     } else if isAnnotating {
@@ -291,6 +297,7 @@ struct SetlistItemImageViewer: View {
                             pins: item.pins(forImageIndex: index),
                             isAnnotating: true,
                             drawing: $currentDrawing,
+                            chordPins: item.chordPins(forImageIndex: index),
                             onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
                         )
                         .tag(index)
@@ -303,7 +310,8 @@ struct SetlistItemImageViewer: View {
                                 ? annotationBuffer.drawing(forImageIndex: index)
                                 : item.annotation(forImageIndex: index),
                             storedAnnotationCanvasSize: resolvedCanvasSizes[index]
-                                ?? item.annotationCanvasSize(forImageIndex: index)
+                                ?? item.annotationCanvasSize(forImageIndex: index),
+                            onChordPinTap: { pin in tappedChordPin = pin }
                         )
                         .tag(index)
                     }

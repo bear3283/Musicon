@@ -40,6 +40,7 @@ struct ImageViewer: View {
     // 코드 핀 편집
     @State private var isEditingChordPins = false
     @State private var chordPinEditBuffer = ChordPinEditBuffer()
+    @State private var tappedChordPin: ChordPin? = nil
 
     // 필기 편집
     @State private var isAnnotating = false
@@ -75,7 +76,8 @@ struct ImageViewer: View {
                                     ? annotationBuffer.drawing(forImageIndex: index)
                                     : song.annotation(forImageIndex: index),
                                 previewCanvasSize: resolvedCanvasSizes[index]
-                                    ?? song.annotationCanvasSize(forImageIndex: index)
+                                    ?? song.annotationCanvasSize(forImageIndex: index),
+                                previewChordPins: song.chordPins(forImageIndex: index)
                             )
                             .tag(index)
                         } else if isEditingChordPins {
@@ -88,7 +90,8 @@ struct ImageViewer: View {
                                     ? annotationBuffer.drawing(forImageIndex: index)
                                     : song.annotation(forImageIndex: index),
                                 previewCanvasSize: resolvedCanvasSizes[index]
-                                    ?? song.annotationCanvasSize(forImageIndex: index)
+                                    ?? song.annotationCanvasSize(forImageIndex: index),
+                                previewSectionPins: song.pins(forImageIndex: index)
                             )
                             .tag(index)
                         } else if isAnnotating {
@@ -98,6 +101,7 @@ struct ImageViewer: View {
                                 pins: song.pins(forImageIndex: index),
                                 isAnnotating: true,
                                 drawing: $currentDrawing,
+                                chordPins: song.chordPins(forImageIndex: index),
                                 onCanvasSizeResolved: { size in resolvedCanvasSizes[index] = size }
                             )
                             .tag(index)
@@ -110,7 +114,8 @@ struct ImageViewer: View {
                                     ? annotationBuffer.drawing(forImageIndex: index)
                                     : song.annotation(forImageIndex: index),
                                 storedAnnotationCanvasSize: resolvedCanvasSizes[index]
-                                    ?? song.annotationCanvasSize(forImageIndex: index)
+                                    ?? song.annotationCanvasSize(forImageIndex: index),
+                                onChordPinTap: { pin in tappedChordPin = pin }
                             )
                             .tag(index)
                         }
@@ -256,6 +261,9 @@ struct ImageViewer: View {
                 Button(LocalizedString.actionCancel.localized, role: .cancel) { }
             } message: {
                 Text("현재 페이지의 필기를 모두 삭제합니다.")
+            }
+            .sheet(item: $tappedChordPin) { pin in
+                ChordPinDiagramSheet(pin: pin)
             }
         }
     }

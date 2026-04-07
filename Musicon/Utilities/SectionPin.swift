@@ -405,6 +405,8 @@ struct PinEditPageView: View {
     /// 필기가 그려질 당시의 캔버스 크기 — 크로스모드 정확한 좌표 재현용.
     /// nil이면 현재 imageRect 크기를 fallback으로 사용.
     var previewCanvasSize: CGSize? = nil
+    /// 참조용 코드 핀 미리보기 (read-only, 흐리게 표시)
+    var previewChordPins: [ChordPin] = []
 
     // 이 뷰만의 로컬 표시 상태 — 변경 시 ImageViewer 재렌더링 없음
     @State private var displayPins: [SectionPin]
@@ -420,7 +422,8 @@ struct PinEditPageView: View {
         pinSize: Binding<Double>,
         editBuffer: PinEditBuffer,
         previewDrawing: PKDrawing = PKDrawing(),
-        previewCanvasSize: CGSize? = nil
+        previewCanvasSize: CGSize? = nil,
+        previewChordPins: [ChordPin] = []
     ) {
         self.image = image
         self.imageIndex = imageIndex
@@ -430,6 +433,7 @@ struct PinEditPageView: View {
         self.editBuffer = editBuffer
         self.previewDrawing = previewDrawing
         self.previewCanvasSize = previewCanvasSize
+        self.previewChordPins = previewChordPins
         // 이 페이지의 핀만 초기화 (뷰가 재생성될 때도 버퍼에서 최신 상태 복원)
         self._displayPins = State(initialValue: editBuffer.pins.filter { $0.imageIndex == imageIndex })
     }
@@ -456,6 +460,17 @@ struct PinEditPageView: View {
                         .resizable()
                         .frame(width: imageRect.width, height: imageRect.height)
                         .position(x: imageRect.midX, y: imageRect.midY)
+                        .opacity(0.55)
+                        .allowsHitTesting(false)
+                }
+
+                // 코드 핀 미리보기 (read-only, 참조용)
+                ForEach(previewChordPins) { pin in
+                    ChordPinBadgeView(pin: pin)
+                        .position(
+                            x: imageRect.minX + pin.normalizedX * imageRect.width,
+                            y: imageRect.minY + pin.normalizedY * imageRect.height
+                        )
                         .opacity(0.55)
                         .allowsHitTesting(false)
                 }

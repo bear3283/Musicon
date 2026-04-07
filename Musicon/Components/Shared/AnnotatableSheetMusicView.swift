@@ -111,6 +111,8 @@ struct AnnotatableSheetMusicPageView: View {
     let pins: [SectionPin]
     let isAnnotating: Bool
     @Binding var drawing: PKDrawing
+    /// 참조용 코드 핀 미리보기 (read-only, 필기 편집 중 흐리게 표시)
+    var chordPins: [ChordPin] = []
     /// 필기 캔버스 크기(imageRect.size)를 외부로 전달 — 크로스 디바이스 재현용
     var onCanvasSizeResolved: ((CGSize) -> Void)? = nil
     /// 저장된 draw-time 캔버스 크기 — 뷰어 모드에서 정확한 오버레이 위치 재현용
@@ -158,7 +160,7 @@ struct AnnotatableSheetMusicPageView: View {
                         .allowsHitTesting(false)
                 }
 
-                // ③ 핀 레이어 (필기 편집 중에도 참조용으로 표시, 터치는 불가)
+                // ③ 섹션 핀 레이어 (필기 편집 중에도 참조용으로 표시, 터치는 불가)
                 if !pins.isEmpty {
                     ForEach(pins) { pin in
                         PinBadgeView(pin: pin)
@@ -169,6 +171,17 @@ struct AnnotatableSheetMusicPageView: View {
                             .allowsHitTesting(false)
                             .opacity(isAnnotating ? 0.55 : 1.0)
                     }
+                }
+
+                // ③ 코드 핀 레이어 (필기 편집 중 참조용으로 표시, 터치는 불가)
+                ForEach(chordPins) { pin in
+                    ChordPinBadgeView(pin: pin)
+                        .position(
+                            x: imageRect.minX + pin.normalizedX * imageRect.width,
+                            y: imageRect.minY + pin.normalizedY * imageRect.height
+                        )
+                        .allowsHitTesting(false)
+                        .opacity(isAnnotating ? 0.55 : 1.0)
                 }
             }
             // PKToolPicker 등장/소멸로 geo.size 변경 시 캔버스 크기 재캡처
