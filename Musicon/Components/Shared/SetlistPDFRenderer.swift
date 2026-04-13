@@ -315,8 +315,9 @@ class SetlistPDFRenderer {
         if sheetIndex < item.sheetMusicImages.count {
             let imageData = item.sheetMusicImages[sheetIndex]
             if let uiImage = UIImage(data: imageData) {
-                // 곡 메모를 위한 공간 예약 (메모가 있고 설정이 켜져 있을 경우)
-                let notesHeight: CGFloat = (settings.includeSongNotes && !(item.notes ?? "").isEmpty) ? 40 : 0
+                // 곡 메모를 위한 공간 예약: SetlistItem.notes 우선, 없으면 원곡 notes fallback
+                let reservedNotes = item.notes?.isEmpty == false ? item.notes : item.originalSong?.notes
+                let notesHeight: CGFloat = (settings.includeSongNotes && !(reservedNotes ?? "").isEmpty) ? 40 : 0
                 let availableHeight = y + height - currentY - notesHeight
                 let imageRect = CGRect(x: x, y: currentY, width: width, height: availableHeight)
 
@@ -474,8 +475,9 @@ class SetlistPDFRenderer {
             }
         }
 
-        // 곡 메모 (악보 이미지 밑에 표시)
-        if settings.includeSongNotes, let notes = item.notes, !notes.isEmpty {
+        // 곡 메모 (악보 이미지 밑에 표시): SetlistItem.notes 우선, 없으면 원곡 notes fallback
+        let effectiveNotes = item.notes?.isEmpty == false ? item.notes : item.originalSong?.notes
+        if settings.includeSongNotes, let notes = effectiveNotes, !notes.isEmpty {
             let notesY = imageEndY + 10
             let notesText = "메모: \(notes)"
             let notesAttributes: [NSAttributedString.Key: Any] = [

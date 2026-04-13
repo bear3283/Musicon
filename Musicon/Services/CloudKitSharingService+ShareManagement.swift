@@ -247,7 +247,7 @@ extension CloudKitSharingService {
         }
     }
 
-    /// 엔티티의 공유 URL 조회 (CloudKit URL 생성 대기, 최대 5회 재시도)
+    /// 엔티티의 공유 URL 조회 (CloudKit URL 생성 대기, 최대 15회 × 2초 = 30초)
     func getShareURL(for entityID: UUID, modelContext: ModelContext) async throws -> URL {
 
         let descriptor = FetchDescriptor<ShareMetadata>(
@@ -269,7 +269,9 @@ extension CloudKitSharingService {
 
         let recordID = CKRecord.ID(recordName: shareRecordName)
 
-        for attempt in 1...5 {
+        // URL이 아직 없는 경우(CloudKit 생성 지연)와 네트워크 에러를 분리해서 처리
+        var networkErrorCount = 0
+        for attempt in 1...15 {
             do {
                 let record = try await privateDatabase.record(for: recordID)
 
@@ -280,30 +282,40 @@ extension CloudKitSharingService {
                 if let shareURL = share.url {
                     metadata.shareURL = shareURL.absoluteString
                     return shareURL
-                } else if attempt < 5 {
-                    try await Task.sleep(nanoseconds: 2_000_000_000)
-                    continue
-                } else {
-                    throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
                 }
+
+                // CloudKit이 URL을 아직 생성 중 — 2초 대기 후 재시도
+                if attempt < 15 {
+                    try await Task.sleep(nanoseconds: 2_000_000_000)
+                }
+            } catch let error as SharingError {
+                throw error
             } catch {
-                if attempt == 5 { throw SharingError.networkError }
+                // 네트워크 에러는 최대 3회까지만 재시도
+                networkErrorCount += 1
+                if networkErrorCount >= 3 {
+                    throw handleCloudKitError(error)
+                }
                 try await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
 
-        throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다")
+        throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다. 잠시 후 다시 시도해주세요")
     }
 
     /// 슬러그로 공유 콘텐츠 타입 판별 (.song / .setlist / .songBundle)
+    /// 네트워크 오류와 "레코드 없음"을 분리해서 처리
     func getSharedContentType(slug: String) async throws -> SharedEntityType {
 
         if ShareURLHelper.isBundleSlug(slug) {
             let predicate = NSPredicate(format: "shareSlug == %@", slug)
             let query = CKQuery(recordType: "PublicSharedSongBundle", predicate: predicate)
-            if let (bundleResults, _) = try? await publicDatabase.records(matching: query, desiredKeys: ["shareSlug"]),
-               !bundleResults.isEmpty {
-                return .songBundle
+            do {
+                let (bundleResults, _) = try await publicDatabase.records(matching: query, desiredKeys: ["shareSlug"])
+                if !bundleResults.isEmpty { return .songBundle }
+            } catch {
+                if isNetworkError(error) { throw SharingError.networkError }
+                // 레코드 타입 없음 또는 기타 → 다음 쿼리 시도
             }
         }
 
@@ -312,19 +324,32 @@ extension CloudKitSharingService {
 
         let songPredicate = NSPredicate(format: "%K == %@", fieldName, slug)
         let songQuery = CKQuery(recordType: "PublicSharedSong", predicate: songPredicate)
-        if let (songResults, _) = try? await publicDatabase.records(matching: songQuery, desiredKeys: [fieldName]),
-           !songResults.isEmpty {
-            return .song
+        do {
+            let (songResults, _) = try await publicDatabase.records(matching: songQuery, desiredKeys: [fieldName])
+            if !songResults.isEmpty { return .song }
+        } catch {
+            if isNetworkError(error) { throw SharingError.networkError }
+            // 레코드 없음 또는 기타 → 다음 쿼리 시도
         }
 
         let setlistPredicate = NSPredicate(format: "%K == %@", fieldName, slug)
         let setlistQuery = CKQuery(recordType: "PublicSharedSetlist", predicate: setlistPredicate)
-        if let (setlistResults, _) = try? await publicDatabase.records(matching: setlistQuery, desiredKeys: [fieldName]),
-           !setlistResults.isEmpty {
-            return .setlist
+        do {
+            let (setlistResults, _) = try await publicDatabase.records(matching: setlistQuery, desiredKeys: [fieldName])
+            if !setlistResults.isEmpty { return .setlist }
+        } catch {
+            if isNetworkError(error) { throw SharingError.networkError }
         }
 
         throw SharingError.notFound
+    }
+
+    /// CKError가 네트워크 연결 문제인지 확인
+    private func isNetworkError(_ error: Error) -> Bool {
+        guard let ckError = error as? CKError else { return false }
+        return ckError.code == .networkUnavailable
+            || ckError.code == .networkFailure
+            || ckError.code == .serverResponseLost
     }
 
     // MARK: - Maintenance

@@ -172,12 +172,12 @@ extension CloudKitSharingService {
             throw SharingError.conversionFailed
         }
 
-        if !allSheetMusicImages.isEmpty,
-           let assets = try? createAssets(from: allSheetMusicImages) {
-            record["sheetMusicAssets"] = assets as CKRecordValue
-        }
-
         do {
+            if !allSheetMusicImages.isEmpty {
+                let assets = try createAssets(from: allSheetMusicImages)
+                record["sheetMusicAssets"] = assets as CKRecordValue
+            }
+
             let savedRecord = try await publicDatabase.save(record)
 
             let metadata = ShareMetadata(

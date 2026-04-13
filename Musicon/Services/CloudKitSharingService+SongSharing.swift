@@ -112,18 +112,17 @@ extension CloudKitSharingService {
             record["expiresAt"] = expiresAt as CKRecordValue
         }
 
-        if !song.sheetMusicImages.isEmpty {
-            if let assets = try? createAssets(from: song.sheetMusicImages) {
+        do {
+            if !song.sheetMusicImages.isEmpty {
+                let assets = try createAssets(from: song.sheetMusicImages)
                 record["sheetMusicAssets"] = assets as CKRecordValue
             }
-        }
 
-        if let sections = song.sections, !sections.isEmpty,
-           let sectionsJSON = try? serializeSections(sections) {
-            record["sectionsJSON"] = sectionsJSON as CKRecordValue
-        }
+            if let sections = song.sections, !sections.isEmpty {
+                let sectionsJSON = try serializeSections(sections)
+                record["sectionsJSON"] = sectionsJSON as CKRecordValue
+            }
 
-        do {
             let savedRecord = try await publicDatabase.save(record)
 
             let metadata = ShareMetadata(
@@ -217,12 +216,12 @@ extension CloudKitSharingService {
             throw SharingError.conversionFailed
         }
 
-        if !allSheetMusicImages.isEmpty,
-           let assets = try? createAssets(from: allSheetMusicImages) {
-            record["sheetMusicAssets"] = assets as CKRecordValue
-        }
-
         do {
+            if !allSheetMusicImages.isEmpty {
+                let assets = try createAssets(from: allSheetMusicImages)
+                record["sheetMusicAssets"] = assets as CKRecordValue
+            }
+
             _ = try await publicDatabase.save(record)
 
             guard let url = URL(string: shareURL) else {

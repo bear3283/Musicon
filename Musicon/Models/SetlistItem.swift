@@ -100,7 +100,7 @@ final class SetlistItem: Identifiable {
             key: song.key,
             tempo: song.tempo,
             timeSignature: song.timeSignature,
-            notes: nil, // 콘티 메모는 비워둠
+            notes: song.notes, // 곡 원본 메모 복제
             youtubeLink: song.youtubeLink, // 유튜브 링크 복제
             sheetMusicImages: song.sheetMusicImages,
             sections: clonedSections

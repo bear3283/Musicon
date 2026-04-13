@@ -85,8 +85,11 @@ final class CloudKitSharingService: ObservableObject {
             return SharingError.iCloudTemporarilyUnavailable
         case .requestRateLimited:
             return SharingError.iCloudTemporarilyUnavailable
-        case .unknownItem, .invalidArguments:
-            // These codes can indicate a missing record type in production schema
+        case .unknownItem:
+            // 실제로 레코드가 없음 (삭제된 공유, 만료된 링크 등)
+            return SharingError.notFound
+        case .invalidArguments:
+            // production schema에 레코드 타입이 없는 경우
             return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
         default:
             return error
