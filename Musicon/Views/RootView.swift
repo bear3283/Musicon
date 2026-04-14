@@ -11,21 +11,18 @@ import SwiftData
 enum SidebarTab: Hashable {
     case songs
     case setlists
-    case chords
     case settings
 }
 
 enum MainTab: Int, CaseIterable {
     case songs = 0
     case setlists = 1
-    case chords = 2
-    case settings = 3
+    case settings = 2
 
     var title: String {
         switch self {
         case .songs: return LocalizedString.tabSongs.localized
         case .setlists: return LocalizedString.tabSetlists.localized
-        case .chords: return "코드"
         case .settings: return LocalizedString.tabSettings.localized
         }
     }
@@ -34,7 +31,6 @@ enum MainTab: Int, CaseIterable {
         switch self {
         case .songs: return "music.note"
         case .setlists: return "music.note.list"
-        case .chords: return "music.quarternote.3"
         case .settings: return "gearshape"
         }
     }
@@ -77,12 +73,6 @@ struct RootView: View {
                     Label(MainTab.setlists.title, systemImage: MainTab.setlists.icon)
                 }
 
-            ChordTabView()
-                .tag(MainTab.chords)
-                .tabItem {
-                    Label(MainTab.chords.title, systemImage: MainTab.chords.icon)
-                }
-
             SettingsView()
                 .tag(MainTab.settings)
                 .tabItem {
@@ -104,8 +94,6 @@ struct RootView: View {
                         SongListContentView()
                     case .setlists:
                         SetlistListContentView()
-                    case .chords:
-                        ChordTabView()
                     case .settings:
                         SettingsContentView()
                     }
@@ -155,20 +143,6 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain)
                 .listRowBackground(selectedTab == .setlists ? Color.accentGold.opacity(0.2) : Color.clear)
-
-                Button {
-                    selectedTab = .chords
-                } label: {
-                    HStack {
-                        Label("코드", systemImage: "music.quarternote.3")
-                            .font(.bodyLarge)
-                            .foregroundStyle(selectedTab == .chords ? Color.accentGold : Color.primary)
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(selectedTab == .chords ? Color.accentGold.opacity(0.2) : Color.clear)
 
                 Button {
                     selectedTab = .settings
