@@ -1,10 +1,9 @@
-v1.18.0
+v1.19.0
 
-• Novo: Adicione pinos de seção às partituras durante a criação da música — posicione marcadores antes de salvar.
-• Novo: Construtor de progressões de acordes — crie, salve e reproduza suas próprias progressões.
-• Novo: Aba Acordes salvos — gerencie diagramas de acordes, acordes slash e progressões favoritas em um só lugar, com reprodução instantânea.
-• Novo: Prévia de acordes — toque em qualquer posição para ver instantaneamente os diagramas de guitarra e piano.
-• Novo: Som de arpejo de guitarra ao tocar uma posição de acorde.
-• Melhorado: Interface de seção unificada — adicionar e editar seções agora tem o mesmo layout completo com prévia grande e seletor de tipo intuitivo.
-• Melhorado: Reordene seções com o botão ↑↓ disponível em qualquer lista de seções.
-• Melhorado: Grade de duas colunas no diagrama de acordes com 10 acordes estendidos adicionais; melhorias visuais nos cartões de setlist.
+• Melhoria: O status de sincronização do iCloud agora é exibido em tempo real nas Configurações — você será notificado imediatamente se houver um erro de sincronização.
+• Melhoria: Ao adicionar uma música a uma setlist, as anotações da música original são incluídas automaticamente.
+• Melhoria: As exportações em PDF agora mostram as anotações originais da música como alternativa quando as anotações da setlist estão vazias.
+• Melhoria: Toque em um marcador de acorde na partitura para ver instantaneamente o diagrama de guitarra/piano.
+• Melhoria: As posições dos acordes agora são visíveis nas miniaturas das partituras.
+• Melhoria: Melhor detecção de erros de rede e lógica de nova tentativa para compartilhamento no iCloud.
+• Melhoria: Melhorias gerais de estabilidade.

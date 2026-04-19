@@ -163,7 +163,7 @@ struct SettingsContentView: View {
                         Spacer()
 
                         Label(
-                            cloudKitManager.statusDescription(cloudKitManager.accountStatus),
+                            cloudKitManager.syncStatusDescription,
                             systemImage: cloudKitManager.statusIcon(cloudKitManager.accountStatus)
                         )
                         .font(.caption)

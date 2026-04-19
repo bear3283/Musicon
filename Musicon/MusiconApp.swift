@@ -72,9 +72,15 @@ struct MusiconApp: App {
 
         do {
             let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            // 성공 시 이전 실패 플래그 제거 (복구된 경우)
+            UserDefaults.standard.removeObject(forKey: "cloudKitContainerInitFailed")
+            UserDefaults.standard.removeObject(forKey: "cloudKitContainerInitError")
             return container
         } catch {
             // CloudKit 초기화 실패 시 로컬 전용으로 폴백
+            // 플래그는 다음 성공 시까지 유지됨 (반복 실패 시에도 사용자에게 계속 표시)
+            UserDefaults.standard.set(true, forKey: "cloudKitContainerInitFailed")
+            UserDefaults.standard.set(error.localizedDescription, forKey: "cloudKitContainerInitError")
 
             let fallbackConfig = ModelConfiguration(
                 schema: schema,
@@ -96,6 +102,13 @@ struct MusiconApp: App {
         WindowGroup {
             RootView()
                 .onAppear {
+                    // CloudKit 컨테이너 초기화 실패 여부 확인 (성공할 때까지 플래그 유지)
+                    if UserDefaults.standard.bool(forKey: "cloudKitContainerInitFailed") {
+                        CloudKitManager.shared.isContainerUsingCloudKit = false
+                        CloudKitManager.shared.containerInitErrorDescription =
+                            UserDefaults.standard.string(forKey: "cloudKitContainerInitError")
+                        // 플래그는 여기서 제거하지 않음 — 다음 성공적인 초기화 시에만 제거됨
+                    }
                     // iCloud 계정 상태 확인
                     Task {
                         await CloudKitManager.shared.checkAccountStatus()

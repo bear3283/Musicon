@@ -18,13 +18,26 @@ final class CloudKitManager: ObservableObject {
 
     static let shared = CloudKitManager()
 
-    private init() {}
+    private init() {
+        // 이전 실행에서 CloudKit 초기화 실패한 경우 상태 복원
+        if UserDefaults.standard.bool(forKey: "cloudKitContainerInitFailed") {
+            isContainerUsingCloudKit = false
+            containerInitErrorDescription = UserDefaults.standard.string(forKey: "cloudKitContainerInitError")
+        }
+    }
 
     // MARK: - Published Properties
 
     @Published var accountStatus: CKAccountStatus = .couldNotDetermine
     @Published var lastSyncDate: Date?
     @Published var showingAccountAlert = false
+
+    /// SwiftData ModelContainer가 실제로 CloudKit을 사용하는지 여부.
+    /// false이면 CloudKit 초기화 실패로 로컬 전용 모드로 동작 중.
+    @Published var isContainerUsingCloudKit: Bool = true
+
+    /// CloudKit 초기화 실패 시 에러 설명 (진단용)
+    @Published var containerInitErrorDescription: String? = nil
 
     // MARK: - Constants
 
@@ -69,6 +82,9 @@ final class CloudKitManager: ObservableObject {
 
     /// 계정 상태 아이콘
     func statusIcon(_ status: CKAccountStatus) -> String {
+        if status == .available && !isContainerUsingCloudKit {
+            return "exclamationmark.triangle.fill"
+        }
         switch status {
         case .available:
             return "checkmark.circle.fill"
@@ -83,6 +99,9 @@ final class CloudKitManager: ObservableObject {
 
     /// 계정 상태 색상
     func statusColor(_ status: CKAccountStatus) -> Color {
+        if status == .available && !isContainerUsingCloudKit {
+            return .orange
+        }
         switch status {
         case .available:
             return .green
@@ -95,8 +114,20 @@ final class CloudKitManager: ObservableObject {
         }
     }
 
+    /// 계정 상태 설명 텍스트 (동기화 상태 반영)
+    var syncStatusDescription: String {
+        if accountStatus == .available && !isContainerUsingCloudKit {
+            return "동기화 오류"
+        }
+        return statusDescription(accountStatus)
+    }
+
     /// 사용자 안내 메시지
     func userMessage(_ status: CKAccountStatus) -> String {
+        // 계정은 정상이지만 컨테이너가 로컬 전용으로 초기화된 경우
+        if status == .available && !isContainerUsingCloudKit {
+            return "iCloud 계정은 확인됐지만 동기화를 시작하지 못했습니다. 앱을 재시작하거나 네트워크 연결을 확인해주세요."
+        }
         switch status {
         case .available:
             return "iCloud 동기화가 활성화되어 있습니다. 데이터가 자동으로 iPad와 iPhone 간 동기화됩니다."
