@@ -14,14 +14,18 @@ struct AddSongToSetlistView: View {
 
     let setlist: Setlist
 
-    @Query(sort: \Song.title) private var allSongs: [Song]
+    @Query(sort: \Song.createdAt) private var allSongs: [Song]
     @State private var searchText = ""
     @State private var selectedSongs: [Song.ID] = []
+    @State private var isAlphabetical: Bool = false
 
     var filteredSongs: [Song] {
         let existingSongIDs = Set((setlist.items ?? []).compactMap { $0.originalSong?.id })
+        var availableSongs = allSongs.filter { !existingSongIDs.contains($0.id) }
 
-        let availableSongs = allSongs.filter { !existingSongIDs.contains($0.id) }
+        if isAlphabetical {
+            availableSongs.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        }
 
         if searchText.isEmpty {
             return availableSongs
@@ -165,6 +169,20 @@ struct AddSongToSetlistView: View {
                         dismiss()
                     }
                     .foregroundStyle(Color.textSecondary)
+                }
+
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        isAlphabetical.toggle()
+                    } label: {
+                        Label(
+                            isAlphabetical ? "추가순으로 보기" : "가나다순으로 보기",
+                            systemImage: isAlphabetical ? "clock.arrow.circlepath" : "textformat.abc"
+                        )
+                        .labelStyle(.titleAndIcon)
+                        .font(.footnote)
+                    }
+                    .foregroundStyle(Color.accentGold)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {

@@ -19,6 +19,8 @@ struct SetlistItemOrderAndInfoSection: View {
     @State private var editedTempo: Int = 120
     @State private var editedTimeSignature: String = "4/4"
     @State private var editedYoutubeLink: String = ""
+    @State private var isEditingLink: Bool = false
+    @FocusState private var isLinkFocused: Bool
 
     let keys = [
         "C", "C#", "Db", "D", "D#", "Eb", "E", "Fb", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B", "Cb"
@@ -119,20 +121,59 @@ struct SetlistItemOrderAndInfoSection: View {
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
 
-                TextField(LocalizedString.songYoutubePlaceholder.localized, text: $editedYoutubeLink)
-                    .font(.bodyMedium)
-                    .textFieldStyle(.plain)
+                if !editedYoutubeLink.isEmpty && !isEditingLink {
+                    // 캡슐 UI: 링크가 등록된 상태
+                    HStack(spacing: Spacing.sm) {
+                        Image(systemName: "play.rectangle.fill")
+                            .font(.bodyMedium)
+                            .foregroundStyle(.red)
+
+                        Text("YouTube")
+                            .font(.bodyMedium)
+                            .foregroundStyle(Color.textPrimary)
+                            .lineLimit(1)
+
+                        Spacer()
+
+                        Button {
+                            editedYoutubeLink = ""
+                            saveChanges()
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(Color.textTertiary)
+                        }
+                        .accessibilityLabel("링크 삭제")
+                    }
                     .padding(Spacing.md)
                     .background(Color(.systemGray6))
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                    .tint(.accentGold)
-                    .keyboardType(.URL)
-                    .autocapitalization(.none)
-                    .onChange(of: editedYoutubeLink) { _, _ in
-                        saveChanges()
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        isEditingLink = true
+                        isLinkFocused = true
                     }
-                    .accessibilityLabel(LocalizedString.songYoutubeLink.localized)
-                    .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
+                } else {
+                    // TextField: 링크 입력 상태
+                    TextField(LocalizedString.songYoutubePlaceholder.localized, text: $editedYoutubeLink)
+                        .font(.bodyMedium)
+                        .textFieldStyle(.plain)
+                        .padding(Spacing.md)
+                        .background(Color(.systemGray6))
+                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        .tint(.accentGold)
+                        .keyboardType(.URL)
+                        .autocapitalization(.none)
+                        .focused($isLinkFocused)
+                        .onChange(of: editedYoutubeLink) { _, _ in
+                            saveChanges()
+                        }
+                        .onSubmit {
+                            isLinkFocused = false
+                            isEditingLink = false
+                        }
+                        .accessibilityLabel(LocalizedString.songYoutubeLink.localized)
+                        .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
+                }
             }
         }
         .onAppear {
@@ -145,6 +186,7 @@ struct SetlistItemOrderAndInfoSection: View {
         editedTempo = item.tempo ?? 120
         editedTimeSignature = item.timeSignature ?? "4/4"
         editedYoutubeLink = item.youtubeLink ?? ""
+        isEditingLink = false
     }
 
     private func saveChanges() {
