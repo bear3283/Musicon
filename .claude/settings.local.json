@@ -83,7 +83,8 @@
       "Bash(./gradlew bundleRelease)",
       "Bash(sed -i '' 's|musiconkey.jks \"|musiconkey.jks\"|g; s|musiconkey.jks $|musiconkey.jks|g' \"/Users/bear/Library/Mobile Documents/com~apple~CloudDocs/AppleAcademy/Android/Musicon/keystore.properties\")",
       "Bash(python3 -c ':*)",
-      "Bash('/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool' -list -keystore '/Users/bear/Library/Mobile Documents/com~apple~CloudDocs/AppleAcademy/Android/Musicon/musiconkey.jks' -storepass gktla45)"
+      "Bash('/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool' -list -keystore '/Users/bear/Library/Mobile Documents/com~apple~CloudDocs/AppleAcademy/Android/Musicon/musiconkey.jks' -storepass gktla45)",
+      "Bash(gh repo *)"
     ],
     "deny": [],
     "ask": []

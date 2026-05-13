@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musicon 카드뉴스</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #111120;
+    font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+    padding: 48px 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1 { color: #D9A720; font-size: 20px; letter-spacing: 2px; }
+  .print-hint { color: rgba(255,255,255,0.35); font-size: 13px; margin-top: 6px; }
+
+  .nav {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .nav a {
+    background: #1e1e30; color: #D9A720; text-decoration: none;
+    padding: 6px 16px; border-radius: 20px; font-size: 13px;
+    border: 1px solid rgba(217,167,32,0.4);
+  }
+
+  /* ── 카드 공통 ── */
+  .card {
+    width: 1080px; height: 1080px;
+    position: relative; overflow: hidden;
+    background: #0D0D18; flex-shrink: 0;
+  }
+
+  /* 상단 레이블 */
+  .card-label {
+    position: absolute; top: 52px; left: 68px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-label .dot { width: 8px; height: 8px; background: #D9A720; border-radius: 50%; }
+  .card-label span {
+    font-size: 18px; color: #D9A720;
+    letter-spacing: 3px; font-weight: 700; text-transform: uppercase;
+  }
+  .card-num {
+    position: absolute; top: 52px; right: 68px;
+    font-size: 17px; color: rgba(255,255,255,0.25); letter-spacing: 2px;
+  }
+
+  /* 하단 골드 바 */
+  .bottom-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 5px;
+    background: linear-gradient(90deg, #b8860b, #D9A720, #F0C040, #D9A720, #b8860b);
+  }
+
+  /* 스텝 공통 헤더 */
+  .step-header {
+    position: absolute; top: 128px; left: 68px; right: 68px;
+  }
+  .step-badge {
+    display: inline-flex; align-items: center;
+    background: rgba(217,167,32,0.12);
+    border: 1px solid rgba(217,167,32,0.45);
+    border-radius: 28px; padding: 9px 22px; margin-bottom: 22px;
+  }
+  .step-badge span {
+    font-size: 18px; color: #D9A720; font-weight: 700; letter-spacing: 1px;
+  }
+  .step-title {
+    font-size: 58px; font-weight: 800; color: #fff;
+    line-height: 1.25; letter-spacing: -0.5px; margin-bottom: 14px;
+  }
+  .step-title em { color: #D9A720; font-style: normal; }
+  .step-sub {
+    font-size: 25px; color: rgba(255,255,255,0.48);
+    font-weight: 400; line-height: 1.55;
+  }
+
+  /* 칩 공통 */
+  .chip {
+    padding: 5px 15px; border-radius: 20px;
+    font-size: 16px; font-weight: 600; line-height: 1.3;
+  }
+  .chip-key   { background: rgba(59,130,246,0.28);  color: #93c5fd; }
+  .chip-bpm   { background: rgba(34,197,94,0.28);   color: #86efac; }
+  .chip-ts    { background: rgba(249,115,22,0.28);   color: #fdba74; }
+  .chip-genre { background: rgba(168,85,247,0.28);   color: #d8b4fe; }
+
+  /* ══════════════════════════════════
+     CARD 1 — 커버
+  ══════════════════════════════════ */
+  #card1 {
+    background: radial-gradient(ellipse at 50% 38%, #1c1730 0%, #0D0D18 68%);
+  }
+  #card1 .bg-glow {
+    position: absolute;
+    width: 640px; height: 640px;
+    background: radial-gradient(circle, rgba(217,167,32,0.11) 0%, transparent 68%);
+    top: 44%; left: 50%; transform: translate(-50%, -54%);
+  }
+  #card1 .center-area {
+    position: absolute;
+    top: 148px; left: 0; right: 0;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  #card1 .app-icon {
+    width: 172px; height: 172px;
+    border-radius: 38px; overflow: hidden;
+    margin-bottom: 36px;
+    box-shadow: 0 0 0 1px rgba(217,167,32,0.2),
+                0 0 50px rgba(217,167,32,0.14),
+                0 24px 64px rgba(0,0,0,0.55);
+  }
+  #card1 .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #card1 .app-name {
+    font-size: 76px; font-weight: 800; color: #fff;
+    letter-spacing: 3px; line-height: 1; margin-bottom: 14px;
+  }
+  #card1 .app-name span { color: #D9A720; }
+  #card1 .tagline {
+    font-size: 26px; color: rgba(255,255,255,0.55);
+    font-weight: 400; letter-spacing: 0.5px; line-height: 1.5;
+  }
+  #card1 .divider {
+    width: 48px; height: 2px;
+    background: rgba(217,167,32,0.5); border-radius: 2px;
+    margin: 36px auto 0;
+  }
+  #card1 .hero-block {
+    position: absolute; bottom: 148px; left: 0; right: 0; text-align: center;
+  }
+  #card1 .hero-main {
+    font-size: 44px; font-weight: 800; color: #fff;
+    line-height: 1.4; letter-spacing: -0.5px; margin-bottom: 14px;
+  }
+  #card1 .hero-sub {
+    font-size: 22px; color: rgba(255,255,255,0.42); line-height: 1.5;
+  }
+  #card1 .pills {
+    position: absolute; bottom: 68px; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 14px;
+  }
+  .step-pill {
+    background: rgba(217,167,32,0.12);
+    border: 1px solid rgba(217,167,32,0.38);
+    color: #D9A720; padding: 11px 26px;
+    border-radius: 28px; font-size: 18px; font-weight: 600; line-height: 1.3;
+  }
+
+  /* ══════════════════════════════════
+     CARD 2 — 문제 제시
+  ══════════════════════════════════ */
+  #card2 { background: #0D0D18; }
+  #card2 .content {
+    position: absolute; top: 128px; left: 68px; right: 68px;
+  }
+  #card2 .headline {
+    font-size: 50px; font-weight: 800; color: #fff;
+    line-height: 1.38; letter-spacing: -0.5px; margin-bottom: 52px;
+  }
+  #card2 .headline em { color: #D9A720; font-style: normal; }
+  .problem-list { display: flex; flex-direction: column; gap: 24px; }
+  .problem-item {
+    display: flex; align-items: center; gap: 22px;
+    background: rgba(255,255,255,0.038);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 18px; padding: 26px 32px;
+  }
+  .p-icon { font-size: 36px; min-width: 50px; text-align: center; }
+  .p-text {
+    font-size: 25px; color: rgba(255,255,255,0.72);
+    font-weight: 500; line-height: 1.5;
+  }
+  #card2 .solution-row {
+    position: absolute; bottom: 88px; left: 0; right: 0; text-align: center;
+  }
+  #card2 .solution-row p {
+    font-size: 28px; font-weight: 700; color: #D9A720; letter-spacing: 0.5px;
+  }
+
+  /* ══════════════════════════════════
+     CARD 3 — Step 1 곡 라이브러리
+  ══════════════════════════════════ */
+  #card3 { background: linear-gradient(155deg, #0d1220 0%, #0D0D18 55%); }
+  .mock-area {
+    position: absolute; top: 388px; left: 68px; right: 68px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .mock-song-card {
+    background: rgba(255,255,255,0.048);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px; padding: 26px 32px;
+    display: flex; align-items: center; gap: 22px;
+  }
+  .mock-song-card.featured {
+    background: rgba(217,167,32,0.07);
+    border-color: rgba(217,167,32,0.28);
+  }
+  .song-num {
+    width: 50px; height: 50px; min-width: 50px;
+    background: rgba(217,167,32,0.18); border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; font-weight: 800; color: #D9A720;
+  }
+  .song-info { flex: 1; }
+  .song-title {
+    font-size: 23px; font-weight: 700; color: #fff;
+    margin-bottom: 9px; line-height: 1.3;
+  }
+  .song-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .song-icon { font-size: 28px; color: rgba(255,255,255,0.25); }
+
+  /* ══════════════════════════════════
+     CARD 4 — Step 2 악보+핀+필기
+  ══════════════════════════════════ */
+  #card4 { background: linear-gradient(155deg, #0d1420 0%, #0D0D18 55%); }
+  .sheet-mock {
+    position: absolute; top: 348px; left: 68px; right: 68px;
+  }
+  .sheet-page {
+    background: rgba(255,255,255,0.048);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px; padding: 24px 28px 22px;
+    position: relative;
+  }
+  .sheet-svg-wrap { width: 100%; margin-bottom: 16px; }
+
+  .annotation-row {
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .pin-item {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 22px; padding: 8px 16px;
+  }
+  .pin-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .pin-dot.red   { background: #ef4444; }
+  .pin-dot.blue  { background: #3b82f6; }
+  .pin-dot.green { background: #22c55e; }
+  .pin-dot.gold  { background: #D9A720; }
+  .pin-item span { font-size: 17px; color: rgba(255,255,255,0.68); font-weight: 500; }
+
+  .pencil-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 12px; padding: 13px 18px;
+    background: rgba(168,85,247,0.09);
+    border-radius: 12px;
+    border: 1px dashed rgba(168,85,247,0.28);
+  }
+  .pencil-row span { font-size: 19px; color: rgba(168,85,247,0.88); font-weight: 500; line-height: 1.4; }
+
+  .icloud-badge {
+    position: absolute; right: 28px; bottom: 22px;
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px; padding: 7px 16px;
+  }
+  .icloud-badge span { font-size: 16px; color: rgba(255,255,255,0.45); line-height: 1; }
+
+  /* ══════════════════════════════════
+     CARD 5 — Step 3 셋리스트
+  ══════════════════════════════════ */
+  #card5 { background: linear-gradient(155deg, #110d1e 0%, #0D0D18 55%); }
+  .setlist-mock {
+    position: absolute; top: 368px; left: 68px; right: 68px;
+  }
+  .setlist-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; padding: 0 4px;
+  }
+  .setlist-name { font-size: 24px; font-weight: 700; color: #D9A720; line-height: 1.4; }
+  .setlist-count { font-size: 19px; color: rgba(255,255,255,0.38); }
+  .setlist-items { display: flex; flex-direction: column; gap: 12px; }
+  .setlist-item {
+    background: rgba(255,255,255,0.038);
+    border: 1px solid rgba(255,255,255,0.075);
+    border-radius: 15px; padding: 20px 26px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .setlist-item.active {
+    background: rgba(217,167,32,0.075);
+    border-color: rgba(217,167,32,0.28);
+  }
+  .sl-order { font-size: 19px; font-weight: 800; color: rgba(255,255,255,0.32); min-width: 28px; }
+  .sl-title { flex: 1; font-size: 21px; font-weight: 600; color: rgba(255,255,255,0.82); line-height: 1.4; }
+  .sl-chips { display: flex; gap: 6px; }
+
+  /* ══════════════════════════════════
+     CARD 6 — Step 4 공연 모드
+  ══════════════════════════════════ */
+  #card6 { background: #050510; }
+  .perf-sheet-bg {
+    position: absolute; top: 220px; left: 68px; right: 68px; bottom: 148px;
+  }
+  .perf-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(5,5,16,0.94) 0%,
+      rgba(5,5,16,0.25) 22%,
+      rgba(5,5,16,0.08) 48%,
+      rgba(5,5,16,0.45) 78%,
+      rgba(5,5,16,0.96) 100%
+    );
+  }
+  .perf-sidebar {
+    position: absolute; top: 220px; left: 68px; width: 320px; bottom: 148px;
+    background: rgba(5,5,16,0.82);
+    border: 1px solid rgba(217,167,32,0.22);
+    border-radius: 16px; padding: 26px 22px;
+    backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .perf-sidebar-title {
+    font-size: 21px; font-weight: 800; color: #fff; line-height: 1.35;
+    border-bottom: 1px solid rgba(217,167,32,0.18);
+    padding-bottom: 12px; margin-bottom: 2px;
+  }
+  .section-chip-list { display: flex; flex-direction: column; gap: 9px; }
+  .section-chip {
+    padding: 10px 14px; border-radius: 10px;
+    font-size: 17px; font-weight: 600; text-align: center; line-height: 1.3;
+  }
+  .sc-intro  { background: rgba(59,130,246,0.38);  color: #93c5fd; }
+  .sc-verse  { background: rgba(34,197,94,0.33);   color: #86efac; }
+  .sc-chorus { background: rgba(249,115,22,0.33);  color: #fdba74; }
+  .sc-bridge { background: rgba(217,167,32,0.33);  color: #fde68a; }
+  .sc-outro  { background: rgba(239,68,68,0.33);   color: #fca5a5; }
+
+  /* ══════════════════════════════════
+     CARD 7 — 공유/내보내기
+  ══════════════════════════════════ */
+  #card7 { background: linear-gradient(155deg, #0d1020 0%, #0D0D18 55%); }
+  .share-grid {
+    position: absolute; top: 378px; left: 68px; right: 68px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  .share-card {
+    background: rgba(255,255,255,0.038);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 22px; padding: 38px 28px;
+    text-align: center;
+  }
+  .share-card.gold-border {
+    border-color: rgba(217,167,32,0.32);
+    background: rgba(217,167,32,0.055);
+  }
+  .share-icon { font-size: 48px; margin-bottom: 18px; line-height: 1; display: block; }
+  .share-title { font-size: 23px; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.3; }
+  .share-desc { font-size: 17px; color: rgba(255,255,255,0.44); line-height: 1.6; }
+
+  /* ══════════════════════════════════
+     CARD 8 — CTA
+  ══════════════════════════════════ */
+  #card8 {
+    background: radial-gradient(ellipse at 50% 44%, #1a1330 0%, #0D0D18 64%);
+  }
+  #card8 .bg-glow2 {
+    position: absolute; width: 680px; height: 680px;
+    background: radial-gradient(circle, rgba(217,167,32,0.09) 0%, transparent 64%);
+    top: 50%; left: 50%; transform: translate(-50%, -54%);
+  }
+  #card8 .cta-area {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center; width: 880px;
+  }
+  #card8 .cta-icon-wrap {
+    width: 120px; height: 120px;
+    border-radius: 27px; overflow: hidden;
+    margin: 0 auto 32px;
+    box-shadow: 0 0 0 1px rgba(217,167,32,0.18), 0 16px 48px rgba(0,0,0,0.45);
+  }
+  #card8 .cta-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #card8 .cta-title {
+    font-size: 58px; font-weight: 900; color: #fff;
+    line-height: 1.25; letter-spacing: -0.5px; margin-bottom: 14px;
+  }
+  #card8 .cta-title span { color: #D9A720; }
+  #card8 .cta-sub {
+    font-size: 24px; color: rgba(255,255,255,0.48);
+    font-weight: 400; line-height: 1.65; margin-bottom: 52px;
+  }
+  #card8 .cta-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #c8960e, #D9A720, #f0c030);
+    color: #0D0D18; font-size: 26px; font-weight: 800;
+    padding: 20px 64px; border-radius: 48px; letter-spacing: 0.5px;
+    box-shadow: 0 8px 36px rgba(217,167,32,0.38);
+    margin-bottom: 28px; line-height: 1.3;
+  }
+  #card8 .cta-store {
+    font-size: 18px; color: rgba(255,255,255,0.28); letter-spacing: 0.5px; line-height: 1.5;
+  }
+  #card8 .insta-row {
+    position: absolute; bottom: 56px; left: 0; right: 0;
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+  }
+  #card8 .insta-row span  { font-size: 19px; color: rgba(255,255,255,0.32); }
+  #card8 .insta-row strong { font-size: 19px; color: rgba(217,167,32,0.65); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>MUSICON · 카드뉴스 8장</h1>
+<p class="print-hint">각 카드를 브라우저에서 1080×1080으로 스크린샷하세요</p>
+
+<div class="nav">
+  <a href="#card1">① 커버</a>
+  <a href="#card2">② 문제</a>
+  <a href="#card3">③ 곡 등록</a>
+  <a href="#card4">④ 악보+핀</a>
+  <a href="#card5">⑤ 셋리스트</a>
+  <a href="#card6">⑥ 공연모드</a>
+  <a href="#card7">⑦ 공유</a>
+  <a href="#card8">⑧ CTA</a>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 1 — 커버
+══════════════════════════════════════ -->
+<div class="card" id="card1">
+  <div class="bg-glow"></div>
+
+  <div class="card-label"><div class="dot"></div><span>Musicon</span></div>
+
+  <div class="center-area">
+    <div class="app-icon">
+      <img src="app_icon.png" alt="Musicon">
+    </div>
+    <div class="app-name">Musi<span>con</span></div>
+    <div class="tagline">뮤지션을 위한 곡·콘티 관리 앱</div>
+    <div class="divider"></div>
+  </div>
+
+  <div class="hero-block">
+    <p class="hero-main">공연 준비,<br>이제 달라집니다</p>
+    <p class="hero-sub">곡 등록부터 공연까지, 한 앱으로</p>
+  </div>
+
+  <div class="pills">
+    <div class="step-pill">🎵 곡 라이브러리</div>
+    <div class="step-pill">📋 콘티 구성</div>
+    <div class="step-pill">🎤 공연 모드</div>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 2 — 문제 제시
+══════════════════════════════════════ -->
+<div class="card" id="card2">
+  <div class="card-label"><div class="dot"></div><span>Before Musicon</span></div>
+  <div class="card-num">02 / 08</div>
+
+  <div class="content">
+    <div class="headline">
+      공연 전날 밤,<br>
+      <em>이런 경험 있으신가요?</em>
+    </div>
+    <div class="problem-list">
+      <div class="problem-item">
+        <div class="p-icon">📱</div>
+        <div class="p-text">곡 조표·BPM 메모를<br>카메라 롤에서 찾는 중…</div>
+      </div>
+      <div class="problem-item">
+        <div class="p-icon">📄</div>
+        <div class="p-text">악보 위 포스트잇이 가득,<br>어떤 게 최신 버전?</div>
+      </div>
+      <div class="problem-item">
+        <div class="p-icon">📝</div>
+        <div class="p-text">셋리스트를 카카오톡 메모장에 타이핑…</div>
+      </div>
+      <div class="problem-item">
+        <div class="p-icon">🔁</div>
+        <div class="p-text">새 기기로 바꾸면 다시 처음부터</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="solution-row">
+    <p>Musicon이 해결합니다 →</p>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 3 — Step 1 : 곡 라이브러리
+══════════════════════════════════════ -->
+<div class="card" id="card3">
+  <div class="card-label"><div class="dot"></div><span>Step 1</span></div>
+  <div class="card-num">03 / 08</div>
+
+  <div class="step-header">
+    <div class="step-badge"><span>🎵 STEP 1</span></div>
+    <div class="step-title">곡 라이브러리<br><em>만들기</em></div>
+    <div class="step-sub">키·BPM·박자·구조를 한 곳에 저장</div>
+  </div>
+
+  <div class="mock-area">
+    <div class="mock-song-card featured">
+      <div class="song-num">1</div>
+      <div class="song-info">
+        <div class="song-title">주가 되신 것</div>
+        <div class="song-chips">
+          <span class="chip chip-key">G</span>
+          <span class="chip chip-bpm">76 BPM</span>
+          <span class="chip chip-ts">4/4</span>
+        </div>
+      </div>
+      <div class="song-icon">🎼</div>
+    </div>
+    <div class="mock-song-card">
+      <div class="song-num">2</div>
+      <div class="song-info">
+        <div class="song-title">사랑해요 주님</div>
+        <div class="song-chips">
+          <span class="chip chip-key">D</span>
+          <span class="chip chip-bpm">92 BPM</span>
+          <span class="chip chip-ts">6/8</span>
+        </div>
+      </div>
+      <div class="song-icon">🎼</div>
+    </div>
+    <div class="mock-song-card">
+      <div class="song-num">3</div>
+      <div class="song-info">
+        <div class="song-title">예수 아름다우신</div>
+        <div class="song-chips">
+          <span class="chip chip-key">A</span>
+          <span class="chip chip-bpm">68 BPM</span>
+          <span class="chip chip-ts">3/4</span>
+          <span class="chip chip-genre">찬양</span>
+        </div>
+      </div>
+      <div class="song-icon">🎼</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 4 — Step 2 : 악보에 핀·필기
+══════════════════════════════════════ -->
+<div class="card" id="card4">
+  <div class="card-label"><div class="dot"></div><span>Step 2</span></div>
+  <div class="card-num">04 / 08</div>
+
+  <div class="step-header">
+    <div class="step-badge"><span>📌 STEP 2</span></div>
+    <div class="step-title">악보에<br><em>직접 기록</em></div>
+    <div class="step-sub">핀으로 구간 표시 + Apple Pencil 필기</div>
+  </div>
+
+  <div class="sheet-mock">
+    <div class="sheet-page">
+      <div class="sheet-svg-wrap">
+      <svg viewBox="0 0 900 228" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+        <defs>
+          <filter id="gb"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="gg"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="gr"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+
+        <!-- 1단 오선 -->
+        <line x1="16" y1="18" x2="886" y2="18" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="28" x2="886" y2="28" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="38" x2="886" y2="38" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="48" x2="886" y2="48" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="58" x2="886" y2="58" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="18" x2="16" y2="58" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+        <text x="20" y="66" font-size="64" fill="rgba(255,255,255,0.52)" font-family="serif">𝄞</text>
+        <text x="72" y="40" font-size="20" fill="rgba(255,255,255,0.45)" font-family="serif" font-weight="bold">4</text>
+        <text x="72" y="58" font-size="20" fill="rgba(255,255,255,0.45)" font-family="serif" font-weight="bold">4</text>
+
+        <!-- 1단 음표 -->
+        <ellipse cx="116" cy="55" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,116,55)"/>
+        <line x1="123" y1="55" x2="123" y2="24" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="162" cy="48" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,162,48)"/>
+        <line x1="169" y1="48" x2="169" y2="18" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="208" cy="43" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,208,43)"/>
+        <line x1="215" y1="43" x2="215" y2="13" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="254" cy="38" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,254,38)"/>
+        <line x1="261" y1="38" x2="261" y2="9" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <!-- 마디 바 1 -->
+        <line x1="292" y1="18" x2="292" y2="58" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+        <ellipse cx="328" cy="35" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,328,35)"/>
+        <line x1="321" y1="35" x2="321" y2="64" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="374" cy="45" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,374,45)"/>
+        <line x1="367" y1="45" x2="367" y2="74" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="420" cy="55" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,420,55)"/>
+        <line x1="413" y1="55" x2="413" y2="84" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="466" cy="45" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,466,45)"/>
+        <line x1="459" y1="45" x2="459" y2="74" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <!-- 마디 바 2 -->
+        <line x1="504" y1="18" x2="504" y2="58" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+        <ellipse cx="540" cy="50" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,540,50)"/>
+        <line x1="547" y1="50" x2="547" y2="20" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="586" cy="43" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,586,43)"/>
+        <line x1="593" y1="43" x2="593" y2="13" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="632" cy="38" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,632,38)"/>
+        <line x1="639" y1="38" x2="639" y2="9" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="692" cy="33" rx="7.5" ry="5" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2" transform="rotate(-15,692,33)"/>
+        <line x1="685" y1="33" x2="685" y2="62" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+
+        <!-- 2단 오선 -->
+        <line x1="16" y1="138" x2="886" y2="138" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="148" x2="886" y2="148" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="158" x2="886" y2="158" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="168" x2="886" y2="168" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="178" x2="886" y2="178" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="16" y1="138" x2="16" y2="178" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+        <text x="20" y="186" font-size="64" fill="rgba(255,255,255,0.52)" font-family="serif">𝄞</text>
+
+        <!-- 2단 음표 -->
+        <ellipse cx="116" cy="165" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,116,165)"/>
+        <line x1="123" y1="165" x2="123" y2="134" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="162" cy="158" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,162,158)"/>
+        <line x1="169" y1="158" x2="169" y2="127" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="208" cy="170" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,208,170)"/>
+        <line x1="201" y1="170" x2="201" y2="199" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="254" cy="163" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,254,163)"/>
+        <line x1="261" y1="163" x2="261" y2="132" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <line x1="292" y1="138" x2="292" y2="178" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+        <ellipse cx="328" cy="153" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,328,153)"/>
+        <line x1="321" y1="153" x2="321" y2="182" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="374" cy="168" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,374,168)"/>
+        <line x1="367" y1="168" x2="367" y2="197" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="420" cy="158" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,420,158)"/>
+        <line x1="427" y1="158" x2="427" y2="127" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="466" cy="148" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,466,148)"/>
+        <line x1="473" y1="148" x2="473" y2="117" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <line x1="504" y1="138" x2="504" y2="178" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+        <ellipse cx="540" cy="163" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,540,163)"/>
+        <line x1="547" y1="163" x2="547" y2="132" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="586" cy="153" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,586,153)"/>
+        <line x1="593" y1="153" x2="593" y2="122" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="632" cy="168" rx="7" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,632,168)"/>
+        <line x1="639" y1="168" x2="639" y2="137" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="692" cy="155" rx="7.5" ry="5" fill="rgba(255,255,255,0.72)" transform="rotate(-15,692,155)"/>
+        <line x1="699" y1="155" x2="699" y2="124" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+        <ellipse cx="748" cy="143" rx="7.5" ry="5" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2" transform="rotate(-15,748,143)"/>
+        <line x1="741" y1="143" x2="741" y2="172" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+
+        <!-- 핀 마커 -->
+        <line x1="98" y1="8" x2="98" y2="188" stroke="rgba(59,130,246,0.55)" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <rect x="84" y="1" width="58" height="21" rx="6" fill="rgba(59,130,246,0.88)" filter="url(#gb)"/>
+        <text x="113" y="15.5" font-size="12" fill="white" font-family="sans-serif" font-weight="700" text-anchor="middle">인트로</text>
+
+        <line x1="300" y1="8" x2="300" y2="188" stroke="rgba(34,197,94,0.55)" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <rect x="286" y="1" width="46" height="21" rx="6" fill="rgba(34,197,94,0.88)" filter="url(#gg)"/>
+        <text x="309" y="15.5" font-size="12" fill="white" font-family="sans-serif" font-weight="700" text-anchor="middle">1절</text>
+
+        <line x1="512" y1="8" x2="512" y2="188" stroke="rgba(239,68,68,0.55)" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <rect x="492" y="1" width="62" height="21" rx="6" fill="rgba(239,68,68,0.88)" filter="url(#gr)"/>
+        <text x="523" y="15.5" font-size="12" fill="white" font-family="sans-serif" font-weight="700" text-anchor="middle">코러스</text>
+
+        <!-- 필기 (연보라 곡선) -->
+        <path d="M 740,96 Q 762,88 786,93 Q 810,98 836,90 Q 858,84 878,88" stroke="rgba(168,85,247,0.65)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M 738,106 Q 762,102 796,105 Q 824,108 852,100" stroke="rgba(168,85,247,0.42)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+        <!-- 끝 이중 바 -->
+        <line x1="880" y1="18" x2="880" y2="58" stroke="rgba(255,255,255,0.38)" stroke-width="1.5"/>
+        <line x1="885" y1="18" x2="885" y2="58" stroke="rgba(255,255,255,0.58)" stroke-width="3"/>
+        <line x1="880" y1="138" x2="880" y2="178" stroke="rgba(255,255,255,0.38)" stroke-width="1.5"/>
+        <line x1="885" y1="138" x2="885" y2="178" stroke="rgba(255,255,255,0.58)" stroke-width="3"/>
+      </svg>
+      </div>
+
+      <div class="annotation-row">
+        <div class="pin-item"><div class="pin-dot blue"></div><span>인트로</span></div>
+        <div class="pin-item"><div class="pin-dot green"></div><span>1절</span></div>
+        <div class="pin-item"><div class="pin-dot red"></div><span>코러스</span></div>
+        <div class="pin-item"><div class="pin-dot gold"></div><span>브릿지</span></div>
+      </div>
+
+      <div class="pencil-row">
+        ✏️&nbsp;<span>반복 후 D.S. — 2절부터 Key 업</span>
+      </div>
+
+      <div class="icloud-badge">
+        ☁️&nbsp;<span>iCloud 자동 동기화</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 5 — Step 3 : 셋리스트
+══════════════════════════════════════ -->
+<div class="card" id="card5">
+  <div class="card-label"><div class="dot"></div><span>Step 3</span></div>
+  <div class="card-num">05 / 08</div>
+
+  <div class="step-header">
+    <div class="step-badge"><span>📋 STEP 3</span></div>
+    <div class="step-title">콘티<br><em>구성하기</em></div>
+    <div class="step-sub">라이브러리에서 곡을 골라 셋리스트로</div>
+  </div>
+
+  <div class="setlist-mock">
+    <div class="setlist-header">
+      <div class="setlist-name">🎤 주일 2부 예배 · 2025.03</div>
+      <div class="setlist-count">6곡</div>
+    </div>
+    <div class="setlist-items">
+      <div class="setlist-item active">
+        <div class="sl-order">1</div>
+        <div class="sl-title">주가 되신 것</div>
+        <div class="sl-chips">
+          <span class="chip chip-key">G</span>
+          <span class="chip chip-bpm">76</span>
+        </div>
+      </div>
+      <div class="setlist-item">
+        <div class="sl-order">2</div>
+        <div class="sl-title">사랑해요 주님</div>
+        <div class="sl-chips"><span class="chip chip-key">D</span></div>
+      </div>
+      <div class="setlist-item">
+        <div class="sl-order">3</div>
+        <div class="sl-title">예수 아름다우신</div>
+        <div class="sl-chips"><span class="chip chip-key">A</span></div>
+      </div>
+      <div class="setlist-item">
+        <div class="sl-order">4</div>
+        <div class="sl-title">주님 손잡고</div>
+        <div class="sl-chips"><span class="chip chip-key">E♭</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 6 — Step 4 : 공연 모드
+══════════════════════════════════════ -->
+<div class="card" id="card6">
+  <div class="card-label"><div class="dot"></div><span>Step 4</span></div>
+  <div class="card-num">06 / 08</div>
+
+  <!-- SVG 악보 배경 -->
+  <div class="perf-sheet-bg">
+  <svg viewBox="0 0 950 560" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+    <!-- 1단 오선 -->
+    <line x1="12" y1="28" x2="938" y2="28" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="38" x2="938" y2="38" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="48" x2="938" y2="48" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="58" x2="938" y2="58" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="68" x2="938" y2="68" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="28" x2="12" y2="68" stroke="rgba(255,255,255,0.32)" stroke-width="2"/>
+    <text x="16" y="78" font-size="68" fill="rgba(255,255,255,0.38)" font-family="serif">𝄞</text>
+    <text x="70" y="50" font-size="20" fill="rgba(255,255,255,0.32)" font-family="serif" font-weight="bold">4</text>
+    <text x="70" y="68" font-size="20" fill="rgba(255,255,255,0.32)" font-family="serif" font-weight="bold">4</text>
+    <ellipse cx="114" cy="65" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,114,65)"/>
+    <line x1="121" y1="65" x2="121" y2="32" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="158" cy="58" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,158,58)"/>
+    <line x1="165" y1="58" x2="165" y2="26" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="202" cy="53" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,202,53)"/>
+    <line x1="209" y1="53" x2="209" y2="21" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="246" cy="48" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,246,48)"/>
+    <line x1="253" y1="48" x2="253" y2="16" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <line x1="282" y1="28" x2="282" y2="68" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+    <ellipse cx="316" cy="43" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,316,43)"/>
+    <line x1="309" y1="43" x2="309" y2="72" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="360" cy="53" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,360,53)"/>
+    <line x1="353" y1="53" x2="353" y2="82" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="404" cy="63" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,404,63)"/>
+    <line x1="397" y1="63" x2="397" y2="92" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="448" cy="53" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,448,53)"/>
+    <line x1="441" y1="53" x2="441" y2="82" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <line x1="484" y1="28" x2="484" y2="68" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+    <ellipse cx="518" cy="58" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,518,58)"/>
+    <line x1="525" y1="58" x2="525" y2="26" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="562" cy="48" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,562,48)"/>
+    <line x1="569" y1="48" x2="569" y2="16" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="606" cy="53" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,606,53)"/>
+    <line x1="613" y1="53" x2="613" y2="21" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="662" cy="43" rx="7.5" ry="5" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" transform="rotate(-15,662,43)"/>
+    <line x1="655" y1="43" x2="655" y2="72" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="718" cy="48" rx="7.5" ry="5" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" transform="rotate(-15,718,48)"/>
+    <line x1="711" y1="48" x2="711" y2="77" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+
+    <!-- 2단 오선 -->
+    <line x1="12" y1="158" x2="938" y2="158" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="168" x2="938" y2="168" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="178" x2="938" y2="178" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="188" x2="938" y2="188" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="198" x2="938" y2="198" stroke="rgba(255,255,255,0.17)" stroke-width="1.5"/>
+    <line x1="12" y1="158" x2="12" y2="198" stroke="rgba(255,255,255,0.32)" stroke-width="2"/>
+    <text x="16" y="208" font-size="68" fill="rgba(255,255,255,0.38)" font-family="serif">𝄞</text>
+    <ellipse cx="114" cy="175" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,114,175)"/>
+    <line x1="121" y1="175" x2="121" y2="143" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="158" cy="183" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,158,183)"/>
+    <line x1="151" y1="183" x2="151" y2="212" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="202" cy="168" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,202,168)"/>
+    <line x1="209" y1="168" x2="209" y2="136" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="246" cy="178" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,246,178)"/>
+    <line x1="253" y1="178" x2="253" y2="146" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <line x1="282" y1="158" x2="282" y2="198" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+    <ellipse cx="316" cy="163" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,316,163)"/>
+    <line x1="309" y1="163" x2="309" y2="192" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="360" cy="178" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,360,178)"/>
+    <line x1="353" y1="178" x2="353" y2="207" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="404" cy="168" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,404,168)"/>
+    <line x1="411" y1="168" x2="411" y2="136" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="448" cy="158" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,448,158)"/>
+    <line x1="455" y1="158" x2="455" y2="126" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <line x1="484" y1="158" x2="484" y2="198" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+    <ellipse cx="518" cy="173" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,518,173)"/>
+    <line x1="525" y1="173" x2="525" y2="141" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="562" cy="163" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,562,163)"/>
+    <line x1="569" y1="163" x2="569" y2="131" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="606" cy="178" rx="7" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,606,178)"/>
+    <line x1="613" y1="178" x2="613" y2="146" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+    <ellipse cx="662" cy="163" rx="7.5" ry="5" fill="rgba(255,255,255,0.55)" transform="rotate(-15,662,163)"/>
+    <line x1="669" y1="163" x2="669" y2="131" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+
+    <!-- 3단 오선 -->
+    <line x1="12" y1="290" x2="938" y2="290" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+    <line x1="12" y1="300" x2="938" y2="300" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+    <line x1="12" y1="310" x2="938" y2="310" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+    <line x1="12" y1="320" x2="938" y2="320" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+    <line x1="12" y1="330" x2="938" y2="330" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+    <line x1="12" y1="290" x2="12" y2="330" stroke="rgba(255,255,255,0.24)" stroke-width="2"/>
+    <text x="16" y="340" font-size="68" fill="rgba(255,255,255,0.28)" font-family="serif">𝄞</text>
+    <ellipse cx="114" cy="307" rx="7" ry="5" fill="rgba(255,255,255,0.42)" transform="rotate(-15,114,307)"/>
+    <line x1="121" y1="307" x2="121" y2="275" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+    <ellipse cx="158" cy="315" rx="7" ry="5" fill="rgba(255,255,255,0.42)" transform="rotate(-15,158,315)"/>
+    <line x1="151" y1="315" x2="151" y2="344" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+    <ellipse cx="202" cy="298" rx="7" ry="5" fill="rgba(255,255,255,0.42)" transform="rotate(-15,202,298)"/>
+    <line x1="209" y1="298" x2="209" y2="266" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+    <ellipse cx="246" cy="307" rx="7" ry="5" fill="rgba(255,255,255,0.42)" transform="rotate(-15,246,307)"/>
+    <line x1="253" y1="307" x2="253" y2="275" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+    <line x1="282" y1="290" x2="282" y2="330" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+    <ellipse cx="340" cy="293" rx="7.5" ry="5" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" transform="rotate(-15,340,293)"/>
+    <line x1="347" y1="293" x2="347" y2="261" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+    <ellipse cx="420" cy="310" rx="7.5" ry="5" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" transform="rotate(-15,420,310)"/>
+    <line x1="413" y1="310" x2="413" y2="339" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+
+    <!-- 4단 오선 -->
+    <line x1="12" y1="420" x2="938" y2="420" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+    <line x1="12" y1="430" x2="938" y2="430" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+    <line x1="12" y1="440" x2="938" y2="440" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+    <line x1="12" y1="450" x2="938" y2="450" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+    <line x1="12" y1="460" x2="938" y2="460" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+    <line x1="12" y1="420" x2="12" y2="460" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+    <text x="16" y="470" font-size="68" fill="rgba(255,255,255,0.18)" font-family="serif">𝄞</text>
+    <ellipse cx="114" cy="437" rx="7" ry="5" fill="rgba(255,255,255,0.28)" transform="rotate(-15,114,437)"/>
+    <line x1="121" y1="437" x2="121" y2="405" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+    <ellipse cx="158" cy="445" rx="7" ry="5" fill="rgba(255,255,255,0.28)" transform="rotate(-15,158,445)"/>
+    <line x1="151" y1="445" x2="151" y2="474" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+    <ellipse cx="202" cy="430" rx="7" ry="5" fill="rgba(255,255,255,0.28)" transform="rotate(-15,202,430)"/>
+    <line x1="209" y1="430" x2="209" y2="398" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+  </svg>
+  </div>
+
+  <div class="perf-overlay"></div>
+
+  <!-- 사이드바 -->
+  <div class="perf-sidebar">
+    <div class="perf-sidebar-title">주가 되신 것</div>
+    <div class="section-chip-list">
+      <div class="section-chip sc-intro">인트로</div>
+      <div class="section-chip sc-verse">1절</div>
+      <div class="section-chip sc-chorus">코러스</div>
+      <div class="section-chip sc-verse">2절</div>
+      <div class="section-chip sc-bridge">브릿지</div>
+      <div class="section-chip sc-outro">아웃트로</div>
+    </div>
+  </div>
+
+  <div class="step-header" style="left:420px; right:68px; top:128px;">
+    <div class="step-badge"><span>🎤 STEP 4</span></div>
+    <div class="step-title" style="font-size:50px;">공연 모드<br><em>전체화면</em></div>
+    <div class="step-sub" style="font-size:22px; margin-top:10px;">곡 구조가 항상 옆에<br>악보에 집중하세요</div>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 7 — 공유 & 내보내기
+══════════════════════════════════════ -->
+<div class="card" id="card7">
+  <div class="card-label"><div class="dot"></div><span>더 많은 기능</span></div>
+  <div class="card-num">07 / 08</div>
+
+  <div class="step-header">
+    <div class="step-badge" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.18);">
+      <span style="color:rgba(255,255,255,0.62);">✨ FEATURES</span>
+    </div>
+    <div class="step-title">함께 쓰는<br><em>기능들</em></div>
+    <div class="step-sub">내보내기, 공유, 동기화</div>
+  </div>
+
+  <div class="share-grid">
+    <div class="share-card gold-border">
+      <span class="share-icon">📄</span>
+      <div class="share-title">PDF 내보내기</div>
+      <div class="share-desc">셋리스트를 한 장짜리 PDF로 저장·공유</div>
+    </div>
+    <div class="share-card gold-border">
+      <span class="share-icon">🖼️</span>
+      <div class="share-title">카드 이미지 공유</div>
+      <div class="share-desc">SNS용 비주얼 셋리스트 카드 한 번에</div>
+    </div>
+    <div class="share-card">
+      <span class="share-icon">☁️</span>
+      <div class="share-title">iCloud 동기화</div>
+      <div class="share-desc">iPhone ↔ iPad 자동 동기화<br>핀·필기까지 동기화</div>
+    </div>
+    <div class="share-card">
+      <span class="share-icon">📱</span>
+      <div class="share-title">iPhone & iPad</div>
+      <div class="share-desc">두 기기 모두 최적화<br>iPad 가로모드 사이드바</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     CARD 8 — CTA
+══════════════════════════════════════ -->
+<div class="card" id="card8">
+  <div class="bg-glow2"></div>
+  <div class="card-label"><div class="dot"></div><span>Musicon</span></div>
+  <div class="card-num">08 / 08</div>
+
+  <div class="cta-area">
+    <div class="cta-icon-wrap">
+      <img src="app_icon.png" alt="Musicon">
+    </div>
+    <div class="cta-title">지금 바로<br><span>시작</span>하세요</div>
+    <div class="cta-sub">
+      곡 등록 → 콘티 구성 → 공연 모드<br>
+      뮤지션의 공연 준비를 더 스마트하게
+    </div>
+    <div class="cta-btn">App Store 다운로드</div>
+    <div class="cta-store">iPhone · iPad · 한국어 · English · Español · Português</div>
+  </div>
+
+  <div class="insta-row">
+    <span>문의 및 피드백</span>
+    <strong>@mordecai_kwan</strong>
+  </div>
+
+  <div class="bottom-bar"></div>
+</div>
+
+</body>
+</html>
