@@ -36,21 +36,21 @@ struct SongInfoSection: View {
             if isEditing {
                 // 편집 모드: 제목 편집 가능
                 Text(LocalizedString.songInfoTitle.localized)
-                    .font(.titleMedium)
+                    .font(.sectionTitle)
 
                 // 제목 편집
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.songInfoTitleLabel.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     TextField(LocalizedString.songInfoTitleLabel.localized, text: $editedTitle)
                         .font(.bodyLarge)
                         .textFieldStyle(.plain)
                         .padding(Spacing.md)
-                        .background(Color(.systemGray6))
+                        .background(Color.surfaceSubtle)
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                        .tint(.accentGold)
+                        .tint(.brandAccent)
                         .accessibilityLabel(LocalizedString.songInfoTitleLabel.localized)
                         .accessibilityHint(LocalizedString.songInfoTitleLabel.localized)
                 }
@@ -60,7 +60,7 @@ struct SongInfoSection: View {
                     HStack(spacing: 0) {
                         VStack(spacing: 4) {
                             Text(LocalizedString.pdfSettingsKey.localized)
-                                .font(.labelMedium)
+                                .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsKey.localized, selection: $editedKey) {
@@ -70,13 +70,13 @@ struct SongInfoSection: View {
                             }
                             .pickerStyle(.wheel)
                             .labelsHidden()
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                         }
                         .frame(maxWidth: .infinity)
 
                         VStack(spacing: 4) {
                             Text(LocalizedString.pdfSettingsTempo.localized)
-                                .font(.labelMedium)
+                                .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsTempo.localized, selection: $editedTempo) {
@@ -86,13 +86,13 @@ struct SongInfoSection: View {
                             }
                             .pickerStyle(.wheel)
                             .labelsHidden()
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                         }
                         .frame(maxWidth: .infinity)
 
                         VStack(spacing: 4) {
                             Text(LocalizedString.pdfSettingsTimeSignature.localized)
-                                .font(.labelMedium)
+                                .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsTimeSignature.localized, selection: $editedTimeSignature) {
@@ -102,30 +102,30 @@ struct SongInfoSection: View {
                             }
                             .pickerStyle(.wheel)
                             .labelsHidden()
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                         }
                         .frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal, Spacing.sm)
                     .padding(.vertical, Spacing.md)
                     .frame(height: 140)
-                    .background(Color(.systemGray6))
+                    .background(Color.surfaceSubtle)
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
 
                 // 유튜브 링크 입력 (편집 모드에서만)
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.songYoutubeLink.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     TextField(LocalizedString.songYoutubePlaceholder.localized, text: $editedYoutubeLink)
                         .font(.bodyMedium)
                         .textFieldStyle(.plain)
                         .padding(Spacing.md)
-                        .background(Color(.systemGray6))
+                        .background(Color.surfaceSubtle)
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                        .tint(.accentGold)
+                        .tint(.brandAccent)
                         .keyboardType(.URL)
                         .autocapitalization(.none)
                         .accessibilityLabel(LocalizedString.songYoutubeLink.localized)
@@ -135,7 +135,7 @@ struct SongInfoSection: View {
                 // 보기 모드: 한 줄로 배치
                 HStack(spacing: Spacing.md) {
                     Text(LocalizedString.songInfoTitle.localized)
-                        .font(.titleMedium)
+                        .font(.sectionTitle)
 
                     Spacer()
 
@@ -160,7 +160,7 @@ struct SongInfoSection: View {
                             }
                             .padding(.horizontal, Spacing.sm)
                             .padding(.vertical, 4)
-                            .background(Color(.systemGray6))
+                            .background(Color.surfaceSubtle)
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                         }
                         .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
@@ -199,7 +199,7 @@ struct SongInfoSection: View {
             if isEditing {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.songTagLabel.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     Button {
@@ -225,7 +225,7 @@ struct SongInfoSection: View {
                                 .foregroundStyle(Color.textTertiary)
                         }
                         .padding(Spacing.md)
-                        .background(Color(.systemGray6))
+                        .background(Color.surfaceSubtle)
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                     }
                     .buttonStyle(.plain)
@@ -234,7 +234,7 @@ struct SongInfoSection: View {
                 // 폴더 섹션 (편집 모드) - Phase 2
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.folderSelectFolder.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     Button {
@@ -261,7 +261,7 @@ struct SongInfoSection: View {
                                 .foregroundStyle(Color.textTertiary)
                         }
                         .padding(Spacing.md)
-                        .background(Color(.systemGray6))
+                        .background(Color.surfaceSubtle)
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                     }
                     .buttonStyle(.plain)

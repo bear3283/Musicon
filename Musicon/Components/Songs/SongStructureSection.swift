@@ -68,10 +68,10 @@ struct SongStructureSection: View {
                                 Image(systemName: "square.stack")
                                     .font(.callout)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(Color.accentGold)
+                                    .foregroundStyle(Color.brandAccent)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
-                                    .background(Color.accentGold.opacity(0.15))
+                                    .background(Color.brandAccent.opacity(0.15))
                                     .clipShape(RoundedRectangle(cornerRadius: 4))
                             }
                             .buttonStyle(.plain)
@@ -129,10 +129,10 @@ struct SongStructureSection: View {
                             Image(systemName: "pencil")
                                 .font(DeviceType.isIPad ? .body : .callout)
                                 .fontWeight(.semibold)
-                                .foregroundStyle(Color.accentGold)
+                                .foregroundStyle(Color.brandAccent)
                                 .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
                                 .padding(.vertical, DeviceType.isIPad ? 8 : 4)
-                                .background(Color.accentGold.opacity(0.1))
+                                .background(Color.brandAccent.opacity(0.1))
                                 .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                         }
                         .buttonStyle(.plain)
@@ -151,10 +151,10 @@ struct SongStructureSection: View {
                         Image(systemName: isEditing ? "checkmark" : "arrow.up.arrow.down")
                             .font(DeviceType.isIPad ? .body : .callout)
                             .fontWeight(.semibold)
-                            .foregroundStyle(isEditing ? Color.accentGold : .secondary)
+                            .foregroundStyle(isEditing ? Color.brandAccent : .secondary)
                             .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
                             .padding(.vertical, DeviceType.isIPad ? 8 : 4)
-                            .background(isEditing ? Color.accentGold.opacity(0.15) : Color(.systemGray5))
+                            .background(isEditing ? Color.brandAccent.opacity(0.15) : Color(.systemGray5))
                             .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                     }
                     .buttonStyle(.plain)
@@ -282,7 +282,7 @@ struct SongStructureSection: View {
 
                                             Image(systemName: "arrow.right")
                                                 .font(.caption)
-                                                .foregroundStyle(Color.accentGold.opacity(0.6))
+                                                .foregroundStyle(Color.brandAccent.opacity(0.6))
                                         }
                                         .frame(width: dropZoneWidth, height: sectionHeight)
                                         .contentShape(Rectangle())

@@ -189,8 +189,8 @@ struct SheetMusicSection: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.accentGold.opacity(0.1))
-                    .foregroundStyle(Color.accentGold)
+                    .background(Color.brandAccent.opacity(0.1))
+                    .foregroundStyle(Color.brandAccent)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .disabled(isLoadingImages)
@@ -215,8 +215,8 @@ struct SheetMusicSection: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.accentGold.opacity(0.1))
-                    .foregroundStyle(Color.accentGold)
+                    .background(Color.brandAccent.opacity(0.1))
+                    .foregroundStyle(Color.brandAccent)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .disabled(isLoadingFiles)
