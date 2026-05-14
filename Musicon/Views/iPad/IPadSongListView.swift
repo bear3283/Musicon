@@ -125,45 +125,35 @@ struct SongListContentView: View {
     }
 
     var body: some View {
-        Group {
-            if filteredSongs.isEmpty {
-                ContentUnavailableView {
-                    Label(LocalizedString.songsEmpty.localized, systemImage: "music.note")
-                } description: {
-                    Text(LocalizedString.songsEmptyDescription.localized)
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
+
+            Group {
+                if filteredSongs.isEmpty {
+                    v2EmptyState
+                } else {
+                    songCardList
                 }
-            } else {
-                List {
-                    ForEach(filteredSongs) { song in
-                        NavigationLink(value: song) {
-                            SongRowView(song: song)
+            }
+
+            if !filteredSongs.isEmpty {
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        FloatingActionButton(icon: "plus") {
+                            showingCreateSheet = true
                         }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
-                                songToDelete = song
-                            } label: {
-                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
-                            }
-                        }
-                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                            Button {
-                                toggleFavorite(song)
-                            } label: {
-                                Label(
-                                    song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
-                                    systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
-                                )
-                            }
-                            .tint(song.isFavorite ? .gray : .yellow)
-                        }
+                        .padding(.trailing, Spacing.lg)
+                        .padding(.bottom, Spacing.lg)
+                        .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
                     }
                 }
-                .animation(.easeInOut(duration: 0.3), value: filteredSongs.count)
             }
         }
         .navigationTitle(LocalizedString.songsTitle.localized)
         .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
-        .tint(Color.accentGold)
+        .tint(Color.brandAccent)
         .navigationDestination(for: Song.self) { song in
             SongDetailView(song: song)
         }
@@ -174,40 +164,32 @@ struct SongListContentView: View {
                         showingFilterSheet = true
                     } label: {
                         Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                            .foregroundStyle(Color.accentGold)
+                            .foregroundStyle(Color.brandAccent)
                     }
+                    .sensoryFeedback(MusiconHaptic.selection, trigger: showingFilterSheet)
 
                     Button {
                         showFavoritesOnly.toggle()
                     } label: {
                         Image(systemName: showFavoritesOnly ? "star.fill" : "star")
-                            .foregroundStyle(showFavoritesOnly ? .yellow : Color.accentGold)
+                            .foregroundStyle(showFavoritesOnly ? .yellow : Color.brandAccent)
                     }
+                    .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showFavoritesOnly)
                 }
             }
 
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: Spacing.sm) {
-                    Menu {
-                        ForEach(SongSortOption.allCases) { option in
-                            Button {
-                                sortOption = option
-                            } label: {
-                                Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
-                            }
+                Menu {
+                    ForEach(SongSortOption.allCases) { option in
+                        Button {
+                            sortOption = option
+                        } label: {
+                            Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
                         }
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down.circle")
-                            .foregroundStyle(Color.accentGold)
                     }
-
-                    Button {
-                        showingCreateSheet = true
-                    } label: {
-                        Image(systemName: "plus.circle")
-                            .font(.title3)
-                            .foregroundStyle(Color.accentGold)
-                    }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down.circle")
+                        .foregroundStyle(Color.brandAccent)
                 }
             }
         }
@@ -260,5 +242,91 @@ struct SongListContentView: View {
         song.isFavorite.toggle()
         song.updatedAt = Date()
         try? modelContext.save()
+    }
+
+    // MARK: - V2 Components
+
+    private var songCardList: some View {
+        List {
+            ForEach(filteredSongs) { song in
+                NavigationLink(value: song) {
+                    SongRowView(song: song)
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button(role: .destructive) {
+                        songToDelete = song
+                    } label: {
+                        Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                    }
+                }
+                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    Button {
+                        toggleFavorite(song)
+                    } label: {
+                        Label(
+                            song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                            systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
+                        )
+                    }
+                    .tint(song.isFavorite ? .gray : .yellow)
+                }
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: CornerRadius.medium)
+                        .fill(Color.surfaceCard)
+                        .ambientShadow(intensity: 0.6)
+                        .padding(.vertical, 4)
+                )
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: Spacing.md, bottom: 4, trailing: Spacing.md))
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .animation(MusiconMotion.transition, value: filteredSongs.count)
+    }
+
+    private var v2EmptyState: some View {
+        VStack(spacing: Spacing.lg) {
+            ZStack {
+                StaffLinesPattern(opacity: 0.08)
+                    .frame(width: 220)
+
+                Image(systemName: "music.note")
+                    .font(.system(size: 56, weight: .light))
+                    .foregroundStyle(Color.brandAccent)
+            }
+            .frame(height: 80)
+
+            VStack(spacing: Spacing.sm) {
+                Text(LocalizedString.songsEmpty.localized)
+                    .font(.sectionTitle)
+                    .foregroundStyle(Color.textPrimary)
+
+                Text(LocalizedString.songsEmptyDescription.localized)
+                    .font(.bodyMedium)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Button {
+                showingCreateSheet = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 14, weight: .bold))
+                    Text(LocalizedString.a11ySongAdd.localized)
+                        .font(.cardTitle)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, Spacing.md)
+                .background(LinearGradient.accentGlow)
+                .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 1.2)
+            }
+            .padding(.top, Spacing.sm)
+            .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
+        }
+        .padding(Spacing.xl)
     }
 }
