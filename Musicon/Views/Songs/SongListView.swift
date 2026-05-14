@@ -31,63 +31,39 @@ struct SongListView: View {
         @Bindable var vm = vm
 
         NavigationStack {
-            Group {
-                if filteredSongs.isEmpty {
-                    VStack(spacing: 16) {
-                        Image(systemName: "music.note")
-                            .font(.system(size: 60))
-                            .foregroundStyle(Color.accentGold)
+            ZStack {
+                Color.brandSurface.ignoresSafeArea()
 
-                        VStack(spacing: 8) {
-                            Text(LocalizedString.songsEmpty.localized)
-                                .font(.title3)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(Color.textPrimary)
-
-                            Text(LocalizedString.songsEmptyDescription.localized)
-                                .font(.subheadline)
-                                .foregroundStyle(Color.textSecondary)
-                        }
+                Group {
+                    if filteredSongs.isEmpty {
+                        emptyStateView
+                    } else {
+                        songCardList(vm: vm)
                     }
-                } else {
-                    List(selection: vm.isSelectionMode ? $vm.selectedSongIds : .constant(Set<UUID>())) {
-                        ForEach(filteredSongs) { song in
-                            if vm.isSelectionMode {
-                                SongRowView(song: song)
-                                    .tag(song.id)
-                            } else {
-                                NavigationLink(value: song) {
-                                    SongRowView(song: song)
-                                }
-                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    Button {
-                                        vm.songToDelete = song
-                                    } label: {
-                                        Label(LocalizedString.actionDelete.localized, systemImage: "trash")
-                                    }
-                                    .tint(.red)
-                                }
-                                .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                    Button {
-                                        vm.toggleFavorite(song, modelContext: modelContext)
-                                    } label: {
-                                        Label(
-                                            song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
-                                            systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
-                                        )
-                                    }
-                                    .tint(song.isFavorite ? .gray : .yellow)
-                                }
+                }
+
+                // FAB — 우하단 플로팅 추가 버튼
+                if !vm.isSelectionMode && !filteredSongs.isEmpty {
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Spacer()
+                            FloatingActionButton(icon: "plus") {
+                                vm.showingCreateSheet = true
                             }
+                            .padding(.trailing, Spacing.lg)
+                            .padding(.bottom, Spacing.lg)
+                            .accessibilityLabel(LocalizedString.a11ySongAdd.localized)
+                            .accessibilityHint(LocalizedString.a11ySongAddHint.localized)
+                            .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingCreateSheet)
                         }
                     }
-                    .environment(\.editMode, vm.isSelectionMode ? .constant(.active) : .constant(.inactive))
-                    .animation(.easeInOut(duration: 0.3), value: filteredSongs.count)
+                    .transition(.scale.combined(with: .opacity))
                 }
             }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .tint(Color.accentGold)
+            .tint(Color.brandAccent)
             .searchable(text: $vm.searchText, prompt: LocalizedString.songsSearch.localized)
             .navigationDestination(for: Song.self) { song in
                 SongDetailView(song: song)
@@ -99,25 +75,27 @@ struct SongListView: View {
                             vm.showingFilterSheet = true
                         } label: {
                             Image(systemName: vm.hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                                .foregroundStyle(Color.accentGold)
+                                .foregroundStyle(Color.brandAccent)
                         }
                         .accessibilityLabel(LocalizedString.a11yFilter.localized)
                         .accessibilityHint(vm.hasActiveFilters ? LocalizedString.a11yFilterActive.localized : LocalizedString.a11yFilterInactive.localized)
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: vm.showingFilterSheet)
 
                         Button {
                             vm.showFavoritesOnly.toggle()
                         } label: {
                             Image(systemName: vm.showFavoritesOnly ? "star.fill" : "star")
-                                .foregroundStyle(vm.showFavoritesOnly ? .yellow : Color.accentGold)
+                                .foregroundStyle(vm.showFavoritesOnly ? .yellow : Color.brandAccent)
                         }
                         .accessibilityLabel(LocalizedString.favoritesOnly.localized)
+                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showFavoritesOnly)
                     }
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: Spacing.sm) {
                         Button {
-                            withAnimation {
+                            withAnimation(MusiconMotion.transition) {
                                 if vm.isSelectionMode {
                                     vm.exitSelectionMode()
                                 } else {
@@ -126,9 +104,10 @@ struct SongListView: View {
                             }
                         } label: {
                             Image(systemName: vm.isSelectionMode ? "xmark.circle.fill" : "checkmark.circle")
-                                .foregroundStyle(vm.isSelectionMode ? .red : Color.accentGold)
+                                .foregroundStyle(vm.isSelectionMode ? .red : Color.brandAccent)
                         }
                         .accessibilityLabel(vm.isSelectionMode ? LocalizedString.songListDeselectMode.localized : LocalizedString.songListSelectMode.localized)
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isSelectionMode)
 
                         if !vm.isSelectionMode {
                             Menu {
@@ -141,19 +120,9 @@ struct SongListView: View {
                                 }
                             } label: {
                                 Image(systemName: "arrow.up.arrow.down.circle")
-                                    .foregroundStyle(Color.accentGold)
+                                    .foregroundStyle(Color.brandAccent)
                             }
                             .accessibilityLabel(LocalizedString.a11ySortMenu.localized)
-
-                            Button {
-                                vm.showingCreateSheet = true
-                            } label: {
-                                Image(systemName: "plus.circle")
-                                    .font(.title3)
-                                    .foregroundStyle(Color.accentGold)
-                            }
-                            .accessibilityLabel(LocalizedString.a11ySongAdd.localized)
-                            .accessibilityHint(LocalizedString.a11ySongAddHint.localized)
                         }
                     }
                 }
@@ -218,13 +187,115 @@ struct SongListView: View {
         }
     }
 
+    // MARK: - V2 Components
+
+    /// 카드 기반 곡 리스트
+    @ViewBuilder
+    private func songCardList(vm: SongListViewModel) -> some View {
+        @Bindable var vm = vm
+
+        List(selection: vm.isSelectionMode ? $vm.selectedSongIds : .constant(Set<UUID>())) {
+            ForEach(filteredSongs) { song in
+                Group {
+                    if vm.isSelectionMode {
+                        SongRowView(song: song)
+                            .tag(song.id)
+                    } else {
+                        NavigationLink(value: song) {
+                            SongRowView(song: song)
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button {
+                                vm.songToDelete = song
+                            } label: {
+                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                            }
+                            .tint(.red)
+                        }
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            Button {
+                                vm.toggleFavorite(song, modelContext: modelContext)
+                            } label: {
+                                Label(
+                                    song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                    systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
+                                )
+                            }
+                            .tint(song.isFavorite ? .gray : .yellow)
+                        }
+                    }
+                }
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: CornerRadius.medium)
+                        .fill(Color.surfaceCard)
+                        .ambientShadow(intensity: 0.6)
+                        .padding(.vertical, 4)
+                )
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: Spacing.md, bottom: 4, trailing: Spacing.md))
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.editMode, vm.isSelectionMode ? .constant(.active) : .constant(.inactive))
+        .animation(MusiconMotion.transition, value: filteredSongs.count)
+    }
+
+    /// V2 빈 상태 — 5선 보표 ghost + 그래디언트 CTA
+    private var emptyStateView: some View {
+        @Bindable var vm = vm
+
+        return VStack(spacing: Spacing.lg) {
+            ZStack {
+                StaffLinesPattern(opacity: 0.08)
+                    .frame(width: 220)
+
+                Image(systemName: "music.note")
+                    .font(.system(size: 56, weight: .light))
+                    .foregroundStyle(Color.brandAccent)
+            }
+            .frame(height: 80)
+
+            VStack(spacing: Spacing.sm) {
+                Text(LocalizedString.songsEmpty.localized)
+                    .font(.sectionTitle)
+                    .foregroundStyle(Color.textPrimary)
+
+                Text(LocalizedString.songsEmptyDescription.localized)
+                    .font(.bodyMedium)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Button {
+                vm.showingCreateSheet = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 14, weight: .bold))
+                    Text(LocalizedString.a11ySongAdd.localized)
+                        .font(.cardTitle)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, Spacing.md)
+                .background(LinearGradient.accentGlow)
+                .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 1.2)
+            }
+            .padding(.top, Spacing.sm)
+            .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingCreateSheet)
+        }
+        .padding(Spacing.xl)
+    }
+
     // MARK: - Selection Action Bar
 
     private var selectionActionBar: some View {
         HStack(spacing: 20) {
             Text(LocalizedString.songListSelectedCountLabel.localized(vm.selectedSongIds.count))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.cardSubtitle)
+                .foregroundStyle(Color.textSecondary)
 
             Spacer()
 
@@ -236,7 +307,7 @@ struct SongListView: View {
                 }
             } label: {
                 Text(vm.selectedSongIds.count == filteredSongs.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
-                    .font(.subheadline)
+                    .font(.cardSubtitle)
             }
 
             Button {
@@ -253,18 +324,19 @@ struct SongListView: View {
                     }
                     Text(LocalizedString.songListShareLabel.localized)
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.cardSubtitle.weight(.semibold))
                 .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.accentGold)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(LinearGradient.accentGlow)
                 .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 0.8)
             }
             .disabled(vm.isExportingBundle || vm.selectedSongIds.isEmpty)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .background(.ultraThinMaterial)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.md)
+        .musicGlass(radius: 0)
     }
 }
 
