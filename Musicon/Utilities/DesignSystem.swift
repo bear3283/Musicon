@@ -8,43 +8,90 @@
 import SwiftUI
 
 // MARK: - Color Palette
+//
+// Adaptive Color System — iOS 26 표준에 맞춰 라이트/다크 모드 자동 대응.
+//
+// 사용 규칙:
+//   - 텍스트:    textPrimary / textSecondary / textTertiary 만 사용
+//   - 강조 컬러: brandAccent 는 배경/아이콘 전용 (텍스트 사용 시 대비 부족)
+//   - 카드 배경: surfaceCard
+//   - 화면 배경: brandSurface 또는 backgroundPrimary
+//
 
 extension Color {
-    // Brand
-    static let brandPrimary  = Color(hex: "#1A1A2E") // 깊은 네이비
-    static let brandAccent   = Color(hex: "#E8A838") // 따뜻한 앰버
-    static let brandSurface  = Color(hex: "#F7F5F0") // 크림 화이트
+    // MARK: Brand (다크 모드 자동 대응)
+    static let brandPrimary = Color(
+        light: Color(hex: "#1A1A2E"),
+        dark:  Color(hex: "#F2F0EB")
+    )
+    static let brandAccent = Color(
+        light: Color(hex: "#E8A838"),
+        dark:  Color(hex: "#F5C26B")  // 다크 모드에선 더 밝게
+    )
+    static let brandSurface = Color(
+        light: Color(hex: "#F7F5F0"),
+        dark:  Color(hex: "#0F0F1A")  // 깊은 네이비-블랙
+    )
 
-    // Legacy aliases (기존 코드 호환)
-    static let primaryBlack  = Color(hex: "#1A1A2E")
-    static let accentGold    = Color(hex: "#E8A838")
+    // MARK: Legacy aliases (기존 코드 호환)
+    static let primaryBlack = Color.brandPrimary
+    static let accentGold   = Color.brandAccent
 
-    // Surface
-    static let surfaceCard   = Color(UIColor.systemBackground)
-    static let surfaceSubtle = Color(hex: "#F2F0EB")
-    static let borderLight   = Color(hex: "#E8E5DF")
+    // MARK: Surface
+    static let surfaceCard = Color(
+        light: Color.white,
+        dark:  Color(hex: "#1C1C2E")  // 카드는 배경보다 약간 밝게 (elevation)
+    )
+    static let surfaceSubtle = Color(
+        light: Color(hex: "#F2F0EB"),
+        dark:  Color(hex: "#16162A")
+    )
+    static let borderLight = Color(
+        light: Color(hex: "#E8E5DF"),
+        dark:  Color(hex: "#2A2A3D")
+    )
 
-    // Background (기존 호환)
+    // MARK: Background (기존 호환)
     static let backgroundPrimary   = Color(UIColor.systemBackground)
     static let backgroundSecondary = Color(UIColor.secondarySystemBackground)
     static let surfaceColor        = Color(UIColor.tertiarySystemBackground)
 
-    // Text
-    static let textPrimary   = Color(hex: "#1A1A2E")
-    static let textSecondary = Color(hex: "#6B6872")
-    static let textTertiary  = Color(hex: "#A8A4B0")
+    // MARK: Text (라이트 시 네이비, 다크 시 크림)
+    static let textPrimary = Color(
+        light: Color(hex: "#1A1A2E"),
+        dark:  Color(hex: "#F2F0EB")
+    )
+    static let textSecondary = Color(
+        light: Color(hex: "#6B6872"),
+        dark:  Color(hex: "#A8A4B0")
+    )
+    static let textTertiary = Color(
+        light: Color(hex: "#A8A4B0"),
+        dark:  Color(hex: "#6B6872")
+    )
 
-    // Badge
-    static let codeBlue       = Color(hex: "#4A90D9")
-    static let tempoGreen     = Color(hex: "#2ECC71")
+    // MARK: Badge
+    static let codeBlue        = Color(hex: "#4A90D9")
+    static let tempoGreen      = Color(hex: "#2ECC71")
     static let signatureOrange = Color(hex: "#E8A838")
 
-    // Functional
+    // MARK: Functional
     static let successGreen   = Color(hex: "#2ECC71")
     static let warningAmber   = Color(hex: "#F39C12")
     static let destructiveRed = Color(hex: "#E74C3C")
 
-    // Hex initializer
+    // MARK: Initializers
+
+    /// 라이트/다크 모드에 따라 자동 전환되는 컬러
+    init(light: Color, dark: Color) {
+        self.init(UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(dark)
+                : UIColor(light)
+        })
+    }
+
+    /// Hex 문자열로부터 Color 생성 ("#RRGGBB" 또는 "RRGGBB")
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var int: UInt64 = 0
@@ -63,6 +110,22 @@ extension Color {
             opacity: Double(a) / 255
         )
     }
+}
+
+// MARK: - Gradients
+
+extension LinearGradient {
+    /// 화면 배경용 — 미세한 따뜻한 그래디언트
+    static let brandSubtle = LinearGradient(
+        colors: [.brandSurface, Color.brandSurface.opacity(0.85)],
+        startPoint: .top, endPoint: .bottom
+    )
+
+    /// FAB / 강조 버튼용
+    static let accentGlow = LinearGradient(
+        colors: [.brandAccent, Color.brandAccent.opacity(0.85)],
+        startPoint: .topLeading, endPoint: .bottomTrailing
+    )
 }
 
 // MARK: - Typography
@@ -119,6 +182,24 @@ enum CornerRadius {
 }
 
 // MARK: - Glass Effect
+//
+// Liquid Glass 가드레일 (iOS 26 베스트 프랙티스)
+//
+// ✅ 사용해도 되는 곳:
+//   - FloatingChordPreviewView (PiP 오버레이)
+//   - 커스텀 탭바 / 네비게이션 바 배경
+//   - 모달 시트의 헤더/그랩 핸들 영역
+//   - 악보 위 오버레이 (섹션 핀, 코드 배지)
+//   - FAB (musicGlassInteractive)
+//
+// ❌ 절대 쓰면 안 되는 곳:
+//   - 리스트 셀 / 메인 카드 배경 (가독성 ↓, Apple Music iOS 26 백래시)
+//   - 전체 화면 배경
+//   - 스크롤되는 콘텐츠 위
+//   - 모든 곳에 남용 (촌스러워짐 + GPU 비용)
+//
+// 다중 Glass 요소는 musicGlassGroup() 으로 묶어 컨테이너 비용 절감.
+//
 
 extension View {
     /// iOS 26+: 네이티브 Liquid Glass / iOS 17~25: ultraThinMaterial fallback
@@ -131,7 +212,7 @@ extension View {
         }
     }
 
-    /// 인터랙티브 Glass — 버튼/FAB용
+    /// 인터랙티브 Glass — 버튼/FAB용 (primary interactions 전용)
     @ViewBuilder
     func musicGlassInteractive(in shape: some Shape = Circle()) -> some View {
         if #available(iOS 26, *) {
@@ -139,6 +220,22 @@ extension View {
         } else {
             self.background(.thinMaterial, in: shape)
         }
+    }
+}
+
+/// 다중 Glass 요소 그룹화 — GPU 비용 절감 + 시각적 일관성
+/// (iOS 26+ 에서만 컨테이너로 묶이고, fallback 은 단순 콘텐츠 래핑)
+@ViewBuilder
+func MusicGlassGroup<Content: View>(
+    spacing: CGFloat = Spacing.sm,
+    @ViewBuilder content: () -> Content
+) -> some View {
+    if #available(iOS 26, *) {
+        GlassEffectContainer(spacing: spacing) {
+            content()
+        }
+    } else {
+        content()
     }
 }
 
@@ -407,4 +504,143 @@ struct Badge: View {
 enum DeviceType {
     static var isIPad: Bool  { UIDevice.current.userInterfaceIdiom == .pad }
     static var isIPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
+}
+
+// MARK: - Motion Grammar
+//
+// 토스/당근식 통일된 모션 언어. 모든 애니메이션은 이 토큰에서 가져와야 함.
+// 임의로 spring 파라미터를 새로 만들지 말 것.
+//
+
+enum MusiconMotion {
+    /// 카드 프레스, 일반 탭 — 빠르고 응답적
+    static let tap = Animation.spring(response: 0.25, dampingFraction: 0.7)
+
+    /// 시트/모달 등장 — 부드럽고 안정적
+    static let sheet = Animation.spring(response: 0.45, dampingFraction: 0.85)
+
+    /// 콘텐츠 전환 (페이지, 탭 전환) — 자연스러운 흐름
+    static let transition = Animation.spring(response: 0.35, dampingFraction: 0.8)
+
+    /// 미세 상태 변화 (즐겨찾기 토글, 체크박스) — 톡톡 튀는
+    static let snap = Animation.spring(response: 0.3, dampingFraction: 0.6)
+
+    /// 정보 변화 (숫자 카운트, 텍스트 페이드) — 차분
+    static let info = Animation.easeInOut(duration: 0.25)
+}
+
+// MARK: - Haptic Feedback
+//
+// 토스/당근 "센서블함" 의 핵심. .sensoryFeedback() modifier 와 함께 사용.
+//
+// 사용 예:
+//   .sensoryFeedback(MusiconHaptic.selection, trigger: selectedID)
+//   .sensoryFeedback(MusiconHaptic.success,   trigger: savedAt)
+//
+
+enum MusiconHaptic {
+    /// 칩/카드 선택 — 가벼운 선택감
+    static let selection: SensoryFeedback = .selection
+
+    /// 곡 저장, 콘티 생성 완료 — 성공감
+    static let success: SensoryFeedback = .success
+
+    /// FAB 탭, 주요 액션 시작 — 묵직한 임팩트
+    static let impact: SensoryFeedback = .impact(weight: .medium)
+
+    /// 가벼운 탭 — 즐겨찾기 토글 등
+    static let lightImpact: SensoryFeedback = .impact(weight: .light)
+
+    /// 에러/경고
+    static let warning: SensoryFeedback = .warning
+
+    /// 토글 on/off
+    static func toggle(_ isOn: Bool) -> SensoryFeedback {
+        isOn ? .impact(weight: .light) : .selection
+    }
+}
+
+// MARK: - Skeleton & Shimmer
+//
+// 로딩 상태용. 빈 카드를 깜빡이는 대신 콘텐츠 모양 그대로의 스켈레톤 표시.
+//
+
+struct ShimmerEffect: ViewModifier {
+    @State private var phase: CGFloat = -1
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(
+                GeometryReader { geo in
+                    LinearGradient(
+                        colors: [
+                            .clear,
+                            Color.white.opacity(0.5),
+                            .clear
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    .frame(width: geo.size.width * 0.6)
+                    .offset(x: phase * geo.size.width * 1.6)
+                }
+            )
+            .mask(content)
+            .onAppear {
+                withAnimation(.linear(duration: 1.4).repeatForever(autoreverses: false)) {
+                    phase = 1
+                }
+            }
+    }
+}
+
+extension View {
+    /// shimmer 효과 적용
+    func shimmer() -> some View {
+        modifier(ShimmerEffect())
+    }
+}
+
+/// 곡 카드 스켈레톤
+struct SongCardSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            RoundedRectangle(cornerRadius: 6)
+                .fill(Color.textTertiary.opacity(0.15))
+                .frame(height: 18)
+            HStack(spacing: Spacing.sm) {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.textTertiary.opacity(0.15))
+                    .frame(width: 50, height: 22)
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.textTertiary.opacity(0.15))
+                    .frame(width: 70, height: 22)
+            }
+        }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.surfaceCard)
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+        .shimmer()
+        .ambientShadow(intensity: 0.5)
+    }
+}
+
+// MARK: - Music Identity Motifs
+
+/// 5선 보표 패턴 — 빈 상태 / 헤더 배경 ghost 처리용
+struct StaffLinesPattern: View {
+    var lineCount: Int = 5
+    var spacing: CGFloat = 6
+    var opacity: Double = 0.06
+
+    var body: some View {
+        VStack(spacing: spacing) {
+            ForEach(0..<lineCount, id: \.self) { _ in
+                Rectangle()
+                    .fill(Color.textTertiary.opacity(opacity))
+                    .frame(height: 1)
+            }
+        }
+    }
 }
