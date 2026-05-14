@@ -2,8 +2,8 @@
 //  SettingsView.swift
 //  Musicon
 //
-//  Created by Claude Code on 2025-10-30.
-//  App settings
+//  V2 — 카드 List, brandAccent, 아이콘 컨테이너 패턴, 햅틱/모션 통일.
+//  반복되는 메뉴 행은 SettingsRow 헬퍼로 추출.
 //
 
 import SwiftUI
@@ -18,292 +18,18 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                // 라이브러리 관리
-                Section {
-                    NavigationLink {
-                        TagManagementView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "tag")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
+            ZStack {
+                Color.brandSurface.ignoresSafeArea()
 
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.tagManagement.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.tagManagementDescription.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
-                    NavigationLink {
-                        FolderManagementView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "folder")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.folderManagement.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.folderManagementDescription.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
-                    NavigationLink {
-                        UnifiedSectionManagementView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "music.note.list")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.settingsSectionManage.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.settingsSectionManageDesc.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
-                    NavigationLink {
-                        SectionTemplateListView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "square.stack")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.settingsSectionTemplate.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.settingsSectionTemplateDesc.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
-                    NavigationLink {
-                        StatisticsView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "chart.bar")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.statisticsTitle.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.statisticsDescription.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
-                    HStack(spacing: Spacing.md) {
-                        Image(systemName: "rectangle.on.rectangle.angled")
-                            .font(.title3)
-                            .foregroundStyle(Color.accentGold)
-                            .frame(width: 28)
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(LocalizedString.settingsSetlistLayout.localized)
-                                .font(.bodyLarge)
-                                .foregroundStyle(Color.textPrimary)
-
-                            Text(LocalizedString.settingsSetlistLayoutDesc.localized)
-                                .font(.labelMedium)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-
-                        Spacer()
-
-                        Picker("", selection: $setlistDetailLayout) {
-                            Text(LocalizedString.settingsSetlistLayoutScroll.localized).tag("scroll")
-                            Text(LocalizedString.settingsSetlistLayoutPager.localized).tag("pager")
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(width: 130)
-                    }
+                List {
+                    librarySection
+                    sharingSection
+                    iCloudSection
+                    appInfoSection
+                    supportSection
                 }
-
-                // 공유 및 내보내기 섹션
-                Section {
-                    NavigationLink {
-                        PDFExportSettingsView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "doc.text")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedString.settingsPDFExport.localized)
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text(LocalizedString.settingsPDFExportDesc.localized)
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-
-                    NavigationLink {
-                        SharingSettingsView()
-                    } label: {
-                        HStack(spacing: Spacing.md) {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("공유 설정")
-                                    .font(.bodyLarge)
-                                    .foregroundStyle(Color.textPrimary)
-
-                                Text("앱 간 공유 시 포함할 정보 선택")
-                                    .font(.labelMedium)
-                                    .foregroundStyle(Color.textSecondary)
-                            }
-                        }
-                    }
-                } header: {
-                    Text("공유 및 내보내기")
-                }
-
-                // iCloud 동기화 섹션
-                Section {
-                    Button {
-                        if cloudKitManager.accountStatus != .available {
-                            cloudKitManager.openSettings()
-                        } else {
-                            Task {
-                                await cloudKitManager.checkAccountStatus()
-                            }
-                        }
-                    } label: {
-                        HStack {
-                            Label(LocalizedString.settingsIcloudSync.localized, systemImage: "icloud")
-                                .foregroundStyle(Color.textPrimary)
-
-                            Spacer()
-
-                            Label(
-                                cloudKitManager.syncStatusDescription,
-                                systemImage: cloudKitManager.statusIcon(cloudKitManager.accountStatus)
-                            )
-                            .font(.caption)
-                            .foregroundStyle(cloudKitManager.statusColor(cloudKitManager.accountStatus))
-
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                } footer: {
-                    Text(cloudKitManager.userMessage(cloudKitManager.accountStatus))
-                }
-
-                // 앱 정보 섹션
-                Section {
-                    Button {
-                        showOnboarding = true
-                    } label: {
-                        HStack {
-                            Label(LocalizedString.settingsHowToUse.localized, systemImage: "questionmark.circle")
-                                .foregroundStyle(Color.textPrimary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-
-                    HStack {
-                        Text(LocalizedString.settingsAppVersion.localized)
-                            .foregroundStyle(Color.textSecondary)
-                        Spacer()
-                        Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0")
-                            .foregroundStyle(Color.textPrimary)
-                    }
-                } header: {
-                    Text(LocalizedString.settingsAppInfo.localized)
-                }
-                .sheet(isPresented: $showOnboarding) {
-                    OnboardingView()
-                }
-
-                // 문의하기 섹션
-                Section {
-                    // 인스타그램 문의
-                    Button {
-                        openInstagram()
-                    } label: {
-                        HStack {
-                            Label(LocalizedString.settingsInstagramContact.localized, systemImage: "camera")
-                                .foregroundStyle(Color.textPrimary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-
-                    // 앱 리뷰 작성
-                    Button {
-                        openAppStoreReview()
-                    } label: {
-                        HStack {
-                            Label(LocalizedString.settingsAppStoreReview.localized, systemImage: "star")
-                                .foregroundStyle(Color.textPrimary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                } header: {
-                    Text(LocalizedString.settingsSupport.localized)
-                } footer: {
-                    Text(LocalizedString.settingsSupportFooter.localized)
-                }
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
             }
             .navigationTitle(LocalizedString.tabSettings.localized)
             .navigationBarTitleDisplayMode(.inline)
@@ -313,14 +39,293 @@ struct SettingsView: View {
                         Button(LocalizedString.actionDone.localized) {
                             dismiss()
                         }
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
                     }
                 }
+            }
+            .sheet(isPresented: $showOnboarding) {
+                OnboardingView()
             }
         }
     }
 
-    // 인스타그램 문의
+    // MARK: - Sections
+
+    @ViewBuilder
+    private var librarySection: some View {
+        Section {
+            navRow(icon: "tag",
+                   title: LocalizedString.tagManagement.localized,
+                   subtitle: LocalizedString.tagManagementDescription.localized) {
+                TagManagementView()
+            }
+            navRow(icon: "folder",
+                   title: LocalizedString.folderManagement.localized,
+                   subtitle: LocalizedString.folderManagementDescription.localized) {
+                FolderManagementView()
+            }
+            navRow(icon: "music.note.list",
+                   title: LocalizedString.settingsSectionManage.localized,
+                   subtitle: LocalizedString.settingsSectionManageDesc.localized) {
+                UnifiedSectionManagementView()
+            }
+            navRow(icon: "square.stack",
+                   title: LocalizedString.settingsSectionTemplate.localized,
+                   subtitle: LocalizedString.settingsSectionTemplateDesc.localized) {
+                SectionTemplateListView()
+            }
+            navRow(icon: "chart.bar",
+                   title: LocalizedString.statisticsTitle.localized,
+                   subtitle: LocalizedString.statisticsDescription.localized) {
+                StatisticsView()
+            }
+
+            settingsCardRow {
+                HStack(spacing: Spacing.md) {
+                    iconBadge("rectangle.on.rectangle.angled")
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedString.settingsSetlistLayout.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text(LocalizedString.settingsSetlistLayoutDesc.localized)
+                            .font(.cardCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
+
+                    Spacer()
+
+                    Picker("", selection: $setlistDetailLayout) {
+                        Text(LocalizedString.settingsSetlistLayoutScroll.localized).tag("scroll")
+                        Text(LocalizedString.settingsSetlistLayoutPager.localized).tag("pager")
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 130)
+                    .tint(.brandAccent)
+                }
+            }
+            .sensoryFeedback(MusiconHaptic.selection, trigger: setlistDetailLayout)
+        }
+    }
+
+    @ViewBuilder
+    private var sharingSection: some View {
+        Section {
+            navRow(icon: "doc.text",
+                   title: LocalizedString.settingsPDFExport.localized,
+                   subtitle: LocalizedString.settingsPDFExportDesc.localized) {
+                PDFExportSettingsView()
+            }
+            navRow(icon: "square.and.arrow.up",
+                   title: "공유 설정",
+                   subtitle: "앱 간 공유 시 포함할 정보 선택") {
+                SharingSettingsView()
+            }
+        } header: {
+            sectionHeader("공유 및 내보내기")
+        }
+    }
+
+    @ViewBuilder
+    private var iCloudSection: some View {
+        Section {
+            settingsCardRow {
+                Button {
+                    if cloudKitManager.accountStatus != .available {
+                        cloudKitManager.openSettings()
+                    } else {
+                        Task { await cloudKitManager.checkAccountStatus() }
+                    }
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        iconBadge("icloud")
+
+                        Text(LocalizedString.settingsIcloudSync.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+
+                        Spacer()
+
+                        Label(
+                            cloudKitManager.syncStatusDescription,
+                            systemImage: cloudKitManager.statusIcon(cloudKitManager.accountStatus)
+                        )
+                        .font(.cardCaption)
+                        .foregroundStyle(cloudKitManager.statusColor(cloudKitManager.accountStatus))
+
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .sensoryFeedback(MusiconHaptic.lightImpact, trigger: cloudKitManager.accountStatus)
+        } footer: {
+            Text(cloudKitManager.userMessage(cloudKitManager.accountStatus))
+                .font(.cardCaption)
+                .foregroundStyle(Color.textSecondary)
+        }
+    }
+
+    @ViewBuilder
+    private var appInfoSection: some View {
+        Section {
+            settingsCardRow {
+                Button {
+                    showOnboarding = true
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        iconBadge("questionmark.circle")
+                        Text(LocalizedString.settingsHowToUse.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showOnboarding)
+
+            settingsCardRow {
+                HStack(spacing: Spacing.md) {
+                    iconBadge("info.circle")
+                    Text(LocalizedString.settingsAppVersion.localized)
+                        .font(.cardTitle)
+                        .foregroundStyle(Color.textPrimary)
+                    Spacer()
+                    Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0")
+                        .font(.cardSubtitle)
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+        } header: {
+            sectionHeader(LocalizedString.settingsAppInfo.localized)
+        }
+    }
+
+    @ViewBuilder
+    private var supportSection: some View {
+        Section {
+            settingsCardRow {
+                Button {
+                    openInstagram()
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        iconBadge("camera")
+                        Text(LocalizedString.settingsInstagramContact.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Image(systemName: "arrow.up.right.square")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            settingsCardRow {
+                Button {
+                    openAppStoreReview()
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        iconBadge("star")
+                        Text(LocalizedString.settingsAppStoreReview.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        } header: {
+            sectionHeader(LocalizedString.settingsSupport.localized)
+        } footer: {
+            Text(LocalizedString.settingsSupportFooter.localized)
+                .font(.cardCaption)
+                .foregroundStyle(Color.textSecondary)
+        }
+    }
+
+    // MARK: - V2 Components
+
+    /// 아이콘 배지 — brandAccent.opacity(0.12) 배경 + 진한 brandAccent 아이콘
+    @ViewBuilder
+    private func iconBadge(_ systemName: String) -> some View {
+        Image(systemName: systemName)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(Color.brandAccent)
+            .frame(width: 36, height: 36)
+            .background(Color.brandAccent.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    /// V2 카드 listRowBackground — 카드형 셀 적용
+    private func cardRowBackground(intensity: CGFloat = 0.5) -> some View {
+        RoundedRectangle(cornerRadius: CornerRadius.medium)
+            .fill(Color.surfaceCard)
+            .ambientShadow(intensity: intensity)
+            .padding(.vertical, 2)
+    }
+
+    /// 표준 NavigationLink 행
+    @ViewBuilder
+    private func navRow<Destination: View>(
+        icon: String,
+        title: String,
+        subtitle: String,
+        @ViewBuilder destination: @escaping () -> Destination
+    ) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            HStack(spacing: Spacing.md) {
+                iconBadge(icon)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.cardTitle)
+                        .foregroundStyle(Color.textPrimary)
+                    Text(subtitle)
+                        .font(.cardCaption)
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+        }
+        .listRowBackground(cardRowBackground())
+        .listRowSeparator(.hidden)
+    }
+
+    /// 커스텀 콘텐츠 셀 (Picker, Button 등 — listRowBackground 만 적용)
+    @ViewBuilder
+    private func settingsCardRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .listRowBackground(cardRowBackground())
+            .listRowSeparator(.hidden)
+    }
+
+    /// V2 섹션 헤더
+    @ViewBuilder
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.labelLarge)
+            .foregroundStyle(Color.textSecondary)
+            .textCase(nil)
+    }
+
+    // MARK: - Actions
+
     private func openInstagram() {
         let username = "mordecai_kwan"
         let appURL = URL(string: "instagram://user?username=\(username)")!
@@ -332,9 +337,7 @@ struct SettingsView: View {
         }
     }
 
-    // App Store 리뷰 요청
     private func openAppStoreReview() {
-        // StoreKit을 사용하여 앱 내에서 리뷰 요청
         AppReviewManager.shared.requestReview()
     }
 }
