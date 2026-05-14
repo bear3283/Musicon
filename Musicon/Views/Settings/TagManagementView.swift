@@ -140,7 +140,7 @@ struct TagManagementRow: View {
     var body: some View {
         HStack(spacing: Spacing.md) {
             Circle()
-                .fill(Color(hex: tag.colorHex) ?? Color.accentGold)
+                .fill(Color(hex: tag.colorHex))
                 .frame(width: 16, height: 16)
 
             VStack(alignment: .leading, spacing: 2) {

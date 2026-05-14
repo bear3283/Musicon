@@ -171,7 +171,7 @@ struct PinBadgeView: View {
     var onDelete: (() -> Void)? = nil
 
     private var color: Color {
-        Color(hex: pin.colorHex) ?? .accentGold
+        Color(hex: pin.colorHex)
     }
 
     private var effectiveScale: CGFloat {
@@ -264,7 +264,7 @@ struct PinTypePicker: View {
                     // 곡 구조 섹션 (있을 때만, 프리셋보다 먼저)
                     if !structureSections.isEmpty {
                         ForEach(Array(structureSections.enumerated()), id: \.offset) { _, item in
-                            let itemColor = Color(hex: item.colorHex) ?? .accentGold
+                            let itemColor = Color(hex: item.colorHex)
                             let isSelected = selectedTypeId == "struct_\(item.label)"
                             Button {
                                 selectedTypeId = "struct_\(item.label)"

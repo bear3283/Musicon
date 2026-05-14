@@ -367,7 +367,7 @@ class SetlistPDFRenderer {
                 for pin in pdfPins {
                     let pinX = drawRect.minX + pin.normalizedX * drawRect.width
                     let pinY = drawRect.minY + pin.normalizedY * drawRect.height
-                    let pinColor = UIColor(Color(hex: pin.colorHex) ?? Color.accentGold)
+                    let pinColor = UIColor(Color(hex: pin.colorHex))
 
                     // 폰 화면과 동일한 크기 기준 (12pt × pin.scale × PDF 핀 크기 설정)
                     let effectiveScale = CGFloat(pin.scale) * CGFloat(settings.pinSizeMultiplier)

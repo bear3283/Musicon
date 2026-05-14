@@ -472,7 +472,7 @@ struct SetlistSongDetailCard: View {
     private func getSectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSections.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }

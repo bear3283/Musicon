@@ -147,7 +147,7 @@ struct FolderListItem: View {
             // Icon
             Image(systemName: folder.iconName)
                 .font(.title3)
-                .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                .foregroundStyle(Color(hex: folder.colorHex))
                 .frame(width: 28)
 
             // Name and counts

@@ -357,7 +357,7 @@ struct SetlistItemStructureSection: View {
                 }
 
                 ForEach(quickAddCustomSections) { customSection in
-                    let buttonColor = Color(hex: customSection.colorHex) ?? Color.accentGold
+                    let buttonColor = Color(hex: customSection.colorHex)
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                             addQuickCustomSection(customSection: customSection)
@@ -405,7 +405,7 @@ struct SetlistItemStructureSection: View {
     private func getSectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSections.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }

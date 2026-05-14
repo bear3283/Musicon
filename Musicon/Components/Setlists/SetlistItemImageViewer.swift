@@ -248,7 +248,7 @@ struct SetlistItemImageViewer: View {
     private func getSectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSectionTypes.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }
@@ -380,7 +380,7 @@ struct SetlistItemSectionStructureHeader: View {
     private func sectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let name = section.customName,
            let custom = customSectionTypes.first(where: { $0.name == name }) {
-            return Color(hex: custom.colorHex) ?? .accentGold
+            return Color(hex: custom.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }

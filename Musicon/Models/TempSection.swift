@@ -27,7 +27,7 @@ struct TempSection: Identifiable {
 
     var displayColor: Color {
         if type == .custom, let colorHex = customColor {
-            return Color(hex: colorHex) ?? type.color
+            return Color(hex: colorHex)
         }
         return type.color
     }

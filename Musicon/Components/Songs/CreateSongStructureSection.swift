@@ -419,7 +419,7 @@ struct CreateSongStructureSection: View {
     private func getSectionColor(for section: TempSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSections.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         // 기본 섹션 타입의 경우 SectionDefault를 고려한 색상 사용
         return section.type.color(context: modelContext)

@@ -19,7 +19,7 @@ struct FolderChip: View {
         let content = HStack(spacing: 4) {
             Image(systemName: folder.iconName)
                 .font(.caption)
-                .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                .foregroundStyle(Color(hex: folder.colorHex))
 
             Text(folder.name)
                 .font(.caption)
@@ -41,12 +41,12 @@ struct FolderChip: View {
         .padding(.vertical, 6)
         .background(
             Capsule()
-                .fill((Color(hex: folder.colorHex) ?? Color.accentGold).opacity(isSelected ? 0.3 : 0.15))
+                .fill((Color(hex: folder.colorHex)).opacity(isSelected ? 0.3 : 0.15))
         )
         .overlay(
             Capsule()
                 .strokeBorder(
-                    isSelected ? (Color(hex: folder.colorHex) ?? Color.accentGold) : Color.clear,
+                    isSelected ? (Color(hex: folder.colorHex)) : Color.clear,
                     lineWidth: 1.5
                 )
         )
@@ -75,7 +75,7 @@ struct SimpleFolderChip: View {
         HStack(spacing: 4) {
             Image(systemName: iconName)
                 .font(.caption2)
-                .foregroundStyle(Color(hex: colorHex) ?? Color.accentGold)
+                .foregroundStyle(Color(hex: colorHex))
 
             Text(name)
                 .font(.caption2)
@@ -86,7 +86,7 @@ struct SimpleFolderChip: View {
         .padding(.vertical, 4)
         .background(
             Capsule()
-                .fill((Color(hex: colorHex) ?? Color.accentGold).opacity(0.15))
+                .fill((Color(hex: colorHex)).opacity(0.15))
         )
     }
 }
@@ -112,7 +112,7 @@ struct FolderRow: View {
 
             Image(systemName: folder.iconName)
                 .font(.title3)
-                .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                .foregroundStyle(Color(hex: folder.colorHex))
                 .frame(width: 24)
 
             Text(folder.name)

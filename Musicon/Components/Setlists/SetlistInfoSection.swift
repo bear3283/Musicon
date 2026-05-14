@@ -166,7 +166,7 @@ struct SetlistInfoSection: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: folder.iconName)
                                         .font(.caption)
-                                        .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                                        .foregroundStyle(Color(hex: folder.colorHex))
                                     Text(folder.name)
                                         .font(.bodyMedium)
                                         .foregroundStyle(Color.textPrimary)
