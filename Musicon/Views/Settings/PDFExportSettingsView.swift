@@ -160,7 +160,7 @@ struct PDFPreviewCard: View {
                     if settings.includeSongNumber {
                         Text("1.")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Color.accentGold)
+                            .foregroundStyle(Color.brandAccent)
                     }
                     if settings.includeSongTitle {
                         Text("주님의 이름 높이세")
@@ -198,9 +198,9 @@ struct PDFPreviewCard: View {
                                     .font(.system(size: 8, weight: .medium))
                                     .padding(.horizontal, 4)
                                     .padding(.vertical, 2)
-                                    .background(Color.accentGold.opacity(0.15))
+                                    .background(Color.brandAccent.opacity(0.15))
                                     .clipShape(RoundedRectangle(cornerRadius: 3))
-                                    .foregroundStyle(Color.accentGold)
+                                    .foregroundStyle(Color.brandAccent)
                             }
                         }
                     }
@@ -263,8 +263,8 @@ private struct PreviewBadge: View {
             .font(.system(size: 8, weight: .medium))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
-            .background(Color.accentGold.opacity(0.12))
-            .foregroundStyle(Color.accentGold)
+            .background(Color.brandAccent.opacity(0.12))
+            .foregroundStyle(Color.brandAccent)
             .clipShape(Capsule())
     }
 }
@@ -288,7 +288,7 @@ struct ToggleRow: View {
                     .foregroundStyle(Color.textSecondary)
             }
         }
-        .tint(Color.accentGold)
+        .tint(Color.brandAccent)
     }
 }
 

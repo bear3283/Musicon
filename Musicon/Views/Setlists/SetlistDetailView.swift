@@ -306,12 +306,12 @@ struct SetlistDetailView: View {
         @Bindable var vm = vm
         return List {
             SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
-                .listRowInsets(EdgeInsets(top: 4, leading: Spacing.md, bottom: 4, trailing: Spacing.md))
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
                 .listRowBackground(
                     RoundedRectangle(cornerRadius: CornerRadius.large)
                         .fill(Color.surfaceCard)
                         .ambientShadow(intensity: 0.7)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 1)
                 )
                 .listRowSeparator(.hidden)
 
@@ -321,12 +321,12 @@ struct SetlistDetailView: View {
                     item: item,
                     onDelete: { vm.deleteItem(item, sortedItems: sortedItems, setlist: setlist, modelContext: modelContext) }
                 )
-                .listRowInsets(EdgeInsets(top: 4, leading: Spacing.md, bottom: 4, trailing: Spacing.md))
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
                 .listRowBackground(
                     RoundedRectangle(cornerRadius: CornerRadius.medium)
                         .fill(Color.surfaceCard)
                         .ambientShadow(intensity: 0.6)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 1)
                 )
                 .listRowSeparator(.hidden)
             }

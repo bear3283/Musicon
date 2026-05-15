@@ -37,7 +37,7 @@ struct TagManagementView: View {
                     showingAddTag = true
                 } label: {
                     Image(systemName: "plus")
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
                 }
                 .accessibilityLabel(LocalizedString.tagAdd.localized)
             }
@@ -114,7 +114,7 @@ struct TagManagementView: View {
                         } label: {
                             Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
                         }
-                        .tint(Color.accentGold)
+                        .tint(Color.brandAccent)
                     }
             }
         } header: {

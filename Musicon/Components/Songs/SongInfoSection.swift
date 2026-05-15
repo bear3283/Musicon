@@ -31,6 +31,15 @@ struct SongInfoSection: View {
     let tempoOptions = Array(stride(from: 40, through: 200, by: 1))
     let timeSignatures = ["4/4", "3/4", "6/8", "2/4", "5/4", "7/8", "12/8"]
 
+    /// V2 한 줄 메타 표기 — "C · 130 BPM · 4/4"
+    private var metaStringForDisplay: String {
+        var parts: [String] = []
+        if let key = song.key { parts.append(key) }
+        if let tempo = song.tempo { parts.append("\(tempo) BPM") }
+        if let ts = song.timeSignature { parts.append(ts) }
+        return parts.joined(separator: " · ")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if isEditing {
@@ -132,64 +141,53 @@ struct SongInfoSection: View {
                         .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                 }
             } else {
-                // 보기 모드: 한 줄로 배치
-                HStack(spacing: Spacing.md) {
-                    Text(LocalizedString.songInfoTitle.localized)
-                        .font(.sectionTitle)
+                // 보기 모드: 모든 정보를 한 줄로 압축 (헤더 제거)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Spacing.sm) {
+                        // 메타 정보 — "C · 130 BPM · 4/4" 한 줄 텍스트
+                        Text(metaStringForDisplay)
+                            .font(.cardSubtitle)
+                            .foregroundStyle(Color.textSecondary)
 
-                    Spacer()
-
-                    // 유튜브 아이콘 (링크가 있을 때만)
-                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
-                       let youtubeURL = URL(string: youtubeLink) {
-                        Link(destination: youtubeURL) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "play.circle.fill")
-                                    .font(.callout)
-                                    .foregroundStyle(.red)
-
-                                if isLoadingTitle {
-                                    ProgressView()
-                                        .controlSize(.small)
-                                } else if !youtubeTitle.isEmpty {
-                                    Text(youtubeTitle)
-                                        .font(.caption)
-                                        .foregroundStyle(.primary)
-                                        .lineLimit(1)
+                        // 태그 도트 + 이름
+                        if let tags = song.tags, !tags.isEmpty {
+                            if !metaStringForDisplay.isEmpty {
+                                Text("·")
+                                    .font(.cardSubtitle)
+                                    .foregroundStyle(Color.textTertiary)
+                            }
+                            ForEach(tags) { tag in
+                                HStack(spacing: 4) {
+                                    Circle()
+                                        .fill(Color(hex: tag.colorHex))
+                                        .frame(width: 6, height: 6)
+                                    Text(tag.name)
+                                        .font(.cardCaption)
+                                        .foregroundStyle(Color.textSecondary)
                                 }
                             }
-                            .padding(.horizontal, Spacing.sm)
-                            .padding(.vertical, 4)
-                            .background(Color.surfaceSubtle)
-                            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                         }
-                        .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
-                        .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
-                    }
 
-                    // 코드
-                    if let key = song.key {
-                        Badge(key, style: .code)
-                    }
-
-                    // 템포
-                    if let tempo = song.tempo {
-                        Badge("\(tempo) BPM", style: .tempo)
-                    }
-
-                    // 박자
-                    if let timeSignature = song.timeSignature {
-                        Badge(timeSignature, style: .signature)
-                    }
-                }
-
-                // 태그 표시 (보기 모드)
-                if let tags = song.tags, !tags.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(tags) { tag in
-                                SimpleTagChip(name: tag.name, colorHex: tag.colorHex)
+                        // 유튜브 (있을 때만, 우측 끝)
+                        if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
+                           let youtubeURL = URL(string: youtubeLink) {
+                            Link(destination: youtubeURL) {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "play.circle.fill")
+                                        .font(.callout)
+                                        .foregroundStyle(.red.opacity(0.85))
+                                    if isLoadingTitle {
+                                        ProgressView().controlSize(.small)
+                                    } else if !youtubeTitle.isEmpty {
+                                        Text(youtubeTitle)
+                                            .font(.cardCaption)
+                                            .foregroundStyle(Color.textSecondary)
+                                            .lineLimit(1)
+                                    }
+                                }
                             }
+                            .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
+                            .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                         }
                     }
                 }

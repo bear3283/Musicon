@@ -177,21 +177,24 @@ struct SheetMusicSection: View {
                     maxSelectionCount: 10,
                     matching: .images
                 ) {
-                    HStack {
+                    HStack(spacing: 6) {
                         if isLoadingImages {
                             ProgressView()
                                 .progressViewStyle(.circular)
+                                .controlSize(.small)
                             Text(LocalizedString.sheetMusicAddFromSource.localized)
                         } else {
                             Image(systemName: "photo")
+                                .font(.system(size: 13, weight: .semibold))
                             Text(LocalizedString.sheetMusicPhotoButton.localized)
                         }
                     }
+                    .font(.cardSubtitle.weight(.semibold))
                     .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.brandAccent.opacity(0.1))
+                    .padding(.vertical, 10)
+                    .background(Color.brandAccent.opacity(0.12))
                     .foregroundStyle(Color.brandAccent)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
                 .disabled(isLoadingImages)
                 .buttonStyle(.plain)
@@ -203,21 +206,24 @@ struct SheetMusicSection: View {
                     isNotesFocused = false
                     showFileImporter = true
                 } label: {
-                    HStack {
+                    HStack(spacing: 6) {
                         if isLoadingFiles {
                             ProgressView()
                                 .progressViewStyle(.circular)
+                                .controlSize(.small)
                             Text(LocalizedString.sheetMusicAddFromSource.localized)
                         } else {
                             Image(systemName: "doc")
+                                .font(.system(size: 13, weight: .semibold))
                             Text(LocalizedString.sheetMusicFileButton.localized)
                         }
                     }
+                    .font(.cardSubtitle.weight(.semibold))
                     .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.brandAccent.opacity(0.1))
+                    .padding(.vertical, 10)
+                    .background(Color.brandAccent.opacity(0.12))
                     .foregroundStyle(Color.brandAccent)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
                 .disabled(isLoadingFiles)
                 .accessibilityLabel(isLoadingFiles ? LocalizedString.sheetMusicAddFromSource.localized : LocalizedString.sheetMusicFileButton.localized)

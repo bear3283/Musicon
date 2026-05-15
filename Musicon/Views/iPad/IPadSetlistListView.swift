@@ -262,10 +262,10 @@ struct SetlistListContentView: View {
                     RoundedRectangle(cornerRadius: CornerRadius.medium)
                         .fill(Color.surfaceCard)
                         .ambientShadow(intensity: 0.6)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 1)
                 )
                 .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 4, leading: Spacing.md, bottom: 4, trailing: Spacing.md))
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
             }
         }
         .listStyle(.plain)

@@ -73,7 +73,7 @@ struct FolderManagementView: View {
                     showingAddFolder = true
                 } label: {
                     Image(systemName: "plus.circle")
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
                 }
             }
         }
