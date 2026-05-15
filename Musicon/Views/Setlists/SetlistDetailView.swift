@@ -140,13 +140,14 @@ struct SetlistDetailView: View {
                         .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
                         .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showingChordView)
 
-                        if hasSheetMusic {
-                            Button { vm.showingSheetMusicView = true } label: {
-                                Image(systemName: "music.note.list")
-                            }
-                            .foregroundStyle(Color.brandAccent)
-                            .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showingSheetMusicView)
+                        Button { vm.showingSheetMusicView = true } label: {
+                            Image(systemName: "music.note.list")
                         }
+                        .foregroundStyle(hasSheetMusic ? Color.brandAccent : Color.textTertiary)
+                        .disabled(!hasSheetMusic)
+                        .accessibilityLabel("악보 보기")
+                        .accessibilityHint(hasSheetMusic ? "" : "악보 이미지가 있는 곡이 없어 비활성 상태입니다")
+                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showingSheetMusicView)
 
                         pdfMenu
 
