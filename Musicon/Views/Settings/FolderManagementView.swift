@@ -23,48 +23,56 @@ struct FolderManagementView: View {
     }
 
     var body: some View {
-        List {
-            if allFolders.isEmpty {
-                // Empty state
-                VStack(spacing: Spacing.md) {
-                    Image(systemName: "folder")
-                        .font(.system(size: 48))
-                        .foregroundStyle(Color.textTertiary)
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
 
-                    Text(LocalizedString.folderEmpty.localized)
-                        .font(.titleMedium)
-                        .foregroundStyle(Color.textSecondary)
+            List {
+                if allFolders.isEmpty {
+                    VStack(spacing: Spacing.md) {
+                        Image(systemName: "folder")
+                            .font(.system(size: 48))
+                            .foregroundStyle(Color.textTertiary)
 
-                    Text(LocalizedString.folderEmptyDescription.localized)
-                        .font(.bodyMedium)
-                        .foregroundStyle(Color.textTertiary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.xxl)
-                .listRowBackground(Color.clear)
-            } else {
-                ForEach(rootFolders) { folder in
-                    FolderListItem(
-                        folder: folder,
-                        onEdit: { folderToEdit = folder },
-                        onDelete: { folderToDelete = folder }
-                    )
+                        Text(LocalizedString.folderEmpty.localized)
+                            .font(.sectionTitle)
+                            .foregroundStyle(Color.textSecondary)
 
-                    // Show children if any
-                    if let children = folder.children, !children.isEmpty {
-                        ForEach(children.sorted(by: { $0.sortOrder < $1.sortOrder })) { childFolder in
-                            FolderListItem(
-                                folder: childFolder,
-                                indentLevel: 1,
-                                onEdit: { folderToEdit = childFolder },
-                                onDelete: { folderToDelete = childFolder }
-                            )
+                        Text(LocalizedString.folderEmptyDescription.localized)
+                            .font(.bodyMedium)
+                            .foregroundStyle(Color.textTertiary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.xxl)
+                    .listRowBackground(Color.clear)
+                } else {
+                    ForEach(rootFolders) { folder in
+                        FolderListItem(
+                            folder: folder,
+                            onEdit: { folderToEdit = folder },
+                            onDelete: { folderToDelete = folder }
+                        )
+                        .listRowBackground(v2RowBackground)
+                        .listRowSeparator(.hidden)
+
+                        if let children = folder.children, !children.isEmpty {
+                            ForEach(children.sorted(by: { $0.sortOrder < $1.sortOrder })) { childFolder in
+                                FolderListItem(
+                                    folder: childFolder,
+                                    indentLevel: 1,
+                                    onEdit: { folderToEdit = childFolder },
+                                    onDelete: { folderToDelete = childFolder }
+                                )
+                                .listRowBackground(v2RowBackground)
+                                .listRowSeparator(.hidden)
+                            }
                         }
                     }
+                    .onDelete(perform: deleteFolder)
                 }
-                .onDelete(perform: deleteFolder)
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
         }
         .navigationTitle(LocalizedString.folderManagement.localized)
         .toolbar {
@@ -122,6 +130,13 @@ struct FolderManagementView: View {
         // Items in folder will have folder set to nil automatically (deleteRule: .nullify)
         modelContext.delete(folder)
         try? modelContext.save()
+    }
+
+    private var v2RowBackground: some View {
+        RoundedRectangle(cornerRadius: CornerRadius.medium)
+            .fill(Color.surfaceCard)
+            .ambientShadow(intensity: 0.5)
+            .padding(.vertical, 1)
     }
 }
 

@@ -22,12 +22,18 @@ struct TagManagementView: View {
     @State private var showingDeleteAlert = false
 
     var body: some View {
-        List {
-            if tags.isEmpty {
-                emptyStateView
-            } else {
-                tagsSection
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
+
+            List {
+                if tags.isEmpty {
+                    emptyStateView
+                } else {
+                    tagsSection
+                }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
         }
         .navigationTitle(LocalizedString.tagManagement.localized)
         .navigationBarTitleDisplayMode(.inline)
@@ -116,11 +122,21 @@ struct TagManagementView: View {
                         }
                         .tint(Color.brandAccent)
                     }
+                    .listRowBackground(
+                        RoundedRectangle(cornerRadius: CornerRadius.medium)
+                            .fill(Color.surfaceCard)
+                            .ambientShadow(intensity: 0.5)
+                            .padding(.vertical, 1)
+                    )
+                    .listRowSeparator(.hidden)
             }
         } header: {
             Text(String(format: LocalizedString.templateCountFormat.localized, tags.count))
+                .font(.labelLarge)
+                .textCase(nil)
         } footer: {
             Text(LocalizedString.tagManagementDescription.localized)
+                .font(.cardCaption)
         }
     }
 

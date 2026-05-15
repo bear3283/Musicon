@@ -132,8 +132,8 @@ extension LinearGradient {
 
 extension Font {
     /// iPad 에서 폰트 사이즈를 키우는 스케일 (디바이스 자동 분기).
-    /// iPhone = 1.0, iPad = 1.2 (약 +20%)
-    private static var scale: CGFloat { DeviceType.isIPad ? 1.2 : 1.0 }
+    /// iPhone = 1.0, iPad = 1.4 (약 +40%) — 시원한 가독성
+    private static var scale: CGFloat { DeviceType.isIPad ? 1.4 : 1.0 }
 
     private static func sized(_ size: CGFloat, weight: Font.Weight, design: Font.Design = .default) -> Font {
         .system(size: size * scale, weight: weight, design: design)
@@ -171,12 +171,15 @@ extension Font {
 // MARK: - Spacing
 
 enum Spacing {
-    static let xs:  CGFloat = 4
-    static let sm:  CGFloat = 8
-    static let md:  CGFloat = 16
-    static let lg:  CGFloat = 24
-    static let xl:  CGFloat = 32
-    static let xxl: CGFloat = 48
+    /// iPad 에서 여백을 키워 더 시원한 레이아웃 (iPhone 1.0, iPad 1.2)
+    private static var scale: CGFloat { DeviceType.isIPad ? 1.2 : 1.0 }
+
+    static var xs:  CGFloat { 4  * scale }
+    static var sm:  CGFloat { 8  * scale }
+    static var md:  CGFloat { 16 * scale }
+    static var lg:  CGFloat { 24 * scale }
+    static var xl:  CGFloat { 32 * scale }
+    static var xxl: CGFloat { 48 * scale }
 }
 
 // MARK: - Corner Radius

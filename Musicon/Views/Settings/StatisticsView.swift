@@ -60,7 +60,7 @@ struct StatisticsView: View {
             .padding()
         }
         .navigationTitle(LocalizedString.statisticsTitle.localized)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.brandSurface)
     }
 }
 
