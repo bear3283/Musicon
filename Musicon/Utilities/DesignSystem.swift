@@ -131,33 +131,41 @@ extension LinearGradient {
 // MARK: - Typography
 
 extension Font {
+    /// iPad 에서 폰트 사이즈를 키우는 스케일 (디바이스 자동 분기).
+    /// iPhone = 1.0, iPad = 1.2 (약 +20%)
+    private static var scale: CGFloat { DeviceType.isIPad ? 1.2 : 1.0 }
+
+    private static func sized(_ size: CGFloat, weight: Font.Weight, design: Font.Design = .default) -> Font {
+        .system(size: size * scale, weight: weight, design: design)
+    }
+
     // Hero — 화면 대표 타이틀
-    static let heroTitle    = Font.system(size: 32, weight: .bold,     design: .rounded)
-    static let sectionTitle = Font.system(size: 20, weight: .bold,     design: .rounded)
+    static var heroTitle: Font    { sized(32, weight: .bold,     design: .rounded) }
+    static var sectionTitle: Font { sized(20, weight: .bold,     design: .rounded) }
 
     // Card
-    static let cardTitle    = Font.system(size: 17, weight: .semibold, design: .rounded)
-    static let cardSubtitle = Font.system(size: 14, weight: .regular,  design: .rounded)
-    static let cardCaption  = Font.system(size: 12, weight: .medium,   design: .rounded)
+    static var cardTitle: Font    { sized(17, weight: .semibold, design: .rounded) }
+    static var cardSubtitle: Font { sized(14, weight: .regular,  design: .rounded) }
+    static var cardCaption: Font  { sized(12, weight: .medium,   design: .rounded) }
 
     // Body
-    static let bodyLarge    = Font.system(size: 17, weight: .regular)
-    static let bodyMedium   = Font.system(size: 15, weight: .regular)
-    static let bodySmall    = Font.system(size: 13, weight: .regular)
-    static let bodyRegular  = Font.system(size: 15, weight: .regular)
+    static var bodyLarge: Font    { sized(17, weight: .regular) }
+    static var bodyMedium: Font   { sized(15, weight: .regular) }
+    static var bodySmall: Font    { sized(13, weight: .regular) }
+    static var bodyRegular: Font  { sized(15, weight: .regular) }
 
     // Label
-    static let labelLarge   = Font.system(size: 14, weight: .medium,   design: .rounded)
-    static let labelMedium  = Font.system(size: 12, weight: .medium,   design: .rounded)
-    static let labelSmall   = Font.system(size: 11, weight: .semibold, design: .rounded)
+    static var labelLarge: Font   { sized(14, weight: .medium,   design: .rounded) }
+    static var labelMedium: Font  { sized(12, weight: .medium,   design: .rounded) }
+    static var labelSmall: Font   { sized(11, weight: .semibold, design: .rounded) }
 
-    // Legacy aliases
-    static let displayLarge  = Font.system(size: 34, weight: .bold)
-    static let displayMedium = Font.system(size: 28, weight: .bold)
-    static let displaySmall  = Font.system(size: 24, weight: .semibold)
-    static let titleLarge    = Font.system(size: 22, weight: .semibold, design: .rounded)
-    static let titleMedium   = Font.system(size: 18, weight: .semibold, design: .rounded)
-    static let titleSmall    = Font.system(size: 16, weight: .semibold, design: .rounded)
+    // Legacy aliases (그대로 스케일 적용)
+    static var displayLarge: Font  { sized(34, weight: .bold) }
+    static var displayMedium: Font { sized(28, weight: .bold) }
+    static var displaySmall: Font  { sized(24, weight: .semibold) }
+    static var titleLarge: Font    { sized(22, weight: .semibold, design: .rounded) }
+    static var titleMedium: Font   { sized(18, weight: .semibold, design: .rounded) }
+    static var titleSmall: Font    { sized(16, weight: .semibold, design: .rounded) }
 }
 
 // MARK: - Spacing
