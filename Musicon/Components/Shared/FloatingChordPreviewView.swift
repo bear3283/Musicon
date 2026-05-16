@@ -91,9 +91,15 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
         dragHaptic.prepare()
     }
 
-    /// 헤더(상단 44pt) 안에서 시작한 드래그만 허용
+    /// 드래그 가능 영역: 카드 전체. 단 picker wheel 영역 (헤더 아래 ~120pt) 만 제외
+    /// → wheel 스크롤과 충돌 방지. 헤더 / progression / 빈 공간 모두 드래그 가능.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        gestureRecognizer.location(in: cardView).y <= 44
+        let y = gestureRecognizer.location(in: cardView).y
+        let headerHeight: CGFloat = 44
+        let pickerHeight: CGFloat = DeviceType.isIPad ? 120 : 100
+        let pickerBottom = headerHeight + pickerHeight + 16 // padding 여유
+        // 헤더 위 OR picker 아래 영역에서만 드래그 시작
+        return y < headerHeight || y > pickerBottom
     }
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
@@ -440,9 +446,9 @@ private struct FloatingChordContent: View {
 
     private func progressionChip(entry: ChordEntry, index: Int) -> some View {
         let isActive = player.progressionIndex == index
-        return HStack(spacing: 3) {
+        return HStack(spacing: 4) {
             Text(entry.displayName)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundStyle(isActive ? .white : Color.textPrimary)
 
             Button {
@@ -452,14 +458,14 @@ private struct FloatingChordContent: View {
                 }
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(isActive ? .white.opacity(0.8) : Color.textSecondary)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(isActive ? .white.opacity(0.85) : Color.textSecondary)
             }
             .buttonStyle(.plain)
             .disabled(progressionPlayActive)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
         .background(isActive ? Color.brandAccent : Color.surfaceSubtle)
         .clipShape(Capsule())
         .scaleEffect(isActive ? 1.05 : 1.0)
