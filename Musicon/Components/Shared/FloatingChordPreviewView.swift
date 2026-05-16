@@ -65,7 +65,7 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
             cardView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             cardView.widthAnchor.constraint(
                 equalToConstant: DeviceType.isIPad
-                    ? min(UIScreen.main.bounds.width - 64, 520)
+                    ? min(UIScreen.main.bounds.width - 64, 468) // iPhone 360 × 1.3
                     : min(UIScreen.main.bounds.width - 32, 360)
             ),
         ])
@@ -93,6 +93,8 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
 
     /// 드래그 가능 영역: 카드 전체. 단 picker wheel 영역 (헤더 아래 ~120pt) 만 제외
     /// → wheel 스크롤과 충돌 방지. 헤더 / progression / 빈 공간 모두 드래그 가능.
+    /// 헤더의 SwiftUI 버튼(♭/♯/심화/X)은 자체 hit test 가 pan 보다 우선 적용 → 정상 작동.
+    /// 헤더 빈 영역 (grab handle, 가운데 텍스트 주변) 에서만 드래그 시작.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         let y = gestureRecognizer.location(in: cardView).y
         let headerHeight: CGFloat = 44
@@ -100,14 +102,6 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
         let pickerBottom = headerHeight + pickerHeight + 16 // padding 여유
         // 헤더 위 OR picker 아래 영역에서만 드래그 시작
         return y < headerHeight || y > pickerBottom
-    }
-
-    /// SwiftUI 버튼/탭 제스처와 동시 인식 허용
-    /// → 헤더의 ♭/♯/심화/X 버튼 위에서도 드래그 시작 가능
-    /// (5pt threshold 가 있어 작은 움직임은 버튼 탭, 큰 움직임은 pan)
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
-                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-        return true
     }
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
@@ -194,6 +188,9 @@ private struct FloatingChordContent: View {
     @State private var player = ChordSoundPlayer.shared
     @State private var progression: [ChordEntry] = []
 
+    /// iPad 에서 PiP 내부 요소 전체를 30% 확대
+    private var s: CGFloat { DeviceType.isIPad ? 1.3 : 1.0 }
+
     private var roots: [String] { accidentalMode.roots }
 
     private let basicQualities: [(display: String, value: String)] = [
@@ -241,24 +238,24 @@ private struct FloatingChordContent: View {
     // MARK: - Header
 
     private var headerView: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 6 * s) {
             // Grab handle — 명확한 드래그 영역 (HIG 표준 사이즈)
             Capsule()
                 .fill(Color.textTertiary.opacity(0.55))
-                .frame(width: 36, height: 5)
+                .frame(width: 36 * s, height: 5 * s)
                 .padding(.trailing, 4)
 
-            HStack(spacing: 3) {
+            HStack(spacing: 3 * s) {
                 ForEach(AccidentalMode.allCases, id: \.self) { mode in
                     Button {
                         switchAccidental(to: mode)
                     } label: {
                         Text(mode.rawValue)
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .frame(width: 26, height: 24)
+                            .font(.system(size: 14 * s, weight: .bold, design: .rounded))
+                            .frame(width: 26 * s, height: 24 * s)
                             .foregroundStyle(accidentalMode == mode ? .white : Color.textSecondary)
                             .background(accidentalMode == mode ? Color.brandAccent : Color.surfaceSubtle)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .clipShape(RoundedRectangle(cornerRadius: 6 * s))
                     }
                     .buttonStyle(.plain)
                     .sensoryFeedback(MusiconHaptic.selection, trigger: accidentalMode)
@@ -274,11 +271,11 @@ private struct FloatingChordContent: View {
                 }
             } label: {
                 Text("심화")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .font(.system(size: 12 * s, weight: .bold, design: .rounded))
+                    .padding(.horizontal, 8 * s).padding(.vertical, 4 * s)
                     .foregroundStyle(showAdvanced ? .white : Color.textSecondary)
                     .background(showAdvanced ? Color.brandAccent : Color.surfaceSubtle)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .clipShape(RoundedRectangle(cornerRadius: 6 * s))
             }
             .buttonStyle(.plain)
             .sensoryFeedback(MusiconHaptic.selection, trigger: showAdvanced)
@@ -286,7 +283,7 @@ private struct FloatingChordContent: View {
             Spacer()
 
             Text(LocalizedString.chordPreviewTitle.localized)
-                .font(.labelMedium)
+                .font(.system(size: 12 * s, weight: .medium, design: .rounded))
                 .foregroundStyle(Color.textPrimary)
 
             Spacer()
@@ -297,7 +294,7 @@ private struct FloatingChordContent: View {
                 }
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.title3)
+                    .font(.system(size: 20 * s))
                     .foregroundStyle(Color.textSecondary)
             }
             .accessibilityLabel("닫기")
@@ -305,7 +302,7 @@ private struct FloatingChordContent: View {
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
-        .frame(height: 44)
+        .frame(height: 44 * s)
     }
 
     // MARK: - Picker Content
@@ -314,33 +311,33 @@ private struct FloatingChordContent: View {
         HStack(spacing: 0) {
             VStack(spacing: Spacing.xs) {
                 Text(LocalizedString.chordPreviewRootLabel.localized)
-                    .font(.caption2)
+                    .font(.system(size: 11 * s, design: .rounded))
                     .foregroundStyle(Color.textSecondary)
 
                 Picker(LocalizedString.chordPreviewRootLabel.localized, selection: $selectedRoot) {
                     ForEach(roots, id: \.self) { root in
-                        Text(root).tag(root)
+                        Text(root).font(.system(size: 17 * s)).tag(root)
                     }
                 }
                 .pickerStyle(.wheel)
                 .labelsHidden()
-                .tint(.accentGold)
+                .tint(.brandAccent)
             }
             .frame(maxWidth: .infinity)
 
             VStack(spacing: Spacing.xs) {
                 Text(LocalizedString.chordPreviewQualityLabel.localized)
-                    .font(.caption2)
+                    .font(.system(size: 11 * s, design: .rounded))
                     .foregroundStyle(Color.textSecondary)
 
                 Picker(LocalizedString.chordPreviewQualityLabel.localized, selection: $selectedQuality) {
                     ForEach(allQualities, id: \.value) { q in
-                        Text(q.display).tag(q.value)
+                        Text(q.display).font(.system(size: 17 * s)).tag(q.value)
                     }
                 }
                 .pickerStyle(.wheel)
                 .labelsHidden()
-                .tint(.accentGold)
+                .tint(.brandAccent)
             }
             .frame(maxWidth: .infinity)
 
@@ -358,13 +355,13 @@ private struct FloatingChordContent: View {
                                     ? AnyShapeStyle(Color.textTertiary.opacity(0.5))
                                     : AnyShapeStyle(LinearGradient.accentGlow)
                             )
-                            .frame(width: 40, height: 40)
+                            .frame(width: 40 * s, height: 40 * s)
                             .ambientShadow(color: .brandAccent, intensity: singlePlayActive ? 0 : 1.2)
                         if singlePlayActive {
-                            ProgressView().scaleEffect(0.7).tint(.white)
+                            ProgressView().scaleEffect(0.7 * s).tint(.white)
                         } else {
                             Image(systemName: "play.fill")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 15 * s, weight: .semibold))
                                 .foregroundStyle(.white)
                         }
                     }
@@ -377,13 +374,13 @@ private struct FloatingChordContent: View {
                         progression.append(ChordEntry(root: selectedRoot, quality: selectedQuality))
                     }
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "plus").font(.system(size: 14, weight: .bold))
-                        Text("진행").font(.system(size: 15, weight: .semibold, design: .rounded))
+                    HStack(spacing: 4 * s) {
+                        Image(systemName: "plus").font(.system(size: 14 * s, weight: .bold))
+                        Text("진행").font(.system(size: 15 * s, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(progressionPlayActive ? Color.textSecondary : Color.brandAccent)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
+                    .padding(.horizontal, 14 * s)
+                    .padding(.vertical, 9 * s)
                     .background(
                         (progressionPlayActive ? Color.textSecondary : Color.brandAccent).opacity(0.18)
                     )
@@ -394,7 +391,7 @@ private struct FloatingChordContent: View {
             }
             .padding(.horizontal, 8)
         }
-        .frame(height: DeviceType.isIPad ? 120 : 100)
+        .frame(height: DeviceType.isIPad ? 130 : 100)
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
     }
@@ -422,14 +419,14 @@ private struct FloatingChordContent: View {
                     player.playProgression(progression.map(\.chordName))
                 }
             } label: {
-                VStack(spacing: 3) {
+                VStack(spacing: 3 * s) {
                     Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 18 * s, weight: .semibold))
                     Text(progressionPlayActive ? "정지" : "전체")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11 * s, weight: .semibold, design: .rounded))
                 }
                 .foregroundStyle(Color.brandAccent)
-                .frame(width: 58, height: 58)
+                .frame(width: 58 * s, height: 58 * s)
                 .background(Color.brandAccent.opacity(0.12))
                 .overlay(
                     Circle().stroke(Color.brandAccent.opacity(0.35), lineWidth: 1.5)
@@ -438,26 +435,26 @@ private struct FloatingChordContent: View {
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, Spacing.md) // 단일 재생 버튼과 trailing 정렬 (outer 8 + inner 8 = 16)
+            .padding(.trailing, Spacing.md) // 단일 재생 버튼과 trailing 정렬
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
 
     private func progressionChip(entry: ChordEntry, index: Int) -> some View {
         let isActive = player.progressionIndex == index
-        return HStack(spacing: 5) {
+        return HStack(spacing: 5 * s) {
             Text(entry.displayName)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.system(size: 16 * s, weight: .bold, design: .rounded))
                 .foregroundStyle(isActive ? .white : Color.textPrimary)
 
             // X 시각 표시 — 칩 자체 탭으로 삭제됨을 명확히
             Image(systemName: "xmark")
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: 10 * s, weight: .bold))
                 .foregroundStyle(isActive ? .white.opacity(0.7) : Color.textSecondary)
                 .opacity(progressionPlayActive ? 0.3 : 1)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 12 * s)
+        .padding(.vertical, 8 * s)
         .background(isActive ? Color.brandAccent : Color.surfaceSubtle)
         .clipShape(Capsule())
         .scaleEffect(isActive ? 1.05 : 1.0)
