@@ -414,16 +414,19 @@ private struct FloatingChordContent: View {
                     player.playProgression(progression.map(\.chordName))
                 }
             } label: {
-                VStack(spacing: 4) {
+                VStack(spacing: 3) {
                     Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                     Text(progressionPlayActive ? "정지" : "전체")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
                 }
                 .foregroundStyle(Color.brandAccent)
                 .frame(width: 58, height: 58)
                 .background(Color.brandAccent.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                .overlay(
+                    Circle().stroke(Color.brandAccent.opacity(0.35), lineWidth: 1.5)
+                )
+                .clipShape(Circle())
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
@@ -434,24 +437,32 @@ private struct FloatingChordContent: View {
 
     private func progressionChip(entry: ChordEntry, index: Int) -> some View {
         let isActive = player.progressionIndex == index
-        return Text(entry.displayName)
-            .font(.system(size: 16, weight: .bold, design: .rounded))
-            .foregroundStyle(isActive ? .white : Color.textPrimary)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(isActive ? Color.brandAccent : Color.surfaceSubtle)
-            .clipShape(Capsule())
-            .scaleEffect(isActive ? 1.05 : 1.0)
-            .animation(MusiconMotion.snap, value: isActive)
-            .onTapGesture {
-                // 진행 재생 중이 아닐 때만 — 칩 탭 = 삭제
-                guard !progressionPlayActive else { return }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(MusiconMotion.snap) {
-                    progression.removeAll { $0.id == entry.id }
-                    if progression.isEmpty { player.stop() }
-                }
+        return HStack(spacing: 5) {
+            Text(entry.displayName)
+                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(isActive ? .white : Color.textPrimary)
+
+            // X 시각 표시 — 칩 자체 탭으로 삭제됨을 명확히
+            Image(systemName: "xmark")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(isActive ? .white.opacity(0.7) : Color.textSecondary)
+                .opacity(progressionPlayActive ? 0.3 : 1)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(isActive ? Color.brandAccent : Color.surfaceSubtle)
+        .clipShape(Capsule())
+        .scaleEffect(isActive ? 1.05 : 1.0)
+        .animation(MusiconMotion.snap, value: isActive)
+        .onTapGesture {
+            // 진행 재생 중이 아닐 때만 — 칩 탭 = 삭제
+            guard !progressionPlayActive else { return }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(MusiconMotion.snap) {
+                progression.removeAll { $0.id == entry.id }
+                if progression.isEmpty { player.stop() }
             }
+        }
     }
 
     private func switchAccidental(to mode: AccidentalMode) {
