@@ -86,21 +86,25 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
         // Pan 제스처 (헤더 영역에서만)
         let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan))
         pan.delegate = self
+        // touch 가 SwiftUI 콘텐츠까지 전달되도록 — 헤더 빈 영역에서 드래그 시작 보장
+        // (SwiftUI Button 은 자체 hit test 로 tap 우선 잡고, 빈 영역은 cardView pan 으로 흘림)
+        pan.cancelsTouchesInView = false
         cardView.addGestureRecognizer(pan)
 
         dragHaptic.prepare()
     }
 
-    /// 드래그 가능 영역: 카드 전체. 단 picker wheel 영역 (헤더 아래 ~120pt) 만 제외
+    /// 드래그 가능 영역: 카드 전체. 단 picker wheel 영역 만 제외.
     /// → wheel 스크롤과 충돌 방지. 헤더 / progression / 빈 공간 모두 드래그 가능.
-    /// 헤더의 SwiftUI 버튼(♭/♯/심화/X)은 자체 hit test 가 pan 보다 우선 적용 → 정상 작동.
-    /// 헤더 빈 영역 (grab handle, 가운데 텍스트 주변) 에서만 드래그 시작.
+    /// 헤더의 SwiftUI 버튼은 자체 hit test 가 우선 → 버튼 탭 정상.
+    /// 헤더 빈 영역 (grab handle, 가운데 텍스트 주변) 에서 드래그 시작.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         let y = gestureRecognizer.location(in: cardView).y
-        let headerHeight: CGFloat = 44
-        let pickerHeight: CGFloat = DeviceType.isIPad ? 120 : 100
+        // iPad scale 반영 (PiP 내부 s=1.3)
+        let headerHeight: CGFloat = DeviceType.isIPad ? 57 : 44
+        let pickerHeight: CGFloat = DeviceType.isIPad ? 130 : 100
         let pickerBottom = headerHeight + pickerHeight + 16 // padding 여유
-        // 헤더 위 OR picker 아래 영역에서만 드래그 시작
+        // 헤더 영역 OR progression 영역 (picker 아래) 에서 드래그 시작
         return y < headerHeight || y > pickerBottom
     }
 
@@ -435,7 +439,7 @@ private struct FloatingChordContent: View {
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, Spacing.md) // 단일 재생 버튼과 trailing 정렬
+            .padding(.trailing, Spacing.lg) // 우측 여유 ↑ (단일 재생보다 한 단계 더 안쪽)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
