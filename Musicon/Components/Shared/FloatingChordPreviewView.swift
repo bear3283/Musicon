@@ -415,23 +415,23 @@ private struct FloatingChordContent: View {
                     player.playProgression(progression.map(\.chordName))
                 }
             } label: {
-                VStack(spacing: 3 * s) {
+                ZStack {
+                    Circle()
+                        .fill(
+                            singlePlayActive
+                                ? AnyShapeStyle(Color.textTertiary.opacity(0.5))
+                                : AnyShapeStyle(LinearGradient.accentGlow)
+                        )
+                        .frame(width: 40 * s, height: 40 * s)
+                        .ambientShadow(color: .brandAccent, intensity: singlePlayActive ? 0 : 1.2)
                     Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
-                        .font(.system(size: 18 * s, weight: .semibold))
-                    Text(progressionPlayActive ? "정지" : "전체")
-                        .font(.system(size: 11 * s, weight: .semibold, design: .rounded))
+                        .font(.system(size: 15 * s, weight: .semibold))
+                        .foregroundStyle(.white)
                 }
-                .foregroundStyle(Color.brandAccent)
-                .frame(width: 50 * s, height: 50 * s)
-                .background(Color.brandAccent.opacity(0.12))
-                .overlay(
-                    Circle().stroke(Color.brandAccent.opacity(0.35), lineWidth: 1.5)
-                )
-                .clipShape(Circle())
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, 20)
+            .padding(.trailing, Spacing.md)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
