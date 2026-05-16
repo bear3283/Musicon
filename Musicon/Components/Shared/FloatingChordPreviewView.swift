@@ -446,6 +446,7 @@ private struct FloatingChordContent: View {
             .onTapGesture {
                 // 진행 재생 중이 아닐 때만 — 칩 탭 = 삭제
                 guard !progressionPlayActive else { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 withAnimation(MusiconMotion.snap) {
                     progression.removeAll { $0.id == entry.id }
                     if progression.isEmpty { player.stop() }
