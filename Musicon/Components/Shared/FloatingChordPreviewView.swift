@@ -243,51 +243,15 @@ private struct FloatingChordContent: View {
 
     private var headerView: some View {
         HStack(spacing: 6 * s) {
-            // Grab handle — 명확한 드래그 영역 (HIG 표준 사이즈)
+            // Grab handle — 좌측
             Capsule()
                 .fill(Color.textTertiary.opacity(0.55))
                 .frame(width: 36 * s, height: 5 * s)
-                .padding(.trailing, 4)
-
-            HStack(spacing: 3 * s) {
-                ForEach(AccidentalMode.allCases, id: \.self) { mode in
-                    Button {
-                        switchAccidental(to: mode)
-                    } label: {
-                        Text(mode.rawValue)
-                            .font(.system(size: 14 * s, weight: .bold, design: .rounded))
-                            .frame(width: 26 * s, height: 24 * s)
-                            .foregroundStyle(accidentalMode == mode ? .white : Color.textSecondary)
-                            .background(accidentalMode == mode ? Color.brandAccent : Color.surfaceSubtle)
-                            .clipShape(RoundedRectangle(cornerRadius: 6 * s))
-                    }
-                    .buttonStyle(.plain)
-                    .sensoryFeedback(MusiconHaptic.selection, trigger: accidentalMode)
-                }
-            }
-
-            Button {
-                withAnimation(MusiconMotion.snap) {
-                    showAdvanced.toggle()
-                    if !showAdvanced && advancedQualities.map(\.value).contains(selectedQuality) {
-                        selectedQuality = ""
-                    }
-                }
-            } label: {
-                Text("심화")
-                    .font(.system(size: 12 * s, weight: .bold, design: .rounded))
-                    .padding(.horizontal, 8 * s).padding(.vertical, 4 * s)
-                    .foregroundStyle(showAdvanced ? .white : Color.textSecondary)
-                    .background(showAdvanced ? Color.brandAccent : Color.surfaceSubtle)
-                    .clipShape(RoundedRectangle(cornerRadius: 6 * s))
-            }
-            .buttonStyle(.plain)
-            .sensoryFeedback(MusiconHaptic.selection, trigger: showAdvanced)
 
             Spacer()
 
             Text(LocalizedString.chordPreviewTitle.localized)
-                .font(.system(size: 12 * s, weight: .medium, design: .rounded))
+                .font(.system(size: 13 * s, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.textPrimary)
 
             Spacer()
@@ -309,46 +273,76 @@ private struct FloatingChordContent: View {
         .frame(height: 44 * s)
     }
 
+    // MARK: - Modifier Column (♭ / ♯ / 심화)
+
+    private var modifierColumn: some View {
+        VStack(spacing: 6 * s) {
+            ForEach(AccidentalMode.allCases, id: \.self) { mode in
+                Button {
+                    switchAccidental(to: mode)
+                } label: {
+                    Text(mode.rawValue)
+                        .font(.system(size: 14 * s, weight: .bold, design: .rounded))
+                        .frame(width: 34 * s, height: 26 * s)
+                        .foregroundStyle(accidentalMode == mode ? .white : Color.textSecondary)
+                        .background(accidentalMode == mode ? Color.brandAccent : Color.surfaceSubtle)
+                        .clipShape(RoundedRectangle(cornerRadius: 6 * s))
+                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(MusiconHaptic.selection, trigger: accidentalMode)
+            }
+
+            Button {
+                withAnimation(MusiconMotion.snap) {
+                    showAdvanced.toggle()
+                    if !showAdvanced && advancedQualities.map(\.value).contains(selectedQuality) {
+                        selectedQuality = ""
+                    }
+                }
+            } label: {
+                Text("심화")
+                    .font(.system(size: 12 * s, weight: .bold, design: .rounded))
+                    .frame(width: 34 * s, height: 26 * s)
+                    .foregroundStyle(showAdvanced ? .white : Color.textSecondary)
+                    .background(showAdvanced ? Color.brandAccent : Color.surfaceSubtle)
+                    .clipShape(RoundedRectangle(cornerRadius: 6 * s))
+            }
+            .buttonStyle(.plain)
+            .sensoryFeedback(MusiconHaptic.selection, trigger: showAdvanced)
+        }
+    }
+
     // MARK: - Picker Content
 
     private var pickerContent: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: Spacing.xs) {
-                Text(LocalizedString.chordPreviewRootLabel.localized)
-                    .font(.system(size: 11 * s, design: .rounded))
-                    .foregroundStyle(Color.textSecondary)
+        HStack(spacing: 6 * s) {
+            // 좌측 — ♭ / ♯ / 심화 (세로 3행)
+            modifierColumn
 
-                Picker(LocalizedString.chordPreviewRootLabel.localized, selection: $selectedRoot) {
-                    ForEach(roots, id: \.self) { root in
-                        Text(root).font(.system(size: 17 * s)).tag(root)
-                    }
+            // 코드 picker
+            Picker(LocalizedString.chordPreviewRootLabel.localized, selection: $selectedRoot) {
+                ForEach(roots, id: \.self) { root in
+                    Text(root).font(.system(size: 17 * s)).tag(root)
                 }
-                .pickerStyle(.wheel)
-                .labelsHidden()
-                .tint(.brandAccent)
             }
+            .pickerStyle(.wheel)
+            .labelsHidden()
+            .tint(.brandAccent)
             .frame(maxWidth: .infinity)
 
-            VStack(spacing: Spacing.xs) {
-                Text(LocalizedString.chordPreviewQualityLabel.localized)
-                    .font(.system(size: 11 * s, design: .rounded))
-                    .foregroundStyle(Color.textSecondary)
-
-                Picker(LocalizedString.chordPreviewQualityLabel.localized, selection: $selectedQuality) {
-                    ForEach(allQualities, id: \.value) { q in
-                        Text(q.display).font(.system(size: 17 * s)).tag(q.value)
-                    }
+            // 품질 picker
+            Picker(LocalizedString.chordPreviewQualityLabel.localized, selection: $selectedQuality) {
+                ForEach(allQualities, id: \.value) { q in
+                    Text(q.display).font(.system(size: 17 * s)).tag(q.value)
                 }
-                .pickerStyle(.wheel)
-                .labelsHidden()
-                .tint(.brandAccent)
             }
+            .pickerStyle(.wheel)
+            .labelsHidden()
+            .tint(.brandAccent)
             .frame(maxWidth: .infinity)
 
-            // 재생 + 진행 추가
-            VStack(spacing: 6) {
-                Text(" ").font(.caption2)
-
+            // 우측 — 재생 + 진행 추가 (세로)
+            VStack(spacing: 6 * s) {
                 Button {
                     player.play(root: selectedRoot, quality: selectedQuality)
                 } label: {
@@ -379,12 +373,12 @@ private struct FloatingChordContent: View {
                     }
                 } label: {
                     HStack(spacing: 4 * s) {
-                        Image(systemName: "plus").font(.system(size: 14 * s, weight: .bold))
-                        Text("진행").font(.system(size: 15 * s, weight: .semibold, design: .rounded))
+                        Image(systemName: "plus").font(.system(size: 13 * s, weight: .bold))
+                        Text("진행").font(.system(size: 13 * s, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(progressionPlayActive ? Color.textSecondary : Color.brandAccent)
-                    .padding(.horizontal, 14 * s)
-                    .padding(.vertical, 9 * s)
+                    .padding(.horizontal, 10 * s)
+                    .padding(.vertical, 7 * s)
                     .background(
                         (progressionPlayActive ? Color.textSecondary : Color.brandAccent).opacity(0.18)
                     )
@@ -393,11 +387,10 @@ private struct FloatingChordContent: View {
                 .buttonStyle(.plain)
                 .disabled(progressionPlayActive)
             }
-            .padding(.horizontal, 8)
         }
-        .frame(height: DeviceType.isIPad ? 130 : 100)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 8)
+        .frame(height: DeviceType.isIPad ? 130 : 110)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
     }
 
     // MARK: - Progression Section
