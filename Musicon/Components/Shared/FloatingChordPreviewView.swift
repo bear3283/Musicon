@@ -421,58 +421,36 @@ private struct FloatingChordContent: View {
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                 }
                 .foregroundStyle(Color.brandAccent)
-                .frame(width: 64, height: 58)
+                .frame(width: 58, height: 58)
                 .background(Color.brandAccent.opacity(0.12))
                 .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-
-            Button {
-                withAnimation(MusiconMotion.tap) {
-                    player.stop()
-                    progression = []
-                }
-            } label: {
-                Image(systemName: "trash")
-                    .font(.system(size: 16))
-                    .foregroundStyle(Color.textSecondary)
-                    .frame(width: 44, height: 48)
-            }
-            .buttonStyle(.plain)
+            .padding(.trailing, Spacing.sm)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
 
     private func progressionChip(entry: ChordEntry, index: Int) -> some View {
         let isActive = player.progressionIndex == index
-        return HStack(spacing: 4) {
-            Text(entry.displayName)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(isActive ? .white : Color.textPrimary)
-
-            Button {
+        return Text(entry.displayName)
+            .font(.system(size: 16, weight: .bold, design: .rounded))
+            .foregroundStyle(isActive ? .white : Color.textPrimary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(isActive ? Color.brandAccent : Color.surfaceSubtle)
+            .clipShape(Capsule())
+            .scaleEffect(isActive ? 1.05 : 1.0)
+            .animation(MusiconMotion.snap, value: isActive)
+            .onTapGesture {
+                // 진행 재생 중이 아닐 때만 — 칩 탭 = 삭제
+                guard !progressionPlayActive else { return }
                 withAnimation(MusiconMotion.snap) {
                     progression.removeAll { $0.id == entry.id }
                     if progression.isEmpty { player.stop() }
                 }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(isActive ? .white.opacity(0.85) : Color.textSecondary)
             }
-            .buttonStyle(.plain)
-            .disabled(progressionPlayActive)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(isActive ? Color.brandAccent : Color.surfaceSubtle)
-        .clipShape(Capsule())
-        .scaleEffect(isActive ? 1.05 : 1.0)
-        .animation(MusiconMotion.snap, value: isActive)
-        .onTapGesture {
-            player.play(root: entry.root, quality: entry.quality)
-        }
     }
 
     private func switchAccidental(to mode: AccidentalMode) {
