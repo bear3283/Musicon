@@ -102,6 +102,14 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
         return y < headerHeight || y > pickerBottom
     }
 
+    /// SwiftUI 버튼/탭 제스처와 동시 인식 허용
+    /// → 헤더의 ♭/♯/심화/X 버튼 위에서도 드래그 시작 가능
+    /// (5pt threshold 가 있어 작은 움직임은 버튼 탭, 큰 움직임은 pan)
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        return true
+    }
+
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
         let t = gesture.translation(in: view)
         let v = gesture.velocity(in: view)
@@ -234,11 +242,11 @@ private struct FloatingChordContent: View {
 
     private var headerView: some View {
         HStack(spacing: 6) {
-            // Grab handle — 알약 모양의 미세한 시각 단서
+            // Grab handle — 명확한 드래그 영역 (HIG 표준 사이즈)
             Capsule()
-                .fill(Color.textTertiary.opacity(0.5))
-                .frame(width: 28, height: 4)
-                .padding(.trailing, 2)
+                .fill(Color.textTertiary.opacity(0.55))
+                .frame(width: 36, height: 5)
+                .padding(.trailing, 4)
 
             HStack(spacing: 3) {
                 ForEach(AccidentalMode.allCases, id: \.self) { mode in
@@ -430,7 +438,7 @@ private struct FloatingChordContent: View {
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, Spacing.sm)
+            .padding(.trailing, Spacing.md) // 단일 재생 버튼과 trailing 정렬 (outer 8 + inner 8 = 16)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
