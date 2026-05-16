@@ -22,14 +22,15 @@ extension Color {
     // MARK: Brand (다크 모드 자동 대응)
     static let brandPrimary = Color(
         light: Color(hex: "#1A1A2E"),
-        dark:  Color(hex: "#F2F0EB")
+        dark:  Color(hex: "#F0EEE9")  // Cloud Dancer (다크 모드 텍스트)
     )
     static let brandAccent = Color(
         light: Color(hex: "#E8A838"),
         dark:  Color(hex: "#F5C26B")  // 다크 모드에선 더 밝게
     )
+    // Pantone 11-4201 Cloud Dancer (Color of the Year 2026) — 따뜻한 오프-화이트
     static let brandSurface = Color(
-        light: Color(hex: "#F7F5F0"),
+        light: Color(hex: "#F0EEE9"),
         dark:  Color(hex: "#0F0F1A")  // 깊은 네이비-블랙
     )
 
@@ -37,17 +38,17 @@ extension Color {
     static let primaryBlack = Color.brandPrimary
     static let accentGold   = Color.brandAccent
 
-    // MARK: Surface
+    // MARK: Surface (Cloud Dancer 톤과 조화)
     static let surfaceCard = Color(
-        light: Color.white,
-        dark:  Color(hex: "#1C1C2E")  // 카드는 배경보다 약간 밝게 (elevation)
+        light: Color.white,           // 카드는 배경(Cloud Dancer)보다 밝아 elevation
+        dark:  Color(hex: "#1C1C2E")
     )
     static let surfaceSubtle = Color(
-        light: Color(hex: "#F2F0EB"),
+        light: Color(hex: "#E8E5DE"), // Cloud Dancer 보다 살짝 어두운 톤 (폼 필드용)
         dark:  Color(hex: "#16162A")
     )
     static let borderLight = Color(
-        light: Color(hex: "#E8E5DF"),
+        light: Color(hex: "#DCD9D2"), // Cloud Dancer 계열 무채색 보더
         dark:  Color(hex: "#2A2A3D")
     )
 
@@ -56,10 +57,10 @@ extension Color {
     static let backgroundSecondary = Color(UIColor.secondarySystemBackground)
     static let surfaceColor        = Color(UIColor.tertiarySystemBackground)
 
-    // MARK: Text (라이트 시 네이비, 다크 시 크림)
+    // MARK: Text (라이트 시 네이비, 다크 시 Cloud Dancer)
     static let textPrimary = Color(
         light: Color(hex: "#1A1A2E"),
-        dark:  Color(hex: "#F2F0EB")
+        dark:  Color(hex: "#F0EEE9")  // Cloud Dancer
     )
     static let textSecondary = Color(
         light: Color(hex: "#6B6872"),
