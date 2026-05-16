@@ -422,7 +422,7 @@ private struct FloatingChordContent: View {
                         .font(.system(size: 11 * s, weight: .semibold, design: .rounded))
                 }
                 .foregroundStyle(Color.brandAccent)
-                .frame(width: 40 * s, height: 40 * s)
+                .frame(width: 50 * s, height: 50 * s)
                 .background(Color.brandAccent.opacity(0.12))
                 .overlay(
                     Circle().stroke(Color.brandAccent.opacity(0.35), lineWidth: 1.5)
@@ -431,7 +431,7 @@ private struct FloatingChordContent: View {
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, 2)
+            .padding(.trailing, 20)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
