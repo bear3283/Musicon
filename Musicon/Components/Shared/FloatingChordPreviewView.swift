@@ -422,7 +422,7 @@ private struct FloatingChordContent: View {
                         .font(.system(size: 11 * s, weight: .semibold, design: .rounded))
                 }
                 .foregroundStyle(Color.brandAccent)
-                .frame(width: 58 * s, height: 58 * s)
+                .frame(width: 48 * s, height: 48 * s)
                 .background(Color.brandAccent.opacity(0.12))
                 .overlay(
                     Circle().stroke(Color.brandAccent.opacity(0.35), lineWidth: 1.5)
@@ -431,7 +431,7 @@ private struct FloatingChordContent: View {
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, Spacing.md) // 우측 여유 (적정)
+            .padding(.trailing, 18)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
