@@ -83,12 +83,9 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
         ])
         hostingVC.didMove(toParent: self)
 
-        // Pan 제스처 (헤더 영역에서만)
+        // Pan 제스처 — UI 구조 변경으로 헤더 거의 비어있어 cancelsTouchesInView 기본값(true) 으로 충분
         let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan))
         pan.delegate = self
-        // touch 가 SwiftUI 콘텐츠까지 전달되도록 — 헤더 빈 영역에서 드래그 시작 보장
-        // (SwiftUI Button 은 자체 hit test 로 tap 우선 잡고, 빈 영역은 cardView pan 으로 흘림)
-        pan.cancelsTouchesInView = false
         cardView.addGestureRecognizer(pan)
 
         dragHaptic.prepare()
@@ -100,10 +97,11 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
     /// 헤더 빈 영역 (grab handle, 가운데 텍스트 주변) 에서 드래그 시작.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         let y = gestureRecognizer.location(in: cardView).y
-        // iPad scale 반영 (PiP 내부 s=1.3)
-        let headerHeight: CGFloat = DeviceType.isIPad ? 57 : 44
-        let pickerHeight: CGFloat = DeviceType.isIPad ? 130 : 100
-        let pickerBottom = headerHeight + pickerHeight + 16 // padding 여유
+        // iPad scale (PiP 내부 s=1.3) 반영
+        // 헤더: 56pt, picker: 110/130pt (iPhone/iPad)
+        let headerHeight: CGFloat = DeviceType.isIPad ? 73 : 56  // 56 × 1.3 ≈ 73
+        let pickerHeight: CGFloat = DeviceType.isIPad ? 130 : 110
+        let pickerBottom = headerHeight + pickerHeight + 16
         // 헤더 영역 OR progression 영역 (picker 아래) 에서 드래그 시작
         return y < headerHeight || y > pickerBottom
     }
@@ -264,13 +262,15 @@ private struct FloatingChordContent: View {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 20 * s))
                     .foregroundStyle(Color.textSecondary)
+                    .frame(width: 44 * s, height: 44 * s) // 표준 hit area (HIG)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("닫기")
             .sensoryFeedback(MusiconHaptic.lightImpact, trigger: isPresented)
         }
         .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
-        .frame(height: 44 * s)
+        .frame(height: 56 * s) // 외부 padding 제거 → frame 자체로 헤더 영역 명확
     }
 
     // MARK: - Modifier Column (♭ / ♯ / 심화)
