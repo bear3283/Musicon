@@ -56,10 +56,8 @@ struct SongInfoSection: View {
                     TextField(LocalizedString.songInfoTitleLabel.localized, text: $editedTitle)
                         .font(.bodyLarge)
                         .textFieldStyle(.plain)
-                        .padding(Spacing.md)
-                        .background(Color.surfaceSubtle)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                         .tint(.brandAccent)
+                        .v2InputField()
                         .accessibilityLabel(LocalizedString.songInfoTitleLabel.localized)
                         .accessibilityHint(LocalizedString.songInfoTitleLabel.localized)
                 }
@@ -115,11 +113,8 @@ struct SongInfoSection: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .padding(.horizontal, Spacing.sm)
-                    .padding(.vertical, Spacing.md)
                     .frame(height: 140)
-                    .background(Color.surfaceSubtle)
-                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    .v2InputField()
                 }
 
                 // 유튜브 링크 입력 (편집 모드에서만)
@@ -131,12 +126,10 @@ struct SongInfoSection: View {
                     TextField(LocalizedString.songYoutubePlaceholder.localized, text: $editedYoutubeLink)
                         .font(.bodyMedium)
                         .textFieldStyle(.plain)
-                        .padding(Spacing.md)
-                        .background(Color.surfaceSubtle)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                         .tint(.brandAccent)
                         .keyboardType(.URL)
                         .autocapitalization(.none)
+                        .v2InputField()
                         .accessibilityLabel(LocalizedString.songYoutubeLink.localized)
                         .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                 }
@@ -222,9 +215,7 @@ struct SongInfoSection: View {
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
                         }
-                        .padding(Spacing.md)
-                        .background(Color.surfaceSubtle)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        .v2InputField()
                     }
                     .buttonStyle(.plain)
                 }
@@ -258,9 +249,7 @@ struct SongInfoSection: View {
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
                         }
-                        .padding(Spacing.md)
-                        .background(Color.surfaceSubtle)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        .v2InputField()
                     }
                     .buttonStyle(.plain)
                 }

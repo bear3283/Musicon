@@ -517,6 +517,32 @@ enum DeviceType {
     static var isIPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
 }
 
+// MARK: - V2 Form Fields
+//
+// 토스/당근식 입력 필드 — 부드러운 surfaceSubtle 배경 + hairline border.
+// 모든 TextField / Picker 컨테이너에 .v2InputField() 적용 권장.
+//
+
+struct V2InputFieldStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(Spacing.md)
+            .background(Color.surfaceSubtle)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+            .overlay(
+                RoundedRectangle(cornerRadius: CornerRadius.medium)
+                    .stroke(Color.borderLight, lineWidth: 0.5)
+            )
+    }
+}
+
+extension View {
+    /// V2 입력 필드 외관 — TextField / 입력 박스 / Picker 컨테이너용
+    func v2InputField() -> some View {
+        modifier(V2InputFieldStyle())
+    }
+}
+
 // MARK: - Motion Grammar
 //
 // 토스/당근식 통일된 모션 언어. 모든 애니메이션은 이 토큰에서 가져와야 함.

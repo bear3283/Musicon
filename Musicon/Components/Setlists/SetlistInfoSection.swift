@@ -56,7 +56,7 @@ struct SetlistInfoSection: View {
                             Text("\((setlist.items ?? []).count)곡")
                                 .font(.bodyMedium)
                         }
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
                     }
                     .fixedSize()
                     .layoutPriority(1)
@@ -79,9 +79,9 @@ struct SetlistInfoSection: View {
                             .font(.bodyLarge)
                             .textFieldStyle(.plain)
                             .padding(Spacing.md)
-                            .background(Color(.systemGray6))
+                            .background(Color.surfaceSubtle)
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                             .accessibilityLabel(LocalizedString.setlistInfoTitlePlaceholderInput.localized)
                             .accessibilityHint(LocalizedString.a11ySetlistTitleHint.localized)
                     }
@@ -95,7 +95,7 @@ struct SetlistInfoSection: View {
                         DatePicker("", selection: $editedDate, displayedComponents: [.date])
                             .datePickerStyle(.compact)
                             .labelsHidden()
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
@@ -110,9 +110,9 @@ struct SetlistInfoSection: View {
                             .textFieldStyle(.plain)
                             .lineLimit(1...10)
                             .padding(Spacing.md)
-                            .background(Color(.systemGray6))
+                            .background(Color.surfaceSubtle)
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                             .accessibilityLabel(LocalizedString.setlistInfoNotesHeader.localized)
                             .accessibilityHint(LocalizedString.a11ySetlistNotesHint.localized)
                     }
@@ -146,7 +146,7 @@ struct SetlistInfoSection: View {
                                 .foregroundStyle(Color.textTertiary)
                         }
                         .padding(Spacing.md)
-                        .background(Color(.systemGray6))
+                        .background(Color.surfaceSubtle)
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                     }
                     .buttonStyle(.plain)
@@ -182,7 +182,7 @@ struct SetlistInfoSection: View {
                                 .foregroundStyle(Color.textTertiary)
                         }
                         .padding(Spacing.md)
-                        .background(Color(.systemGray6))
+                        .background(Color.surfaceSubtle)
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                     }
                     .buttonStyle(.plain)
@@ -211,7 +211,7 @@ struct SetlistInfoSection: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(Color.surfaceSubtle)
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
                 }
             }
