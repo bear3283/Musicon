@@ -64,7 +64,9 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
             cardView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             cardView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             cardView.widthAnchor.constraint(
-                equalToConstant: min(UIScreen.main.bounds.width - 32, 360)
+                equalToConstant: DeviceType.isIPad
+                    ? min(UIScreen.main.bounds.width - 64, 520)
+                    : min(UIScreen.main.bounds.width - 32, 360)
             ),
         ])
 
@@ -342,13 +344,13 @@ private struct FloatingChordContent: View {
                                     ? AnyShapeStyle(Color.textTertiary.opacity(0.5))
                                     : AnyShapeStyle(LinearGradient.accentGlow)
                             )
-                            .frame(width: 48, height: 48)
+                            .frame(width: 40, height: 40)
                             .ambientShadow(color: .brandAccent, intensity: singlePlayActive ? 0 : 1.2)
                         if singlePlayActive {
-                            ProgressView().scaleEffect(0.8).tint(.white)
+                            ProgressView().scaleEffect(0.7).tint(.white)
                         } else {
                             Image(systemName: "play.fill")
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(.white)
                         }
                     }
@@ -361,15 +363,15 @@ private struct FloatingChordContent: View {
                         progression.append(ChordEntry(root: selectedRoot, quality: selectedQuality))
                     }
                 } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: "plus").font(.system(size: 12, weight: .bold))
-                        Text("진행").font(.system(size: 13, weight: .semibold, design: .rounded))
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus").font(.system(size: 14, weight: .bold))
+                        Text("진행").font(.system(size: 15, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(progressionPlayActive ? Color.textSecondary : Color.brandAccent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
                     .background(
-                        (progressionPlayActive ? Color.textSecondary : Color.brandAccent).opacity(0.15)
+                        (progressionPlayActive ? Color.textSecondary : Color.brandAccent).opacity(0.18)
                     )
                     .clipShape(Capsule())
                 }
@@ -406,14 +408,16 @@ private struct FloatingChordContent: View {
                     player.playProgression(progression.map(\.chordName))
                 }
             } label: {
-                VStack(spacing: 3) {
+                VStack(spacing: 4) {
                     Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
-                        .font(.system(size: 16))
+                        .font(.system(size: 20, weight: .semibold))
                     Text(progressionPlayActive ? "정지" : "전체")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
                 }
                 .foregroundStyle(Color.brandAccent)
-                .frame(width: 52, height: 48)
+                .frame(width: 64, height: 58)
+                .background(Color.brandAccent.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
