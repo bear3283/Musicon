@@ -435,7 +435,7 @@ private struct FloatingChordContent: View {
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, 20)
+            .padding(.trailing, 24)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
