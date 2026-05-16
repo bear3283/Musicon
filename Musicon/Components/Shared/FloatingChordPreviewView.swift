@@ -65,7 +65,7 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
             cardView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             cardView.widthAnchor.constraint(
                 equalToConstant: DeviceType.isIPad
-                    ? min(UIScreen.main.bounds.width - 64, 468) // iPhone 360 × 1.3
+                    ? min(UIScreen.main.bounds.width - 64, 608) // iPhone 360 × 1.69
                     : min(UIScreen.main.bounds.width - 32, 360)
             ),
         ])
@@ -97,12 +97,11 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
     /// 헤더 빈 영역 (grab handle, 가운데 텍스트 주변) 에서 드래그 시작.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         let y = gestureRecognizer.location(in: cardView).y
-        // iPad scale (PiP 내부 s=1.3) 반영
-        // 헤더: 56pt, picker: 110/130pt (iPhone/iPad)
-        let headerHeight: CGFloat = DeviceType.isIPad ? 73 : 56  // 56 × 1.3 ≈ 73
-        let pickerHeight: CGFloat = DeviceType.isIPad ? 130 : 110
+        // iPad scale (PiP 내부 s=1.69) 반영
+        // 헤더: iPhone 56pt × s, picker: iPhone 110pt × s
+        let headerHeight: CGFloat = DeviceType.isIPad ? 95 : 56  // 56 × 1.69
+        let pickerHeight: CGFloat = DeviceType.isIPad ? 186 : 110 // 110 × 1.69
         let pickerBottom = headerHeight + pickerHeight + 16
-        // 헤더 영역 OR progression 영역 (picker 아래) 에서 드래그 시작
         return y < headerHeight || y > pickerBottom
     }
 
@@ -190,8 +189,8 @@ private struct FloatingChordContent: View {
     @State private var player = ChordSoundPlayer.shared
     @State private var progression: [ChordEntry] = []
 
-    /// iPad 에서 PiP 내부 요소 전체를 30% 확대
-    private var s: CGFloat { DeviceType.isIPad ? 1.3 : 1.0 }
+    /// iPad 에서 PiP 내부 요소 전체 확대 (iPhone 대비 ~+69%, iPad 이전 대비 +30%)
+    private var s: CGFloat { DeviceType.isIPad ? 1.69 : 1.0 }
 
     private var roots: [String] { accidentalMode.roots }
 
