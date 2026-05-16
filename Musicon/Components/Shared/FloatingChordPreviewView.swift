@@ -422,16 +422,20 @@ private struct FloatingChordContent: View {
                                 ? AnyShapeStyle(Color.textTertiary.opacity(0.5))
                                 : AnyShapeStyle(LinearGradient.accentGlow)
                         )
-                        .frame(width: 40 * s, height: 40 * s)
+                        .frame(width: 45 * s, height: 45 * s)
                         .ambientShadow(color: .brandAccent, intensity: singlePlayActive ? 0 : 1.2)
-                    Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
-                        .font(.system(size: 15 * s, weight: .semibold))
-                        .foregroundStyle(.white)
+                    VStack(spacing: 1 * s) {
+                        Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
+                            .font(.system(size: 14 * s, weight: .semibold))
+                        Text(progressionPlayActive ? "정지" : "전체")
+                            .font(.system(size: 9 * s, weight: .semibold, design: .rounded))
+                    }
+                    .foregroundStyle(.white)
                 }
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, Spacing.md)
+            .padding(.trailing, 20)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
