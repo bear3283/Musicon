@@ -431,7 +431,7 @@ private struct FloatingChordContent: View {
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-            .padding(.trailing, Spacing.lg) // 우측 여유 ↑ (단일 재생보다 한 단계 더 안쪽)
+            .padding(.trailing, Spacing.md) // 우측 여유 (적정)
         }
         .background(Color.surfaceSubtle.opacity(0.5))
     }
