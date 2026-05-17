@@ -11,6 +11,7 @@ import CloudKit
 
 @main
 struct MusiconApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var shareMetadata: CKShare.Metadata?
     @State private var showingAcceptShare = false
     @State private var showingImportAlert = false
@@ -112,6 +113,15 @@ struct MusiconApp: App {
                     // iCloud 계정 상태 확인
                     Task {
                         await CloudKitManager.shared.checkAccountStatus()
+                    }
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    // 백그라운드 → 포어그라운드 진입 시 iCloud 계정 상태 재확인
+                    // (사용자가 설정에서 iCloud 로그인/로그아웃 후 앱 복귀 케이스)
+                    if newPhase == .active {
+                        Task {
+                            await CloudKitManager.shared.checkAccountStatus()
+                        }
                     }
                 }
                 .onOpenURL { url in
