@@ -83,16 +83,21 @@ struct HelpArticleDetailView: View {
     @ViewBuilder
     private var simulationContent: some View {
         switch article.simulationKey {
-        case "add-song":
-            AddSongSimulationView()
-        case "edit-song-info":
-            EditSongInfoSimulationView()
-        case "chord-preview":
-            ChordPreviewSimulationView()
-        case "share-song":
-            ShareSongSimulationView()
-        case "tag-management":
-            TagManagementSimulationView()
+        case "add-song":          AddSongSimulationView()
+        case "edit-song-info":    EditSongInfoSimulationView()
+        case "add-sheet-music":   AddSheetMusicSimulationView()
+        case "song-structure":    SongStructureSimulationView()
+        case "create-setlist":    CreateSetlistSimulationView()
+        case "reorder-setlist":   ReorderSetlistSimulationView()
+        case "export-pdf":        ExportPDFSimulationView()
+        case "chord-preview":     ChordPreviewSimulationView()
+        case "chord-pin":         ChordPinSimulationView()
+        case "annotation":        AnnotationSimulationView()
+        case "share-song":        ShareSongSimulationView()
+        case "icloud-sync":       iCloudSyncSimulationView()
+        case "receive-share":     ReceiveShareSimulationView()
+        case "tag-management":    TagManagementSimulationView()
+        case "folder-organize":   FolderOrganizeSimulationView()
         default:
             simulationPlaceholder
         }
