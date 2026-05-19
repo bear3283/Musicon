@@ -33,7 +33,9 @@ struct HelpView: View {
                     ForEach(groupedSearchResults, id: \.category) { group in
                         Section {
                             ForEach(group.items) { article in
-                                NavigationLink(value: article) {
+                                NavigationLink {
+                                    HelpArticleDetailView(article: article)
+                                } label: {
                                     articleRow(article)
                                 }
                                 .listRowBackground(rowBackground)
@@ -52,9 +54,6 @@ struct HelpView: View {
         .navigationTitle("사용법 설명")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "기능 검색")
-        .navigationDestination(for: HelpArticle.self) { article in
-            HelpArticleDetailView(article: article)
-        }
     }
 
     // MARK: - Row
