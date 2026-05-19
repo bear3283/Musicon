@@ -30,6 +30,7 @@ struct SettingsView: View {
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
+                .contentMargins(.top, 0, for: .scrollContent)
             }
             .navigationTitle(LocalizedString.tabSettings.localized)
             .navigationBarTitleDisplayMode(.inline)
