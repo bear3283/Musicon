@@ -19,7 +19,7 @@ struct HelpArticleDetailView: View {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     questionHeader
                     bodyCard
-                    simulationPlaceholder
+                    simulationContent
                     if !article.tips.isEmpty {
                         tipsCard
                     }
@@ -78,7 +78,21 @@ struct HelpArticleDetailView: View {
         .ambientShadow(intensity: 0.5)
     }
 
-    // MARK: - Simulation Placeholder (Phase 2)
+    // MARK: - Simulation Routing
+
+    @ViewBuilder
+    private var simulationContent: some View {
+        switch article.simulationKey {
+        case "add-song":
+            AddSongSimulationView()
+        case "chord-preview":
+            ChordPreviewSimulationView()
+        default:
+            simulationPlaceholder
+        }
+    }
+
+    // MARK: - Simulation Placeholder (Phase 2 미구현 시나리오용)
 
     private var simulationPlaceholder: some View {
         VStack(spacing: Spacing.sm) {
