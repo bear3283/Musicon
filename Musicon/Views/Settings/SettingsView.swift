@@ -170,25 +170,19 @@ struct SettingsView: View {
     @ViewBuilder
     private var appInfoSection: some View {
         Section {
-            settingsCardRow {
-                Button {
-                    showOnboarding = true
-                } label: {
-                    HStack(spacing: Spacing.md) {
-                        iconBadge("questionmark.circle")
-                        Text(LocalizedString.settingsHowToUse.localized)
-                            .font(.cardTitle)
-                            .foregroundStyle(Color.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(Color.textTertiary)
-                    }
-                    .contentShape(Rectangle())
+            // 사용법 설명 → HelpView 로 진입 (이전: OnboardingView 띄움)
+            NavigationLink {
+                HelpView()
+            } label: {
+                HStack(spacing: Spacing.md) {
+                    iconBadge("lightbulb.fill")
+                    Text(LocalizedString.settingsHowToUse.localized)
+                        .font(.cardTitle)
+                        .foregroundStyle(Color.textPrimary)
                 }
-                .buttonStyle(.plain)
             }
-            .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showOnboarding)
+            .listRowBackground(cardRowBackground())
+            .listRowSeparator(.hidden)
 
             settingsCardRow {
                 HStack(spacing: Spacing.md) {
