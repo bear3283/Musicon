@@ -24,7 +24,6 @@ struct SettingsView: View {
                 List {
                     librarySection
                     sharingSection
-                    iCloudSection
                     appInfoSection
                     supportSection
                 }
@@ -106,6 +105,8 @@ struct SettingsView: View {
                 }
             }
             .sensoryFeedback(MusiconHaptic.selection, trigger: setlistDetailLayout)
+        } header: {
+            sectionHeader("라이브러리 관리")
         }
     }
 
@@ -122,14 +123,8 @@ struct SettingsView: View {
                    subtitle: "앱 간 공유 시 포함할 정보 선택") {
                 SharingSettingsView()
             }
-        } header: {
-            sectionHeader("공유 및 내보내기")
-        }
-    }
 
-    @ViewBuilder
-    private var iCloudSection: some View {
-        Section {
+            // iCloud 동기화 (공유/내보내기 카테고리에 통합)
             settingsCardRow {
                 Button {
                     if cloudKitManager.accountStatus != .available {
@@ -163,6 +158,8 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
             }
             .sensoryFeedback(MusiconHaptic.lightImpact, trigger: cloudKitManager.accountStatus)
+        } header: {
+            sectionHeader("공유 및 내보내기")
         } footer: {
             Text(cloudKitManager.userMessage(cloudKitManager.accountStatus))
                 .font(.cardCaption)
