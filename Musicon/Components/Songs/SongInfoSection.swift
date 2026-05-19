@@ -43,9 +43,24 @@ struct SongInfoSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if isEditing {
-                // 편집 모드: 제목 편집 가능
-                Text(LocalizedString.songInfoTitle.localized)
-                    .font(.sectionTitle)
+                // 편집 모드 헤더: "곡 정보" + 완료 버튼 (우측)
+                HStack {
+                    Text(LocalizedString.songInfoTitle.localized)
+                        .font(.sectionTitle)
+                    Spacer()
+                    Button {
+                        withAnimation(MusiconMotion.transition) {
+                            isEditing = false
+                        }
+                    } label: {
+                        Text(LocalizedString.actionDone.localized)
+                            .font(.cardTitle)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.brandAccent)
+                    }
+                    .accessibilityHint(LocalizedString.a11ySongEditHintEnabled.localized)
+                    .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
+                }
 
                 // 제목 편집
                 VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -134,55 +149,75 @@ struct SongInfoSection: View {
                         .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                 }
             } else {
-                // 보기 모드: 모든 정보를 한 줄로 압축 (헤더 제거)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Spacing.sm) {
-                        // 메타 정보 — "C · 130 BPM · 4/4" 한 줄 텍스트
-                        Text(metaStringForDisplay)
-                            .font(.cardSubtitle)
-                            .foregroundStyle(Color.textSecondary)
+                // 보기 모드: 메타 정보 ScrollView + 우측 고정 편집 버튼
+                HStack(spacing: Spacing.sm) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: Spacing.sm) {
+                            // 메타 정보 — "C · 130 BPM · 4/4" 한 줄 텍스트
+                            Text(metaStringForDisplay)
+                                .font(.cardSubtitle)
+                                .foregroundStyle(Color.textSecondary)
 
-                        // 태그 도트 + 이름
-                        if let tags = song.tags, !tags.isEmpty {
-                            if !metaStringForDisplay.isEmpty {
-                                Text("·")
-                                    .font(.cardSubtitle)
-                                    .foregroundStyle(Color.textTertiary)
-                            }
-                            ForEach(tags) { tag in
-                                HStack(spacing: 4) {
-                                    Circle()
-                                        .fill(Color(hex: tag.colorHex))
-                                        .frame(width: 6, height: 6)
-                                    Text(tag.name)
-                                        .font(.cardCaption)
-                                        .foregroundStyle(Color.textSecondary)
+                            // 태그 도트 + 이름
+                            if let tags = song.tags, !tags.isEmpty {
+                                if !metaStringForDisplay.isEmpty {
+                                    Text("·")
+                                        .font(.cardSubtitle)
+                                        .foregroundStyle(Color.textTertiary)
                                 }
-                            }
-                        }
-
-                        // 유튜브 (있을 때만, 우측 끝)
-                        if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
-                           let youtubeURL = URL(string: youtubeLink) {
-                            Link(destination: youtubeURL) {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "play.circle.fill")
-                                        .font(.callout)
-                                        .foregroundStyle(.red.opacity(0.85))
-                                    if isLoadingTitle {
-                                        ProgressView().controlSize(.small)
-                                    } else if !youtubeTitle.isEmpty {
-                                        Text(youtubeTitle)
+                                ForEach(tags) { tag in
+                                    HStack(spacing: 4) {
+                                        Circle()
+                                            .fill(Color(hex: tag.colorHex))
+                                            .frame(width: 6, height: 6)
+                                        Text(tag.name)
                                             .font(.cardCaption)
                                             .foregroundStyle(Color.textSecondary)
-                                            .lineLimit(1)
                                     }
                                 }
                             }
-                            .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
-                            .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
+
+                            // 유튜브 (있을 때만)
+                            if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
+                               let youtubeURL = URL(string: youtubeLink) {
+                                Link(destination: youtubeURL) {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "play.circle.fill")
+                                            .font(.callout)
+                                            .foregroundStyle(.red.opacity(0.85))
+                                        if isLoadingTitle {
+                                            ProgressView().controlSize(.small)
+                                        } else if !youtubeTitle.isEmpty {
+                                            Text(youtubeTitle)
+                                                .font(.cardCaption)
+                                                .foregroundStyle(Color.textSecondary)
+                                                .lineLimit(1)
+                                        }
+                                    }
+                                }
+                                .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
+                                .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
+                            }
                         }
                     }
+
+                    // 우측 고정 편집 버튼 — 곡 정보만 편집 모드 진입
+                    Button {
+                        withAnimation(MusiconMotion.transition) {
+                            isEditing = true
+                        }
+                    } label: {
+                        Image(systemName: "pencil")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.brandAccent)
+                            .frame(width: 32, height: 32)
+                            .background(Color.brandAccent.opacity(0.12))
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(LocalizedString.actionEdit.localized)
+                    .accessibilityHint(LocalizedString.a11ySongEditHintDisabled.localized)
+                    .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
                 }
             }
 

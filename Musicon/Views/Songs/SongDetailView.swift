@@ -14,7 +14,8 @@ struct SongDetailView: View {
     @Environment(\.modelContext) private var modelContext
     let song: Song
 
-    @State private var isEditing = false
+    @State private var isEditingInfo = false
+    @State private var isEditingStructure = false
     @State private var showingShareActivity = false
     @State private var shareURLToPresent: URL?
     @State private var isCreatingShare = false
@@ -82,24 +83,7 @@ struct SongDetailView: View {
                     .accessibilityHint(LocalizedString.a11ySongShareCloudKitHint.localized)
                     .sensoryFeedback(MusiconHaptic.impact, trigger: showingShareActivity)
 
-                    // 편집 버튼
-                    Button {
-                        withAnimation(MusiconMotion.transition) {
-                            isEditing.toggle()
-                        }
-                    } label: {
-                        if isEditing {
-                            Text(LocalizedString.actionDone.localized)
-                                .fontWeight(.semibold)
-                        } else {
-                            Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
-                                .labelStyle(.iconOnly)
-                        }
-                    }
-                    .foregroundStyle(Color.brandAccent)
-                    .accessibilityLabel(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized)
-                    .accessibilityHint(isEditing ? LocalizedString.a11ySongEditHintEnabled.localized : LocalizedString.a11ySongEditHintDisabled.localized)
-                    .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
+                    // 편집 버튼은 각 섹션 카드 내부의 pencil/화살표로 이동됨
                 }
             }
         }
@@ -158,11 +142,11 @@ struct SongDetailView: View {
 
         VStack(alignment: .leading, spacing: Spacing.md) {
             v2Card {
-                SongInfoSection(song: song, isEditing: $isEditing)
+                SongInfoSection(song: song, isEditing: $isEditingInfo)
             }
 
             v2Card {
-                SongStructureSection(song: song, isEditing: $isEditing)
+                SongStructureSection(song: song, isEditing: $isEditingStructure)
             }
 
             v2Card {
