@@ -2,7 +2,8 @@
 //  IPadSettingsView.swift
 //  Musicon
 //
-//  V2 — iPad settings content view, PR 8 의 V2 패턴 (아이콘 배지 + 카드) 적용.
+//  iPad 설정 — iPhone SettingsView 와 구조 동일.
+//  모든 row 에 title + subtitle 두 줄 구조로 통일하여 카드 높이 일치.
 //
 
 import SwiftUI
@@ -12,7 +13,7 @@ import CloudKit
 struct SettingsContentView: View {
     @StateObject private var cloudKitManager = CloudKitManager.shared
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
-    @State private var showOnboarding = false
+    @AppStorage("setlistDetailLayout") private var setlistDetailLayout: String = "pager"
 
     var body: some View {
         ZStack {
@@ -20,17 +21,15 @@ struct SettingsContentView: View {
 
             List {
                 librarySection
-                iCloudSection
+                sharingSection
                 appInfoSection
                 supportSection
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .contentMargins(.top, 0, for: .scrollContent)
         }
         .navigationTitle(LocalizedString.tabSettings.localized)
-        .sheet(isPresented: $showOnboarding) {
-            OnboardingView()
-        }
     }
 
     // MARK: - Sections
@@ -48,11 +47,6 @@ struct SettingsContentView: View {
                    subtitle: LocalizedString.folderManagementDescription.localized) {
                 FolderManagementView()
             }
-            navRow(icon: "chart.bar",
-                   title: LocalizedString.statisticsTitle.localized,
-                   subtitle: LocalizedString.statisticsDescription.localized) {
-                StatisticsView()
-            }
             navRow(icon: "music.note.list",
                    title: LocalizedString.settingsSectionManageLabel.localized,
                    subtitle: LocalizedString.settingsSectionManageDescLabel.localized) {
@@ -63,17 +57,58 @@ struct SettingsContentView: View {
                    subtitle: LocalizedString.settingsSectionTemplateDescLabel.localized) {
                 SectionTemplateListView()
             }
+            navRow(icon: "chart.bar",
+                   title: LocalizedString.statisticsTitle.localized,
+                   subtitle: LocalizedString.statisticsDescription.localized) {
+                StatisticsView()
+            }
+
+            // 콘티 곡 목록 형식 (Picker)
+            settingsCardRow {
+                HStack(spacing: Spacing.md) {
+                    iconBadge("rectangle.on.rectangle.angled")
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedString.settingsSetlistLayout.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text(LocalizedString.settingsSetlistLayoutDesc.localized)
+                            .font(.cardCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
+
+                    Spacer()
+
+                    Picker("", selection: $setlistDetailLayout) {
+                        Text(LocalizedString.settingsSetlistLayoutScroll.localized).tag("scroll")
+                        Text(LocalizedString.settingsSetlistLayoutPager.localized).tag("pager")
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 130)
+                    .tint(.brandAccent)
+                }
+            }
+            .sensoryFeedback(MusiconHaptic.selection, trigger: setlistDetailLayout)
+        } header: {
+            sectionHeader("라이브러리 관리")
+        }
+    }
+
+    @ViewBuilder
+    private var sharingSection: some View {
+        Section {
             navRow(icon: "doc.text",
                    title: LocalizedString.settingsPDFExportLabel.localized,
                    subtitle: LocalizedString.settingsPDFExportDescLabel.localized) {
                 PDFExportSettingsView()
             }
-        }
-    }
+            navRow(icon: "square.and.arrow.up",
+                   title: "공유 설정",
+                   subtitle: "앱 간 공유 시 포함할 정보 선택") {
+                SharingSettingsView()
+            }
 
-    @ViewBuilder
-    private var iCloudSection: some View {
-        Section {
+            // iCloud 동기화 — 두 줄 구조로 다른 row 와 통일
             settingsCardRow {
                 Button {
                     if cloudKitManager.accountStatus != .available {
@@ -85,9 +120,14 @@ struct SettingsContentView: View {
                     HStack(spacing: Spacing.md) {
                         iconBadge("icloud")
 
-                        Text(LocalizedString.settingsIcloudSyncLabel.localized)
-                            .font(.cardTitle)
-                            .foregroundStyle(Color.textPrimary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedString.settingsIcloudSyncLabel.localized)
+                                .font(.cardTitle)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("다른 기기와 자동 동기화")
+                                .font(.cardCaption)
+                                .foregroundStyle(Color.textSecondary)
+                        }
 
                         Spacer()
 
@@ -107,6 +147,8 @@ struct SettingsContentView: View {
                 .buttonStyle(.plain)
             }
             .sensoryFeedback(MusiconHaptic.lightImpact, trigger: cloudKitManager.accountStatus)
+        } header: {
+            sectionHeader("공유 및 내보내기")
         } footer: {
             Text(cloudKitManager.userMessage(cloudKitManager.accountStatus))
                 .font(.cardCaption)
@@ -117,15 +159,19 @@ struct SettingsContentView: View {
     @ViewBuilder
     private var appInfoSection: some View {
         Section {
-            // 사용법 설명 → HelpView (이전: OnboardingView)
             NavigationLink {
                 HelpView()
             } label: {
                 HStack(spacing: Spacing.md) {
                     iconBadge("lightbulb.fill")
-                    Text(LocalizedString.settingsHowToUseLabel.localized)
-                        .font(.cardTitle)
-                        .foregroundStyle(Color.textPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedString.settingsHowToUseLabel.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text("자주 묻는 질문과 단계별 가이드")
+                            .font(.cardCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
                 }
             }
             .listRowBackground(cardRowBackground())
@@ -134,9 +180,14 @@ struct SettingsContentView: View {
             settingsCardRow {
                 HStack(spacing: Spacing.md) {
                     iconBadge("info.circle")
-                    Text(LocalizedString.settingsAppVersionLabel.localized)
-                        .font(.cardTitle)
-                        .foregroundStyle(Color.textPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedString.settingsAppVersionLabel.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text("현재 설치된 버전")
+                            .font(.cardCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
                     Spacer()
                     Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")
                         .font(.cardSubtitle)
@@ -157,9 +208,14 @@ struct SettingsContentView: View {
                 } label: {
                     HStack(spacing: Spacing.md) {
                         iconBadge("camera")
-                        Text(LocalizedString.settingsInstagramContactLabel.localized)
-                            .font(.cardTitle)
-                            .foregroundStyle(Color.textPrimary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedString.settingsInstagramContactLabel.localized)
+                                .font(.cardTitle)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("DM 으로 문의·피드백 보내기")
+                                .font(.cardCaption)
+                                .foregroundStyle(Color.textSecondary)
+                        }
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .font(.caption)
@@ -176,9 +232,14 @@ struct SettingsContentView: View {
                 } label: {
                     HStack(spacing: Spacing.md) {
                         iconBadge("star")
-                        Text(LocalizedString.settingsAppStoreReviewLabel.localized)
-                            .font(.cardTitle)
-                            .foregroundStyle(Color.textPrimary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedString.settingsAppStoreReviewLabel.localized)
+                                .font(.cardTitle)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("리뷰 작성하여 응원하기")
+                                .font(.cardCaption)
+                                .foregroundStyle(Color.textSecondary)
+                        }
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption)

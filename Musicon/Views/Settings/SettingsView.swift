@@ -136,9 +136,14 @@ struct SettingsView: View {
                     HStack(spacing: Spacing.md) {
                         iconBadge("icloud")
 
-                        Text(LocalizedString.settingsIcloudSync.localized)
-                            .font(.cardTitle)
-                            .foregroundStyle(Color.textPrimary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedString.settingsIcloudSync.localized)
+                                .font(.cardTitle)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("다른 기기와 자동 동기화")
+                                .font(.cardCaption)
+                                .foregroundStyle(Color.textSecondary)
+                        }
 
                         Spacer()
 
@@ -170,15 +175,20 @@ struct SettingsView: View {
     @ViewBuilder
     private var appInfoSection: some View {
         Section {
-            // 사용법 설명 → HelpView 로 진입 (이전: OnboardingView 띄움)
+            // 사용법 설명 → HelpView 로 진입
             NavigationLink {
                 HelpView()
             } label: {
                 HStack(spacing: Spacing.md) {
                     iconBadge("lightbulb.fill")
-                    Text(LocalizedString.settingsHowToUse.localized)
-                        .font(.cardTitle)
-                        .foregroundStyle(Color.textPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedString.settingsHowToUse.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text("자주 묻는 질문과 단계별 가이드")
+                            .font(.cardCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
                 }
             }
             .listRowBackground(cardRowBackground())
@@ -187,9 +197,14 @@ struct SettingsView: View {
             settingsCardRow {
                 HStack(spacing: Spacing.md) {
                     iconBadge("info.circle")
-                    Text(LocalizedString.settingsAppVersion.localized)
-                        .font(.cardTitle)
-                        .foregroundStyle(Color.textPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedString.settingsAppVersion.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text("현재 설치된 버전")
+                            .font(.cardCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
                     Spacer()
                     Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0")
                         .font(.cardSubtitle)
@@ -210,9 +225,14 @@ struct SettingsView: View {
                 } label: {
                     HStack(spacing: Spacing.md) {
                         iconBadge("camera")
-                        Text(LocalizedString.settingsInstagramContact.localized)
-                            .font(.cardTitle)
-                            .foregroundStyle(Color.textPrimary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedString.settingsInstagramContact.localized)
+                                .font(.cardTitle)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("DM 으로 문의·피드백 보내기")
+                                .font(.cardCaption)
+                                .foregroundStyle(Color.textSecondary)
+                        }
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .font(.caption)
@@ -229,9 +249,14 @@ struct SettingsView: View {
                 } label: {
                     HStack(spacing: Spacing.md) {
                         iconBadge("star")
-                        Text(LocalizedString.settingsAppStoreReview.localized)
-                            .font(.cardTitle)
-                            .foregroundStyle(Color.textPrimary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedString.settingsAppStoreReview.localized)
+                                .font(.cardTitle)
+                                .foregroundStyle(Color.textPrimary)
+                            Text("리뷰 작성하여 응원하기")
+                                .font(.cardCaption)
+                                .foregroundStyle(Color.textSecondary)
+                        }
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption)
