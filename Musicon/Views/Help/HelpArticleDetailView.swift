@@ -85,8 +85,14 @@ struct HelpArticleDetailView: View {
         switch article.simulationKey {
         case "add-song":
             AddSongSimulationView()
+        case "edit-song-info":
+            EditSongInfoSimulationView()
         case "chord-preview":
             ChordPreviewSimulationView()
+        case "share-song":
+            ShareSongSimulationView()
+        case "tag-management":
+            TagManagementSimulationView()
         default:
             simulationPlaceholder
         }
