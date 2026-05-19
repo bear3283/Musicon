@@ -65,7 +65,7 @@ struct HelpView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(article.question)
-                    .font(.cardTitle)
+                    .font(.cardSubtitle.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(2)
                 Text(article.summary)
