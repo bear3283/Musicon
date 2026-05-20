@@ -1,9 +1,9 @@
-v1.19.0
+v2.0.0 — V2 Design Update
 
-• Improved: iCloud sync status is now shown in real time in Settings — you'll be notified immediately if sync encounters an error.
-• Improved: When adding a song to a setlist, the original song's notes are now automatically included.
-• Improved: PDF exports now show original song notes as a fallback when setlist notes are empty.
-• Improved: Tap a chord pin badge on sheet music to instantly view the guitar/piano diagram.
-• Improved: Chord pin positions are now visible on sheet music thumbnails.
-• Improved: Enhanced network error detection and retry logic for iCloud sharing.
-• Improved: General stability improvements.
+• New: Choose from 6 themes (Cloud Dancer · Mocha · Midnight · Atlantic · Terracotta · Hematite). Settings → Library → Theme.
+• New: Consecutive identical sections are now automatically grouped as "V ×2 → C ×2" so you can grasp song structure at a glance. They expand to individual chips in reorder mode for granular edits.
+• New: Help guide fully rebuilt with FAQ + 17 interactive walkthrough simulations. Settings → How to use.
+• Improved: Full V2 visual redesign with a softer Toss/Karrot-inspired feel — unified card shapes, spacing, and haptics.
+• Improved: Performance mode in sheet music view now shows an exit confirmation to prevent accidental dismissal.
+• Improved: Song info and song structure now have separate edit modes for a cleaner workflow.
+• Improved: iPad Settings layout unified with iPhone for consistent navigation.
