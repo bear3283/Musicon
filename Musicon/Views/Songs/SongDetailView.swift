@@ -2,7 +2,8 @@
 //  SongDetailView.swift
 //  Musicon
 //
-//  Created by bear on 10/12/25.
+//  V2 — 카드 기반 섹션 + brandSurface 배경 + 햅틱/모션 토큰 통일.
+//  섹션 내부는 그대로 두고 컨테이너만 V2 트리트먼트.
 //
 
 import SwiftUI
@@ -13,7 +14,8 @@ struct SongDetailView: View {
     @Environment(\.modelContext) private var modelContext
     let song: Song
 
-    @State private var isEditing = false
+    @State private var isEditingInfo = false
+    @State private var isEditingStructure = false
     @State private var showingShareActivity = false
     @State private var shareURLToPresent: URL?
     @State private var isCreatingShare = false
@@ -21,17 +23,19 @@ struct SongDetailView: View {
     @State private var showChordPreview = false
 
     var body: some View {
-        GeometryReader { outerGeometry in
-            ScrollView {
-                if DeviceType.isIPad {
-                    // iPad: 2단 레이아웃
-                    iPadLayout(screenHeight: outerGeometry.size.height)
-                } else {
-                    // iPhone: 세로 레이아웃
-                    iPhoneLayout(screenHeight: outerGeometry.size.height)
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
+
+            GeometryReader { outerGeometry in
+                ScrollView {
+                    if DeviceType.isIPad {
+                        detailLayout(screenHeight: outerGeometry.size.height, isIPad: true)
+                    } else {
+                        detailLayout(screenHeight: outerGeometry.size.height, isIPad: false)
+                    }
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .overlay(alignment: .center) {
             if showChordPreview {
@@ -39,31 +43,31 @@ struct SongDetailView: View {
                     isPresented: $showChordPreview,
                     initialRoot: song.key ?? "C"
                 )
+                .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
         }
         .navigationTitle(song.title)
         .navigationBarTitleDisplayMode(DeviceType.isIPad ? .inline : .large)
-        .tint(.accentGold)
+        .tint(.brandAccent)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 12) {
                     // 코드 미리듣기 버튼
                     Button {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                        withAnimation(MusiconMotion.sheet) {
                             showChordPreview.toggle()
                         }
                     } label: {
                         Image(systemName: "pianokeys")
                             .symbolEffect(.bounce, value: showChordPreview)
                     }
-                    .foregroundStyle(showChordPreview ? Color.accentGold : Color.accentGold.opacity(0.6))
+                    .foregroundStyle(showChordPreview ? Color.brandAccent : Color.brandAccent.opacity(0.6))
                     .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
+                    .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showChordPreview)
 
                     // CloudKit 공유 버튼
                     Button {
-                        Task {
-                            await createOrPresentShare()
-                        }
+                        Task { await createOrPresentShare() }
                     } label: {
                         if isCreatingShare {
                             ProgressView()
@@ -74,25 +78,12 @@ struct SongDetailView: View {
                         }
                     }
                     .disabled(isCreatingShare)
-                    .foregroundStyle(Color.accentGold)
+                    .foregroundStyle(Color.brandAccent)
                     .accessibilityLabel(LocalizedString.a11ySongShareCloudKit.localized)
                     .accessibilityHint(LocalizedString.a11ySongShareCloudKitHint.localized)
+                    .sensoryFeedback(MusiconHaptic.impact, trigger: showingShareActivity)
 
-                    // 편집 버튼
-                    Button {
-                        isEditing.toggle()
-                    } label: {
-                        if isEditing {
-                            Text(LocalizedString.actionDone.localized)
-                                .fontWeight(.semibold)
-                        } else {
-                            Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
-                                .labelStyle(.iconOnly)
-                        }
-                    }
-                    .foregroundStyle(Color.accentGold)
-                    .accessibilityLabel(isEditing ? LocalizedString.actionDone.localized : LocalizedString.actionEdit.localized)
-                    .accessibilityHint(isEditing ? LocalizedString.a11ySongEditHintEnabled.localized : LocalizedString.a11ySongEditHintDisabled.localized)
+                    // 편집 버튼은 각 섹션 카드 내부의 pencil/화살표로 이동됨
                 }
             }
         }
@@ -102,7 +93,7 @@ struct SongDetailView: View {
                     url: shareURL,
                     title: song.title,
                     subtitle: "Musicon에서 공유됨",
-                    onComplete: { completed in
+                    onComplete: { _ in
                         showingShareActivity = false
                         shareURLToPresent = nil
                     }
@@ -117,7 +108,6 @@ struct SongDetailView: View {
             if let error = sharingError {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(error.localizedDescription)
-
                     if let recoverySuggestion = (error as? CloudKitSharingService.SharingError)?.recoverySuggestion {
                         Text(recoverySuggestion)
                             .font(.caption)
@@ -127,7 +117,7 @@ struct SongDetailView: View {
         }
     }
 
-    // MARK: - Sharing Methods
+    // MARK: - Sharing
 
     @MainActor
     private func createOrPresentShare() async {
@@ -143,42 +133,38 @@ struct SongDetailView: View {
         }
     }
 
+    // MARK: - Layout (V2 카드 섹션)
+
     @ViewBuilder
-    private func iPhoneLayout(screenHeight: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
-            // 곡 정보 섹션
-            SongInfoSection(song: song, isEditing: $isEditing)
+    private func detailLayout(screenHeight: CGFloat, isIPad: Bool) -> some View {
+        let outerPadding: CGFloat = isIPad ? Spacing.xxl : Spacing.md
+        let sheetHeight: CGFloat = isIPad ? 720 : 520
 
-            Divider()
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            v2Card {
+                SongInfoSection(song: song, isEditing: $isEditingInfo)
+            }
 
-            // 곡 구조 섹션
-            SongStructureSection(song: song, isEditing: $isEditing)
+            v2Card {
+                SongStructureSection(song: song, isEditing: $isEditingStructure)
+            }
 
-            Divider()
-
-            // 악보 섹션
-            SheetMusicSection(song: song, availableHeight: 520)
+            v2Card {
+                SheetMusicSection(song: song, availableHeight: sheetHeight)
+            }
         }
-        .padding()
+        .padding(outerPadding)
     }
 
+    /// V2 섹션 카드 컨테이너 — 흰 배경 + ambient shadow
     @ViewBuilder
-    private func iPadLayout(screenHeight: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
-            // 곡 정보 섹션 (전체 너비)
-            SongInfoSection(song: song, isEditing: $isEditing)
-
-            Divider()
-
-            // 곡 구조 섹션 (전체 너비)
-            SongStructureSection(song: song, isEditing: $isEditing)
-
-            Divider()
-
-            // 악보 섹션 (전체 너비 - 크게 표시)
-            SheetMusicSection(song: song, availableHeight: 720)
-        }
-        .padding(Spacing.xxl)
+    private func v2Card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.surfaceCard)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
+            .ambientShadow(intensity: 0.7)
     }
 }
 

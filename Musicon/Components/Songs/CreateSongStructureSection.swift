@@ -323,18 +323,22 @@ struct CreateSongStructureSection: View {
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else {
-                // 일반 모드: 섹션 플로우 (자동 줄바꿈)
+                // 일반 모드: 연속 동일 섹션을 묶어 "V ×2" 형태로 표시
+                let runs = sortedSections.groupedConsecutive(
+                    by: { $0.displayLabel },
+                    id: { $0.id }
+                )
                 FlowLayout(spacing: Spacing.md) {
-                    ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                    ForEach(Array(runs.enumerated()), id: \.element.representative.id) { index, run in
                         HStack(spacing: Spacing.sm) {
-                            // 섹션 버튼 (박스 스타일, 색상 적용)
+                            let section = run.representative
                             Button {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                                     editingSection = section
                                 }
                             } label: {
                                 let sectionColor = getSectionColor(for: section)
-                                Text(section.displayLabel)
+                                Text(run.displayText(baseLabel: section.displayLabel))
                                     .font(DeviceType.isIPad ? .body : .callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(sectionColor)
@@ -347,8 +351,7 @@ struct CreateSongStructureSection: View {
                             .accessibilityLabel(section.displayLabel)
                             .accessibilityHint(LocalizedString.sectionEdit.localized)
 
-                            // 화살표 (마지막이 아닐 때)
-                            if index < sortedSections.count - 1 {
+                            if index < runs.count - 1 {
                                 Image(systemName: "arrow.right")
                                     .font(.callout)
                                     .foregroundStyle(.secondary)
@@ -419,7 +422,7 @@ struct CreateSongStructureSection: View {
     private func getSectionColor(for section: TempSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSections.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         // 기본 섹션 타입의 경우 SectionDefault를 고려한 색상 사용
         return section.type.color(context: modelContext)

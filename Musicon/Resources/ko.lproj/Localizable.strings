@@ -506,6 +506,15 @@
 "sheetMusic.pinEditDone" = "핀 편집 완료";
 "sheetMusic.pinAdd" = "악보에 섹션 핀 추가";
 "sheetMusic.importPin" = "원곡에서 핀 가져오기";
+"sheetMusic.chordPin.add" = "코드 핀 추가";
+"sheetMusic.chordPin.done" = "코드 핀 편집 완료";
+"sheetMusic.annotate.add" = "필기 추가";
+"sheetMusic.annotate.done" = "필기 완료";
+"sheetMusic.annotate.clearTitle" = "필기 삭제";
+"sheetMusic.annotate.clearMessage" = "현재 페이지의 필기를 모두 삭제합니다.";
+"sheetMusic.performance.exitTitle" = "공연 모드를 종료할까요?";
+"sheetMusic.performance.exitMessage" = "악보 보기를 닫고 콘티 상세로 돌아갑니다.";
+"sheetMusic.performance.exitConfirm" = "종료";
 
 /* Setlist Info Section */
 "setlist.info.title" = "콘티 정보";

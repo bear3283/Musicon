@@ -84,7 +84,7 @@ struct AddFolderView: View {
                                 selectedColor = colorHex
                             } label: {
                                 Circle()
-                                    .fill(Color(hex: colorHex) ?? Color.accentGold)
+                                    .fill(Color(hex: colorHex))
                                     .frame(width: 36, height: 36)
                                     .overlay(
                                         Circle()
@@ -92,7 +92,7 @@ struct AddFolderView: View {
                                     )
                                     .overlay(
                                         Circle()
-                                            .strokeBorder(selectedColor == colorHex ? (Color(hex: colorHex) ?? Color.accentGold) : Color.clear, lineWidth: 1)
+                                            .strokeBorder(selectedColor == colorHex ? (Color(hex: colorHex)) : Color.clear, lineWidth: 1)
                                             .padding(3)
                                     )
                             }
@@ -114,7 +114,7 @@ struct AddFolderView: View {
                             ForEach(availableParentFolders) { folder in
                                 HStack {
                                     Image(systemName: folder.iconName)
-                                        .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                                        .foregroundStyle(Color(hex: folder.colorHex))
                                     Text(folder.name)
                                 }
                                 .tag(folder as Folder?)

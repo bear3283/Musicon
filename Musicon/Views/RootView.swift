@@ -2,7 +2,8 @@
 //  RootView.swift
 //  Musicon
 //
-//  Created by bear on 10/12/25.
+//  V2 — iOS 26 기본 TabView (자동 Liquid Glass) + V2 정체성 (tint, 햅틱)
+//  iPad Sidebar 는 V2 캡슐 selection 패턴 적용
 //
 
 import SwiftUI
@@ -41,6 +42,7 @@ struct RootView: View {
     @State private var selectedTab: SidebarTab? = .songs
     @State private var navigationPath = NavigationPath()
     @State private var currentTab: MainTab = .songs
+    @State private var themeManager = ThemeManager.shared
 
     var body: some View {
         Group {
@@ -50,6 +52,8 @@ struct RootView: View {
                 iPhoneLayout()
             }
         }
+        .id(themeManager.current)
+        .preferredColorScheme(themeManager.current.isDark ? .dark : .light)
         .fullScreenCover(isPresented: .init(
             get: { !hasCompletedOnboarding },
             set: { if !$0 { hasCompletedOnboarding = true } }
@@ -79,7 +83,10 @@ struct RootView: View {
                     Label(MainTab.settings.title, systemImage: MainTab.settings.icon)
                 }
         }
-        .tint(Color.accentGold)
+        .tint(Color.brandAccent)
+        // iOS 26+: TabView 가 자동으로 Liquid Glass 적용됨.
+        // 탭 전환 시 햅틱으로 "센서블함" 추가
+        .sensoryFeedback(MusiconHaptic.selection, trigger: currentTab)
     }
 
     @ViewBuilder
@@ -108,86 +115,114 @@ struct RootView: View {
     }
 }
 
-// MARK: - iPad Sidebar
+// MARK: - iPad Sidebar (V2)
 
 struct SidebarView: View {
     @Binding var selectedTab: SidebarTab?
 
+    private struct SidebarItem: Identifiable {
+        let id: SidebarTab
+        let title: String
+        let icon: String
+    }
+
+    private var items: [SidebarItem] {
+        [
+            SidebarItem(id: .songs,    title: LocalizedString.tabSongs.localized,    icon: "music.note"),
+            SidebarItem(id: .setlists, title: LocalizedString.tabSetlists.localized, icon: "music.note.list"),
+            SidebarItem(id: .settings, title: LocalizedString.tabSettings.localized, icon: "gearshape"),
+        ]
+    }
+
     var body: some View {
         List {
             Section {
-                Button {
-                    selectedTab = .songs
-                } label: {
-                    HStack {
-                        Label(LocalizedString.tabSongs.localized, systemImage: "music.note")
-                            .font(.bodyLarge)
-                            .foregroundStyle(selectedTab == .songs ? Color.accentGold : Color.primary)
-                        Spacer()
+                ForEach(items) { item in
+                    Button {
+                        withAnimation(MusiconMotion.snap) {
+                            selectedTab = item.id
+                        }
+                    } label: {
+                        sidebarRow(item: item)
                     }
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 2, leading: Spacing.sm, bottom: 2, trailing: Spacing.sm))
                 }
-                .buttonStyle(.plain)
-                .listRowBackground(selectedTab == .songs ? Color.accentGold.opacity(0.2) : Color.clear)
-
-                Button {
-                    selectedTab = .setlists
-                } label: {
-                    HStack {
-                        Label(LocalizedString.tabSetlists.localized, systemImage: "music.note.list")
-                            .font(.bodyLarge)
-                            .foregroundStyle(selectedTab == .setlists ? Color.accentGold : Color.primary)
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(selectedTab == .setlists ? Color.accentGold.opacity(0.2) : Color.clear)
-
-                Button {
-                    selectedTab = .settings
-                } label: {
-                    HStack {
-                        Label(LocalizedString.tabSettings.localized, systemImage: "gearshape")
-                            .font(.bodyLarge)
-                            .foregroundStyle(selectedTab == .settings ? Color.accentGold : Color.primary)
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(selectedTab == .settings ? Color.accentGold.opacity(0.2) : Color.clear)
             } header: {
                 Text(LocalizedString.navLibrary.localized)
                     .font(.labelLarge)
                     .foregroundStyle(Color.textSecondary)
+                    .textCase(nil)
+                    .padding(.leading, Spacing.sm)
             }
         }
+        .listStyle(.sidebar)
+        .scrollContentBackground(.hidden)
+        .background(Color.brandSurface)
         .navigationTitle("Musicon")
-        .tint(.accentGold)
+        .tint(.brandAccent)
+        .sensoryFeedback(MusiconHaptic.selection, trigger: selectedTab)
+    }
+
+    @ViewBuilder
+    private func sidebarRow(item: SidebarItem) -> some View {
+        let isActive = selectedTab == item.id
+
+        HStack(spacing: Spacing.md) {
+            Image(systemName: item.icon)
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 24)
+                .foregroundStyle(isActive ? Color.brandAccent : Color.textSecondary)
+
+            Text(item.title)
+                .font(.cardTitle)
+                .foregroundStyle(isActive ? Color.brandPrimary : Color.textPrimary)
+
+            Spacer()
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: CornerRadius.medium)
+                .fill(isActive ? Color.brandAccent.opacity(0.15) : Color.clear)
+        )
+        .contentShape(Rectangle())
     }
 }
 
-// MARK: - Placeholder View
+// MARK: - Placeholder (V2)
 
 struct ContentPlaceholderView: View {
     var body: some View {
-        VStack(spacing: Spacing.lg) {
-            Image(systemName: "music.note.list")
-                .font(.system(size: 60, weight: .light))
-                .foregroundStyle(Color.accentGold.opacity(0.6))
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
 
-            Text(LocalizedString.navStart.localized)
-                .font(.titleLarge)
-                .foregroundStyle(Color.textPrimary)
+            VStack(spacing: Spacing.lg) {
+                ZStack {
+                    StaffLinesPattern(opacity: 0.08)
+                        .frame(width: 240)
 
-            Text(LocalizedString.navStartDescription.localized)
-                .font(.bodyMedium)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
+                    Image(systemName: "music.note.list")
+                        .font(.system(size: 56, weight: .light))
+                        .foregroundStyle(Color.brandAccent)
+                }
+                .frame(height: 80)
+
+                VStack(spacing: Spacing.sm) {
+                    Text(LocalizedString.navStart.localized)
+                        .font(.sectionTitle)
+                        .foregroundStyle(Color.textPrimary)
+
+                    Text(LocalizedString.navStartDescription.localized)
+                        .font(.bodyMedium)
+                        .foregroundStyle(Color.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.backgroundSecondary)
     }
 }
 

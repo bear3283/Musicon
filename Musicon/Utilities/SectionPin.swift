@@ -171,7 +171,7 @@ struct PinBadgeView: View {
     var onDelete: (() -> Void)? = nil
 
     private var color: Color {
-        Color(hex: pin.colorHex) ?? .accentGold
+        Color(hex: pin.colorHex)
     }
 
     private var effectiveScale: CGFloat {
@@ -180,49 +180,68 @@ struct PinBadgeView: View {
 
     @State private var showDeleteConfirm = false
 
-    var body: some View {
-        // 컬러 박스 + 라벨 — 박스 크기는 텍스트에 의해서만 결정
-        Text(pin.label)
-            .font(.system(size: max(8, 12 * effectiveScale), weight: .bold))
+    /// 라벨 박스 — 색 정체성을 위해 Glass 화하지 않고 미세 그래디언트 + ambient glow
+    private var labelBox: some View {
+        let radius = 8 * effectiveScale
+        let gradient = LinearGradient(
+            colors: [color, color.opacity(0.85)],
+            startPoint: .top, endPoint: .bottom
+        )
+
+        return Text(pin.label)
+            .font(.system(size: max(8, 12 * effectiveScale), weight: .bold, design: .rounded))
             .foregroundStyle(.white)
             .multilineTextAlignment(.center)
             .lineLimit(nil)
             .padding(.horizontal, 8 * effectiveScale)
             .padding(.vertical, 4 * effectiveScale)
-            .background(color.opacity(0.9))
-            .clipShape(RoundedRectangle(cornerRadius: 6 * effectiveScale))
+            .background(gradient)
+            .clipShape(RoundedRectangle(cornerRadius: radius))
             .overlay(
-                RoundedRectangle(cornerRadius: 6 * effectiveScale)
+                RoundedRectangle(cornerRadius: radius)
+                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius)
                     .stroke(Color.white, lineWidth: isSelected ? 2 * effectiveScale : 0)
             )
-            .shadow(
-                color: isSelected ? Color.white.opacity(0.6) : .black.opacity(0.4),
-                radius: isSelected ? 4 : 2,
-                x: 0, y: isSelected ? 0 : 1
-            )
-            // 삭제 버튼 — 박스 레이아웃에 영향 없이 우측상단 모서리에 플로팅
-            .overlay(alignment: .topTrailing) {
-                if isEditing {
-                    Button {
-                        showDeleteConfirm = true
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 14 * effectiveScale))
-                            .foregroundStyle(.white)
-                            .background(Circle().fill(Color.red.opacity(0.9)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(LocalizedString.pinDeleteA11y.localized)
-                    .offset(x: 10 * effectiveScale, y: -6 * effectiveScale)
-                }
+    }
+
+    @ViewBuilder
+    private var deleteButton: some View {
+        if isEditing {
+            Button {
+                showDeleteConfirm = true
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 14 * effectiveScale))
+                    .foregroundStyle(.white)
+                    .background(Circle().fill(Color.destructiveRed.opacity(0.95)))
+                    .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 1)
             }
-        .frame(maxWidth: 180 * effectiveScale)
-        .confirmationDialog(LocalizedString.pinDeleteConfirmMessage.localized, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-            Button(LocalizedString.actionDelete.localized, role: .destructive) {
-                onDelete?()
-            }
-            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            .buttonStyle(.plain)
+            .accessibilityLabel(LocalizedString.pinDeleteA11y.localized)
+            .offset(x: 10 * effectiveScale, y: -6 * effectiveScale)
         }
+    }
+
+    var body: some View {
+        labelBox
+            .shadow(
+                color: isSelected ? Color.white.opacity(0.55) : color.opacity(0.4),
+                radius: isSelected ? 5 : 4, x: 0, y: isSelected ? 0 : 2
+            )
+            .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 1)
+            .scaleEffect(isSelected ? 1.05 : 1.0)
+            .animation(MusiconMotion.snap, value: isSelected)
+            .overlay(alignment: .topTrailing) { deleteButton }
+            .frame(maxWidth: 180 * effectiveScale)
+            .confirmationDialog(LocalizedString.pinDeleteConfirmMessage.localized, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                    onDelete?()
+                }
+                Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+            }
     }
 }
 
@@ -246,17 +265,42 @@ struct PinTypePicker: View {
         .verse, .preChorus, .chorus, .bridge, .intro, .outro, .instrumental
     ]
 
+    /// V2 칩 스타일 — rounded 폰트 + 미세 그래디언트
+    @ViewBuilder
+    private func chip(label: String, color: Color, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        let bg: AnyShapeStyle = isSelected
+            ? AnyShapeStyle(LinearGradient(colors: [color, color.opacity(0.85)], startPoint: .top, endPoint: .bottom))
+            : AnyShapeStyle(color.opacity(0.15))
+
+        Button(action: action) {
+            Text(label)
+                .font(.system(.callout, design: .rounded).bold())
+                .foregroundStyle(isSelected ? .white : color)
+                .frame(minWidth: 44)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(bg)
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                .overlay(
+                    RoundedRectangle(cornerRadius: CornerRadius.small)
+                        .stroke(isSelected ? Color.clear : color.opacity(0.45), lineWidth: 1)
+                )
+                .shadow(color: isSelected ? color.opacity(0.3) : .clear, radius: 4, x: 0, y: 2)
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // ① 힌트 텍스트 (상단 고정)
             Text(LocalizedString.pinEditHint.localized)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
+                .font(.cardCaption)
+                .foregroundStyle(Color.textSecondary)
+                .padding(.horizontal, Spacing.md)
                 .padding(.top, 7)
                 .padding(.bottom, 3)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.ultraThinMaterial)
+                .musicGlass(radius: 0)
 
             // ② 섹션 타입 (가로 스크롤 한 줄)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -264,94 +308,59 @@ struct PinTypePicker: View {
                     // 곡 구조 섹션 (있을 때만, 프리셋보다 먼저)
                     if !structureSections.isEmpty {
                         ForEach(Array(structureSections.enumerated()), id: \.offset) { _, item in
-                            let itemColor = Color(hex: item.colorHex) ?? .accentGold
-                            let isSelected = selectedTypeId == "struct_\(item.label)"
-                            Button {
+                            chip(
+                                label: item.label,
+                                color: Color(hex: item.colorHex),
+                                isSelected: selectedTypeId == "struct_\(item.label)"
+                            ) {
                                 selectedTypeId = "struct_\(item.label)"
                                 activePinLabel = item.label
                                 activePinColorHex = item.colorHex
-                            } label: {
-                                Text(item.label)
-                                    .font(.callout.bold())
-                                    .foregroundStyle(isSelected ? .white : itemColor)
-                                    .frame(minWidth: 44)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 7)
-                                    .background(isSelected ? itemColor : itemColor.opacity(0.2))
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .stroke(isSelected ? Color.clear : itemColor.opacity(0.5), lineWidth: 1)
-                                    )
                             }
-                            .buttonStyle(.plain)
                         }
-                        // 구분선
-                        Color(.separator)
+                        Color.borderLight
                             .frame(width: 1, height: 28)
                             .padding(.horizontal, 2)
                     }
                     // 프리셋
                     ForEach(presetTypes, id: \.self) { type in
                         let typeColor = type.color(context: modelContext)
-                        let isSelected = selectedTypeId == type.rawValue
-                        Button {
+                        chip(
+                            label: type.rawValue,
+                            color: typeColor,
+                            isSelected: selectedTypeId == type.rawValue
+                        ) {
                             selectedTypeId = type.rawValue
                             activePinLabel = type.rawValue
                             activePinColorHex = typeColor.hexString
-                        } label: {
-                            Text(type.rawValue)
-                                .font(.callout.bold())
-                                .foregroundStyle(isSelected ? .white : typeColor)
-                                .frame(minWidth: 44)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(isSelected ? typeColor : typeColor.opacity(0.2))
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .stroke(isSelected ? Color.clear : typeColor.opacity(0.5), lineWidth: 1)
-                                )
                         }
-                        .buttonStyle(.plain)
                     }
                     // 커스텀
                     ForEach(customSectionTypes) { type in
-                        let typeColor = type.color
-                        let isSelected = selectedTypeId == type.id.uuidString
-                        Button {
+                        chip(
+                            label: type.buttonText ?? type.name,
+                            color: type.color,
+                            isSelected: selectedTypeId == type.id.uuidString
+                        ) {
                             selectedTypeId = type.id.uuidString
                             activePinLabel = type.buttonText ?? type.name
                             activePinColorHex = type.colorHex
-                        } label: {
-                            Text(type.buttonText ?? type.name)
-                                .font(.callout.bold())
-                                .foregroundStyle(isSelected ? .white : typeColor)
-                                .frame(minWidth: 44)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(isSelected ? typeColor : typeColor.opacity(0.2))
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .stroke(isSelected ? Color.clear : typeColor.opacity(0.5), lineWidth: 1)
-                                )
                         }
-                        .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
             }
-            .background(.ultraThinMaterial)
+            .musicGlass(radius: 0)
+            .sensoryFeedback(MusiconHaptic.selection, trigger: selectedTypeId)
 
-            // ③ 텍스트 입력 (레이블 직접 입력 / 멘트)
+            // ③ 텍스트 입력
             HStack(spacing: 8) {
                 Image(systemName: "pencil")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.textSecondary)
                 TextField(LocalizedString.pinDirectInputPlaceholder.localized, text: $activePinLabel)
-                    .font(.subheadline)
+                    .font(.bodyMedium)
                     .submitLabel(.done)
                 if !activePinLabel.isEmpty {
                     Button {
@@ -359,29 +368,29 @@ struct PinTypePicker: View {
                         selectedTypeId = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(.ultraThinMaterial)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
+            .musicGlass(radius: 0)
 
             // ④ 핀 크기 슬라이더
             HStack(spacing: 10) {
                 Image(systemName: "textformat.size.smaller")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.textSecondary)
                 Slider(value: $pinSize, in: 0.6...2.0, step: 0.1)
-                    .tint(.accentGold)
+                    .tint(.brandAccent)
                 Image(systemName: "textformat.size.larger")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.textSecondary)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
-            .background(.ultraThinMaterial)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.sm)
+            .musicGlass(radius: 0)
         }
     }
 }

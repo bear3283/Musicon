@@ -60,7 +60,7 @@ struct StatisticsView: View {
             .padding()
         }
         .navigationTitle(LocalizedString.statisticsTitle.localized)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.brandSurface)
     }
 }
 
@@ -80,7 +80,7 @@ struct SummaryCardsSection: View {
                 .foregroundStyle(Color.textPrimary)
 
             HStack(spacing: 0) {
-                SummaryStatItem(value: "\(songCount)", label: LocalizedString.statisticsTotalSongs.localized, icon: "music.note", color: .accentGold)
+                SummaryStatItem(value: "\(songCount)", label: LocalizedString.statisticsTotalSongs.localized, icon: "music.note", color: .brandAccent)
                 Divider().frame(height: 40)
                 SummaryStatItem(value: "\(setlistCount)", label: LocalizedString.statisticsTotalSetlists.localized, icon: "music.note.list", color: .blue)
                 Divider().frame(height: 40)
@@ -177,7 +177,7 @@ struct SongStatisticsSection: View {
                     VStack {
                         Text("\(tempoStats.avg)")
                             .font(.titleLarge)
-                            .foregroundStyle(Color.accentGold)
+                            .foregroundStyle(Color.brandAccent)
                         Text("Avg BPM")
                             .font(.caption)
                             .foregroundStyle(Color.textSecondary)
@@ -210,7 +210,7 @@ struct SongStatisticsSection: View {
                             x: .value("Key", item.key),
                             y: .value("Count", item.count)
                         )
-                        .foregroundStyle(Color.accentGold.gradient)
+                        .foregroundStyle(Color.brandAccent.gradient)
                         .cornerRadius(4)
                     }
                     .frame(height: 150)
@@ -237,14 +237,14 @@ struct SongStatisticsSection: View {
                             VStack {
                                 Text(item.signature)
                                     .font(.titleSmall)
-                                    .foregroundStyle(Color.accentGold)
+                                    .foregroundStyle(Color.brandAccent)
                                 Text("\(item.count)")
                                     .font(.caption)
                                     .foregroundStyle(Color.textSecondary)
                             }
                             .padding(.horizontal, Spacing.md)
                             .padding(.vertical, Spacing.sm)
-                            .background(Color(.systemGray6))
+                            .background(Color.surfaceSubtle)
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                         }
                     }
@@ -329,7 +329,7 @@ struct TagStatisticsSection: View {
                 ForEach(topTags) { tag in
                     HStack {
                         Circle()
-                            .fill(Color(hex: tag.colorHex) ?? Color.accentGold)
+                            .fill(Color(hex: tag.colorHex))
                             .frame(width: 12, height: 12)
 
                         Text(tag.name)
@@ -393,7 +393,7 @@ struct TopSongsInSetlistsSection: View {
                         HStack(spacing: Spacing.md) {
                             Text("\(index + 1)")
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
-                                .foregroundStyle(index < 3 ? Color.accentGold : Color.textTertiary)
+                                .foregroundStyle(index < 3 ? Color.brandAccent : Color.textTertiary)
                                 .frame(width: 20, alignment: .center)
 
                             Text(item.title)
@@ -406,7 +406,7 @@ struct TopSongsInSetlistsSection: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "music.note.list")
                                     .font(.caption2)
-                                    .foregroundStyle(Color.accentGold)
+                                    .foregroundStyle(Color.brandAccent)
                                 Text(String(format: LocalizedString.statisticsUsageCount.localized, item.count))
                                     .font(.labelMedium)
                                     .foregroundStyle(Color.textSecondary)
@@ -452,7 +452,7 @@ struct RecentActivitySection: View {
                     HStack {
                         Image(systemName: "music.note")
                             .font(.caption)
-                            .foregroundStyle(Color.accentGold)
+                            .foregroundStyle(Color.brandAccent)
                             .frame(width: 20)
 
                         Text(song.title)
@@ -550,10 +550,10 @@ struct PerformanceCalendarSection: View {
 
     private func cellColor(for count: Int) -> Color {
         switch count {
-        case 0: return Color(.systemGray5)
-        case 1: return Color.accentGold.opacity(0.4)
-        case 2: return Color.accentGold.opacity(0.65)
-        default: return Color.accentGold
+        case 0: return Color.surfaceSubtle
+        case 1: return Color.brandAccent.opacity(0.4)
+        case 2: return Color.brandAccent.opacity(0.65)
+        default: return Color.brandAccent
         }
     }
 

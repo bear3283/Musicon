@@ -106,7 +106,7 @@ struct AddTagView: View {
     private var previewChip: some View {
         HStack(spacing: 4) {
             Circle()
-                .fill(Color(hex: selectedColorHex) ?? Color.accentGold)
+                .fill(Color(hex: selectedColorHex))
                 .frame(width: 8, height: 8)
 
             Text(name.isEmpty ? LocalizedString.tagNamePlaceholder.localized : name)
@@ -118,7 +118,7 @@ struct AddTagView: View {
         .padding(.vertical, 6)
         .background(
             Capsule()
-                .fill((Color(hex: selectedColorHex) ?? Color.accentGold).opacity(0.15))
+                .fill((Color(hex: selectedColorHex)).opacity(0.15))
         )
     }
 
@@ -175,7 +175,7 @@ struct ColorButton: View {
     var body: some View {
         Button(action: action) {
             Circle()
-                .fill(Color(hex: colorHex) ?? Color.gray)
+                .fill(Color(hex: colorHex))
                 .frame(width: 40, height: 40)
                 .overlay {
                     if isSelected {
@@ -186,7 +186,7 @@ struct ColorButton: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .shadow(color: isSelected ? (Color(hex: colorHex) ?? Color.gray).opacity(0.5) : .clear, radius: 4)
+                .shadow(color: isSelected ? (Color(hex: colorHex)).opacity(0.5) : .clear, radius: 4)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(LocalizedString.tagColorSelectA11y.localized)

@@ -2,20 +2,13 @@
 //  SetlistDetailView.swift
 //  Musicon
 //
-//  Created by bear on 10/13/25.
-//  Updated on 2025-11-01 - Componentized inline views
-//  Updated on 2026-03-26 - Phase 2: ViewModel 레이어 도입
+//  V2 — brandSurface 배경, V2 빈 상태, 카드 셸, 햅틱/모션 토큰 통일.
+//  내부 컴포넌트(SetlistInfoSection, SetlistSongSimpleCard 등)는 그대로.
 //
 
 import SwiftUI
 import SwiftData
 import CloudKit
-
-// Components now imported from Components/Setlists/ and Components/Shared/
-// - SetlistSongSimpleCard
-// - SetlistSongDetailCard
-// - ShareSheet
-// - SetlistPDFRenderer
 
 struct SetlistDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -45,114 +38,142 @@ struct SetlistDetailView: View {
         sortedItems.contains { !$0.sheetMusicImages.isEmpty }
     }
 
+    // MARK: - V2 Empty / Add Components
+
     var emptyStateView: some View {
-        VStack(spacing: Spacing.md) {
-            Image(systemName: "music.note.list")
-                .font(.system(size: 60, weight: .light))
-                .foregroundStyle(Color.accentGold.opacity(0.6))
+        VStack(spacing: Spacing.lg) {
+            ZStack {
+                StaffLinesPattern(opacity: 0.08)
+                    .frame(width: 220)
 
-            Text(LocalizedString.setlistSongsEmpty.localized)
-                .font(.titleMedium)
-                .foregroundStyle(Color.textPrimary)
+                Image(systemName: "music.note.list")
+                    .font(.system(size: 52, weight: .light))
+                    .foregroundStyle(Color.brandAccent)
+            }
+            .frame(height: 80)
 
-            Text(LocalizedString.setlistSongsEmptyDescription.localized)
-                .font(.bodyMedium)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
+            VStack(spacing: Spacing.sm) {
+                Text(LocalizedString.setlistSongsEmpty.localized)
+                    .font(.sectionTitle)
+                    .foregroundStyle(Color.textPrimary)
+
+                Text(LocalizedString.setlistSongsEmptyDescription.localized)
+                    .font(.bodyMedium)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 32)
+        .padding(.vertical, Spacing.xl)
     }
 
     var addSongButton: some View {
         Button {
             vm.showingAddSong = true
         } label: {
-            HStack {
-                Image(systemName: "plus.circle")
+            HStack(spacing: 6) {
+                Image(systemName: "plus")
+                    .font(.system(size: 14, weight: .bold))
                 Text(LocalizedString.setlistSongsAdd.localized)
+                    .font(.cardTitle)
             }
+            .foregroundStyle(.white)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.md)
             .frame(maxWidth: .infinity)
-            .padding()
-            .background(Color.accentGold.opacity(0.1))
-            .foregroundStyle(Color.accentGold)
-            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+            .background(LinearGradient.accentGlow)
+            .clipShape(Capsule())
+            .ambientShadow(color: .brandAccent, intensity: 1.0)
         }
         .accessibilityLabel(LocalizedString.setlistSongsAdd.localized)
         .accessibilityHint(LocalizedString.setlistSongsAdd.localized)
+        .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingAddSong)
     }
 
     var body: some View {
         @Bindable var vm = vm
 
-        Group {
-            if vm.isEditing {
-                editingListView
-            } else if sortedItems.isEmpty {
-                emptyContentView
-            } else {
-                songPagerView
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
+
+            Group {
+                if vm.isEditing {
+                    editingListView
+                } else if sortedItems.isEmpty {
+                    emptyContentView
+                } else {
+                    songPagerView
+                }
             }
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .tint(Color.accentGold)
+        .tint(Color.brandAccent)
         .toolbar {
             if vm.isEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        withAnimation(.easeInOut(duration: 0.3)) {
+                        withAnimation(MusiconMotion.transition) {
                             vm.isEditing = false
                         }
                     } label: {
                         Text(LocalizedString.actionDone.localized)
                             .fontWeight(.semibold)
-                            .foregroundStyle(Color.accentGold)
+                            .foregroundStyle(Color.brandAccent)
                     }
                     .accessibilityLabel(LocalizedString.actionDone.localized)
                     .accessibilityHint(LocalizedString.a11ySetlistEditHintEnabled.localized)
+                    .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isEditing)
                 }
             } else {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 12) {
-                        // 코드 미리듣기
                         Button {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            withAnimation(MusiconMotion.sheet) {
                                 showingChordView.toggle()
                             }
                         } label: {
                             Image(systemName: "pianokeys")
                                 .symbolEffect(.bounce, value: showingChordView)
                         }
-                        .foregroundStyle(showingChordView ? Color.accentGold : Color.accentGold.opacity(0.6))
+                        .foregroundStyle(showingChordView ? Color.brandAccent : Color.brandAccent.opacity(0.6))
                         .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
+                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showingChordView)
 
-                        // 악보 보기
-                        if hasSheetMusic {
-                            Button { vm.showingSheetMusicView = true } label: {
-                                Image(systemName: "music.note.list")
-                            }
-                            .foregroundStyle(Color.accentGold)
+                        Button { vm.showingSheetMusicView = true } label: {
+                            Image(systemName: "music.note.list")
                         }
+                        .foregroundStyle(hasSheetMusic ? Color.brandAccent : Color.textTertiary)
+                        .disabled(!hasSheetMusic)
+                        .accessibilityLabel("악보 보기")
+                        .accessibilityHint(hasSheetMusic ? "" : "악보 이미지가 있는 곡이 없어 비활성 상태입니다")
+                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showingSheetMusicView)
 
-                        // PDF 내보내기 메뉴
                         pdfMenu
 
-                        // 공유
                         Button {
-                            Task { await vm.createOrPresentShare(setlist: setlist, sortedItems: sortedItems, includeAnnotations: shareIncludeAnnotations, includePins: shareIncludePins, modelContext: modelContext) }
+                            Task {
+                                await vm.createOrPresentShare(
+                                    setlist: setlist,
+                                    sortedItems: sortedItems,
+                                    includeAnnotations: shareIncludeAnnotations,
+                                    includePins: shareIncludePins,
+                                    modelContext: modelContext
+                                )
+                            }
                         } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
+                        .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingShareActivity)
 
-                        // 편집
                         Button {
-                            withAnimation(.easeInOut(duration: 0.3)) { vm.isEditing = true }
+                            withAnimation(MusiconMotion.transition) { vm.isEditing = true }
                         } label: {
                             Image(systemName: "pencil")
                         }
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isEditing)
                     }
                 }
             }
@@ -203,7 +224,7 @@ struct SetlistDetailView: View {
                     isPresented: $showingChordView,
                     initialRoot: sortedItems.first?.key.flatMap { $0.isEmpty ? nil : $0 } ?? "C"
                 )
-                .transition(.scale(scale: 0.85).combined(with: .opacity))
+                .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
         }
         .sheet(isPresented: $vm.showDuplicateOptionsSheet) {
@@ -211,7 +232,13 @@ struct SetlistDetailView: View {
                 includePins: $vm.duplicateIncludePins,
                 includeAnnotations: $vm.duplicateIncludeAnnotations
             ) {
-                vm.duplicateSetlist(setlist, sortedItems: sortedItems, includePins: vm.duplicateIncludePins, includeAnnotations: vm.duplicateIncludeAnnotations, modelContext: modelContext)
+                vm.duplicateSetlist(
+                    setlist,
+                    sortedItems: sortedItems,
+                    includePins: vm.duplicateIncludePins,
+                    includeAnnotations: vm.duplicateIncludeAnnotations,
+                    modelContext: modelContext
+                )
             }
         }
         .alert(LocalizedString.setlistShareErrorTitle.localized, isPresented: .constant(vm.sharingError != nil)) {
@@ -235,13 +262,13 @@ struct SetlistDetailView: View {
                     ProgressView()
                         .progressViewStyle(.circular)
                         .scaleEffect(1.8)
-                        .tint(.accentGold)
+                        .tint(.brandAccent)
                 }
                 .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: vm.isExportingPDF)
-        .animation(.easeInOut(duration: 0.2), value: vm.isCreatingShare)
+        .animation(MusiconMotion.info, value: vm.isExportingPDF)
+        .animation(MusiconMotion.info, value: vm.isCreatingShare)
         .environment(\.editMode, vm.isEditing ? .constant(.active) : .constant(.inactive))
     }
 
@@ -267,20 +294,26 @@ struct SetlistDetailView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 2)
                     .padding(.vertical, 1)
-                    .background(Color.accentGold, in: RoundedRectangle(cornerRadius: 2))
+                    .background(Color.brandAccent, in: RoundedRectangle(cornerRadius: 2))
                     .offset(x: 4, y: 3)
             }
         }
-        .foregroundStyle(Color.accentGold)
+        .foregroundStyle(Color.brandAccent)
         .accessibilityLabel(LocalizedString.actionExportPDF.localized)
     }
 
+    /// 편집 모드: List 카드화 — onMove 호환성 위해 listRowBackground 만 변경
     private var editingListView: some View {
         @Bindable var vm = vm
         return List {
             SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: CornerRadius.large)
+                        .fill(Color.surfaceCard)
+                        .ambientShadow(intensity: 0.7)
+                        .padding(.vertical, 1)
+                )
                 .listRowSeparator(.hidden)
 
             ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
@@ -289,8 +322,13 @@ struct SetlistDetailView: View {
                     item: item,
                     onDelete: { vm.deleteItem(item, sortedItems: sortedItems, setlist: setlist, modelContext: modelContext) }
                 )
-                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: CornerRadius.medium)
+                        .fill(Color.surfaceCard)
+                        .ambientShadow(intensity: 0.6)
+                        .padding(.vertical, 1)
+                )
                 .listRowSeparator(.hidden)
             }
             .onMove { from, to in
@@ -298,23 +336,31 @@ struct SetlistDetailView: View {
             }
 
             addSongButton
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.md, bottom: Spacing.sm, trailing: Spacing.md))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
     }
 
+    /// 곡 없을 때 — V2 카드 + 빈 상태
     private var emptyContentView: some View {
         @Bindable var vm = vm
         return ScrollView {
-            VStack(spacing: Spacing.lg) {
-                SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
-                Divider()
-                emptyStateView
-                addSongButton
+            VStack(spacing: Spacing.md) {
+                v2Card {
+                    SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
+                }
+
+                v2Card {
+                    VStack(spacing: Spacing.lg) {
+                        emptyStateView
+                        addSongButton
+                    }
+                }
             }
-            .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.lg)
+            .padding(DeviceType.isIPad ? Spacing.xxl : Spacing.md)
         }
     }
 
@@ -327,9 +373,20 @@ struct SetlistDetailView: View {
             onDeleteItem: { vm.deleteItem($0, sortedItems: sortedItems, setlist: setlist, modelContext: modelContext) }
         )
     }
+
+    /// V2 섹션 카드 컨테이너
+    @ViewBuilder
+    private func v2Card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.surfaceCard)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
+            .ambientShadow(intensity: 0.7)
+    }
 }
 
-// MARK: - Duplicate Options Sheet
+// MARK: - Duplicate Options Sheet (V2)
 
 struct DuplicateOptionsSheet: View {
     @Binding var includePins: Bool
@@ -345,37 +402,41 @@ struct DuplicateOptionsSheet: View {
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text("섹션 핀")
+                                    .font(.cardTitle)
                                     .foregroundStyle(Color.textPrimary)
                                 Text("악보에 배치한 구조 핀을 포함합니다")
-                                    .font(.caption)
+                                    .font(.cardCaption)
                                     .foregroundStyle(Color.textSecondary)
                             }
                         } icon: {
                             Image(systemName: "mappin")
-                                .foregroundStyle(Color.accentGold)
+                                .foregroundStyle(Color.brandAccent)
                         }
                     }
-                    .tint(Color.accentGold)
+                    .tint(Color.brandAccent)
 
                     Toggle(isOn: $includeAnnotations) {
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text("필기")
+                                    .font(.cardTitle)
                                     .foregroundStyle(Color.textPrimary)
                                 Text("악보에 작성한 필기를 포함합니다")
-                                    .font(.caption)
+                                    .font(.cardCaption)
                                     .foregroundStyle(Color.textSecondary)
                             }
                         } icon: {
                             Image(systemName: "pencil.tip")
-                                .foregroundStyle(Color.accentGold)
+                                .foregroundStyle(Color.brandAccent)
                         }
                     }
-                    .tint(Color.accentGold)
+                    .tint(Color.brandAccent)
                 } header: {
                     Text("복제에 포함할 항목")
+                        .font(.labelLarge)
                 } footer: {
                     Text("선택한 항목이 복제된 콘티에 함께 복사됩니다.")
+                        .font(.cardCaption)
                 }
             }
             .navigationTitle("콘티 복제")
@@ -383,7 +444,7 @@ struct DuplicateOptionsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("취소") { dismiss() }
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("복제") {
@@ -391,15 +452,13 @@ struct DuplicateOptionsSheet: View {
                         dismiss()
                     }
                     .fontWeight(.semibold)
-                    .foregroundStyle(Color.accentGold)
+                    .foregroundStyle(Color.brandAccent)
                 }
             }
         }
         .presentationDetents([.medium])
     }
 }
-
-// Components extracted to Components/Setlists/ and Components/Shared/
 
 #Preview {
     NavigationStack {

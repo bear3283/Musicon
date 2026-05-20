@@ -248,7 +248,7 @@ struct SetlistItemImageViewer: View {
     private func getSectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSectionTypes.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }
@@ -380,28 +380,31 @@ struct SetlistItemSectionStructureHeader: View {
     private func sectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let name = section.customName,
            let custom = customSectionTypes.first(where: { $0.name == name }) {
-            return Color(hex: custom.colorHex) ?? .accentGold
+            return Color(hex: custom.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }
 
     private enum FlatItem: Identifiable {
-        case chip(SetlistItemSection)
+        case chip(SetlistItemSection, count: Int)
         case arrow(Int)
         var id: String {
             switch self {
-            case .chip(let s): return "chip-\(s.id)"
-            case .arrow(let i): return "arrow-\(i)"
+            case .chip(let s, _): return "chip-\(s.id)"
+            case .arrow(let i):   return "arrow-\(i)"
             }
         }
     }
 
     private var flatItems: [FlatItem] {
-        let sorted = sortedSections
-        return sorted.enumerated().flatMap { idx, section -> [FlatItem] in
-            idx < sorted.count - 1
-                ? [.chip(section), .arrow(idx)]
-                : [.chip(section)]
+        let runs = sortedSections.groupedConsecutive(
+            by: { $0.displayLabel },
+            id: { $0.id }
+        )
+        return runs.enumerated().flatMap { idx, run -> [FlatItem] in
+            idx < runs.count - 1
+                ? [.chip(run.representative, count: run.count), .arrow(idx)]
+                : [.chip(run.representative, count: run.count)]
         }
     }
 
@@ -423,9 +426,9 @@ struct SetlistItemSectionStructureHeader: View {
         FlowLayout(spacing: DeviceType.isIPad ? 6 : 4, lineSpacing: DeviceType.isIPad ? 8 : 6) {
             ForEach(flatItems) { item in
                 switch item {
-                case .chip(let section):
+                case .chip(let section, let count):
                     let color = sectionColor(for: section)
-                    Text(section.displayLabel)
+                    Text(count > 1 ? "\(section.displayLabel) ×\(count)" : section.displayLabel)
                         .font(chipFont)
                         .fontWeight(.bold)
                         .foregroundStyle(color)

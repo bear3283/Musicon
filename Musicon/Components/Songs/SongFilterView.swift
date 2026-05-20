@@ -147,7 +147,7 @@ struct SongFilterView: View {
                             )) {
                                 HStack {
                                     Circle()
-                                        .fill(Color(hex: tag.colorHex) ?? Color.accentGold)
+                                        .fill(Color(hex: tag.colorHex))
                                         .frame(width: 12, height: 12)
                                     Text(tag.name)
                                         .font(.body)

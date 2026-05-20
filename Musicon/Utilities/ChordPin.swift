@@ -111,24 +111,30 @@ struct ChordPinBadgeView: View {
             ForEach(Array(pin.chords.enumerated()), id: \.offset) { index, chord in
                 if index > 0 {
                     Text("·")
-                        .font(.system(size: max(7, 11 * effectiveScale), weight: .bold))
+                        .font(.system(size: max(7, 11 * effectiveScale), weight: .bold, design: .rounded))
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 Text(chord)
-                    .font(.system(size: max(8, 12 * effectiveScale), weight: .bold))
+                    .font(.system(size: max(8, 12 * effectiveScale), weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .fixedSize()
             }
         }
         .padding(.horizontal, 10 * effectiveScale)
         .padding(.vertical, 5 * effectiveScale)
-        .background(Color.accentGold.opacity(0.9))
-        .clipShape(RoundedRectangle(cornerRadius: 8 * effectiveScale))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8 * effectiveScale)
-                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+        .background(
+            LinearGradient(
+                colors: [Color.brandAccent, Color.brandAccent.opacity(0.85)],
+                startPoint: .top, endPoint: .bottom
+            )
         )
-        .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 2)
+        .clipShape(RoundedRectangle(cornerRadius: 10 * effectiveScale))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10 * effectiveScale)
+                .stroke(Color.white.opacity(0.25), lineWidth: 0.5)
+        )
+        .shadow(color: Color.brandAccent.opacity(0.45), radius: 4, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 1)
         .overlay(alignment: .topTrailing) {
             if isEditing {
                 Button {
@@ -137,7 +143,8 @@ struct ChordPinBadgeView: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 14 * effectiveScale))
                         .foregroundStyle(.white)
-                        .background(Circle().fill(Color.red.opacity(0.9)))
+                        .background(Circle().fill(Color.destructiveRed.opacity(0.95)))
+                        .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 1)
                 }
                 .buttonStyle(.plain)
                 .offset(x: 10 * effectiveScale, y: -6 * effectiveScale)

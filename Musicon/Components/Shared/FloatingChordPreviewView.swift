@@ -40,6 +40,7 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
     private let cardView = UIView()
     private var hostingVC: UIHostingController<FloatingChordContent>!
     private var baseOffset: CGPoint = .zero
+    private let dragHaptic = UIImpactFeedbackGenerator(style: .light)
 
     init(isPresented: Binding<Bool>, initialRoot: String) {
         super.init(nibName: nil, bundle: nil)
@@ -63,7 +64,9 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
             cardView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             cardView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             cardView.widthAnchor.constraint(
-                equalToConstant: min(UIScreen.main.bounds.width - 32, 360)
+                equalToConstant: DeviceType.isIPad
+                    ? min(UIScreen.main.bounds.width - 64, 608) // iPhone 360 × 1.69
+                    : min(UIScreen.main.bounds.width - 32, 360)
             ),
         ])
 
@@ -80,28 +83,78 @@ final class FloatingPIPViewController: UIViewController, UIGestureRecognizerDele
         ])
         hostingVC.didMove(toParent: self)
 
-        // Pan 제스처 (헤더 영역에서만)
+        // Pan 제스처 — UI 구조 변경으로 헤더 거의 비어있어 cancelsTouchesInView 기본값(true) 으로 충분
         let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan))
         pan.delegate = self
         cardView.addGestureRecognizer(pan)
+
+        dragHaptic.prepare()
     }
 
-    /// 헤더(상단 44pt) 안에서 시작한 드래그만 허용
+    /// 드래그 가능 영역: 카드 전체. 단 picker wheel 영역 만 제외.
+    /// → wheel 스크롤과 충돌 방지. 헤더 / progression / 빈 공간 모두 드래그 가능.
+    /// 헤더의 SwiftUI 버튼은 자체 hit test 가 우선 → 버튼 탭 정상.
+    /// 헤더 빈 영역 (grab handle, 가운데 텍스트 주변) 에서 드래그 시작.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        gestureRecognizer.location(in: cardView).y <= 44
+        let y = gestureRecognizer.location(in: cardView).y
+        // iPad scale (PiP 내부 s=1.69) 반영
+        // 헤더: iPhone 56pt × s, picker: iPhone 110pt × s
+        let headerHeight: CGFloat = DeviceType.isIPad ? 95 : 56  // 56 × 1.69
+        let pickerHeight: CGFloat = DeviceType.isIPad ? 186 : 110 // 110 × 1.69
+        let pickerBottom = headerHeight + pickerHeight + 16
+        return y < headerHeight || y > pickerBottom
     }
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
         let t = gesture.translation(in: view)
+        let v = gesture.velocity(in: view)
+
         switch gesture.state {
+        case .began:
+            dragHaptic.impactOccurred(intensity: 0.6)
+
         case .changed:
-            cardView.transform = CGAffineTransform(
-                translationX: baseOffset.x + t.x,
-                y: baseOffset.y + t.y
+            // 3D tilt: 속도 기반으로 -8°~8° 기울임 + 평면 이동
+            let tiltY = max(-8, min(8, v.x / 200))  // 좌우 속도 → y축 회전
+            let tiltX = max(-8, min(8, -v.y / 200)) // 상하 속도 → x축 회전
+
+            var transform = CATransform3DIdentity
+            transform.m34 = -1.0 / 800  // perspective
+            transform = CATransform3DTranslate(
+                transform,
+                baseOffset.x + t.x,
+                baseOffset.y + t.y,
+                0
             )
+            transform = CATransform3DRotate(transform, tiltY * .pi / 180, 0, 1, 0)
+            transform = CATransform3DRotate(transform, tiltX * .pi / 180, 1, 0, 0)
+            cardView.layer.transform = transform
+
         case .ended, .cancelled, .failed:
             baseOffset.x += t.x
             baseOffset.y += t.y
+            dragHaptic.impactOccurred(intensity: 0.4)
+
+            // 회전 0으로 spring back, 위치는 유지
+            UIView.animate(
+                withDuration: 0.4,
+                delay: 0,
+                usingSpringWithDamping: 0.7,
+                initialSpringVelocity: 0.5,
+                options: [.allowUserInteraction]
+            ) { [weak self] in
+                guard let self else { return }
+                var transform = CATransform3DIdentity
+                transform.m34 = -1.0 / 800
+                transform = CATransform3DTranslate(
+                    transform,
+                    self.baseOffset.x,
+                    self.baseOffset.y,
+                    0
+                )
+                self.cardView.layer.transform = transform
+            }
+
         default:
             break
         }
@@ -136,6 +189,9 @@ private struct FloatingChordContent: View {
     @State private var player = ChordSoundPlayer.shared
     @State private var progression: [ChordEntry] = []
 
+    /// iPad 에서 PiP 내부 요소 전체 확대 (iPhone 대비 ~+69%, iPad 이전 대비 +30%)
+    private var s: CGFloat { DeviceType.isIPad ? 1.69 : 1.0 }
+
     private var roots: [String] { accidentalMode.roots }
 
     private let basicQualities: [(display: String, value: String)] = [
@@ -168,9 +224,10 @@ private struct FloatingChordContent: View {
                 progressionSection
             }
         }
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.2), radius: 16, x: 0, y: 6)
+        .musicGlass(radius: CornerRadius.large)
+        .ambientShadow(color: .brandPrimary, intensity: 1.4)
+        .sensoryFeedback(MusiconHaptic.impact, trigger: player.isPlaying)
+        .sensoryFeedback(MusiconHaptic.success, trigger: progression.count)
         .onAppear {
             let norm = ChordAnalyzer.normalizedRoot(initialRoot)
             selectedRoot = norm
@@ -182,29 +239,60 @@ private struct FloatingChordContent: View {
     // MARK: - Header
 
     private var headerView: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "line.3.horizontal")
-                .font(.caption2)
-                .foregroundStyle(Color.textSecondary)
+        HStack(spacing: 6 * s) {
+            // Grab handle — 좌측
+            Capsule()
+                .fill(Color.textTertiary.opacity(0.55))
+                .frame(width: 36 * s, height: 5 * s)
 
-            HStack(spacing: 3) {
-                ForEach(AccidentalMode.allCases, id: \.self) { mode in
-                    Button {
-                        switchAccidental(to: mode)
-                    } label: {
-                        Text(mode.rawValue)
-                            .font(.system(size: 14, weight: .bold))
-                            .frame(width: 26, height: 24)
-                            .foregroundStyle(accidentalMode == mode ? .white : Color.textSecondary)
-                            .background(accidentalMode == mode ? Color.accentGold : Color(.systemGray5))
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                    }
-                    .buttonStyle(.plain)
+            Spacer()
+
+            Text(LocalizedString.chordPreviewTitle.localized)
+                .font(.system(size: 13 * s, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.textPrimary)
+
+            Spacer()
+
+            Button {
+                withAnimation(MusiconMotion.sheet) {
+                    isPresented = false
                 }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 20 * s))
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(width: 44 * s, height: 44 * s) // 표준 hit area (HIG)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("닫기")
+            .sensoryFeedback(MusiconHaptic.lightImpact, trigger: isPresented)
+        }
+        .padding(.horizontal, Spacing.md)
+        .frame(height: 56 * s) // 외부 padding 제거 → frame 자체로 헤더 영역 명확
+    }
+
+    // MARK: - Modifier Column (♭ / ♯ / 심화)
+
+    private var modifierColumn: some View {
+        VStack(spacing: 6 * s) {
+            ForEach(AccidentalMode.allCases, id: \.self) { mode in
+                Button {
+                    switchAccidental(to: mode)
+                } label: {
+                    Text(mode.rawValue)
+                        .font(.system(size: 14 * s, weight: .bold, design: .rounded))
+                        .frame(width: 34 * s, height: 26 * s)
+                        .foregroundStyle(accidentalMode == mode ? .white : Color.textSecondary)
+                        .background(accidentalMode == mode ? Color.brandAccent : Color.surfaceSubtle)
+                        .clipShape(RoundedRectangle(cornerRadius: 6 * s))
+                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(MusiconHaptic.selection, trigger: accidentalMode)
             }
 
             Button {
-                withAnimation(.spring(response: 0.25)) {
+                withAnimation(MusiconMotion.snap) {
                     showAdvanced.toggle()
                     if !showAdvanced && advancedQualities.map(\.value).contains(selectedQuality) {
                         selectedQuality = ""
@@ -212,90 +300,66 @@ private struct FloatingChordContent: View {
                 }
             } label: {
                 Text("심화")
-                    .font(.system(size: 12, weight: .bold))
-                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .font(.system(size: 12 * s, weight: .bold, design: .rounded))
+                    .frame(width: 34 * s, height: 26 * s)
                     .foregroundStyle(showAdvanced ? .white : Color.textSecondary)
-                    .background(showAdvanced ? Color.accentGold : Color(.systemGray5))
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .background(showAdvanced ? Color.brandAccent : Color.surfaceSubtle)
+                    .clipShape(RoundedRectangle(cornerRadius: 6 * s))
             }
             .buttonStyle(.plain)
-
-            Spacer()
-
-            Text(LocalizedString.chordPreviewTitle.localized)
-                .font(.labelMedium)
-                .foregroundStyle(Color.textPrimary)
-
-            Spacer()
-
-            Button {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                    isPresented = false
-                }
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.title3)
-                    .foregroundStyle(Color.textSecondary)
-            }
-            .accessibilityLabel("닫기")
+            .sensoryFeedback(MusiconHaptic.selection, trigger: showAdvanced)
         }
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
-        .background(Color(.systemGray5))
-        .frame(height: 44)
     }
 
     // MARK: - Picker Content
 
     private var pickerContent: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: Spacing.xs) {
-                Text(LocalizedString.chordPreviewRootLabel.localized)
-                    .font(.caption2)
-                    .foregroundStyle(Color.textSecondary)
+        HStack(spacing: 6 * s) {
+            // 좌측 — ♭ / ♯ / 심화 (세로 3행)
+            modifierColumn
 
-                Picker(LocalizedString.chordPreviewRootLabel.localized, selection: $selectedRoot) {
-                    ForEach(roots, id: \.self) { root in
-                        Text(root).tag(root)
-                    }
+            // 코드 picker
+            Picker(LocalizedString.chordPreviewRootLabel.localized, selection: $selectedRoot) {
+                ForEach(roots, id: \.self) { root in
+                    Text(root).font(.system(size: 17 * s)).tag(root)
                 }
-                .pickerStyle(.wheel)
-                .labelsHidden()
-                .tint(.accentGold)
             }
+            .pickerStyle(.wheel)
+            .labelsHidden()
+            .tint(.brandAccent)
             .frame(maxWidth: .infinity)
 
-            VStack(spacing: Spacing.xs) {
-                Text(LocalizedString.chordPreviewQualityLabel.localized)
-                    .font(.caption2)
-                    .foregroundStyle(Color.textSecondary)
-
-                Picker(LocalizedString.chordPreviewQualityLabel.localized, selection: $selectedQuality) {
-                    ForEach(allQualities, id: \.value) { q in
-                        Text(q.display).tag(q.value)
-                    }
+            // 품질 picker
+            Picker(LocalizedString.chordPreviewQualityLabel.localized, selection: $selectedQuality) {
+                ForEach(allQualities, id: \.value) { q in
+                    Text(q.display).font(.system(size: 17 * s)).tag(q.value)
                 }
-                .pickerStyle(.wheel)
-                .labelsHidden()
-                .tint(.accentGold)
             }
+            .pickerStyle(.wheel)
+            .labelsHidden()
+            .tint(.brandAccent)
             .frame(maxWidth: .infinity)
 
-            // 재생 + 진행 추가
-            VStack(spacing: 6) {
-                Text(" ").font(.caption2)
-
+            // 우측 — 재생 + 진행 추가 (세로)
+            VStack(spacing: 6 * s) {
                 Button {
                     player.play(root: selectedRoot, quality: selectedQuality)
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(singlePlayActive ? Color(.systemGray3) : Color.accentGold)
-                            .frame(width: 48, height: 48)
+                            .fill(
+                                singlePlayActive
+                                    ? AnyShapeStyle(Color.textTertiary.opacity(0.5))
+                                    : AnyShapeStyle(LinearGradient.accentGlow)
+                            )
+                            .frame(width: 40 * s, height: 40 * s)
+                            .ambientShadow(color: .brandAccent, intensity: singlePlayActive ? 0 : 1.2)
                         if singlePlayActive {
-                            ProgressView().scaleEffect(0.8).tint(.white)
+                            ProgressView().scaleEffect(0.7 * s).tint(.white)
                         } else {
-                            Image(systemName: "play.fill").font(.body).foregroundStyle(.white)
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 15 * s, weight: .semibold))
+                                .foregroundStyle(.white)
                         }
                     }
                 }
@@ -303,31 +367,29 @@ private struct FloatingChordContent: View {
                 .accessibilityLabel(LocalizedString.chordPreviewPlayButton.localized)
 
                 Button {
-                    withAnimation(.spring(response: 0.25)) {
+                    withAnimation(MusiconMotion.snap) {
                         progression.append(ChordEntry(root: selectedRoot, quality: selectedQuality))
                     }
                 } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: "plus").font(.system(size: 12, weight: .bold))
-                        Text("진행").font(.system(size: 13, weight: .semibold))
+                    HStack(spacing: 4 * s) {
+                        Image(systemName: "plus").font(.system(size: 13 * s, weight: .bold))
+                        Text("진행").font(.system(size: 13 * s, weight: .semibold, design: .rounded))
                     }
-                    .foregroundStyle(progressionPlayActive ? Color.textSecondary : Color.accentGold)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+                    .foregroundStyle(progressionPlayActive ? Color.textSecondary : Color.brandAccent)
+                    .padding(.horizontal, 10 * s)
+                    .padding(.vertical, 7 * s)
                     .background(
-                        (progressionPlayActive ? Color.textSecondary : Color.accentGold).opacity(0.15)
+                        (progressionPlayActive ? Color.textSecondary : Color.brandAccent).opacity(0.18)
                     )
                     .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(progressionPlayActive)
             }
-            .padding(.horizontal, 8)
         }
-        .frame(height: DeviceType.isIPad ? 120 : 100)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 8)
-        .background(Color(.systemGray6))
+        .frame(height: DeviceType.isIPad ? 130 : 110)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
     }
 
     // MARK: - Progression Section
@@ -353,60 +415,58 @@ private struct FloatingChordContent: View {
                     player.playProgression(progression.map(\.chordName))
                 }
             } label: {
-                VStack(spacing: 3) {
-                    Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
-                        .font(.system(size: 16))
-                    Text(progressionPlayActive ? "정지" : "전체")
-                        .font(.system(size: 11, weight: .semibold))
+                ZStack {
+                    Circle()
+                        .fill(
+                            singlePlayActive
+                                ? AnyShapeStyle(Color.textTertiary.opacity(0.5))
+                                : AnyShapeStyle(LinearGradient.accentGlow)
+                        )
+                        .frame(width: 45 * s, height: 45 * s)
+                        .ambientShadow(color: .brandAccent, intensity: singlePlayActive ? 0 : 1.2)
+                    VStack(spacing: 1 * s) {
+                        Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
+                            .font(.system(size: 14 * s, weight: .semibold))
+                        Text(progressionPlayActive ? "정지" : "전체")
+                            .font(.system(size: 9 * s, weight: .semibold, design: .rounded))
+                    }
+                    .foregroundStyle(.white)
                 }
-                .foregroundStyle(Color.accentGold)
-                .frame(width: 52, height: 48)
             }
             .buttonStyle(.plain)
             .disabled(singlePlayActive)
-
-            Button {
-                withAnimation(.spring(response: 0.25)) {
-                    player.stop()
-                    progression = []
-                }
-            } label: {
-                Image(systemName: "trash")
-                    .font(.system(size: 16))
-                    .foregroundStyle(Color.textSecondary)
-                    .frame(width: 44, height: 48)
-            }
-            .buttonStyle(.plain)
+            .padding(.trailing, 24)
         }
-        .background(Color(.systemGray5))
+        .background(Color.surfaceSubtle.opacity(0.5))
     }
 
     private func progressionChip(entry: ChordEntry, index: Int) -> some View {
         let isActive = player.progressionIndex == index
-        return HStack(spacing: 3) {
+        return HStack(spacing: 5 * s) {
             Text(entry.displayName)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 16 * s, weight: .bold, design: .rounded))
                 .foregroundStyle(isActive ? .white : Color.textPrimary)
 
-            Button {
-                withAnimation(.spring(response: 0.2)) {
-                    progression.removeAll { $0.id == entry.id }
-                    if progression.isEmpty { player.stop() }
-                }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(isActive ? .white.opacity(0.8) : Color.textSecondary)
-            }
-            .buttonStyle(.plain)
-            .disabled(progressionPlayActive)
+            // X 시각 표시 — 칩 자체 탭으로 삭제됨을 명확히
+            Image(systemName: "xmark")
+                .font(.system(size: 10 * s, weight: .bold))
+                .foregroundStyle(isActive ? .white.opacity(0.7) : Color.textSecondary)
+                .opacity(progressionPlayActive ? 0.3 : 1)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(isActive ? Color.accentGold : Color(.systemGray4))
+        .padding(.horizontal, 12 * s)
+        .padding(.vertical, 8 * s)
+        .background(isActive ? Color.brandAccent : Color.surfaceSubtle)
         .clipShape(Capsule())
+        .scaleEffect(isActive ? 1.05 : 1.0)
+        .animation(MusiconMotion.snap, value: isActive)
         .onTapGesture {
-            player.play(root: entry.root, quality: entry.quality)
+            // 진행 재생 중이 아닐 때만 — 칩 탭 = 삭제
+            guard !progressionPlayActive else { return }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(MusiconMotion.snap) {
+                progression.removeAll { $0.id == entry.id }
+                if progression.isEmpty { player.stop() }
+            }
         }
     }
 

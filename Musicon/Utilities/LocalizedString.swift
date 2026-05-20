@@ -532,6 +532,15 @@ enum LocalizedString {
     static let sheetMusicPinEditDone = "sheetMusic.pinEditDone"
     static let sheetMusicPinAdd = "sheetMusic.pinAdd"
     static let sheetMusicImportPin = "sheetMusic.importPin"
+    static let sheetMusicChordPinAdd = "sheetMusic.chordPin.add"
+    static let sheetMusicChordPinDone = "sheetMusic.chordPin.done"
+    static let sheetMusicAnnotateAdd = "sheetMusic.annotate.add"
+    static let sheetMusicAnnotateDone = "sheetMusic.annotate.done"
+    static let sheetMusicAnnotateClearTitle = "sheetMusic.annotate.clearTitle"
+    static let sheetMusicAnnotateClearMessage = "sheetMusic.annotate.clearMessage"
+    static let sheetMusicPerformanceExitTitle = "sheetMusic.performance.exitTitle"
+    static let sheetMusicPerformanceExitMessage = "sheetMusic.performance.exitMessage"
+    static let sheetMusicPerformanceExitConfirm = "sheetMusic.performance.exitConfirm"
 
     // MARK: - Setlist Info Section
     static let setlistInfoTitle = "setlist.info.title"

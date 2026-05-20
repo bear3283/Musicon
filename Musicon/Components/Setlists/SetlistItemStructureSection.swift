@@ -286,9 +286,14 @@ struct SetlistItemStructureSection: View {
     }
 
     var normalModeView: some View {
-        FlowLayout(spacing: Spacing.md) {
-            ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+        let runs = sortedSections.groupedConsecutive(
+            by: { $0.displayLabel },
+            id: { $0.id }
+        )
+        return FlowLayout(spacing: Spacing.md) {
+            ForEach(Array(runs.enumerated()), id: \.element.representative.id) { index, run in
                 HStack(spacing: Spacing.sm) {
+                    let section = run.representative
                     let sectionColor = getSectionColor(for: section)
 
                     Button {
@@ -296,7 +301,7 @@ struct SetlistItemStructureSection: View {
                             editingSection = section
                         }
                     } label: {
-                        Text(section.displayLabel)
+                        Text(run.displayText(baseLabel: section.displayLabel))
                             .font(.callout)
                             .fontWeight(.semibold)
                             .foregroundStyle(sectionColor)
@@ -307,7 +312,7 @@ struct SetlistItemStructureSection: View {
                     }
                     .buttonStyle(.plain)
 
-                    if index < sortedSections.count - 1 {
+                    if index < runs.count - 1 {
                         Image(systemName: "arrow.right")
                             .font(.callout)
                             .foregroundStyle(.secondary)
@@ -357,7 +362,7 @@ struct SetlistItemStructureSection: View {
                 }
 
                 ForEach(quickAddCustomSections) { customSection in
-                    let buttonColor = Color(hex: customSection.colorHex) ?? Color.accentGold
+                    let buttonColor = Color(hex: customSection.colorHex)
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                             addQuickCustomSection(customSection: customSection)
@@ -405,7 +410,7 @@ struct SetlistItemStructureSection: View {
     private func getSectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSections.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }

@@ -22,12 +22,18 @@ struct TagManagementView: View {
     @State private var showingDeleteAlert = false
 
     var body: some View {
-        List {
-            if tags.isEmpty {
-                emptyStateView
-            } else {
-                tagsSection
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
+
+            List {
+                if tags.isEmpty {
+                    emptyStateView
+                } else {
+                    tagsSection
+                }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
         }
         .navigationTitle(LocalizedString.tagManagement.localized)
         .navigationBarTitleDisplayMode(.inline)
@@ -37,7 +43,7 @@ struct TagManagementView: View {
                     showingAddTag = true
                 } label: {
                     Image(systemName: "plus")
-                        .foregroundStyle(Color.accentGold)
+                        .foregroundStyle(Color.brandAccent)
                 }
                 .accessibilityLabel(LocalizedString.tagAdd.localized)
             }
@@ -114,13 +120,23 @@ struct TagManagementView: View {
                         } label: {
                             Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
                         }
-                        .tint(Color.accentGold)
+                        .tint(Color.brandAccent)
                     }
+                    .listRowBackground(
+                        RoundedRectangle(cornerRadius: CornerRadius.medium)
+                            .fill(Color.surfaceCard)
+                            .ambientShadow(intensity: 0.5)
+                            .padding(.vertical, 1)
+                    )
+                    .listRowSeparator(.hidden)
             }
         } header: {
             Text(String(format: LocalizedString.templateCountFormat.localized, tags.count))
+                .font(.labelLarge)
+                .textCase(nil)
         } footer: {
             Text(LocalizedString.tagManagementDescription.localized)
+                .font(.cardCaption)
         }
     }
 
@@ -140,7 +156,7 @@ struct TagManagementRow: View {
     var body: some View {
         HStack(spacing: Spacing.md) {
             Circle()
-                .fill(Color(hex: tag.colorHex) ?? Color.accentGold)
+                .fill(Color(hex: tag.colorHex))
                 .frame(width: 16, height: 16)
 
             VStack(alignment: .leading, spacing: 2) {

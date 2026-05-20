@@ -219,9 +219,8 @@ struct EditSectionTypeView: View {
         sectionText = SectionDefaultsManager.getSectionText(for: sectionType, context: modelContext) ?? ""
 
         // 커스텀 색상 로드
-        if let colorHex = SectionDefaultsManager.getColorHex(for: sectionType, context: modelContext),
-           let color = Color(hex: colorHex) {
-            customColor = color
+        if let colorHex = SectionDefaultsManager.getColorHex(for: sectionType, context: modelContext) {
+            customColor = Color(hex: colorHex)
         }
     }
 
@@ -259,42 +258,42 @@ struct ColorPickerSheet: View {
     private let colorPalette: [Color] = [
         // 빨강 계열
         .red,
-        Color(hex: "#FF6B6B") ?? .red,     // Chorus (밝은 빨강)
-        Color(hex: "#FF1744") ?? .red,     // 진한 빨강
+        Color(hex: "#FF6B6B"),     // Chorus (밝은 빨강)
+        Color(hex: "#FF1744"),     // 진한 빨강
 
         // 주황 계열
         .orange,
-        Color(hex: "#FFA07A") ?? .orange,  // Intro (연한 주황)
-        Color(hex: "#FF6F00") ?? .orange,  // 진한 주황
+        Color(hex: "#FFA07A"),  // Intro (연한 주황)
+        Color(hex: "#FF6F00"),  // 진한 주황
 
         // 노랑 계열
         .yellow,
-        Color(hex: "#FFD700") ?? .yellow,  // Verse (골드)
-        Color(hex: "#FFF59D") ?? .yellow,  // 연한 노랑
+        Color(hex: "#FFD700"),  // Verse (골드)
+        Color(hex: "#FFF59D"),  // 연한 노랑
 
         // 초록 계열
         .green,
-        Color(hex: "#95E1D3") ?? .green,   // Pre-Chorus (민트 그린)
-        Color(hex: "#00C853") ?? .green,   // 진한 초록
+        Color(hex: "#95E1D3"),   // Pre-Chorus (민트 그린)
+        Color(hex: "#00C853"),   // 진한 초록
 
         // 파랑 계열
         .cyan,
-        Color(hex: "#87CEEB") ?? .blue,    // Interlude (하늘색)
+        Color(hex: "#87CEEB"),    // Interlude (하늘색)
         .blue,
 
         // 남색 계열
         .indigo,
-        Color(hex: "#3949AB") ?? .indigo,  // 진한 남색
-        Color(hex: "#1A237E") ?? .indigo,  // 매우 진한 남색
+        Color(hex: "#3949AB"),  // 진한 남색
+        Color(hex: "#1A237E"),  // 매우 진한 남색
 
         // 보라 계열
         .purple,
-        Color(hex: "#DDA0DD") ?? .purple,  // Outro (연한 보라)
-        Color(hex: "#9C27B0") ?? .purple,  // 진한 보라
+        Color(hex: "#DDA0DD"),  // Outro (연한 보라)
+        Color(hex: "#9C27B0"),  // 진한 보라
 
         // 기타
         .pink,
-        Color(hex: "#4ECDC4") ?? .teal,    // Bridge (청록)
+        Color(hex: "#4ECDC4"),    // Bridge (청록)
         .mint,
         .brown,
         .gray

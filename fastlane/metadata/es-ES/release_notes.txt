@@ -1,9 +1,9 @@
-v1.19.0
+v2.0.0 — Actualización de diseño V2
 
-• Mejora: El estado de sincronización de iCloud ahora se muestra en tiempo real en Ajustes — recibirás una notificación inmediata si hay un error de sincronización.
-• Mejora: Al añadir una canción a un setlist, las notas de la canción original se incluyen automáticamente.
-• Mejora: Las exportaciones PDF ahora muestran las notas originales de la canción como alternativa cuando las notas del setlist están vacías.
-• Mejora: Toca un indicador de acorde en la partitura para ver al instante el diagrama de guitarra/piano.
-• Mejora: Las posiciones de los acordes ahora son visibles en las miniaturas de partituras.
-• Mejora: Mejor detección de errores de red y lógica de reintento para compartir en iCloud.
-• Mejora: Mejoras generales de estabilidad.
+• Nuevo: Elige entre 6 temas (Cloud Dancer · Mocha · Midnight · Atlantic · Terracotta · Hematite). Ajustes → Biblioteca → Tema.
+• Nuevo: Las secciones idénticas consecutivas se agrupan automáticamente como "V ×2 → C ×2" para entender la estructura de un vistazo. Se despliegan individualmente en el modo de reordenación para editar cada una.
+• Nuevo: La guía de uso se ha rehecho con FAQ + 17 simulaciones interactivas paso a paso. Ajustes → Cómo usar.
+• Mejora: Rediseño visual V2 completo con un estilo más suave inspirado en Toss/Karrot — formas de tarjeta, espaciado y feedback háptico unificados.
+• Mejora: El modo presentación de la partitura ahora muestra una confirmación al salir para evitar cierres accidentales.
+• Mejora: La información y la estructura de la canción ahora tienen modos de edición separados para un flujo más limpio.
+• Mejora: Diseño de Ajustes del iPad unificado con el iPhone para una navegación coherente.

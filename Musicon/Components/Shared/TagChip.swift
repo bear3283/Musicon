@@ -26,7 +26,7 @@ struct TagChip: View {
     var body: some View {
         let content = HStack(spacing: 4) {
             Circle()
-                .fill(Color(hex: tag.colorHex) ?? Color.accentGold)
+                .fill(Color(hex: tag.colorHex))
                 .frame(width: 8, height: 8)
 
             Text(tag.name)
@@ -49,12 +49,12 @@ struct TagChip: View {
         .padding(.vertical, 6)
         .background(
             Capsule()
-                .fill((Color(hex: tag.colorHex) ?? Color.accentGold).opacity(isSelected ? 0.3 : 0.15))
+                .fill((Color(hex: tag.colorHex)).opacity(isSelected ? 0.3 : 0.15))
         )
         .overlay(
             Capsule()
                 .strokeBorder(
-                    isSelected ? (Color(hex: tag.colorHex) ?? Color.accentGold) : Color.clear,
+                    isSelected ? (Color(hex: tag.colorHex)) : Color.clear,
                     lineWidth: 1.5
                 )
         )
@@ -81,7 +81,7 @@ struct SimpleTagChip: View {
     var body: some View {
         HStack(spacing: 4) {
             Circle()
-                .fill(Color(hex: colorHex) ?? Color.accentGold)
+                .fill(Color(hex: colorHex))
                 .frame(width: 6, height: 6)
 
             Text(name)
@@ -93,7 +93,7 @@ struct SimpleTagChip: View {
         .padding(.vertical, 4)
         .background(
             Capsule()
-                .fill((Color(hex: colorHex) ?? Color.accentGold).opacity(0.15))
+                .fill((Color(hex: colorHex)).opacity(0.15))
         )
     }
 }
@@ -108,7 +108,7 @@ struct TagRow: View {
     var body: some View {
         HStack(spacing: Spacing.md) {
             Circle()
-                .fill(Color(hex: tag.colorHex) ?? Color.accentGold)
+                .fill(Color(hex: tag.colorHex))
                 .frame(width: 12, height: 12)
 
             Text(tag.name)

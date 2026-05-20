@@ -12,15 +12,25 @@ struct PDFExportSettingsView: View {
     @StateObject private var settings = PDFExportSettings.shared
 
     var body: some View {
+        ZStack {
+            Color.brandSurface.ignoresSafeArea()
+            settingsList
+        }
+        .navigationTitle(LocalizedString.pdfSettingsNavTitle.localized)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var settingsList: some View {
         List {
             // 미리보기 섹션
             Section {
                 PDFPreviewCard(settings: settings)
                     .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+                    .listRowBackground(v2RowBackground)
             } header: {
-                Text("미리보기")
+                Text("미리보기").font(.labelLarge)
             } footer: {
-                Text("현재 설정 기준 PDF 샘플입니다. 항목을 켜고 끄면 즉시 반영됩니다.")
+                Text("현재 설정 기준 PDF 샘플입니다. 항목을 켜고 끄면 즉시 반영됩니다.").font(.cardCaption)
             }
 
             // 헤더 정보 섹션
@@ -112,15 +122,24 @@ struct PDFExportSettingsView: View {
                     HStack {
                         Spacer()
                         Text(LocalizedString.actionReset.localized)
+                            .font(.cardTitle)
                         Spacer()
                     }
                 }
+                .listRowBackground(v2RowBackground)
             } footer: {
-                Text(LocalizedString.pdfSettingsResetFooter.localized)
+                Text(LocalizedString.pdfSettingsResetFooter.localized).font(.cardCaption)
             }
         }
-        .navigationTitle(LocalizedString.pdfSettingsNavTitle.localized)
-        .navigationBarTitleDisplayMode(.inline)
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+    }
+
+    private var v2RowBackground: some View {
+        RoundedRectangle(cornerRadius: CornerRadius.medium)
+            .fill(Color.surfaceCard)
+            .ambientShadow(intensity: 0.5)
+            .padding(.vertical, 1)
     }
 }
 
@@ -160,7 +179,7 @@ struct PDFPreviewCard: View {
                     if settings.includeSongNumber {
                         Text("1.")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Color.accentGold)
+                            .foregroundStyle(Color.brandAccent)
                     }
                     if settings.includeSongTitle {
                         Text("주님의 이름 높이세")
@@ -198,9 +217,9 @@ struct PDFPreviewCard: View {
                                     .font(.system(size: 8, weight: .medium))
                                     .padding(.horizontal, 4)
                                     .padding(.vertical, 2)
-                                    .background(Color.accentGold.opacity(0.15))
+                                    .background(Color.brandAccent.opacity(0.15))
                                     .clipShape(RoundedRectangle(cornerRadius: 3))
-                                    .foregroundStyle(Color.accentGold)
+                                    .foregroundStyle(Color.brandAccent)
                             }
                         }
                     }
@@ -263,8 +282,8 @@ private struct PreviewBadge: View {
             .font(.system(size: 8, weight: .medium))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
-            .background(Color.accentGold.opacity(0.12))
-            .foregroundStyle(Color.accentGold)
+            .background(Color.brandAccent.opacity(0.12))
+            .foregroundStyle(Color.brandAccent)
             .clipShape(Capsule())
     }
 }
@@ -288,7 +307,7 @@ struct ToggleRow: View {
                     .foregroundStyle(Color.textSecondary)
             }
         }
-        .tint(Color.accentGold)
+        .tint(Color.brandAccent)
     }
 }
 

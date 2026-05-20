@@ -66,9 +66,8 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
         guard let context = context else { return color }
 
         // 커스텀 색상이 있으면 사용
-        if let colorHex = SectionDefaultsManager.getColorHex(for: self, context: context),
-           let customColor = Color(hex: colorHex) {
-            return customColor
+        if let colorHex = SectionDefaultsManager.getColorHex(for: self, context: context) {
+            return Color(hex: colorHex)
         }
 
         // 없으면 기본 색상

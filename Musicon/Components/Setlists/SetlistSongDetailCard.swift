@@ -232,18 +232,22 @@ struct SetlistSongDetailCard: View {
                 .foregroundStyle(.secondary)
 
             let sorted = (item.sections ?? []).sorted(by: { $0.order < $1.order })
-            let flatItems: [SectionFlowItem] = sorted.enumerated().flatMap { idx, section -> [SectionFlowItem] in
-                idx < sorted.count - 1
-                    ? [.chip(section), .arrow(idx)]
-                    : [.chip(section)]
+            let runs = sorted.groupedConsecutive(
+                by: { $0.displayLabel },
+                id: { $0.id }
+            )
+            let flatItems: [SectionFlowItem] = runs.enumerated().flatMap { idx, run -> [SectionFlowItem] in
+                idx < runs.count - 1
+                    ? [.chip(run.representative, count: run.count), .arrow(idx)]
+                    : [.chip(run.representative, count: run.count)]
             }
             // iPad 가로/세로 모두 FlowLayout 자동 줄넘김 (pairedGroups 제거)
             FlowLayout(spacing: isIPad ? 8 : 4, lineSpacing: isIPad ? 8 : 4) {
                 ForEach(flatItems) { item in
                     switch item {
-                    case .chip(let section):
+                    case .chip(let section, let count):
                         let color = getSectionColor(for: section)
-                        Text(section.displayLabel)
+                        Text(count > 1 ? "\(section.displayLabel) ×\(count)" : section.displayLabel)
                             .font(chipFont)
                             .fontWeight(.semibold)
                             .foregroundStyle(color)
@@ -472,7 +476,7 @@ struct SetlistSongDetailCard: View {
     private func getSectionColor(for section: SetlistItemSection) -> Color {
         if section.type == .custom, let customName = section.customName,
            let customSection = customSections.first(where: { $0.name == customName }) {
-            return Color(hex: customSection.colorHex) ?? .accentGold
+            return Color(hex: customSection.colorHex)
         }
         return (section.type ?? .verse).color(context: modelContext)
     }
@@ -480,12 +484,12 @@ struct SetlistSongDetailCard: View {
 
 // 섹션 구조 FlowLayout용 평탄화 항목
 private enum SectionFlowItem: Identifiable {
-    case chip(SetlistItemSection)
+    case chip(SetlistItemSection, count: Int)
     case arrow(Int)
     var id: String {
         switch self {
-        case .chip(let s): return "chip-\(s.id)"
-        case .arrow(let i): return "arrow-\(i)"
+        case .chip(let s, _): return "chip-\(s.id)"
+        case .arrow(let i):   return "arrow-\(i)"
         }
     }
 }

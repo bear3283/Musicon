@@ -17,13 +17,18 @@ struct SectionStructureHeader: View {
         sections.sorted { $0.order < $1.order }
     }
 
+    private var runs: [SectionRun<SongSection>] {
+        sortedSections.groupedConsecutive(by: { $0.displayLabel }, id: { $0.id })
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             FlowLayout(spacing: 6, lineSpacing: 6) {
-                ForEach(Array(sortedSections.enumerated()), id: \.element.id) { idx, section in
+                ForEach(Array(runs.enumerated()), id: \.element.representative.id) { idx, run in
                     HStack(spacing: 4) {
+                        let section = run.representative
                         let color = section.color(context: modelContext)
-                        Text(section.displayLabel)
+                        Text(run.displayText(baseLabel: section.displayLabel))
                             .font(.subheadline)
                             .fontWeight(.bold)
                             .foregroundStyle(color)
@@ -32,7 +37,7 @@ struct SectionStructureHeader: View {
                             .background(color.opacity(0.2))
                             .clipShape(RoundedRectangle(cornerRadius: 9))
 
-                        if idx < sortedSections.count - 1 {
+                        if idx < runs.count - 1 {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(.secondary.opacity(0.7))

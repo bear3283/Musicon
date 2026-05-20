@@ -31,26 +31,48 @@ struct SongInfoSection: View {
     let tempoOptions = Array(stride(from: 40, through: 200, by: 1))
     let timeSignatures = ["4/4", "3/4", "6/8", "2/4", "5/4", "7/8", "12/8"]
 
+    /// V2 한 줄 메타 표기 — "C · 130 BPM · 4/4"
+    private var metaStringForDisplay: String {
+        var parts: [String] = []
+        if let key = song.key { parts.append(key) }
+        if let tempo = song.tempo { parts.append("\(tempo) BPM") }
+        if let ts = song.timeSignature { parts.append(ts) }
+        return parts.joined(separator: " · ")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if isEditing {
-                // 편집 모드: 제목 편집 가능
-                Text(LocalizedString.songInfoTitle.localized)
-                    .font(.titleMedium)
+                // 편집 모드 헤더: "곡 정보" + 완료 버튼 (우측)
+                HStack {
+                    Text(LocalizedString.songInfoTitle.localized)
+                        .font(.sectionTitle)
+                    Spacer()
+                    Button {
+                        withAnimation(MusiconMotion.transition) {
+                            isEditing = false
+                        }
+                    } label: {
+                        Text(LocalizedString.actionDone.localized)
+                            .font(.cardTitle)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.brandAccent)
+                    }
+                    .accessibilityHint(LocalizedString.a11ySongEditHintEnabled.localized)
+                    .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
+                }
 
                 // 제목 편집
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.songInfoTitleLabel.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     TextField(LocalizedString.songInfoTitleLabel.localized, text: $editedTitle)
                         .font(.bodyLarge)
                         .textFieldStyle(.plain)
-                        .padding(Spacing.md)
-                        .background(Color(.systemGray6))
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                        .tint(.accentGold)
+                        .tint(.brandAccent)
+                        .v2InputField()
                         .accessibilityLabel(LocalizedString.songInfoTitleLabel.localized)
                         .accessibilityHint(LocalizedString.songInfoTitleLabel.localized)
                 }
@@ -60,7 +82,7 @@ struct SongInfoSection: View {
                     HStack(spacing: 0) {
                         VStack(spacing: 4) {
                             Text(LocalizedString.pdfSettingsKey.localized)
-                                .font(.labelMedium)
+                                .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsKey.localized, selection: $editedKey) {
@@ -70,13 +92,13 @@ struct SongInfoSection: View {
                             }
                             .pickerStyle(.wheel)
                             .labelsHidden()
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                         }
                         .frame(maxWidth: .infinity)
 
                         VStack(spacing: 4) {
                             Text(LocalizedString.pdfSettingsTempo.localized)
-                                .font(.labelMedium)
+                                .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsTempo.localized, selection: $editedTempo) {
@@ -86,13 +108,13 @@ struct SongInfoSection: View {
                             }
                             .pickerStyle(.wheel)
                             .labelsHidden()
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                         }
                         .frame(maxWidth: .infinity)
 
                         VStack(spacing: 4) {
                             Text(LocalizedString.pdfSettingsTimeSignature.localized)
-                                .font(.labelMedium)
+                                .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsTimeSignature.localized, selection: $editedTimeSignature) {
@@ -102,96 +124,100 @@ struct SongInfoSection: View {
                             }
                             .pickerStyle(.wheel)
                             .labelsHidden()
-                            .tint(.accentGold)
+                            .tint(.brandAccent)
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .padding(.horizontal, Spacing.sm)
-                    .padding(.vertical, Spacing.md)
                     .frame(height: 140)
-                    .background(Color(.systemGray6))
-                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    .v2InputField()
                 }
 
                 // 유튜브 링크 입력 (편집 모드에서만)
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.songYoutubeLink.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     TextField(LocalizedString.songYoutubePlaceholder.localized, text: $editedYoutubeLink)
                         .font(.bodyMedium)
                         .textFieldStyle(.plain)
-                        .padding(Spacing.md)
-                        .background(Color(.systemGray6))
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                        .tint(.accentGold)
+                        .tint(.brandAccent)
                         .keyboardType(.URL)
                         .autocapitalization(.none)
+                        .v2InputField()
                         .accessibilityLabel(LocalizedString.songYoutubeLink.localized)
                         .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                 }
             } else {
-                // 보기 모드: 한 줄로 배치
-                HStack(spacing: Spacing.md) {
-                    Text(LocalizedString.songInfoTitle.localized)
-                        .font(.titleMedium)
+                // 보기 모드: 메타 정보 ScrollView + 우측 고정 편집 버튼
+                HStack(spacing: Spacing.sm) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: Spacing.sm) {
+                            // 메타 정보 — "C · 130 BPM · 4/4" 한 줄 텍스트
+                            Text(metaStringForDisplay)
+                                .font(.cardSubtitle)
+                                .foregroundStyle(Color.textSecondary)
 
-                    Spacer()
-
-                    // 유튜브 아이콘 (링크가 있을 때만)
-                    if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
-                       let youtubeURL = URL(string: youtubeLink) {
-                        Link(destination: youtubeURL) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "play.circle.fill")
-                                    .font(.callout)
-                                    .foregroundStyle(.red)
-
-                                if isLoadingTitle {
-                                    ProgressView()
-                                        .controlSize(.small)
-                                } else if !youtubeTitle.isEmpty {
-                                    Text(youtubeTitle)
-                                        .font(.caption)
-                                        .foregroundStyle(.primary)
-                                        .lineLimit(1)
+                            // 태그 도트 + 이름
+                            if let tags = song.tags, !tags.isEmpty {
+                                if !metaStringForDisplay.isEmpty {
+                                    Text("·")
+                                        .font(.cardSubtitle)
+                                        .foregroundStyle(Color.textTertiary)
+                                }
+                                ForEach(tags) { tag in
+                                    HStack(spacing: 4) {
+                                        Circle()
+                                            .fill(Color(hex: tag.colorHex))
+                                            .frame(width: 6, height: 6)
+                                        Text(tag.name)
+                                            .font(.cardCaption)
+                                            .foregroundStyle(Color.textSecondary)
+                                    }
                                 }
                             }
-                            .padding(.horizontal, Spacing.sm)
-                            .padding(.vertical, 4)
-                            .background(Color(.systemGray6))
-                            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
-                        }
-                        .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
-                        .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
-                    }
 
-                    // 코드
-                    if let key = song.key {
-                        Badge(key, style: .code)
-                    }
-
-                    // 템포
-                    if let tempo = song.tempo {
-                        Badge("\(tempo) BPM", style: .tempo)
-                    }
-
-                    // 박자
-                    if let timeSignature = song.timeSignature {
-                        Badge(timeSignature, style: .signature)
-                    }
-                }
-
-                // 태그 표시 (보기 모드)
-                if let tags = song.tags, !tags.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(tags) { tag in
-                                SimpleTagChip(name: tag.name, colorHex: tag.colorHex)
+                            // 유튜브 (있을 때만)
+                            if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty,
+                               let youtubeURL = URL(string: youtubeLink) {
+                                Link(destination: youtubeURL) {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "play.circle.fill")
+                                            .font(.callout)
+                                            .foregroundStyle(.red.opacity(0.85))
+                                        if isLoadingTitle {
+                                            ProgressView().controlSize(.small)
+                                        } else if !youtubeTitle.isEmpty {
+                                            Text(youtubeTitle)
+                                                .font(.cardCaption)
+                                                .foregroundStyle(Color.textSecondary)
+                                                .lineLimit(1)
+                                        }
+                                    }
+                                }
+                                .accessibilityLabel(youtubeTitle.isEmpty ? LocalizedString.songYoutubeView.localized : youtubeTitle)
+                                .accessibilityHint(LocalizedString.songYoutubeViewHint.localized)
                             }
                         }
                     }
+
+                    // 우측 고정 편집 버튼 — 곡 정보만 편집 모드 진입
+                    Button {
+                        withAnimation(MusiconMotion.transition) {
+                            isEditing = true
+                        }
+                    } label: {
+                        Image(systemName: "pencil")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.brandAccent)
+                            .frame(width: 32, height: 32)
+                            .background(Color.brandAccent.opacity(0.12))
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(LocalizedString.actionEdit.localized)
+                    .accessibilityHint(LocalizedString.a11ySongEditHintDisabled.localized)
+                    .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
                 }
             }
 
@@ -199,7 +225,7 @@ struct SongInfoSection: View {
             if isEditing {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.songTagLabel.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     Button {
@@ -224,9 +250,7 @@ struct SongInfoSection: View {
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
                         }
-                        .padding(Spacing.md)
-                        .background(Color(.systemGray6))
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        .v2InputField()
                     }
                     .buttonStyle(.plain)
                 }
@@ -234,7 +258,7 @@ struct SongInfoSection: View {
                 // 폴더 섹션 (편집 모드) - Phase 2
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.folderSelectFolder.localized)
-                        .font(.labelMedium)
+                        .font(.cardCaption)
                         .foregroundStyle(Color.textSecondary)
 
                     Button {
@@ -245,7 +269,7 @@ struct SongInfoSection: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: folder.iconName)
                                         .font(.caption)
-                                        .foregroundStyle(Color(hex: folder.colorHex) ?? Color.accentGold)
+                                        .foregroundStyle(Color(hex: folder.colorHex))
                                     Text(folder.name)
                                         .font(.bodyMedium)
                                         .foregroundStyle(Color.textPrimary)
@@ -260,9 +284,7 @@ struct SongInfoSection: View {
                                 .font(.caption)
                                 .foregroundStyle(Color.textTertiary)
                         }
-                        .padding(Spacing.md)
-                        .background(Color(.systemGray6))
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        .v2InputField()
                     }
                     .buttonStyle(.plain)
                 }

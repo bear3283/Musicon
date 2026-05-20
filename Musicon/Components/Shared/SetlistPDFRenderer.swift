@@ -241,10 +241,14 @@ class SetlistPDFRenderer {
             currentY += 18
         }
 
-        // 곡 구조: 첫 장이거나 악보가 여러 장인 경우 모든 슬롯에 표시
+        // 곡 구조: 첫 장이거나 악보가 여러 장인 경우 모든 슬롯에 표시 (연속 동일 섹션 ×N 묶음)
         if settings.includeSongStructure && (isFirstSheet || isMultiSheet) {
             let sortedSections = (item.sections ?? []).sorted { $0.order < $1.order }
-            if !sortedSections.isEmpty {
+            let runs = sortedSections.groupedConsecutive(
+                by: { $0.displayLabel },
+                id: { $0.id }
+            )
+            if !runs.isEmpty {
                 let labelText = "순서: "
                 let structureLabelFont = UIFont.systemFont(ofSize: 13, weight: .medium)
                 let labelAttributes: [NSAttributedString.Key: Any] = [
@@ -261,15 +265,18 @@ class SetlistPDFRenderer {
                 var currentRowY = currentY
                 let rowStartX = boxX
 
-                for (index, section) in sortedSections.enumerated() {
-                    let sectionText = section.displayLabel
+                for (index, run) in runs.enumerated() {
+                    let section = run.representative
+                    let sectionText = run.count > 1
+                        ? "\(section.displayLabel) ×\(run.count)"
+                        : section.displayLabel
                     let textAttributes: [NSAttributedString.Key: Any] = [
                         .font: UIFont.systemFont(ofSize: 13, weight: .semibold),
                         .foregroundColor: UIColor.white
                     ]
                     let textSize = (sectionText as NSString).size(withAttributes: textAttributes)
                     let boxWidth = textSize.width + boxPadding * 2
-                    let arrowWidth: CGFloat = index < sortedSections.count - 1 ? 12 : 0
+                    let arrowWidth: CGFloat = index < runs.count - 1 ? 12 : 0
                     let totalItemWidth = boxWidth + arrowSpacing + arrowWidth + arrowSpacing
 
                     if boxX + totalItemWidth > x + width && boxX > rowStartX {
@@ -289,7 +296,7 @@ class SetlistPDFRenderer {
 
                     boxX += boxWidth + arrowSpacing
 
-                    if index < sortedSections.count - 1 {
+                    if index < runs.count - 1 {
                         let arrowAttributes: [NSAttributedString.Key: Any] = [
                             .font: UIFont.systemFont(ofSize: 13, weight: .medium),
                             .foregroundColor: UIColor.gray
@@ -367,7 +374,7 @@ class SetlistPDFRenderer {
                 for pin in pdfPins {
                     let pinX = drawRect.minX + pin.normalizedX * drawRect.width
                     let pinY = drawRect.minY + pin.normalizedY * drawRect.height
-                    let pinColor = UIColor(Color(hex: pin.colorHex) ?? Color.accentGold)
+                    let pinColor = UIColor(Color(hex: pin.colorHex))
 
                     // 폰 화면과 동일한 크기 기준 (12pt × pin.scale × PDF 핀 크기 설정)
                     let effectiveScale = CGFloat(pin.scale) * CGFloat(settings.pinSizeMultiplier)

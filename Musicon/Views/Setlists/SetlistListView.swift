@@ -125,64 +125,38 @@ struct SetlistListView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if filteredSetlists.isEmpty {
-                    VStack(spacing: 16) {
-                        Image(systemName: "music.note.list")
-                            .font(.system(size: 60))
-                            .foregroundStyle(Color.accentGold)
+            ZStack {
+                Color.brandSurface.ignoresSafeArea()
 
-                        VStack(spacing: 8) {
-                            Text(LocalizedString.setlistsEmpty.localized)
-                                .font(.title3)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(Color.textPrimary)
+                Group {
+                    if filteredSetlists.isEmpty {
+                        emptyStateView
+                    } else {
+                        setlistCardList
+                    }
+                }
 
-                            Text(LocalizedString.setlistsEmptyDescription.localized)
-                                .font(.subheadline)
-                                .foregroundStyle(Color.textSecondary)
+                // FAB
+                if !filteredSetlists.isEmpty {
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Spacer()
+                            FloatingActionButton(icon: "plus") {
+                                showingCreateSheet = true
+                            }
+                            .padding(.trailing, Spacing.lg)
+                            .padding(.bottom, Spacing.lg)
+                            .accessibilityLabel(LocalizedString.a11ySetlistAdd.localized)
+                            .accessibilityHint(LocalizedString.a11ySetlistAddHint.localized)
+                            .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
                         }
                     }
-                } else {
-                    List {
-                        ForEach(filteredSetlists) { setlist in
-                            NavigationLink(value: setlist) {
-                                SetlistRowView(setlist: setlist)
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button {
-                                    setlistToDelete = setlist
-                                } label: {
-                                    Label(LocalizedString.actionDelete.localized, systemImage: "trash")
-                                }
-                                .tint(.red)
-
-                                Button {
-                                    duplicateOptionsTarget = setlist
-                                } label: {
-                                    Label(LocalizedString.setlistDuplicateAction.localized, systemImage: "doc.on.doc")
-                                }
-                                .tint(.blue)
-                            }
-                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button {
-                                    toggleFavorite(setlist)
-                                } label: {
-                                    Label(
-                                        setlist.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
-                                        systemImage: setlist.isFavorite ? "star.slash.fill" : "star.fill"
-                                    )
-                                }
-                                .tint(setlist.isFavorite ? .gray : .yellow)
-                            }
-                        }
-                    }
-                    .animation(.easeInOut(duration: 0.3), value: filteredSetlists.count)
                 }
             }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .tint(Color.accentGold)
+            .tint(Color.brandAccent)
             .searchable(text: $searchText, prompt: LocalizedString.setlistsSearch.localized)
             .navigationDestination(for: Setlist.self) { setlist in
                 SetlistDetailView(setlist: setlist)
@@ -193,55 +167,41 @@ struct SetlistListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: Spacing.sm) {
-                        // 필터 버튼
                         Button {
                             showingFilterSheet = true
                         } label: {
                             Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                                .foregroundStyle(Color.accentGold)
+                                .foregroundStyle(Color.brandAccent)
                         }
                         .accessibilityLabel(LocalizedString.a11yFilter.localized)
                         .accessibilityHint(hasActiveFilters ? LocalizedString.a11yFilterSetlistActive.localized : LocalizedString.a11yFilterSetlistInactive.localized)
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: showingFilterSheet)
 
-                        // 즐겨찾기 필터 토글 (Phase 3)
                         Button {
                             showFavoritesOnly.toggle()
                         } label: {
                             Image(systemName: showFavoritesOnly ? "star.fill" : "star")
-                                .foregroundStyle(showFavoritesOnly ? .yellow : Color.accentGold)
+                                .foregroundStyle(showFavoritesOnly ? .yellow : Color.brandAccent)
                         }
                         .accessibilityLabel(LocalizedString.favoritesOnly.localized)
+                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showFavoritesOnly)
                     }
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: Spacing.sm) {
-                        // 정렬 메뉴 (Phase 3)
-                        Menu {
-                            ForEach(SetlistSortOption.allCases) { option in
-                                Button {
-                                    sortOption = option
-                                } label: {
-                                    Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
-                                }
+                    Menu {
+                        ForEach(SetlistSortOption.allCases) { option in
+                            Button {
+                                sortOption = option
+                            } label: {
+                                Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
                             }
-                        } label: {
-                            Image(systemName: "arrow.up.arrow.down.circle")
-                                .foregroundStyle(Color.accentGold)
                         }
-                        .accessibilityLabel(LocalizedString.a11ySortMenu.localized)
-
-                        // 추가 버튼
-                        Button {
-                            showingCreateSheet = true
-                        } label: {
-                            Image(systemName: "plus.circle")
-                                .font(.title3)
-                                .foregroundStyle(Color.accentGold)
-                        }
-                        .accessibilityLabel(LocalizedString.a11ySetlistAdd.localized)
-                        .accessibilityHint(LocalizedString.a11ySetlistAddHint.localized)
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down.circle")
+                            .foregroundStyle(Color.brandAccent)
                     }
+                    .accessibilityLabel(LocalizedString.a11ySortMenu.localized)
                 }
             }
             .sheet(isPresented: $showingCreateSheet) {
@@ -294,6 +254,102 @@ struct SetlistListView: View {
         }
     }
 
+    // MARK: - V2 Components
+
+    /// 카드 기반 콘티 리스트
+    private var setlistCardList: some View {
+        List {
+            ForEach(filteredSetlists) { setlist in
+                NavigationLink(value: setlist) {
+                    SetlistRowView(setlist: setlist)
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button {
+                        setlistToDelete = setlist
+                    } label: {
+                        Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                    }
+                    .tint(.red)
+
+                    Button {
+                        duplicateOptionsTarget = setlist
+                    } label: {
+                        Label(LocalizedString.setlistDuplicateAction.localized, systemImage: "doc.on.doc")
+                    }
+                    .tint(.blue)
+                }
+                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    Button {
+                        toggleFavorite(setlist)
+                    } label: {
+                        Label(
+                            setlist.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                            systemImage: setlist.isFavorite ? "star.slash.fill" : "star.fill"
+                        )
+                    }
+                    .tint(setlist.isFavorite ? .gray : .yellow)
+                }
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: CornerRadius.medium)
+                        .fill(Color.surfaceCard)
+                        .ambientShadow(intensity: 0.6)
+                        .padding(.vertical, 1)
+                )
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .animation(MusiconMotion.transition, value: filteredSetlists.count)
+    }
+
+    /// V2 빈 상태
+    private var emptyStateView: some View {
+        VStack(spacing: Spacing.lg) {
+            ZStack {
+                StaffLinesPattern(opacity: 0.08)
+                    .frame(width: 220)
+
+                Image(systemName: "music.note.list")
+                    .font(.system(size: 52, weight: .light))
+                    .foregroundStyle(Color.brandAccent)
+            }
+            .frame(height: 80)
+
+            VStack(spacing: Spacing.sm) {
+                Text(LocalizedString.setlistsEmpty.localized)
+                    .font(.sectionTitle)
+                    .foregroundStyle(Color.textPrimary)
+
+                Text(LocalizedString.setlistsEmptyDescription.localized)
+                    .font(.bodyMedium)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Button {
+                showingCreateSheet = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 14, weight: .bold))
+                    Text(LocalizedString.a11ySetlistAdd.localized)
+                        .font(.cardTitle)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, Spacing.md)
+                .background(LinearGradient.accentGlow)
+                .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 1.2)
+            }
+            .padding(.top, Spacing.sm)
+            .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
+        }
+        .padding(Spacing.xl)
+    }
+
     // 즐겨찾기 토글 함수 (Phase 3)
     private func toggleFavorite(_ setlist: Setlist) {
         setlist.isFavorite.toggle()
@@ -336,97 +392,115 @@ struct SetlistListView: View {
     }
 }
 
-// SetlistRowView is kept inline (simple, closely coupled with list)
+// V2: 카드 콘텐츠 (List 셀 내부에서 렌더링)
 struct SetlistRowView: View {
     @Environment(\.modelContext) private var modelContext
     let setlist: Setlist
 
-    var accessibilityDescription: String {
-        var description = setlist.title
-        let count = (setlist.items ?? []).count
-        description += ", " + (count == 1 ? LocalizedString.songsCountSingular.localized(count) : LocalizedString.songsCount.localized(count))
+    private var songCount: Int { (setlist.items ?? []).count }
 
+    private var countText: String {
+        songCount == 1
+            ? LocalizedString.songsCountSingular.localized(songCount)
+            : LocalizedString.songsCount.localized(songCount)
+    }
+
+    private var accessibilityDescription: String {
+        var description = setlist.title
+        description += ", " + countText
         if let date = setlist.performanceDate {
             let formatter = DateFormatter()
             formatter.dateStyle = .medium
             description += ", " + LocalizedString.setlistPerformanceDate.localized + " " + formatter.string(from: date)
         }
-
         return description
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: 8) {
-                // 즐겨찾기 아이콘 (Phase 3)
-                if setlist.isFavorite {
-                    Image(systemName: "star.fill")
-                        .font(.caption)
-                        .foregroundStyle(.yellow)
-                }
+        HStack(spacing: Spacing.md) {
+            // 좌측 즐겨찾기 액센트 바
+            RoundedRectangle(cornerRadius: 2)
+                .fill(setlist.isFavorite ? Color.brandAccent : Color.clear)
+                .frame(width: 3)
 
-                Text(setlist.title)
-                    .font(.titleSmall)
-                    .foregroundStyle(Color.textPrimary)
-
-                // Share badge
-                if setlist.isShared(in: modelContext) {
-                    if let senderName = setlist.shareSender(in: modelContext) {
-                        // Received share badge
-                        HStack(spacing: 4) {
-                            Image(systemName: "person.crop.circle.badge.checkmark")
-                                .font(.caption)
-                            Text(senderName)
-                                .font(.caption2)
-                        }
-                        .foregroundStyle(.blue)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.blue.opacity(0.1))
-                        .clipShape(Capsule())
-                    } else {
-                        // Shared by me badge
-                        Image(systemName: "square.and.arrow.up.circle.fill")
-                            .font(.caption)
-                            .foregroundStyle(Color.accentGold)
-                    }
-                }
-            }
-
-            HStack(spacing: Spacing.md) {
-                HStack(spacing: 4) {
-                    Image(systemName: "music.note.list")
-                        .font(.labelSmall)
-                    let count = (setlist.items ?? []).count
-                    Text(count == 1 ? LocalizedString.songsCountSingular.localized(count) : LocalizedString.songsCount.localized(count))
-                        .font(.labelMedium)
-                }
-                .foregroundStyle(Color.accentGold)
-
-                // 태그 표시 (Phase 1)
-                if let tags = setlist.tags, !tags.isEmpty {
-                    HStack(spacing: 4) {
-                        ForEach(tags.prefix(2)) { tag in
-                            SimpleTagChip(name: tag.name, colorHex: tag.colorHex)
-                        }
-                        if tags.count > 2 {
-                            Text("+\(tags.count - 2)")
-                                .font(.caption2)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                    }
-                }
-
-                Spacer()
-
+            VStack(alignment: .leading, spacing: 6) {
+                // 공연 날짜 — 상단 캡슐 배지로 강조 (있을 때만)
                 if let date = setlist.performanceDate {
-                    Text(date, style: .date)
-                        .font(.labelMedium)
-                        .foregroundStyle(Color.textSecondary)
+                    HStack(spacing: 4) {
+                        Image(systemName: "calendar")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(date, style: .date)
+                            .font(.cardCaption)
+                    }
+                    .foregroundStyle(Color.brandAccent)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, 3)
+                    .background(Color.brandAccent.opacity(0.12))
+                    .clipShape(Capsule())
+                }
+
+                // 제목 + 공유 배지
+                HStack(spacing: Spacing.sm) {
+                    Text(setlist.title)
+                        .font(.cardTitle)
+                        .foregroundStyle(Color.textPrimary)
+                        .lineLimit(1)
+
+                    if setlist.isShared(in: modelContext) {
+                        if let sender = setlist.shareSender(in: modelContext) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "person.crop.circle.badge.checkmark")
+                                    .font(.caption2)
+                                Text(sender)
+                                    .font(.cardCaption)
+                            }
+                            .foregroundStyle(Color.codeBlue)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.codeBlue.opacity(0.1))
+                            .clipShape(Capsule())
+                        } else {
+                            Image(systemName: "square.and.arrow.up.circle.fill")
+                                .font(.caption)
+                                .foregroundStyle(Color.brandAccent)
+                        }
+                    }
+                }
+
+                // 메타 — 곡 수 + 태그
+                HStack(spacing: Spacing.md) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "music.note.list")
+                            .font(.system(size: 11, weight: .medium))
+                        Text(countText)
+                            .font(.cardSubtitle)
+                    }
+                    .foregroundStyle(Color.textSecondary)
+
+                    if let tags = setlist.tags, !tags.isEmpty {
+                        HStack(spacing: 8) {
+                            ForEach(tags.prefix(2)) { tag in
+                                HStack(spacing: 4) {
+                                    Circle()
+                                        .fill(Color(hex: tag.colorHex))
+                                        .frame(width: 6, height: 6)
+                                    Text(tag.name)
+                                        .font(.cardCaption)
+                                        .foregroundStyle(Color.textSecondary)
+                                }
+                            }
+                            if tags.count > 2 {
+                                Text("+\(tags.count - 2)")
+                                    .font(.cardCaption)
+                                    .foregroundStyle(Color.textTertiary)
+                            }
+                        }
+                    }
                 }
             }
         }
-        .padding(.vertical, Spacing.sm)
+        .padding(.vertical, Spacing.md)
+        .padding(.horizontal, Spacing.md)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
         .accessibilityAddTraits(.isButton)
