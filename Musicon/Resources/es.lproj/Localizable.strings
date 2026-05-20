@@ -504,6 +504,15 @@
 "sheetMusic.pinEditDone" = "Edición de marcadores completada";
 "sheetMusic.pinAdd" = "Agregar marcador de sección a la partitura";
 "sheetMusic.importPin" = "Importar marcadores de la canción original";
+"sheetMusic.chordPin.add" = "Añadir marcador de acorde";
+"sheetMusic.chordPin.done" = "Terminar edición de acordes";
+"sheetMusic.annotate.add" = "Añadir anotación";
+"sheetMusic.annotate.done" = "Terminar anotación";
+"sheetMusic.annotate.clearTitle" = "Borrar anotaciones";
+"sheetMusic.annotate.clearMessage" = "Se eliminarán todas las anotaciones de la página actual.";
+"sheetMusic.performance.exitTitle" = "¿Salir del modo de presentación?";
+"sheetMusic.performance.exitMessage" = "Se cerrará la vista de partitura y volverá a la lista de canciones.";
+"sheetMusic.performance.exitConfirm" = "Salir";
 
 /* Setlist Info Section */
 "setlist.info.title" = "Info de lista";

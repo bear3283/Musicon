@@ -506,6 +506,15 @@
 "sheetMusic.pinEditDone" = "Done Editing Pins";
 "sheetMusic.pinAdd" = "Add Section Pin to Sheet Music";
 "sheetMusic.importPin" = "Import pins from original song";
+"sheetMusic.chordPin.add" = "Add chord pin";
+"sheetMusic.chordPin.done" = "Finish chord pin editing";
+"sheetMusic.annotate.add" = "Add annotation";
+"sheetMusic.annotate.done" = "Finish annotation";
+"sheetMusic.annotate.clearTitle" = "Clear annotations";
+"sheetMusic.annotate.clearMessage" = "All annotations on the current page will be removed.";
+"sheetMusic.performance.exitTitle" = "Exit performance mode?";
+"sheetMusic.performance.exitMessage" = "This will close the sheet music view and return to the setlist.";
+"sheetMusic.performance.exitConfirm" = "Exit";
 
 /* Setlist Info Section */
 "setlist.info.title" = "Setlist Info";
