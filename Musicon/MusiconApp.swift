@@ -20,6 +20,10 @@ struct MusiconApp: App {
     @State private var importError: Error?
     /// UI Test / 스크린샷 자동화 모드 (in-memory + CloudKit off + 샘플 데이터 시딩)
     static let isUITestMode: Bool = ProcessInfo.processInfo.arguments.contains("-UITestMode")
+    #if DEBUG
+    /// DEBUG 전용 런타임 언어 전환 (스크린샷 촬영용)
+    @StateObject private var debugLanguage = DebugLanguageManager.shared
+    #endif
 
     var sharedModelContainer: ModelContainer = {
         // ⚠️⚠️⚠️ CRITICAL WARNING: SwiftData Schema Management ⚠️⚠️⚠️
@@ -170,6 +174,11 @@ struct MusiconApp: App {
                         Text(error.localizedDescription)
                     }
                 }
+                #if DEBUG
+                // DEBUG 언어 전환: locale 적용 + 변경 시 전체 트리 리빌드로 문자열 갱신
+                .environment(\.locale, debugLanguage.locale)
+                .id(debugLanguage.refreshID)
+                #endif
         }
         .modelContainer(sharedModelContainer)
     }

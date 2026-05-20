@@ -24,6 +24,9 @@ struct SettingsContentView: View {
                 sharingSection
                 appInfoSection
                 supportSection
+                #if DEBUG
+                DebugLanguageSection()
+                #endif
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
