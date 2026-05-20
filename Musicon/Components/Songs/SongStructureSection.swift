@@ -332,9 +332,9 @@ struct SongStructureSection: View {
                     by: { $0.displayLabel(context: modelContext) },
                     id: { $0.id }
                 )
-                FlowLayout(spacing: Spacing.md) {
+                FlowLayout(spacing: 4, lineSpacing: 12) {
                     ForEach(Array(runs.enumerated()), id: \.element.representative.id) { index, run in
-                        HStack(spacing: Spacing.sm) {
+                        HStack(spacing: 4) {
                             let section = run.representative
                             Button {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
@@ -346,8 +346,8 @@ struct SongStructureSection: View {
                                     .font(.callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(sectionColor)
-                                    .padding(.horizontal, Spacing.md)
-                                    .padding(.vertical, Spacing.sm)
+                                    .padding(.horizontal, 13)
+                                    .padding(.vertical, 7)
                                     .background(sectionColor.opacity(0.15))
                                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                             }

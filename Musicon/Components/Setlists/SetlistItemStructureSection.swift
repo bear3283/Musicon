@@ -290,9 +290,9 @@ struct SetlistItemStructureSection: View {
             by: { $0.displayLabel },
             id: { $0.id }
         )
-        return FlowLayout(spacing: Spacing.md) {
+        return FlowLayout(spacing: 4, lineSpacing: 12) {
             ForEach(Array(runs.enumerated()), id: \.element.representative.id) { index, run in
-                HStack(spacing: Spacing.sm) {
+                HStack(spacing: 4) {
                     let section = run.representative
                     let sectionColor = getSectionColor(for: section)
 
@@ -305,8 +305,8 @@ struct SetlistItemStructureSection: View {
                             .font(.callout)
                             .fontWeight(.semibold)
                             .foregroundStyle(sectionColor)
-                            .padding(.horizontal, Spacing.md)
-                            .padding(.vertical, Spacing.sm)
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 7)
                             .background(sectionColor.opacity(0.15))
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                     }
