@@ -87,6 +87,7 @@ struct HelpArticleDetailView: View {
         case "edit-song-info":    EditSongInfoSimulationView()
         case "add-sheet-music":   AddSheetMusicSimulationView()
         case "song-structure":    SongStructureSimulationView()
+        case "structure-grouping": StructureGroupingSimulationView()
         case "create-setlist":    CreateSetlistSimulationView()
         case "reorder-setlist":   ReorderSetlistSimulationView()
         case "export-pdf":        ExportPDFSimulationView()

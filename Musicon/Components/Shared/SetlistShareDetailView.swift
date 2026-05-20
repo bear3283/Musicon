@@ -204,16 +204,20 @@ struct SetlistShareDetailView: View {
                 .padding(.leading, indent + 10)
             }
 
-            // ③ 구조 — 컬러 칩 + 화살표 + FlowLayout 줄바꿈
+            // ③ 구조 — 컬러 칩 + 화살표 + FlowLayout 줄바꿈 (연속 동일 섹션은 ×N 표기)
             if !sections.isEmpty {
+                let runs = sections.groupedConsecutive(
+                    by: { $0.displayLabel },
+                    id: { $0.id }
+                )
                 SectionChipFlowLayout(spacing: 7) {
-                    ForEach(Array(sections.enumerated()), id: \.element.id) { idx, section in
-                        sectionChip(section)
-                        if idx < sections.count - 1 {
+                    ForEach(Array(runs.enumerated()), id: \.element.representative.id) { idx, run in
+                        sectionChip(run.representative, count: run.count)
+                        if idx < runs.count - 1 {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(Color.white.opacity(0.4))
-                                .padding(.vertical, 6) // 칩 수직 패딩과 맞춰 정렬
+                                .padding(.vertical, 6)
                         }
                     }
                 }
@@ -291,11 +295,11 @@ struct SetlistShareDetailView: View {
 
     // MARK: - Section Chip
 
-    private func sectionChip(_ section: SetlistItemSection) -> some View {
+    private func sectionChip(_ section: SetlistItemSection, count: Int = 1) -> some View {
         let sectionType = section.type ?? .custom
         let color = sectionType.color
 
-        return Text(section.displayLabel)
+        return Text(count > 1 ? "\(section.displayLabel) ×\(count)" : section.displayLabel)
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 12)

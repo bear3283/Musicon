@@ -327,18 +327,22 @@ struct SongStructureSection: View {
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else {
-                // 일반 모드: 섹션 플로우 (자동 줄바꿈)
+                // 일반 모드: 연속 동일 섹션을 묶어 "V ×2" 형태로 표시
+                let runs = sortedSections.groupedConsecutive(
+                    by: { $0.displayLabel(context: modelContext) },
+                    id: { $0.id }
+                )
                 FlowLayout(spacing: Spacing.md) {
-                    ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
+                    ForEach(Array(runs.enumerated()), id: \.element.representative.id) { index, run in
                         HStack(spacing: Spacing.sm) {
-                            // 섹션 버튼 (박스 스타일, 색상 적용)
+                            let section = run.representative
                             Button {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                                     editingSection = section
                                 }
                             } label: {
                                 let sectionColor = section.color(context: modelContext)
-                                Text(section.displayLabel(context: modelContext))
+                                Text(run.displayText(baseLabel: section.displayLabel(context: modelContext)))
                                     .font(.callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(sectionColor)
@@ -351,8 +355,7 @@ struct SongStructureSection: View {
                             .accessibilityLabel(section.displayLabel(context: modelContext))
                             .accessibilityHint(LocalizedString.sectionEdit.localized)
 
-                            // 화살표 (마지막이 아닐 때)
-                            if index < sortedSections.count - 1 {
+                            if index < runs.count - 1 {
                                 Image(systemName: "arrow.right")
                                     .font(.callout)
                                     .foregroundStyle(.secondary)
