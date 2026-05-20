@@ -60,7 +60,8 @@ struct SheetMusicSection: View {
                 }
             } else {
                 // 악보 이미지 ScrollView
-                let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : Spacing.lg
+                // iPhone: 카드 안쪽 여백(16) 안에서 이미지를 꽉 채워 더 넓게 표시 (paddingOffset 0)
+                let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : 0
 
                 // 첫 번째 이미지의 aspect ratio를 기준으로 높이 계산
                 let screenWidth = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
