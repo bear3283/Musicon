@@ -32,6 +32,8 @@ struct SetlistItemImageViewer: View {
     @State private var isEditingChordPins = false
     @State private var chordPinEditBuffer = ChordPinEditBuffer()
     @State private var tappedChordPin: ChordPin? = nil
+    /// 코드 핀 편집 진입 시 해당 페이지에서 피커를 바로 띄우도록 요청 (소비 후 nil)
+    @State private var autoOpenChordPickerPage: Int? = nil
 
     // 필기 편집
     @State private var isAnnotating = false
@@ -125,6 +127,8 @@ struct SetlistItemImageViewer: View {
                         if isAnnotating || isEditingPins { return }
                         if !isEditingChordPins {
                             chordPinEditBuffer.pins = item.chordPins
+                            // 진입 시 현재 페이지에서 코드 피커를 바로 띄움
+                            autoOpenChordPickerPage = currentIndex
                         }
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                             isEditingChordPins.toggle()
@@ -287,7 +291,9 @@ struct SetlistItemImageViewer: View {
                                 : item.annotation(forImageIndex: index),
                             previewCanvasSize: resolvedCanvasSizes[index]
                                 ?? item.annotationCanvasSize(forImageIndex: index),
-                            previewSectionPins: item.pins(forImageIndex: index)
+                            previewSectionPins: item.pins(forImageIndex: index),
+                            pageIndex: index,
+                            autoOpenPickerForPage: $autoOpenChordPickerPage
                         )
                         .tag(index)
                     } else if isAnnotating {

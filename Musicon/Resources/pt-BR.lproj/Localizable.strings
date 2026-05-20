@@ -506,6 +506,7 @@
 "sheetMusic.importPin" = "Importar marcadores da música original";
 "sheetMusic.chordPin.add" = "Adicionar marcador de acorde";
 "sheetMusic.chordPin.done" = "Concluir edição de acordes";
+"sheetMusic.chordPin.placeHint" = "Toque na partitura para posicionar o marcador de acorde";
 "sheetMusic.annotate.add" = "Adicionar anotação";
 "sheetMusic.annotate.done" = "Concluir anotação";
 "sheetMusic.annotate.clearTitle" = "Apagar anotações";

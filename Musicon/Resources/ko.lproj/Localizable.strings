@@ -508,6 +508,7 @@
 "sheetMusic.importPin" = "원곡에서 핀 가져오기";
 "sheetMusic.chordPin.add" = "코드 핀 추가";
 "sheetMusic.chordPin.done" = "코드 핀 편집 완료";
+"sheetMusic.chordPin.placeHint" = "악보를 탭해 코드 핀을 놓으세요";
 "sheetMusic.annotate.add" = "필기 추가";
 "sheetMusic.annotate.done" = "필기 완료";
 "sheetMusic.annotate.clearTitle" = "필기 삭제";

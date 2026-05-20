@@ -508,6 +508,7 @@
 "sheetMusic.importPin" = "Import pins from original song";
 "sheetMusic.chordPin.add" = "Add chord pin";
 "sheetMusic.chordPin.done" = "Finish chord pin editing";
+"sheetMusic.chordPin.placeHint" = "Tap the sheet music to place the chord pin";
 "sheetMusic.annotate.add" = "Add annotation";
 "sheetMusic.annotate.done" = "Finish annotation";
 "sheetMusic.annotate.clearTitle" = "Clear annotations";

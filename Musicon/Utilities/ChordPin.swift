@@ -176,6 +176,10 @@ struct ChordPinEditPageView: View {
     var previewCanvasSize: CGSize? = nil
     /// 참조용 섹션 핀 미리보기 (read-only, 흐리게 표시)
     var previewSectionPins: [SectionPin] = []
+    /// TabView 내 이 페이지의 절대 인덱스 (자동 피커 트리거 매칭용)
+    var pageIndex: Int = 0
+    /// 부모(툴바 버튼)가 코드 핀 추가를 요청한 페이지. 이 페이지와 일치하면 진입 시 피커를 바로 띄움.
+    @Binding var autoOpenPickerForPage: Int?
 
     @State private var displayPins: [ChordPin]
     @State private var draggingPinId: UUID? = nil
@@ -184,6 +188,10 @@ struct ChordPinEditPageView: View {
     @State private var pendingNY: Double = 0
     @State private var editingPin: ChordPin? = nil
     @State private var showChordPicker = false
+    /// 버튼으로 띄운 피커(위치 없이 코드 먼저 선택) 진행 중 여부
+    @State private var placingMode = false
+    /// 코드를 먼저 고른 뒤 탭으로 배치 대기 중인 코드들 (nil 이면 대기 없음)
+    @State private var pendingPlacementChords: [String]? = nil
 
     init(
         image: UIImage,
@@ -192,7 +200,9 @@ struct ChordPinEditPageView: View {
         editBuffer: ChordPinEditBuffer,
         previewDrawing: PKDrawing = PKDrawing(),
         previewCanvasSize: CGSize? = nil,
-        previewSectionPins: [SectionPin] = []
+        previewSectionPins: [SectionPin] = [],
+        pageIndex: Int = 0,
+        autoOpenPickerForPage: Binding<Int?> = .constant(nil)
     ) {
         self.image = image
         self.imageIndex = imageIndex
@@ -201,6 +211,8 @@ struct ChordPinEditPageView: View {
         self.previewDrawing = previewDrawing
         self.previewCanvasSize = previewCanvasSize
         self.previewSectionPins = previewSectionPins
+        self.pageIndex = pageIndex
+        self._autoOpenPickerForPage = autoOpenPickerForPage
         self._displayPins = State(initialValue: editBuffer.pins.filter { $0.imageIndex == imageIndex })
     }
 
@@ -239,7 +251,7 @@ struct ChordPinEditPageView: View {
                         .allowsHitTesting(false)
                 }
 
-                // 빈 영역 탭 → 새 코드 핀 추가
+                // 빈 영역 탭 → 코드 핀 배치
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture { location in
@@ -251,11 +263,22 @@ struct ChordPinEditPageView: View {
                             let py = imageRect.minY + pin.normalizedY * imageRect.height
                             if hypot(location.x - px, location.y - py) < hitRadius { return }
                         }
-                        // 위치 저장 후 피커 표시
-                        pendingNX = max(0, min(1, (location.x - imageRect.minX) / imageRect.width))
-                        pendingNY = max(0, min(1, (location.y - imageRect.minY) / imageRect.height))
-                        editingPin = nil
-                        showChordPicker = true
+                        let nx = max(0, min(1, (location.x - imageRect.minX) / imageRect.width))
+                        let ny = max(0, min(1, (location.y - imageRect.minY) / imageRect.height))
+                        if let chords = pendingPlacementChords {
+                            // 새 흐름: 미리 고른 코드로 이 위치에 핀 즉시 배치
+                            let pin = ChordPin(imageIndex: imageIndex, chords: chords, normalizedX: nx, normalizedY: ny)
+                            displayPins.append(pin)
+                            editBuffer.pins.append(pin)
+                            pendingPlacementChords = nil
+                        } else {
+                            // 기존 흐름: 위치 저장 후 피커 표시
+                            pendingNX = nx
+                            pendingNY = ny
+                            editingPin = nil
+                            placingMode = false
+                            showChordPicker = true
+                        }
                     }
 
                 // 기존 코드 핀들
@@ -275,6 +298,8 @@ struct ChordPinEditPageView: View {
                         },
                         onTap: {
                             editingPin = pin
+                            placingMode = false
+                            pendingPlacementChords = nil
                             showChordPicker = true
                         }
                     )
@@ -306,12 +331,40 @@ struct ChordPinEditPageView: View {
             }
         }
         .background(Color.black)
+        // 코드 먼저 고른 뒤 배치 대기 중 안내 배너
+        .overlay(alignment: .top) {
+            if pendingPlacementChords != nil {
+                Text(LocalizedString.sheetMusicChordPinPlaceHint.localized)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Color.accentGold, in: Capsule())
+                    .padding(.top, 12)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(.spring(response: 0.3), value: pendingPlacementChords != nil)
+        // 툴바 버튼으로 진입 시: 이 페이지면 피커를 바로 표시
+        .onAppear {
+            if autoOpenPickerForPage == pageIndex {
+                autoOpenPickerForPage = nil
+                editingPin = nil
+                pendingPlacementChords = nil
+                placingMode = true
+                showChordPicker = true
+            }
+        }
         .sheet(isPresented: $showChordPicker) {
             ChordPickerSheet(
                 songKey: songKey,
                 existingChords: editingPin?.chords ?? [],
                 onConfirm: { chords in
-                    guard !chords.isEmpty else { return }
+                    guard !chords.isEmpty else {
+                        placingMode = false
+                        return
+                    }
                     if let existing = editingPin {
                         // 기존 핀 수정
                         if let idx = displayPins.firstIndex(where: { $0.id == existing.id }) {
@@ -321,8 +374,12 @@ struct ChordPinEditPageView: View {
                             editBuffer.pins[idx].chords = chords
                         }
                         editingPin = nil
+                    } else if placingMode {
+                        // 새 흐름: 코드만 먼저 받고, 다음 탭에서 위치 배치
+                        pendingPlacementChords = chords
+                        placingMode = false
                     } else {
-                        // 새 핀 추가
+                        // 기존 흐름: 탭한 위치에 바로 핀 추가
                         let pin = ChordPin(
                             imageIndex: imageIndex,
                             chords: chords,

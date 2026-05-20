@@ -39,6 +39,8 @@ struct SetlistSheetMusicView: View {
     // 코드 핀 편집
     @State private var isEditingChordPins = false
     @State private var chordPinEditBuffer = ChordPinEditBuffer()
+    /// 코드 핀 편집 진입 시, 이 페이지의 ChordPinEditPageView가 피커를 바로 띄우도록 요청 (소비 후 nil)
+    @State private var autoOpenChordPickerPage: Int? = nil
     // 구조 칩 크기 배율 (0.5=최소 ~ 2.0=최대, 기본 1.0)
     @AppStorage("sheetMusicChipScale") private var chipScale: Double = 1.0
     // 칩 크기 슬라이더 팝오버 표시 여부
@@ -169,7 +171,9 @@ struct SetlistSheetMusicView: View {
                                     return data.item.annotation(forImageIndex: data.imageIndex)
                                 }(),
                                 previewCanvasSize: sessionAnnotationCanvasSizes[index]
-                                    ?? data.item.annotationCanvasSize(forImageIndex: data.imageIndex)
+                                    ?? data.item.annotationCanvasSize(forImageIndex: data.imageIndex),
+                                pageIndex: index,
+                                autoOpenPickerForPage: $autoOpenChordPickerPage
                             )
                             .tag(index)
                             .ignoresSafeArea()
@@ -445,6 +449,8 @@ struct SetlistSheetMusicView: View {
                 let data = allSheetMusicData[currentPage]
                 chordPinEditBuffer = ChordPinEditBuffer(pins: data.item.chordPins)
             }
+            // 진입 시 현재 페이지에서 코드 피커를 바로 띄우도록 요청
+            autoOpenChordPickerPage = currentPage
         }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             isEditingChordPins.toggle()

@@ -534,6 +534,7 @@ enum LocalizedString {
     static let sheetMusicImportPin = "sheetMusic.importPin"
     static let sheetMusicChordPinAdd = "sheetMusic.chordPin.add"
     static let sheetMusicChordPinDone = "sheetMusic.chordPin.done"
+    static let sheetMusicChordPinPlaceHint = "sheetMusic.chordPin.placeHint"
     static let sheetMusicAnnotateAdd = "sheetMusic.annotate.add"
     static let sheetMusicAnnotateDone = "sheetMusic.annotate.done"
     static let sheetMusicAnnotateClearTitle = "sheetMusic.annotate.clearTitle"
