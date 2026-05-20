@@ -19,46 +19,37 @@ import SwiftUI
 //
 
 extension Color {
-    // MARK: Brand — Pantone 2026 팔레트 (Cloud Dancer · Hematite · Baltic Sea)
+    // MARK: Brand — ThemeManager 기반 (사용자 선택 6개 테마)
     //
-    // Light: Cloud Dancer 배경 + Hematite 무채색 + Baltic Sea 액센트
-    // Dark : Hematite 어두운 변형 배경 + Cloud Dancer 텍스트 + Baltic Sea 액센트
+    // 시스템 다크/라이트 자동 모드 대신, ThemeManager.shared.current 의 팔레트를 참조.
+    // 6개 테마: Cloud Dancer · Mocha · Midnight · Atlantic · Terracotta · Hematite
+    // 테마 변경 시 RootView 의 .id(themeManager.current) 트릭으로 전체 트리 재생성.
     //
-    static let brandPrimary = Color(
-        light: Color(hex: "#1A1A2E"),
-        dark:  Color(hex: "#F0EEE9")  // Cloud Dancer
-    )
-    /// Baltic Sea (Pantone 14-4320 TCX) — 포인트 컬러
-    static let brandAccent = Color(
-        light: Color(hex: "#7AB6D9"),
-        dark:  Color(hex: "#95C8E5")  // 다크 모드에선 살짝 밝게
-    )
-    /// 라이트: Cloud Dancer / 다크: Hematite 어두운 변형 (따뜻한 차콜)
-    static let brandSurface = Color(
-        light: Color(hex: "#F0EEE9"),
-        dark:  Color(hex: "#1A1816")  // Hematite deep — 따뜻한 차콜
-    )
+
+
+    static var brandPrimary: Color { ThemeManager.shared.current.palette.textPrimary }
+
+
+    static var brandAccent: Color { ThemeManager.shared.current.palette.accent }
+
+
+    static var brandSurface: Color { ThemeManager.shared.current.palette.surface }
 
     // MARK: Legacy aliases (기존 코드 호환)
-    static let primaryBlack = Color.brandPrimary
-    static let accentGold   = Color.brandAccent
 
-    // MARK: Surface (Cloud Dancer / Hematite 톤)
-    /// 카드 배경 — 라이트: 흰색, 다크: Hematite elevation 톤
-    static let surfaceCard = Color(
-        light: Color.white,
-        dark:  Color(hex: "#25221F")  // Hematite 영감, 배경보다 밝아 elevation
-    )
-    /// 폼 필드 배경 — Hematite 톤
-    static let surfaceSubtle = Color(
-        light: Color(hex: "#E1DDD8"),
-        dark:  Color(hex: "#221F1D")  // 배경보다 살짝 어두운 톤
-    )
-    /// Hematite 무채색 보더
-    static let borderLight = Color(
-        light: Color(hex: "#C8C2BC"),
-        dark:  Color(hex: "#3A3531")  // Hematite 다크 보더
-    )
+    static var primaryBlack: Color { Color.brandPrimary }
+
+    static var accentGold: Color { Color.brandAccent }
+
+    // MARK: Surface
+
+    static var surfaceCard: Color { ThemeManager.shared.current.palette.surfaceCard }
+
+
+    static var surfaceSubtle: Color { ThemeManager.shared.current.palette.surfaceSubtle }
+
+
+    static var borderLight: Color { ThemeManager.shared.current.palette.borderLight }
 
     // MARK: Background (기존 호환)
     static let backgroundPrimary   = Color(UIColor.systemBackground)
@@ -66,21 +57,14 @@ extension Color {
     static let surfaceColor        = Color(UIColor.tertiarySystemBackground)
 
     // MARK: Text
-    /// 라이트: 깊은 네이비 / 다크: Cloud Dancer (대비 ↑)
-    static let textPrimary = Color(
-        light: Color(hex: "#1A1A2E"),
-        dark:  Color(hex: "#F0EEE9")  // Cloud Dancer
-    )
-    /// Hematite (Pantone 17-5800 TCX) — 보조 텍스트, 다크에선 밝게
-    static let textSecondary = Color(
-        light: Color(hex: "#756F6B"),
-        dark:  Color(hex: "#B5AFA8")  // Hematite light tone — 다크 모드 가독성
-    )
-    /// Hematite 더 흐린 변형 — placeholder, 비활성
-    static let textTertiary = Color(
-        light: Color(hex: "#A8A4A0"),
-        dark:  Color(hex: "#85807A")  // Hematite mid-dark
-    )
+
+    static var textPrimary: Color { ThemeManager.shared.current.palette.textPrimary }
+
+
+    static var textSecondary: Color { ThemeManager.shared.current.palette.textSecondary }
+
+
+    static var textTertiary: Color { ThemeManager.shared.current.palette.textTertiary }
 
     // MARK: Badge
     static let codeBlue        = Color(hex: "#4A90D9")

@@ -42,6 +42,7 @@ struct RootView: View {
     @State private var selectedTab: SidebarTab? = .songs
     @State private var navigationPath = NavigationPath()
     @State private var currentTab: MainTab = .songs
+    @State private var themeManager = ThemeManager.shared
 
     var body: some View {
         Group {
@@ -51,6 +52,8 @@ struct RootView: View {
                 iPhoneLayout()
             }
         }
+        .id(themeManager.current)
+        .preferredColorScheme(themeManager.current.isDark ? .dark : .light)
         .fullScreenCover(isPresented: .init(
             get: { !hasCompletedOnboarding },
             set: { if !$0 { hasCompletedOnboarding = true } }

@@ -62,6 +62,11 @@ struct SettingsContentView: View {
                    subtitle: LocalizedString.statisticsDescription.localized) {
                 StatisticsView()
             }
+            navRow(icon: "paintpalette.fill",
+                   title: "테마",
+                   subtitle: "배경 색상 6종 중 선택") {
+                ThemeSelectionView()
+            }
 
             // 콘티 곡 목록 형식 (Picker)
             settingsCardRow {

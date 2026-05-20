@@ -79,6 +79,11 @@ struct SettingsView: View {
                    subtitle: LocalizedString.statisticsDescription.localized) {
                 StatisticsView()
             }
+            navRow(icon: "paintpalette.fill",
+                   title: "테마",
+                   subtitle: "배경 색상 6종 중 선택") {
+                ThemeSelectionView()
+            }
 
             settingsCardRow {
                 HStack(spacing: Spacing.md) {
