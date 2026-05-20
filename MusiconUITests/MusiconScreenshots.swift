@@ -14,6 +14,7 @@
 
 import XCTest
 
+@MainActor
 final class MusiconScreenshots: XCTestCase {
 
     var app: XCUIApplication!
@@ -167,7 +168,4 @@ final class MusiconScreenshots: XCTestCase {
 }
 
 // MARK: - Helper
-
-private func setupSnapshot(_ app: XCUIApplication) {
-    // fastlane snapshot 헬퍼 호출 — SnapshotHelper.swift에서 처리
-}
+// setupSnapshot 는 SnapshotHelper.swift 에서 @MainActor 글로벌 함수로 제공됨

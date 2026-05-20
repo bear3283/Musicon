@@ -1,13 +1,12 @@
 # Snapfile — fastlane snapshot 설정
 # 실행: bundle exec fastlane snapshot
 
-# 스크린샷 촬영 대상 기기
+# 스크린샷 촬영 대상 기기 (현재 Xcode 시뮬레이터 기준)
 devices([
-  "iPhone 16 Pro Max",     # 6.9" — App Store 필수
-  "iPhone 16",             # 6.1" — 기본 사이즈
-  "iPhone SE (3rd generation)", # 4.7" — 소형
+  "iPhone 17 Pro Max",     # 6.9" — App Store 필수
+  "iPhone 17",             # 6.1" — 기본 사이즈
   "iPad Pro 13-inch (M4)", # 13" iPad — App Store 필수
-  "iPad Pro 11-inch (M4)"  # 11" iPad
+  "iPad Pro 11-inch (M4)"  # 11" iPad — 보조
 ])
 
 # 촬영 언어
@@ -18,8 +17,11 @@ languages([
   "pt-BR"
 ])
 
-# Xcode 스킴 (UI Test 타겟)
-scheme("MusiconUITests")
+# Xcode 프로젝트 (workspace 없음)
+project("./Musicon.xcodeproj")
+
+# Xcode 스킴 (Musicon — MusiconUITests 타겟 포함)
+scheme("Musicon")
 
 # 결과물 저장 위치
 output_directory("./fastlane/screenshots")

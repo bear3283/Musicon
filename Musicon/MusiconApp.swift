@@ -18,6 +18,9 @@ struct MusiconApp: App {
     @State private var importSlug: String?  // Changed from importToken to support new readable format
     @State private var importType: SharedEntityType?
     @State private var importError: Error?
+    /// UI Test / 스크린샷 자동화 모드 (in-memory + CloudKit off + 샘플 데이터 시딩)
+    static let isUITestMode: Bool = ProcessInfo.processInfo.arguments.contains("-UITestMode")
+
     var sharedModelContainer: ModelContainer = {
         // ⚠️⚠️⚠️ CRITICAL WARNING: SwiftData Schema Management ⚠️⚠️⚠️
         //
@@ -64,11 +67,14 @@ struct MusiconApp: App {
         let cloudKitConfig: ModelConfiguration.CloudKitDatabase = .automatic
         #endif
 
+        // UI Test 모드: in-memory + CloudKit 비활성화 (실제 사용자 데이터에 영향 없음)
+        let uiTestMode = ProcessInfo.processInfo.arguments.contains("-UITestMode")
+
         let modelConfiguration = ModelConfiguration(
             schema: schema,
-            isStoredInMemoryOnly: false,
+            isStoredInMemoryOnly: uiTestMode,
             allowsSave: true,
-            cloudKitDatabase: cloudKitConfig
+            cloudKitDatabase: uiTestMode ? .none : cloudKitConfig
         )
 
         do {
@@ -103,6 +109,10 @@ struct MusiconApp: App {
         WindowGroup {
             RootView()
                 .onAppear {
+                    // UI Test 모드: 샘플 데이터 시딩
+                    if Self.isUITestMode {
+                        SampleDataLoader.populateIfNeeded(sharedModelContainer.mainContext)
+                    }
                     // CloudKit 컨테이너 초기화 실패 여부 확인 (성공할 때까지 플래그 유지)
                     if UserDefaults.standard.bool(forKey: "cloudKitContainerInitFailed") {
                         CloudKitManager.shared.isContainerUsingCloudKit = false
