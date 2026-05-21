@@ -10,6 +10,7 @@
 
 #if DEBUG
 import SwiftUI
+import SwiftData
 import Combine
 import ObjectiveC
 
@@ -103,21 +104,63 @@ final class DebugLocalizedBundle: Bundle, @unchecked Sendable {
 
 struct DebugLanguageSection: View {
     @ObservedObject private var manager = DebugLanguageManager.shared
+    @Environment(\.modelContext) private var modelContext
+    @State private var showClearConfirm = false
+    @State private var statusMessage: String?
+
+    /// 생성에 사용할 언어 (시스템 기본이면 한국어로 폴백)
+    private var generationLanguage: DebugLanguage {
+        DebugLanguage(rawValue: manager.languageCode ?? "") ?? .korean
+    }
 
     var body: some View {
-        Section {
-            ForEach(DebugLanguage.allCases) { lang in
-                row(title: lang.displayName, isSelected: manager.languageCode == lang.rawValue) {
-                    manager.set(lang.rawValue)
+        Group {
+            // 언어 전환
+            Section {
+                ForEach(DebugLanguage.allCases) { lang in
+                    row(title: lang.displayName, isSelected: manager.languageCode == lang.rawValue) {
+                        manager.set(lang.rawValue)
+                    }
                 }
+                row(title: "시스템 기본", isSelected: manager.languageCode == nil) {
+                    manager.set(nil)
+                }
+            } header: {
+                Label("디버그 — 언어 (스크린샷용)", systemImage: "ladybug")
+            } footer: {
+                Text("DEBUG 빌드 전용. 선택하면 앱 언어가 즉시 바뀝니다.")
             }
-            row(title: "시스템 기본", isSelected: manager.languageCode == nil) {
-                manager.set(nil)
+
+            // 샘플 데이터 생성/삭제
+            Section {
+                Button {
+                    DebugSampleDataGenerator.generate(language: generationLanguage, context: modelContext)
+                    statusMessage = "\(generationLanguage.displayName) 샘플 데이터 생성 완료 (곡 10 · 콘티 2)"
+                } label: {
+                    Label("이 언어로 샘플 데이터 생성 (\(generationLanguage.displayName))",
+                          systemImage: "square.and.pencil")
+                }
+
+                Button(role: .destructive) {
+                    showClearConfirm = true
+                } label: {
+                    Label("샘플 데이터 삭제", systemImage: "trash")
+                }
+                .disabled(!DebugSampleDataGenerator.hasGeneratedData)
+            } header: {
+                Label("디버그 — 샘플 데이터", systemImage: "shippingbox")
+            } footer: {
+                Text(statusMessage
+                     ?? "현재 선택 언어로 곡·콘티(태그·폴더·유튜브 포함)를 생성합니다. 생성 시 이전 디버그 데이터는 자동 삭제됩니다. ⚠️ 실 저장소에 기록되니 시뮬레이터 촬영용으로만 사용하세요.")
             }
-        } header: {
-            Label("디버그 — 언어 (스크린샷용)", systemImage: "ladybug")
-        } footer: {
-            Text("DEBUG 빌드 전용. 선택하면 앱 언어가 즉시 바뀝니다.")
+        }
+        .confirmationDialog("생성된 디버그 샘플 데이터를 모두 삭제할까요?",
+                            isPresented: $showClearConfirm, titleVisibility: .visible) {
+            Button("삭제", role: .destructive) {
+                DebugSampleDataGenerator.clear(context: modelContext)
+                statusMessage = "디버그 샘플 데이터 삭제 완료"
+            }
+            Button("취소", role: .cancel) {}
         }
     }
 
