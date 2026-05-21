@@ -405,6 +405,19 @@ struct SetlistRowView: View {
             : LocalizedString.songsCount.localized(songCount)
     }
 
+    /// 순서대로 정렬된 곡 제목들
+    private var orderedTitles: [String] {
+        (setlist.items ?? [])
+            .sorted { $0.order < $1.order }
+            .map { $0.title }
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+
+    /// 메타 라인에 표시할 텍스트 — 곡 제목을 이어 표시, 곡이 없으면 곡 수로 폴백
+    private var subtitleText: String {
+        orderedTitles.isEmpty ? countText : orderedTitles.joined(separator: " · ")
+    }
+
     private var accessibilityDescription: String {
         var description = setlist.title
         description += ", " + countText
@@ -472,8 +485,10 @@ struct SetlistRowView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "music.note.list")
                             .font(.system(size: 11, weight: .medium))
-                        Text(countText)
+                        Text(subtitleText)
                             .font(.cardSubtitle)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
                     }
                     .foregroundStyle(Color.textSecondary)
 
