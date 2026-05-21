@@ -148,7 +148,8 @@ struct SetlistSongDetailCard: View {
             }
         }
         // maxHeight 설정: 카드 높이를 바운드 → geo.size.height 예측 가능 → 이미지가 열 너비 초과 방지
-        .frame(maxWidth: .infinity, minHeight: screenHeight * 0.62, maxHeight: screenHeight * 0.85, alignment: .leading)
+        // 헤더 슬림화로 생긴 세로 공간을 카드가 더 채우도록 상향 (0.62/0.85 → 0.74/0.93)
+        .frame(maxWidth: .infinity, minHeight: screenHeight * 0.74, maxHeight: screenHeight * 0.93, alignment: .leading)
     }
 
     // MARK: - Shared Subviews

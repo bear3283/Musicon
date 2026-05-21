@@ -146,9 +146,32 @@ struct SetlistSongPagerView: View {
 
     private var iPadPagerView: some View {
         VStack(spacing: 0) {
-            // 상단 고정 헤더
-            VStack(spacing: Spacing.lg) {
-                SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+            // 상단 슬림 헤더 — 제목은 네비게이션 바로 이동, 기본정보는 한 줄 (곡 상세와 동일 패턴)
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                HStack(spacing: Spacing.sm) {
+                    if let date = setlist.performanceDate {
+                        HStack(spacing: 4) {
+                            Image(systemName: "calendar").font(.caption)
+                            Text(date, format: .dateTime.month(.abbreviated).day()).font(.bodyMedium)
+                        }
+                        .foregroundStyle(Color.textSecondary)
+                        Text("•").font(.caption).foregroundStyle(Color.textTertiary)
+                    }
+                    HStack(spacing: 4) {
+                        Image(systemName: "music.note.list").font(.caption)
+                        Text("\((setlist.items ?? []).count)곡").font(.bodyMedium)
+                    }
+                    .foregroundStyle(Color.brandAccent)
+                    if let notes = setlist.notes, !notes.isEmpty {
+                        Text("•").font(.caption).foregroundStyle(Color.textTertiary)
+                        Text(notes)
+                            .font(.bodyMedium)
+                            .foregroundStyle(Color.textSecondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    Spacer(minLength: 0)
+                }
                 Divider()
                 Text(LocalizedString.setlistSongListSectionHeader.localized)
                     .font(.titleSmall)
@@ -156,7 +179,7 @@ struct SetlistSongPagerView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, Spacing.xxl)
-            .padding(.top, Spacing.xxl)
+            .padding(.top, Spacing.md)
             .padding(.bottom, Spacing.md)
 
             // 곡 카드 페이저 — 남은 공간 전부 사용

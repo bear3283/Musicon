@@ -93,6 +93,8 @@ struct RootView: View {
     private func iPadLayout() -> some View {
         NavigationSplitView {
             SidebarView(selectedTab: $selectedTab)
+                // 사이드바 폭 축소 (기본 ~320 → 본문 영역 확대)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 300)
         } detail: {
             NavigationStack(path: $navigationPath) {
                 if let selectedTab = selectedTab {

@@ -106,7 +106,8 @@ struct SetlistDetailView: View {
                 }
             }
         }
-        .navigationTitle("")
+        // iPad: 제목을 네비게이션 바로 올려 본문 헤더를 슬림하게 (곡 상세와 동일 패턴)
+        .navigationTitle(DeviceType.isIPad && !vm.isEditing ? setlist.title : "")
         .navigationBarTitleDisplayMode(.inline)
         .tint(Color.brandAccent)
         .toolbar {

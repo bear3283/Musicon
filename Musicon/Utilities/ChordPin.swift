@@ -221,7 +221,7 @@ struct ChordPinEditPageView: View {
             let imageRect = renderedImageRect(imageSize: image.size, in: geometry.size)
 
             ZStack {
-                Color.black
+                Color(.systemGray6)
                 Image(uiImage: image).resizable().scaledToFit()
 
                 // 필기 미리보기
@@ -330,7 +330,7 @@ struct ChordPinEditPageView: View {
                 }
             }
         }
-        .background(Color.black)
+        .background(Color(.systemGray6))
         // 코드 먼저 고른 뒤 배치 대기 중 안내 배너
         .overlay(alignment: .top) {
             if pendingPlacementChords != nil {

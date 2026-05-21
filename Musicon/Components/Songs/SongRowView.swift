@@ -97,6 +97,8 @@ struct SongRowView: View {
                     Text(metaString)
                         .font(.cardSubtitle)
                         .foregroundStyle(Color.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 // 태그 — 컬러 도트 + 이름

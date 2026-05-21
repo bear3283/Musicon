@@ -128,8 +128,8 @@ extension LinearGradient {
 
 extension Font {
     /// iPad 에서 폰트 사이즈를 키우는 스케일 (디바이스 자동 분기).
-    /// iPhone = 1.0, iPad = 1.4 (약 +40%) — 시원한 가독성
-    private static var scale: CGFloat { DeviceType.isIPad ? 1.4 : 1.0 }
+    /// iPhone = 1.0, iPad = 1.12 (이전 1.4 에서 약 20% 축소 — 답답함 완화)
+    private static var scale: CGFloat { DeviceType.isIPad ? 1.12 : 1.0 }
 
     private static func sized(_ size: CGFloat, weight: Font.Weight, design: Font.Design = .default) -> Font {
         .system(size: size * scale, weight: weight, design: design)
@@ -497,6 +497,8 @@ struct Badge: View {
             }
             Text(text)
                 .font(isLarge ? .bodyMedium : .labelMedium)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
         .foregroundStyle(style.textColor)
         .padding(.horizontal, isLarge ? Spacing.md : Spacing.sm)

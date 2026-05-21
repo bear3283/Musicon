@@ -42,7 +42,7 @@ struct SheetMusicTopHeader: View {
                 Text("\(songOrder). \(item.title)")
                     .font(.caption)
                     .fontWeight(.bold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
                 if let key = item.key {
                     metaChip(key, background: .blue)
@@ -57,7 +57,7 @@ struct SheetMusicTopHeader: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
-            .background(Color.black.opacity(0.55))
+            .background(Color(.systemGray6))
 
             if !sectionRuns.isEmpty {
                 FlowLayout(spacing: 6, lineSpacing: 4) {
@@ -75,7 +75,7 @@ struct SheetMusicTopHeader: View {
                         if idx < sectionRuns.count - 1 {
                             Image(systemName: "arrow.right")
                                 .font(.caption2)
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(Color.textTertiary)
                                 .padding(.vertical, 5)
                         }
                     }
@@ -83,7 +83,7 @@ struct SheetMusicTopHeader: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.ultraThinMaterial)
+                .background(Color(.systemGray6))
             }
         }
     }
@@ -96,7 +96,7 @@ struct SheetMusicTopHeader: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(background.opacity(0.5))
+            .background(background.opacity(0.85))
             .clipShape(Capsule())
     }
 
@@ -109,7 +109,7 @@ struct SheetMusicTopHeader: View {
                 Text("\(songOrder). \(item.title)")
                     .font(.title2)
                     .fontWeight(.bold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.textPrimary)
                     .lineLimit(2)
                 let hasInfo = item.key != nil || item.tempo != nil || item.timeSignature != nil
                 if hasInfo {
@@ -130,7 +130,7 @@ struct SheetMusicTopHeader: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.black.opacity(0.55))
+            .background(Color(.systemGray6))
 
             if !sectionRuns.isEmpty {
                 FlowLayout(spacing: chipSpacing, lineSpacing: chipLineSpacing) {
@@ -148,7 +148,7 @@ struct SheetMusicTopHeader: View {
                         if idx < sectionRuns.count - 1 {
                             Image(systemName: "arrow.right")
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(Color.textTertiary)
                                 .padding(.vertical, chipPadV)
                         }
                     }
@@ -156,7 +156,7 @@ struct SheetMusicTopHeader: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.ultraThinMaterial)
+                .background(Color(.systemGray6))
             }
         }
     }
@@ -169,7 +169,7 @@ struct SheetMusicTopHeader: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
-            .background(background.opacity(0.5))
+            .background(background.opacity(0.85))
             .clipShape(Capsule())
     }
 }
