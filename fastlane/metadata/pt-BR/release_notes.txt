@@ -1,8 +1,10 @@
-v2.0.1 — Redesenho dos detalhes do setlist
+v2.0.0 — Atualização de Design V2
 
-• Cada música de um setlist agora é dividida em seções de Informações / Estrutura / Partitura, e você pode editar cada seção diretamente, como na tela da música.
-• No iPad na horizontal, informações e estrutura ficam à esquerda e a partitura ao lado, à direita.
-• A edição de estrutura agora é igual à da tela da música — mesmos botões de adição e botão de reordenar.
-• iPhone: a nota do setlist foi para um ícone ao lado do título, com margens menores para aproveitar melhor a tela.
-• Unificamos o fundo dos visualizadores de pins, anotações e partituras em cinza claro.
-• Ajustamos o tamanho do texto da prévia de acordes, a lista de músicas e outros detalhes no iPad.
+• Novo: Os detalhes de cada música do setlist agora são divididos em seções de Informações / Estrutura / Partitura, editáveis direto como na tela da música. No iPad na horizontal, informações e estrutura ficam ao lado da partitura em duas colunas.
+• Novo: Escolha entre 6 temas (Cloud Dancer · Mocha · Midnight · Atlantic · Terracotta · Hematite). Configurações → Biblioteca → Tema.
+• Novo: Seções idênticas consecutivas agora são agrupadas automaticamente como "V ×2 → C ×2" para visualizar a estrutura rapidamente. Elas se expandem individualmente no modo de reordenação para editar cada uma.
+• Novo: O guia de uso foi totalmente refeito com FAQ + 17 simulações interativas passo a passo. Configurações → Como usar.
+• Melhoria: Redesign visual V2 completo com estilo mais suave inspirado em Toss/Karrot — formas de cartão, espaçamento e feedback tátil unificados.
+• Melhoria: O modo apresentação na visualização de partitura agora mostra uma confirmação ao sair para evitar fechamento acidental.
+• Melhoria: As informações da música e a estrutura agora têm modos de edição separados para um fluxo mais limpo.
+• Melhoria: Layout das Configurações do iPad unificado com o iPhone para navegação consistente.

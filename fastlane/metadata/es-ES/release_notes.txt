@@ -1,8 +1,10 @@
-v2.0.1 — Rediseño del detalle del setlist
+v2.0.0 — Actualización de diseño V2
 
-• Cada canción de un setlist ahora se divide en secciones de Información / Estructura / Partitura, y puedes editar cada sección directamente, igual que en la pantalla de la canción.
-• En iPad en horizontal, la información y la estructura aparecen a la izquierda y la partitura al lado, a la derecha.
-• La edición de estructura ahora coincide con la pantalla de la canción: mismos botones de añadir y conmutador de reordenar.
-• iPhone: la nota del setlist se movió a un icono junto al título, con menos márgenes para aprovechar mejor la pantalla.
-• Unificamos el fondo de los visores de pines, anotaciones y partituras en gris claro.
-• Ajustamos el tamaño del texto de la vista previa de acordes, la lista de canciones y otros detalles en iPad.
+• Nuevo: El detalle de cada canción del setlist ahora se divide en secciones de Información / Estructura / Partitura, editables en línea como en la pantalla de la canción. En iPad horizontal, la información y la estructura aparecen junto a la partitura en dos columnas.
+• Nuevo: Elige entre 6 temas (Cloud Dancer · Mocha · Midnight · Atlantic · Terracotta · Hematite). Ajustes → Biblioteca → Tema.
+• Nuevo: Las secciones idénticas consecutivas se agrupan automáticamente como "V ×2 → C ×2" para entender la estructura de un vistazo. Se despliegan individualmente en el modo de reordenación para editar cada una.
+• Nuevo: La guía de uso se ha rehecho con FAQ + 17 simulaciones interactivas paso a paso. Ajustes → Cómo usar.
+• Mejora: Rediseño visual V2 completo con un estilo más suave inspirado en Toss/Karrot — formas de tarjeta, espaciado y feedback háptico unificados.
+• Mejora: El modo presentación de la partitura ahora muestra una confirmación al salir para evitar cierres accidentales.
+• Mejora: La información y la estructura de la canción ahora tienen modos de edición separados para un flujo más limpio.
+• Mejora: Diseño de Ajustes del iPad unificado con el iPhone para una navegación coherente.
