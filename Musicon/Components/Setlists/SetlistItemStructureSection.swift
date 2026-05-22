@@ -17,7 +17,7 @@ struct SetlistItemStructureSection: View {
     @Environment(\.modelContext) private var modelContext
     let item: SetlistItem
 
-    @State private var isEditing = true
+    @State private var isEditing = false   // 곡 구조와 동일: 읽기 우선 + 헤더 토글로 편집 진입
     @State private var showingAddSection = false
     @State private var showingTemplateSheet = false
     @State private var editingSection: SetlistItemSection?
@@ -53,6 +53,26 @@ struct SetlistItemStructureSection: View {
                 Text(LocalizedString.songStructure.localized)
                     .font(.headline)
                 quickAddButtonsSection
+
+                // 순서 변경 토글 (곡 구조와 동일) — 칩 위 고정, 섹션 2개 이상일 때
+                if sortedSections.count >= 2 {
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            isEditing.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isEditing ? "checkmark" : "arrow.up.arrow.down")
+                            .font(DeviceType.isIPad ? .body : .callout)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(isEditing ? Color.brandAccent : .secondary)
+                            .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
+                            .padding(.vertical, DeviceType.isIPad ? 8 : 4)
+                            .background(isEditing ? Color.brandAccent.opacity(0.15) : Color(.systemGray5))
+                            .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(isEditing ? LocalizedString.structureReorderDone.localized : LocalizedString.structureReorder.localized)
+                }
             }
 
             if sortedSections.isEmpty {
@@ -302,11 +322,11 @@ struct SetlistItemStructureSection: View {
                         }
                     } label: {
                         Text(run.displayText(baseLabel: section.displayLabel))
-                            .font(.callout)
+                            .font(DeviceType.isIPad ? .title3 : .callout)
                             .fontWeight(.semibold)
                             .foregroundStyle(sectionColor)
-                            .padding(.horizontal, 13)
-                            .padding(.vertical, 7)
+                            .padding(.horizontal, DeviceType.isIPad ? 16 : 13)
+                            .padding(.vertical, DeviceType.isIPad ? 9 : 7)
                             .background(sectionColor.opacity(0.15))
                             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                     }
@@ -314,7 +334,7 @@ struct SetlistItemStructureSection: View {
 
                     if index < runs.count - 1 {
                         Image(systemName: "arrow.right")
-                            .font(.callout)
+                            .font(DeviceType.isIPad ? .body : .callout)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -331,11 +351,11 @@ struct SetlistItemStructureSection: View {
                         showingTemplateSheet = true
                     } label: {
                         Image(systemName: "square.stack")
-                            .font(DeviceType.isIPad ? .title3 : .callout)
+                            .font(DeviceType.isIPad ? .body : .callout)
                             .fontWeight(.semibold)
                             .foregroundStyle(Color.accentGold)
                             .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                            .padding(.vertical, DeviceType.isIPad ? 10 : 4)
+                            .padding(.vertical, DeviceType.isIPad ? 7 : 4)
                             .background(Color.accentGold.opacity(0.15))
                             .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                     }
@@ -350,11 +370,11 @@ struct SetlistItemStructureSection: View {
                     } label: {
                         let typeColor = type.color(context: modelContext)
                         Text(getSectionDefaultButtonText(for: type))
-                            .font(DeviceType.isIPad ? .title3 : .callout)
+                            .font(DeviceType.isIPad ? .body : .callout)
                             .fontWeight(.semibold)
                             .foregroundStyle(typeColor)
                             .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                            .padding(.vertical, DeviceType.isIPad ? 10 : 4)
+                            .padding(.vertical, DeviceType.isIPad ? 7 : 4)
                             .background(typeColor.opacity(0.15))
                             .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                     }
@@ -369,11 +389,11 @@ struct SetlistItemStructureSection: View {
                         }
                     } label: {
                         Text(customSection.buttonText ?? customSection.name)
-                            .font(DeviceType.isIPad ? .title3 : .callout)
+                            .font(DeviceType.isIPad ? .body : .callout)
                             .fontWeight(.semibold)
                             .foregroundStyle(buttonColor)
                             .padding(.horizontal, DeviceType.isIPad ? 16 : 8)
-                            .padding(.vertical, DeviceType.isIPad ? 10 : 4)
+                            .padding(.vertical, DeviceType.isIPad ? 7 : 4)
                             .background(buttonColor.opacity(0.15))
                             .clipShape(RoundedRectangle(cornerRadius: DeviceType.isIPad ? 8 : 4))
                     }

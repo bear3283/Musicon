@@ -26,7 +26,7 @@ struct ZoomableImageView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Color.black
+                Color(.systemGray6)
 
                 Image(uiImage: image)
                     .resizable()

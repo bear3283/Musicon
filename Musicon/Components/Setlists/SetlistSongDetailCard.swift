@@ -22,6 +22,11 @@ struct SetlistSongDetailCard: View {
     @State private var showingItemDetail = false
     @State private var showingDeleteAlert = false
     @State private var selectedSheetImageIndex: Int? = nil   // 악보 탭 → 바로 핀·필기 편집
+    // Phase 2: 정보 섹션 인라인 편집 상태 (구조는 SetlistItemStructureSection 자체 관리)
+    @State private var editingInfo = false
+
+    /// 콘티 내 전체 곡 수 (정보 편집기 order/total 용)
+    private var itemTotal: Int { max((item.setlist?.items ?? []).count, index) }
     @State private var isLandscapeOrientation: Bool = {
         guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return false }
         return scene.interfaceOrientation.isLandscape
@@ -52,11 +57,10 @@ struct SetlistSongDetailCard: View {
                 portraitLayout
             }
         }
-        .padding(.leading)
-        .padding(.vertical)
-        .padding(.trailing, isIPad && isLandscapeOrientation ? Spacing.sm : Spacing.lg)
-        .background(Color(.systemGray6))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        // 섹션별 카드로 분리 — 단일 배경 제거 (각 v2Card 가 배경 담당)
+        // iPhone 은 페이저가 가로 패딩 담당(이중 패딩 방지), iPad 가로는 본문이 담당
+        .padding(.horizontal, isIPad ? Spacing.lg : 0)
+        .padding(.vertical, Spacing.sm)
         .background {
             if DeviceType.isIPad {
                 Color.clear
@@ -108,13 +112,47 @@ struct SetlistSongDetailCard: View {
 
     @ViewBuilder
     private var portraitLayout: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            songHeaderView
-            if !(item.sections ?? []).isEmpty { sectionStructureView }
+        // 정보 / 구조 / 악보(메모) 를 각각 별도 카드로 (곡 상세와 동일 패턴, 섹션별 인라인 편집)
+        // iPhone 은 섹션 간 간격을 줄임 (md), iPad 세로는 lg 유지
+        VStack(alignment: .leading, spacing: isIPad ? Spacing.lg : Spacing.md) {
+            sectionCard { infoSectionView }
+            if !(item.sections ?? []).isEmpty { sectionCard { structureSectionView2 } }
             if !item.sheetMusicImages.isEmpty {
-                sheetMusicPortraitView
+                sectionCard { sheetMusicPortraitView }
             }
         }
+    }
+
+    // MARK: - Phase 2: 섹션별 인라인 편집 뷰
+
+    /// 정보 섹션 — 읽기(헤더) + 편집 토글 시 정보/메모 에디터 인라인
+    @ViewBuilder
+    private var infoSectionView: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            songHeaderView
+            if editingInfo {
+                Divider()
+                SetlistItemOrderAndInfoSection(order: index, total: itemTotal, item: item)
+                SetlistItemNotesSection(item: item)
+            }
+        }
+    }
+
+    /// 구조 섹션 — 곡 구조(SongStructureSection)와 동일한 컴포넌트 패턴 (추가 버튼 + 우측 토글, 자체 읽기/편집)
+    @ViewBuilder
+    private var structureSectionView2: some View {
+        SetlistItemStructureSection(item: item)
+    }
+
+    /// 곡 상세의 v2Card 와 동일한 섹션 카드 컨테이너
+    @ViewBuilder
+    private func sectionCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(isIPad ? Spacing.lg : Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.surfaceCard)
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
+            .ambientShadow(intensity: 0.5)
     }
 
     // MARK: - Landscape Layout (iPad 가로 전용 2열)
@@ -124,32 +162,30 @@ struct SetlistSongDetailCard: View {
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
         let screenHeight = scene?.screen.bounds.height ?? 768
 
-        HStack(alignment: .top, spacing: Spacing.xl) {
+        let pageHeight = screenHeight * 0.86
+        HStack(alignment: .top, spacing: Spacing.lg) {
 
-            // ── 왼쪽 열: 나머지 공간 채움 (사이드바 있으면 자동으로 좁아짐)
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                songHeaderView
-                if !(item.sections ?? []).isEmpty {
-                    sectionStructureView
+            // ── 왼쪽 열: 정보 + 구조 — 편집 시 내부에서 아래로 스크롤 (악보 침범 안 함)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: Spacing.lg) {
+                    sectionCard { infoSectionView }
+                    if !(item.sections ?? []).isEmpty {
+                        sectionCard { structureSectionView2 }
+                    }
                 }
-                if let notes = item.notes, !notes.isEmpty {
-                    notesView(notes: notes)
-                }
-                Spacer(minLength: 0)
+                .padding(.bottom, Spacing.lg)
             }
             .frame(maxWidth: .infinity)
 
-            Divider()
-
-            // ── 오른쪽 열: 악보 (항상 고정 너비로 온전히 표시)
+            // ── 오른쪽 열: 악보 카드 (고정 높이 — 왼쪽 편집과 무관)
             if !item.sheetMusicImages.isEmpty {
-                sheetMusicLandscapeView
+                sectionCard { sheetMusicLandscapeView }
                     .frame(width: landscapeSheetMusicColumnWidth)
             }
         }
-        // maxHeight 설정: 카드 높이를 바운드 → geo.size.height 예측 가능 → 이미지가 열 너비 초과 방지
-        // 헤더 슬림화로 생긴 세로 공간을 카드가 더 채우도록 상향 (0.62/0.85 → 0.74/0.93)
-        .frame(maxWidth: .infinity, minHeight: screenHeight * 0.74, maxHeight: screenHeight * 0.93, alignment: .leading)
+        // 페이지 높이 고정 → 왼쪽 편집이 늘어나도 전체 높이/악보가 커지지 않음
+        .frame(maxWidth: .infinity, alignment: .top)
+        .frame(height: pageHeight)
     }
 
     // MARK: - Shared Subviews
@@ -161,12 +197,12 @@ struct SetlistSongDetailCard: View {
                 .font(isIPad ? .largeTitle : .displaySmall)
                 .fontWeight(.bold)
                 .foregroundStyle(Color.accentGold)
-                .frame(width: isIPad ? 60 : 40)
+                .frame(width: isIPad ? 44 : 34, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(item.title)
                     .font(isIPad ? .title3 : .titleSmall)
-                    .lineLimit(2)
+                    .lineLimit(1)
                     .multilineTextAlignment(.leading)
                 // 조표 / BPM / 박자 / YouTube 두 번째 줄
                 let hasYouTube = item.youtubeLink.map { !$0.isEmpty } ?? false
@@ -191,13 +227,12 @@ struct SetlistSongDetailCard: View {
                     }
                 }
             }
-
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Button {
-                showingItemDetail = true
+                withAnimation(.easeInOut(duration: 0.2)) { editingInfo.toggle() }
             } label: {
-                Image(systemName: "pencil")
+                Image(systemName: editingInfo ? "checkmark.circle.fill" : "pencil")
                     .font(isIPad ? .title2 : .body)
                     .foregroundStyle(Color.accentGold)
             }
@@ -272,9 +307,9 @@ struct SetlistSongDetailCard: View {
     private func notesView(notes: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizedString.setlistItemNotes.localized)
-                .font(isIPad ? .headline : .subheadline)
+                .font(.headline)
                 .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.textPrimary)
 
             Text(notes.detectLinks())
                 .font(isIPad ? .body : .caption)
@@ -294,9 +329,9 @@ struct SetlistSongDetailCard: View {
     private var sheetMusicPortraitView: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(LocalizedString.sheetMusicSectionTitle.localized)
-                .font(isIPad ? .headline : .subheadline)
+                .font(.headline)
                 .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.textPrimary)
 
             if isIPad {
                 // iPad: 가로 스크롤 (기존 유지)
@@ -359,7 +394,7 @@ struct SetlistSongDetailCard: View {
             Text(LocalizedString.sheetMusicSectionTitle.localized)
                 .font(.headline)
                 .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.textPrimary)
 
             // GeometryReader로 실제 가용 높이 측정 → 카드 하단까지 이미지 채움
             GeometryReader { geo in

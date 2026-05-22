@@ -110,7 +110,7 @@ struct SheetMusicTopHeader: View {
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundStyle(Color.textPrimary)
-                    .lineLimit(2)
+                    .lineLimit(1)
                 let hasInfo = item.key != nil || item.tempo != nil || item.timeSignature != nil
                 if hasInfo {
                     HStack(spacing: 8) {

@@ -129,7 +129,7 @@ struct SheetMusicPageView: View {
                     .font(.title)
                     .fontWeight(.bold)
                     .foregroundStyle(Color.textPrimary)
-                    .lineLimit(2)
+                    .lineLimit(1)
                 let hasMetadata = item.key != nil || item.tempo != nil || item.timeSignature != nil
                 if hasMetadata {
                     HStack(spacing: 8) {

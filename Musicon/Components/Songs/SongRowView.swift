@@ -81,8 +81,7 @@ struct SongRowView: View {
                         }
                     }
 
-                    Spacer()
-
+                    // 유튜브 표시 — 제목 바로 옆에 두어 시선이 닿게 (오른쪽 끝 X)
                     if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
                         Link(destination: URL(string: youtubeLink) ?? URL(string: "https://youtube.com")!) {
                             Image(systemName: "play.circle.fill")
@@ -90,6 +89,8 @@ struct SongRowView: View {
                                 .foregroundStyle(.red.opacity(0.85))
                         }
                     }
+
+                    Spacer()
                 }
 
                 // 메타 정보 — Badge 묶음 대신 한 줄 텍스트

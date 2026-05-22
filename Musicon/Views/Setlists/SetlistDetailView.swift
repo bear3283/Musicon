@@ -308,7 +308,7 @@ struct SetlistDetailView: View {
         @Bindable var vm = vm
         return List {
             SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
-                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
+                .listRowInsets(EdgeInsets(top: Spacing.lg, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
                 .listRowBackground(
                     RoundedRectangle(cornerRadius: CornerRadius.large)
                         .fill(Color.surfaceCard)

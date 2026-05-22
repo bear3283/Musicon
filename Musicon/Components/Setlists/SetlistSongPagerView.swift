@@ -39,13 +39,8 @@ struct SetlistSongPagerView: View {
             // 상단 고정 헤더
             VStack(spacing: Spacing.lg) {
                 SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
-                Divider()
-                Text(LocalizedString.setlistSongListSectionHeader.localized)
-                    .font(.titleSmall)
-                    .foregroundStyle(Color.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, Spacing.lg)
+            .padding(.horizontal, Spacing.sm)
             .padding(.top, Spacing.lg)
             .padding(.bottom, Spacing.md)
 
@@ -63,7 +58,7 @@ struct SetlistSongPagerView: View {
                                     onDelete: { onDeleteItem(item) },
                                     isIPad: false
                                 )
-                                .padding(.horizontal, Spacing.lg)
+                                .padding(.horizontal, Spacing.sm)
                                 .padding(.bottom, Spacing.lg)
                             }
                             .frame(width: geo.size.width, height: geo.size.height)
@@ -114,11 +109,6 @@ struct SetlistSongPagerView: View {
                 // 헤더 — 스크롤과 함께 올라감
                 VStack(spacing: Spacing.lg) {
                     SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
-                    Divider()
-                    Text(LocalizedString.setlistSongListSectionHeader.localized)
-                        .font(.titleSmall)
-                        .foregroundStyle(Color.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, Spacing.lg)
                 .padding(.top, Spacing.lg)
@@ -136,7 +126,7 @@ struct SetlistSongPagerView: View {
                         )
                     }
                 }
-                .padding(.horizontal, Spacing.lg)
+                .padding(.horizontal, Spacing.sm)
                 .padding(.bottom, Spacing.xl)
             }
         }
@@ -146,37 +136,28 @@ struct SetlistSongPagerView: View {
 
     private var iPadPagerView: some View {
         VStack(spacing: 0) {
-            // 상단 슬림 헤더 — 제목은 네비게이션 바로 이동, 기본정보는 한 줄 (곡 상세와 동일 패턴)
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
-                    if let date = setlist.performanceDate {
-                        HStack(spacing: 4) {
-                            Image(systemName: "calendar").font(.caption)
-                            Text(date, format: .dateTime.month(.abbreviated).day()).font(.bodyMedium)
-                        }
-                        .foregroundStyle(Color.textSecondary)
-                        Text("•").font(.caption).foregroundStyle(Color.textTertiary)
-                    }
+            // 상단 슬림 헤더 — 제목은 네비게이션 바, 여기는 날짜 + 곡 제목을 한 행으로 (공간 확보)
+            HStack(spacing: Spacing.sm) {
+                if let date = setlist.performanceDate {
                     HStack(spacing: 4) {
-                        Image(systemName: "music.note.list").font(.caption)
-                        Text("\((setlist.items ?? []).count)곡").font(.bodyMedium)
-                    }
-                    .foregroundStyle(Color.brandAccent)
-                    if let notes = setlist.notes, !notes.isEmpty {
-                        Text("•").font(.caption).foregroundStyle(Color.textTertiary)
-                        Text(notes)
+                        Image(systemName: "calendar").font(.caption)
+                        Text(date, format: .dateTime.year().month(.abbreviated).day())
                             .font(.bodyMedium)
-                            .foregroundStyle(Color.textSecondary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
                     }
-                    Spacer(minLength: 0)
-                }
-                Divider()
-                Text(LocalizedString.setlistSongListSectionHeader.localized)
-                    .font(.titleSmall)
                     .foregroundStyle(Color.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize()
+                    Text("·").font(.caption).foregroundStyle(Color.textTertiary)
+                }
+                let titles = sortedItems.map(\.title).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+                if !titles.isEmpty {
+                    Text(titles.joined(separator: " · "))
+                        .font(.bodyMedium)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, Spacing.xxl)
             .padding(.top, Spacing.md)

@@ -191,6 +191,8 @@ private struct FloatingChordContent: View {
 
     /// iPad 에서 PiP 내부 요소 전체 확대 (iPhone 대비 ~+69%, iPad 이전 대비 +30%)
     private var s: CGFloat { DeviceType.isIPad ? 1.69 : 1.0 }
+    /// 글자 전용 배율 — 레이아웃(s)보다 작게 하여 iPad 글자만 축소
+    private var fs: CGFloat { DeviceType.isIPad ? 1.45 : 1.0 }
 
     private var roots: [String] { accidentalMode.roots }
 
@@ -248,7 +250,7 @@ private struct FloatingChordContent: View {
             Spacer()
 
             Text(LocalizedString.chordPreviewTitle.localized)
-                .font(.system(size: 13 * s, weight: .semibold, design: .rounded))
+                .font(.system(size: 13 * fs, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.textPrimary)
 
             Spacer()
@@ -259,7 +261,7 @@ private struct FloatingChordContent: View {
                 }
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 20 * s))
+                    .font(.system(size: 20 * fs))
                     .foregroundStyle(Color.textSecondary)
                     .frame(width: 44 * s, height: 44 * s) // 표준 hit area (HIG)
                     .contentShape(Rectangle())
@@ -281,7 +283,7 @@ private struct FloatingChordContent: View {
                     switchAccidental(to: mode)
                 } label: {
                     Text(mode.rawValue)
-                        .font(.system(size: 14 * s, weight: .bold, design: .rounded))
+                        .font(.system(size: 14 * fs, weight: .bold, design: .rounded))
                         .frame(width: 34 * s, height: 26 * s)
                         .foregroundStyle(accidentalMode == mode ? .white : Color.textSecondary)
                         .background(accidentalMode == mode ? Color.brandAccent : Color.surfaceSubtle)
@@ -300,7 +302,7 @@ private struct FloatingChordContent: View {
                 }
             } label: {
                 Text("심화")
-                    .font(.system(size: 12 * s, weight: .bold, design: .rounded))
+                    .font(.system(size: 12 * fs, weight: .bold, design: .rounded))
                     .frame(width: 34 * s, height: 26 * s)
                     .foregroundStyle(showAdvanced ? .white : Color.textSecondary)
                     .background(showAdvanced ? Color.brandAccent : Color.surfaceSubtle)
@@ -321,7 +323,7 @@ private struct FloatingChordContent: View {
             // 코드 picker
             Picker(LocalizedString.chordPreviewRootLabel.localized, selection: $selectedRoot) {
                 ForEach(roots, id: \.self) { root in
-                    Text(root).font(.system(size: 17 * s)).tag(root)
+                    Text(root).font(.system(size: 17 * fs)).tag(root)
                 }
             }
             .pickerStyle(.wheel)
@@ -332,7 +334,7 @@ private struct FloatingChordContent: View {
             // 품질 picker
             Picker(LocalizedString.chordPreviewQualityLabel.localized, selection: $selectedQuality) {
                 ForEach(allQualities, id: \.value) { q in
-                    Text(q.display).font(.system(size: 17 * s)).tag(q.value)
+                    Text(q.display).font(.system(size: 17 * fs)).tag(q.value)
                 }
             }
             .pickerStyle(.wheel)
@@ -358,7 +360,7 @@ private struct FloatingChordContent: View {
                             ProgressView().scaleEffect(0.7 * s).tint(.white)
                         } else {
                             Image(systemName: "play.fill")
-                                .font(.system(size: 15 * s, weight: .semibold))
+                                .font(.system(size: 15 * fs, weight: .semibold))
                                 .foregroundStyle(.white)
                         }
                     }
@@ -372,8 +374,8 @@ private struct FloatingChordContent: View {
                     }
                 } label: {
                     HStack(spacing: 4 * s) {
-                        Image(systemName: "plus").font(.system(size: 13 * s, weight: .bold))
-                        Text("진행").font(.system(size: 13 * s, weight: .semibold, design: .rounded))
+                        Image(systemName: "plus").font(.system(size: 13 * fs, weight: .bold))
+                        Text("진행").font(.system(size: 13 * fs, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(progressionPlayActive ? Color.textSecondary : Color.brandAccent)
                     .padding(.horizontal, 10 * s)
@@ -426,9 +428,9 @@ private struct FloatingChordContent: View {
                         .ambientShadow(color: .brandAccent, intensity: singlePlayActive ? 0 : 1.2)
                     VStack(spacing: 1 * s) {
                         Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
-                            .font(.system(size: 14 * s, weight: .semibold))
+                            .font(.system(size: 14 * fs, weight: .semibold))
                         Text(progressionPlayActive ? "정지" : "전체")
-                            .font(.system(size: 9 * s, weight: .semibold, design: .rounded))
+                            .font(.system(size: 9 * fs, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(.white)
                 }
@@ -444,12 +446,12 @@ private struct FloatingChordContent: View {
         let isActive = player.progressionIndex == index
         return HStack(spacing: 5 * s) {
             Text(entry.displayName)
-                .font(.system(size: 16 * s, weight: .bold, design: .rounded))
+                .font(.system(size: 16 * fs, weight: .bold, design: .rounded))
                 .foregroundStyle(isActive ? .white : Color.textPrimary)
 
             // X 시각 표시 — 칩 자체 탭으로 삭제됨을 명확히
             Image(systemName: "xmark")
-                .font(.system(size: 10 * s, weight: .bold))
+                .font(.system(size: 10 * fs, weight: .bold))
                 .foregroundStyle(isActive ? .white.opacity(0.7) : Color.textSecondary)
                 .opacity(progressionPlayActive ? 0.3 : 1)
         }
