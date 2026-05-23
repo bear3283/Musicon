@@ -61,7 +61,7 @@ struct SheetMusicPageView: View {
             let viewIsLandscape = geometry.size.width > geometry.size.height
 
             ZStack {
-                Color.black.ignoresSafeArea()
+                (isDarkMode ? Color.black : Color(.systemGray6)).ignoresSafeArea()
 
                 if isIPad && viewIsLandscape {
                     if imageIsLandscape {
@@ -112,7 +112,7 @@ struct SheetMusicPageView: View {
                 .frame(width: 400)
 
             Rectangle()
-                .fill(Color.white.opacity(0.12))
+                .fill(Color.black.opacity(0.08))
                 .frame(width: 1)
 
             sheetMusicImageView(geometry: geometry)
@@ -128,8 +128,8 @@ struct SheetMusicPageView: View {
                 Text("\(songOrder). \(item.title)")
                     .font(.title)
                     .fontWeight(.bold)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
+                    .foregroundStyle(Color.textPrimary)
+                    .lineLimit(1)
                 let hasMetadata = item.key != nil || item.tempo != nil || item.timeSignature != nil
                 if hasMetadata {
                     HStack(spacing: 8) {
@@ -137,7 +137,7 @@ struct SheetMusicPageView: View {
                         if let tempo = item.tempo { musicInfoChip(text: "\(tempo) BPM", color: .green, large: true) }
                         if let ts = item.timeSignature { musicInfoChip(text: ts, color: .orange, large: true) }
                     }
-                    Divider().background(Color.white.opacity(0.2))
+                    Divider().background(Color.black.opacity(0.12))
                 }
                 if !sectionRuns.isEmpty {
                     FlowLayout(spacing: chipSpacing, lineSpacing: chipLineSpacing) {
@@ -156,7 +156,7 @@ struct SheetMusicPageView: View {
                                 Image(systemName: "arrow.right")
                                     .font(.caption)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(.white.opacity(0.6))
+                                    .foregroundStyle(Color.textTertiary)
                                     .padding(.vertical, chipPadV)
                             }
                         }
@@ -167,7 +167,7 @@ struct SheetMusicPageView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
         }
-        .background(Color.black.opacity(0.45))
+        .background(Color(.systemGray6))
     }
 
     @ViewBuilder
@@ -178,7 +178,7 @@ struct SheetMusicPageView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, large ? 16 : 12)
             .padding(.vertical, large ? 8 : 6)
-            .background(color.opacity(0.5))
+            .background(color.opacity(0.85))
             .clipShape(Capsule())
     }
 
@@ -190,7 +190,7 @@ struct SheetMusicPageView: View {
                 Text("\(songOrder). \(item.title)")
                     .font(titleFont)
                     .fontWeight(.bold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
                 if let key = item.key { musicInfoChip(text: key, color: .blue) }
                 if let tempo = item.tempo { musicInfoChip(text: "\(tempo) BPM", color: .green) }
@@ -199,7 +199,7 @@ struct SheetMusicPageView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .background(Color.black.opacity(0.55))
+            .background(Color(.systemGray6))
 
             if !sectionRuns.isEmpty {
                 FlowLayout(spacing: chipSpacing, lineSpacing: chipLineSpacing) {
@@ -218,7 +218,7 @@ struct SheetMusicPageView: View {
                             Image(systemName: "arrow.right")
                                 .font(.caption)
                                 .fontWeight(.semibold)
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(Color.textTertiary)
                                 .padding(.vertical, chipPadV)
                         }
                     }
@@ -226,7 +226,7 @@ struct SheetMusicPageView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.ultraThinMaterial)
+                .background(Color(.systemGray6))
             }
         }
     }
@@ -428,7 +428,7 @@ struct SheetMusicPageView: View {
                                     if !isLast {
                                         Image(systemName: "arrow.right")
                                             .font(isIPad ? .callout : .caption2)
-                                            .foregroundStyle(.white.opacity(0.6))
+                                            .foregroundStyle(Color.textTertiary)
                                     }
                                 }
                                 Spacer()

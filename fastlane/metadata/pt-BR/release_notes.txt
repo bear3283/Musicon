@@ -1,5 +1,6 @@
 v2.0.0 — Atualização de Design V2
 
+• Novo: Os detalhes de cada música do setlist agora são divididos em seções de Informações / Estrutura / Partitura, editáveis direto como na tela da música. No iPad na horizontal, informações e estrutura ficam ao lado da partitura em duas colunas.
 • Novo: Escolha entre 6 temas (Cloud Dancer · Mocha · Midnight · Atlantic · Terracotta · Hematite). Configurações → Biblioteca → Tema.
 • Novo: Seções idênticas consecutivas agora são agrupadas automaticamente como "V ×2 → C ×2" para visualizar a estrutura rapidamente. Elas se expandem individualmente no modo de reordenação para editar cada uma.
 • Novo: O guia de uso foi totalmente refeito com FAQ + 17 simulações interativas passo a passo. Configurações → Como usar.

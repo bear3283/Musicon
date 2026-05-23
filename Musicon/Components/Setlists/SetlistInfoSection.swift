@@ -20,6 +20,7 @@ struct SetlistInfoSection: View {
     @State private var selectedTags: [Tag] = []
     @State private var showingFolderSelection = false
     @State private var selectedFolder: Folder?
+    @State private var showingNotesPopover = false   // 메모: 제목 옆 아이콘 → 팝오버
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -32,6 +33,32 @@ struct SetlistInfoSection: View {
                             .font(.titleMedium)
                             .foregroundStyle(Color.textPrimary)
                             .fixedSize(horizontal: true, vertical: false)
+                    }
+
+                    // 메모 아이콘 — 탭하면 메모 팝오버 (메모 있을 때만, 공간 절약)
+                    if let notes = setlist.notes, !notes.isEmpty {
+                        Button {
+                            showingNotesPopover = true
+                        } label: {
+                            Image(systemName: "note.text")
+                                .font(.callout)
+                                .foregroundStyle(Color.brandAccent)
+                        }
+                        .buttonStyle(.plain)
+                        .fixedSize()
+                        .popover(isPresented: $showingNotesPopover) {
+                            ScrollView {
+                                Text(notes)
+                                    .font(.bodyMedium)
+                                    .foregroundStyle(Color.textPrimary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding()
+                            }
+                            .frame(width: 280)
+                            .frame(maxHeight: 360)
+                            .presentationCompactAdaptation(.popover)
+                        }
+                        .accessibilityLabel(LocalizedString.setlistInfoNotesHeader.localized)
                     }
 
                     // 날짜 + 곡수 — 고정 위치 (높은 우선순위)
@@ -199,21 +226,7 @@ struct SetlistInfoSection: View {
                     }
                 }
 
-                // 보기 모드 - 메모만 표시 (날짜/곡수는 헤더에)
-                if let notes = setlist.notes, !notes.isEmpty {
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text(LocalizedString.setlistInfoNotesHeader.localized)
-                            .font(.labelMedium)
-                            .foregroundStyle(Color.textSecondary)
-                        Text(notes)
-                            .font(.bodyLarge)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding()
-                    .background(Color.surfaceSubtle)
-                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                }
+                // 메모는 제목 옆 아이콘(팝오버)으로 이동 — 하단 메모 카드 제거 (공간 절약)
             }
         }
         .sheet(isPresented: $showingTagSelection) {

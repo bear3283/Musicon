@@ -127,7 +127,7 @@ struct AnnotatableSheetMusicPageView: View {
             let imageRect = renderedImageRect(imageSize: image.size, in: geo.size)
 
             ZStack {
-                Color.black
+                Color(.systemGray6)
 
                 // ① 배경 이미지
                 Image(uiImage: image)
@@ -197,6 +197,6 @@ struct AnnotatableSheetMusicPageView: View {
                 }
             }
         }
-        .background(Color.black)
+        .background(Color(.systemGray6))
     }
 }

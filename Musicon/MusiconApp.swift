@@ -113,6 +113,10 @@ struct MusiconApp: App {
         WindowGroup {
             RootView()
                 .onAppear {
+                    // 전역: 텍스트 필드 밖 탭 시 키보드 내림
+                    DispatchQueue.main.async {
+                        UIApplication.shared.enableKeyboardDismissOnTap()
+                    }
                     // UI Test 모드: 샘플 데이터 시딩
                     if Self.isUITestMode {
                         SampleDataLoader.populateIfNeeded(sharedModelContainer.mainContext)

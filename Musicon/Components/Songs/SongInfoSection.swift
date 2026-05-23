@@ -153,10 +153,11 @@ struct SongInfoSection: View {
                 HStack(spacing: Spacing.sm) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Spacing.sm) {
-                            // 메타 정보 — "C · 130 BPM · 4/4" 한 줄 텍스트
+                            // 메타 정보 — "C · 130 BPM · 4/4" 한 줄 텍스트 (코드·BPM·박자 볼드 강조)
                             Text(metaStringForDisplay)
                                 .font(.cardSubtitle)
-                                .foregroundStyle(Color.textSecondary)
+                                .fontWeight(.bold)
+                                .foregroundStyle(Color.textPrimary)
 
                             // 태그 도트 + 이름
                             if let tags = song.tags, !tags.isEmpty {

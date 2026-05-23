@@ -64,7 +64,8 @@ struct CreateSongView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
+                // iPhone 은 섹션 간 간격을 줄임 (xl→lg), iPad 는 유지
+                VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.xl : Spacing.lg) {
                     // 기본 정보
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         Text(LocalizedString.musicBasicInfo.localized)

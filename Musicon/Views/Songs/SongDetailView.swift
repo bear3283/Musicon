@@ -27,14 +27,20 @@ struct SongDetailView: View {
             Color.brandSurface.ignoresSafeArea()
 
             GeometryReader { outerGeometry in
-                ScrollView {
-                    if DeviceType.isIPad {
-                        detailLayout(screenHeight: outerGeometry.size.height, isIPad: true)
-                    } else {
-                        detailLayout(screenHeight: outerGeometry.size.height, isIPad: false)
+                let isLandscape = outerGeometry.size.width > outerGeometry.size.height
+                if isLandscape {
+                    // 가로(iPad·iPhone): 콘티 상세처럼 2열 [정보+구조] | 악보
+                    landscapeLayout(
+                        screenWidth: outerGeometry.size.width,
+                        screenHeight: outerGeometry.size.height,
+                        isIPad: DeviceType.isIPad
+                    )
+                } else {
+                    ScrollView {
+                        detailLayout(screenHeight: outerGeometry.size.height, isIPad: DeviceType.isIPad)
                     }
+                    .scrollDismissesKeyboard(.interactively)
                 }
-                .scrollDismissesKeyboard(.interactively)
             }
         }
         .overlay(alignment: .center) {
@@ -154,6 +160,39 @@ struct SongDetailView: View {
             }
         }
         .padding(outerPadding)
+    }
+
+    /// 가로 레이아웃 — 콘티 상세처럼 왼쪽 [정보+구조](내부 스크롤) | 오른쪽 악보
+    @ViewBuilder
+    private func landscapeLayout(screenWidth: CGFloat, screenHeight: CGFloat, isIPad: Bool) -> some View {
+        let outerPadding: CGFloat = isIPad ? Spacing.xxl : Spacing.md
+        let rightWidth = (screenWidth - outerPadding * 2 - Spacing.lg) * (isIPad ? 0.5 : 0.52)
+        let sheetHeight = screenHeight - outerPadding * 2 - Spacing.md * 2
+
+        HStack(alignment: .top, spacing: Spacing.lg) {
+            // 왼쪽 열: 정보 + 구조 (편집 시 아래로 스크롤, 악보 침범 안 함)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    v2Card {
+                        SongInfoSection(song: song, isEditing: $isEditingInfo)
+                    }
+                    v2Card {
+                        SongStructureSection(song: song, isEditing: $isEditingStructure)
+                    }
+                }
+                .padding(.bottom, Spacing.md)
+            }
+            .frame(maxWidth: .infinity)
+            .scrollDismissesKeyboard(.interactively)
+
+            // 오른쪽 열: 악보 (고정 높이)
+            v2Card {
+                SheetMusicSection(song: song, availableHeight: sheetHeight)
+            }
+            .frame(width: rightWidth)
+        }
+        .padding(outerPadding)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     /// V2 섹션 카드 컨테이너 — 흰 배경 + ambient shadow

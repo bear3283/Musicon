@@ -105,7 +105,7 @@ enum SampleDataLoader {
     // MARK: - Placeholder Sheet Music
 
     /// 5선 보표 + 음표 모티프의 placeholder 악보 이미지 (스크린샷용)
-    private static func generatePlaceholderSheetMusic() -> Data {
+    static func generatePlaceholderSheetMusic() -> Data {
         let size = CGSize(width: 800, height: 1100)
         let renderer = UIGraphicsImageRenderer(size: size)
         let image = renderer.image { ctx in

@@ -16,6 +16,11 @@ struct SetlistDetailView: View {
 
     @State private var vm = SetlistDetailViewModel()
     @State private var showingChordView = false
+    // iPhone 가로: 제목 정보를 네비바(principal)로 올림 (곡 상세와 통일)
+    @State private var isLandscape: Bool = {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return false }
+        return scene.interfaceOrientation.isLandscape
+    }()
 
     @AppStorage("shareIncludeAnnotations") private var shareIncludeAnnotations: Bool = true
     @AppStorage("shareIncludePins") private var shareIncludePins: Bool = true
@@ -36,6 +41,49 @@ struct SetlistDetailView: View {
 
     var hasSheetMusic: Bool {
         sortedItems.contains { !$0.sheetMusicImages.isEmpty }
+    }
+
+    /// 네비바 제목에 올릴 "포함된 곡" — 제목 나열, 없으면 곡수
+    private var includedSongsText: String {
+        let titles = sortedItems
+            .map(\.title)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        if titles.isEmpty {
+            return "\(sortedItems.count)곡"
+        }
+        return titles.joined(separator: " · ")
+    }
+
+    /// iPhone 가로 네비바 principal — 이름·날짜·포함곡 (각 부분 글씨 다르게)
+    @ViewBuilder
+    private var landscapeNavTitle: some View {
+        VStack(spacing: 1) {
+            // 콘티 이름 — 가장 굵고 크게
+            Text(setlist.title)
+                .font(.subheadline)
+                .fontWeight(.bold)
+                .foregroundStyle(Color.textPrimary)
+                .lineLimit(1)
+
+            HStack(spacing: 5) {
+                // 날짜 — 보조색 caption
+                if let date = setlist.performanceDate {
+                    Text(date, format: .dateTime.month(.abbreviated).day())
+                        .font(.caption)
+                        .foregroundStyle(Color.textSecondary)
+                    Text("·")
+                        .font(.caption2)
+                        .foregroundStyle(Color.textTertiary)
+                }
+                // 포함된 곡 — 가장 옅은 caption2
+                Text(includedSongsText)
+                    .font(.caption2)
+                    .foregroundStyle(Color.textTertiary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+        }
+        .frame(maxWidth: 460)
     }
 
     // MARK: - V2 Empty / Add Components
@@ -106,10 +154,23 @@ struct SetlistDetailView: View {
                 }
             }
         }
-        .navigationTitle("")
+        // iPad: 제목을 네비게이션 바로 올려 본문 헤더를 슬림하게 (곡 상세와 동일 패턴)
+        .navigationTitle(DeviceType.isIPad && !vm.isEditing ? setlist.title : "")
         .navigationBarTitleDisplayMode(.inline)
         .tint(Color.brandAccent)
+        // iPhone 가로: 탭바 숨겨 카드가 하단까지 꽉 차도록
+        .toolbar((!DeviceType.isIPad && isLandscape) ? .hidden : .automatic, for: .tabBar)
+        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+            guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+            isLandscape = scene.interfaceOrientation.isLandscape
+        }
         .toolbar {
+            // iPhone 가로: 이름·날짜·포함곡을 네비바 제목으로 (곡 상세와 통일)
+            if !DeviceType.isIPad && isLandscape && !vm.isEditing && !sortedItems.isEmpty {
+                ToolbarItem(placement: .principal) {
+                    landscapeNavTitle
+                }
+            }
             if vm.isEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -307,7 +368,7 @@ struct SetlistDetailView: View {
         @Bindable var vm = vm
         return List {
             SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
-                .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
+                .listRowInsets(EdgeInsets(top: Spacing.lg, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
                 .listRowBackground(
                     RoundedRectangle(cornerRadius: CornerRadius.large)
                         .fill(Color.surfaceCard)

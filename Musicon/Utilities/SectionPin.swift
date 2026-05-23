@@ -452,7 +452,7 @@ struct PinEditPageView: View {
             let imageRect = renderedImageRect(imageSize: image.size, in: geometry.size)
 
             ZStack {
-                Color.black
+                Color(.systemGray6)
                 Image(uiImage: image).resizable().scaledToFit()
 
                 // ① 필기 미리보기 레이어 (read-only, 참조용)
@@ -572,7 +572,7 @@ struct PinEditPageView: View {
                 }
             }
         }
-        .background(Color.black)
+        .background(Color(.systemGray6))
         // 슬라이더(pinSize) 변경 → 선택된 핀 크기 실시간 업데이트
         .onChange(of: pinSize) { _, newValue in
             guard let id = selectedPinId else { return }

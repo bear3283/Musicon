@@ -24,6 +24,7 @@ struct CreateSongStructureSection: View {
     @State private var editingSection: TempSection?
     @State private var deletingSection: TempSection?
     @State private var draggingSection: TempSection?
+    @State private var structureWidth: CGFloat = 0   // 편집 모드 박스 폭 동적 계산용
 
     var sortedSections: [TempSection] {
         sections.sorted { $0.order < $1.order }
@@ -194,11 +195,17 @@ struct CreateSongStructureSection: View {
                     .padding(.horizontal, 4)
 
                     // FlowLayout으로 자동 줄바꿈
-                    let sectionWidth: CGFloat = 55
                     let sectionHeight: CGFloat = 44
-                    let dropZoneWidth: CGFloat = 44
-                    let itemSpacing: CGFloat = 6
+                    let dropZoneWidth: CGFloat = DeviceType.isIPad ? 44 : 30
+                    let itemSpacing: CGFloat = DeviceType.isIPad ? 6 : 4
                     let lineSpacing: CGFloat = 16
+                    // iPhone은 가용 폭을 4등분해 박스가 가로를 꽉 채우도록 (iPad는 고정 크기)
+                    let sectionWidth: CGFloat = {
+                        if DeviceType.isIPad { return 55 }
+                        guard structureWidth > 0 else { return 44 }
+                        let columnWidth = (structureWidth - itemSpacing * 3) / 4
+                        return max(40, floor(columnWidth - dropZoneWidth))
+                    }()
 
                     FlowLayout(spacing: itemSpacing, lineSpacing: lineSpacing) {
                         ForEach(Array(sortedSections.enumerated()), id: \.element.id) { index, section in
@@ -320,6 +327,12 @@ struct CreateSongStructureSection: View {
                         }
                     }
                     .padding(.vertical, 8)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear.preference(key: FlowAvailableWidthKey.self, value: proxy.size.width)
+                        }
+                    )
+                    .onPreferenceChange(FlowAvailableWidthKey.self) { structureWidth = $0 }
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else {
