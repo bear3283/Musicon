@@ -1,10 +1,7 @@
-v2.0.0 — V2 Design Update
+v2.0.1 — UI Update & Improvements
 
-• New: Setlist song details are now split into Song Info / Structure / Sheet Music sections, each editable inline just like the song screen. On iPad landscape, info & structure sit beside the sheet music in two columns.
-• New: Choose from 6 themes (Cloud Dancer · Mocha · Midnight · Atlantic · Terracotta · Hematite). Settings → Library → Theme.
-• New: Consecutive identical sections are now automatically grouped as "V ×2 → C ×2" so you can grasp song structure at a glance. They expand to individual chips in reorder mode for granular edits.
-• New: Help guide fully rebuilt with FAQ + 17 interactive walkthrough simulations. Settings → How to use.
-• Improved: Full V2 visual redesign with a softer Toss/Karrot-inspired feel — unified card shapes, spacing, and haptics.
-• Improved: Performance mode in sheet music view now shows an exit confirmation to prevent accidental dismissal.
-• Improved: Song info and song structure now have separate edit modes for a cleaner workflow.
-• Improved: iPad Settings layout unified with iPhone for consistent navigation.
+• Improved: Structure editing now fits more section chips per row (4) and stretches them to fill the screen width.
+• Improved: On iPhone landscape, setlist song details show info & structure beside the sheet music in two columns.
+• Improved: On iPhone landscape, the setlist name, date, and song info move up into the title bar and the tab bar is hidden to give the sheet music more room.
+• Improved: Tap anywhere outside a text field to dismiss the keyboard.
+• Improved: Unified delete confirmation for folders, tags, and section sets.
