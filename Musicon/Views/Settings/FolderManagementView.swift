@@ -195,11 +195,13 @@ struct FolderListItem: View {
         .padding(.vertical, Spacing.xs)
         .contentShape(Rectangle())
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(role: .destructive) {
+            // role: .destructive 제거 — 확인 알럿 전 행이 미리 접혔다 되돌아오는 혼란 방지
+            Button {
                 onDelete()
             } label: {
                 Label(LocalizedString.actionDelete.localized, systemImage: "trash")
             }
+            .tint(.red)
 
             Button {
                 onEdit()

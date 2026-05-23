@@ -183,10 +183,11 @@ struct SetlistItemStructureSection: View {
             }
             .padding(.horizontal, 4)
 
-            let sectionWidth: CGFloat = 55
+            // iPhone은 박스를 줄여 한 줄에 4개가 들어오도록 (iPad는 기존 크기 유지)
+            let sectionWidth: CGFloat = DeviceType.isIPad ? 55 : 44
             let sectionHeight: CGFloat = 44
-            let dropZoneWidth: CGFloat = 32
-            let itemSpacing: CGFloat = 6
+            let dropZoneWidth: CGFloat = DeviceType.isIPad ? 32 : 30
+            let itemSpacing: CGFloat = DeviceType.isIPad ? 6 : 4
             let lineSpacing: CGFloat = 16
 
             FlowLayout(spacing: itemSpacing, lineSpacing: lineSpacing) {

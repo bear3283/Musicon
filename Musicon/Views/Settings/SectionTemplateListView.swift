@@ -46,9 +46,6 @@ struct SectionTemplateListView: View {
                     .onMove { from, to in
                         moveTemplate(from: from, to: to)
                     }
-                    .onDelete { indexSet in
-                        deleteTemplates(at: indexSet)
-                    }
                 } header: {
                     HStack {
                         Text(LocalizedString.settingsSectionTemplate.localized)
@@ -79,6 +76,27 @@ struct SectionTemplateListView: View {
         }
         .sheet(item: $editingTemplate) { template in
             AddEditSectionTemplateView(template: template)
+        }
+        .alert(
+            LocalizedString.templateDeleteConfirm.localized,
+            isPresented: Binding(
+                get: { deletingTemplate != nil },
+                set: { if !$0 { deletingTemplate = nil } }
+            ),
+            presenting: deletingTemplate
+        ) { template in
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {
+                deletingTemplate = nil
+            }
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                withAnimation {
+                    modelContext.delete(template)
+                    try? modelContext.save()
+                }
+                deletingTemplate = nil
+            }
+        } message: { _ in
+            Text(LocalizedString.templateDeleteMessage.localized)
         }
     }
 
@@ -114,6 +132,15 @@ struct SectionTemplateListView: View {
             .padding(.vertical, Spacing.xs)
         }
         .buttonStyle(.plain)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            // 비파괴 버튼 → 확인 알럿 후 삭제 (행이 미리 접히는 혼란 방지)
+            Button {
+                deletingTemplate = template
+            } label: {
+                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+            }
+            .tint(.red)
+        }
     }
 
     // MARK: - Private Methods
@@ -129,13 +156,6 @@ struct SectionTemplateListView: View {
         try? modelContext.save()
     }
 
-    private func deleteTemplates(at indexSet: IndexSet) {
-        for index in indexSet {
-            let template = templates[index]
-            modelContext.delete(template)
-        }
-        try? modelContext.save()
-    }
 }
 
 #Preview {

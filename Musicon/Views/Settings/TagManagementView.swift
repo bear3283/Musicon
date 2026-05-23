@@ -108,12 +108,14 @@ struct TagManagementView: View {
                         tagToEdit = tag
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
+                        // role: .destructive 제거 — 확인 알럿 전 행이 미리 접혔다 되돌아오는 혼란 방지
+                        Button {
                             tagToDelete = tag
                             showingDeleteAlert = true
                         } label: {
                             Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                         }
+                        .tint(.red)
 
                         Button {
                             tagToEdit = tag

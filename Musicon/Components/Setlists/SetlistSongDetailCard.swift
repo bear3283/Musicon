@@ -116,7 +116,8 @@ struct SetlistSongDetailCard: View {
         // iPhone 은 섹션 간 간격을 줄임 (md), iPad 세로는 lg 유지
         VStack(alignment: .leading, spacing: isIPad ? Spacing.lg : Spacing.md) {
             sectionCard { infoSectionView }
-            if !(item.sections ?? []).isEmpty { sectionCard { structureSectionView2 } }
+            // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능 (빠른추가 버튼)
+            sectionCard { structureSectionView2 }
             if !item.sheetMusicImages.isEmpty {
                 sectionCard { sheetMusicPortraitView }
             }
@@ -169,9 +170,8 @@ struct SetlistSongDetailCard: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     sectionCard { infoSectionView }
-                    if !(item.sections ?? []).isEmpty {
-                        sectionCard { structureSectionView2 }
-                    }
+                    // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능
+                    sectionCard { structureSectionView2 }
                 }
                 .padding(.bottom, Spacing.lg)
             }
