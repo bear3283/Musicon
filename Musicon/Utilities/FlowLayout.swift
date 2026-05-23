@@ -7,6 +7,14 @@
 
 import SwiftUI
 
+// MARK: - 컨테이너 가용 폭 측정용 (구조 편집에서 박스 폭을 동적 계산)
+struct FlowAvailableWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
 // MARK: - FlowLayout for wrapping sections
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8

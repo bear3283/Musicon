@@ -18,6 +18,9 @@ struct SetlistSongDetailCard: View {
     let isEditing: Bool
     let onDelete: () -> Void
     var isIPad: Bool = false
+    // iPhone 가로: 페이저가 실제 가용 크기를 넘겨 2열 레이아웃을 그림
+    var iPhoneLandscape: Bool = false
+    var availableSize: CGSize = .zero
 
     @State private var showingItemDetail = false
     @State private var showingDeleteAlert = false
@@ -53,6 +56,8 @@ struct SetlistSongDetailCard: View {
         Group {
             if isIPad && isLandscapeOrientation {
                 landscapeLayout
+            } else if iPhoneLandscape {
+                iPhoneLandscapeLayout
             } else {
                 portraitLayout
             }
@@ -186,6 +191,36 @@ struct SetlistSongDetailCard: View {
         // 페이지 높이 고정 → 왼쪽 편집이 늘어나도 전체 높이/악보가 커지지 않음
         .frame(maxWidth: .infinity, alignment: .top)
         .frame(height: pageHeight)
+    }
+
+    // MARK: - iPhone 가로 2열 (곡 상세 가로와 동일 패턴 — 정보+구조 | 악보)
+
+    @ViewBuilder
+    private var iPhoneLandscapeLayout: some View {
+        let hasSheet = !item.sheetMusicImages.isEmpty
+        // 악보 열은 약 절반, 정보+구조 열이 나머지
+        let rightWidth = hasSheet ? availableSize.width * 0.5 : 0
+
+        HStack(alignment: .top, spacing: Spacing.md) {
+            // 왼쪽 열: 정보 + 구조 (편집 시 내부 스크롤, 악보 침범 안 함)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    sectionCard { infoSectionView }
+                    // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능
+                    sectionCard { structureSectionView2 }
+                }
+                .padding(.bottom, Spacing.md)
+            }
+            .frame(maxWidth: .infinity)
+
+            // 오른쪽 열: 악보 (헤더 좌측 + 이미지 전체 높이)
+            if hasSheet {
+                sectionCard { sheetMusicLandscapeSideHeaderView }
+                    .frame(width: rightWidth)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .top)
+        .frame(height: availableSize.height)
     }
 
     // MARK: - Shared Subviews
@@ -398,50 +433,71 @@ struct SetlistSongDetailCard: View {
 
             // GeometryReader로 실제 가용 높이 측정 → 카드 하단까지 이미지 채움
             GeometryReader { geo in
-                let imageHeight = geo.size.height
+                sheetImagesContent(imageHeight: geo.size.height)
+            }
+        }
+    }
 
-                if item.sheetMusicImages.count == 1,
-                   let imageData = item.sheetMusicImages.first,
-                   let uiImage = UIImage(data: imageData) {
-                    let ar = uiImage.size.width / uiImage.size.height
-                    let displayWidth = imageHeight * ar
-                    ZStack(alignment: .topLeading) {
-                        Image(uiImage: uiImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: displayWidth, height: imageHeight)
-                            .overlay { pinAnnotationOverlay(uiImage: uiImage, index: 0) }
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .onTapGesture { selectedSheetImageIndex = 0 }
-                    }
-                } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(alignment: .top, spacing: 16) {
-                            ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                                if let uiImage = UIImage(data: imageData) {
-                                    let ar = uiImage.size.width / uiImage.size.height
-                                    let displayWidth = imageHeight * ar
-                                    ZStack(alignment: .topLeading) {
-                                        Image(uiImage: uiImage)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: displayWidth, height: imageHeight)
-                                            .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                                            .onTapGesture { selectedSheetImageIndex = index }
-                                    }
+    /// iPhone 가로: 헤더를 왼쪽에 두고 악보를 그 오른쪽에 전체 높이로 길게 배치
+    private var sheetMusicLandscapeSideHeaderView: some View {
+        HStack(alignment: .top, spacing: 8) {
+            // 헤더 — 왼쪽 (이미지가 헤더 하단이 아닌 헤더 높이부터 시작)
+            Text(LocalizedString.sheetMusicSectionTitle.localized)
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.textPrimary)
+                .fixedSize()
+
+            // 악보 이미지 — 오른쪽, 전체 높이
+            GeometryReader { geo in
+                sheetImagesContent(imageHeight: geo.size.height)
+            }
+        }
+    }
+
+    /// 악보 이미지 렌더링 (가로 공용 — 단일/다중)
+    @ViewBuilder
+    private func sheetImagesContent(imageHeight: CGFloat) -> some View {
+        if item.sheetMusicImages.count == 1,
+           let imageData = item.sheetMusicImages.first,
+           let uiImage = UIImage(data: imageData) {
+            let ar = uiImage.size.width / uiImage.size.height
+            let displayWidth = imageHeight * ar
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: displayWidth, height: imageHeight)
+                    .overlay { pinAnnotationOverlay(uiImage: uiImage, index: 0) }
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .onTapGesture { selectedSheetImageIndex = 0 }
+            }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 16) {
+                    ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                        if let uiImage = UIImage(data: imageData) {
+                            let ar = uiImage.size.width / uiImage.size.height
+                            let displayWidth = imageHeight * ar
+                            ZStack(alignment: .topLeading) {
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .scaledToFit()
                                     .frame(width: displayWidth, height: imageHeight)
-                                    .scrollTransition { content, phase in
-                                        content.scaleEffect(phase.isIdentity ? 1 : 0.95)
-                                    }
-                                }
+                                    .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    .onTapGesture { selectedSheetImageIndex = index }
+                            }
+                            .frame(width: displayWidth, height: imageHeight)
+                            .scrollTransition { content, phase in
+                                content.scaleEffect(phase.isIdentity ? 1 : 0.95)
                             }
                         }
-                        .scrollTargetLayout()
                     }
-                    .scrollTargetBehavior(.viewAligned)
                 }
+                .scrollTargetLayout()
             }
+            .scrollTargetBehavior(.viewAligned)
         }
     }
 
