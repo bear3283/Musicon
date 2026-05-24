@@ -127,6 +127,10 @@ struct SongInfoSection: View {
                             .tint(.brandAccent)
                         }
                         .frame(maxWidth: .infinity)
+
+                        TapTempoControl(bpm: $editedTempo)
+                            .padding(.leading, 8)
+                            .offset(y: 28)   // 탭 시 뜨는 BPM 버블 공간 확보 (행 높이의 ~20% 하단)
                     }
                     .frame(height: 140)
                     .v2InputField()

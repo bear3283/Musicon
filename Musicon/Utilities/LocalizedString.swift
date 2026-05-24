@@ -74,6 +74,8 @@ enum LocalizedString {
     static let musicKey = "music.key"
     static let musicTempo = "music.tempo"
     static let musicTempoBPM = "music.tempo.bpm"
+    static let tapTempoA11y = "a11y.tap.tempo"
+    static let tapTempoHint = "a11y.tap.tempo.hint"
     static let musicTimeSignature = "music.timeSignature"
     static let musicInfo = "music.info"
     static let musicBasicInfo = "music.basicInfo"

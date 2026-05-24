@@ -132,6 +132,10 @@ struct CreateSongView: View {
                                 .accessibilityLabel(LocalizedString.a11ySongInfoTimeSignature.localized)
                             }
                             .frame(maxWidth: .infinity)
+
+                            TapTempoControl(bpm: $tempo)
+                                .padding(.leading, 8)
+                                .offset(y: 24)   // 탭 시 뜨는 BPM 버블 공간 확보 (행 높이의 ~20% 하단)
                         }
                         .frame(height: 120)
                         .background(Color(.systemGray6))
