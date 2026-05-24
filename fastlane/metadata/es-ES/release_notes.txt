@@ -1,4 +1,4 @@
-v2.0.1 — Actualización y mejoras de la interfaz
+v2.1.1 — Tap Tempo y mejoras de interfaz
 
 • Nuevo: Añadido un pad de Tap Tempo — toca al ritmo en la pantalla de información de la canción y los BPM se miden automáticamente.
 • Mejora: Al editar la estructura ahora caben más secciones por fila (4) y se ajustan para llenar el ancho de la pantalla.
