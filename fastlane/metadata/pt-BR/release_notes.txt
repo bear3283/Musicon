@@ -1,5 +1,6 @@
-v2.0.1 — Atualização e melhorias da interface
+v2.1.1 — Tap Tempo e melhorias de interface
 
+• Novo: Adicionado um pad de Tap Tempo — toque no ritmo na tela de informações da música e os BPM são medidos automaticamente.
 • Melhoria: Ao editar a estrutura agora cabem mais seções por linha (4) e elas se ajustam para preencher a largura da tela.
 • Melhoria: No iPhone na horizontal, os detalhes da música do setlist mostram informações e estrutura ao lado da partitura em duas colunas.
 • Melhoria: No iPhone na horizontal, o nome, a data e as informações das músicas do setlist sobem para a barra de título e a barra de abas é ocultada para dar mais espaço à partitura.
