@@ -108,6 +108,10 @@ struct SetlistItemOrderAndInfoSection: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+
+                TapTempoControl(bpm: $editedTempo)
+                    .padding(.leading, 8)
+                    .offset(y: DeviceType.isIPad ? 24 : 20)   // 탭 시 뜨는 BPM 버블 공간 확보 (행 높이의 ~20% 하단)
             }
             .frame(height: DeviceType.isIPad ? 120 : 100)
             .padding(.horizontal, DeviceType.isIPad ? 12 : 6)

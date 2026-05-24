@@ -48,6 +48,8 @@
 "music.key" = "Key";
 "music.tempo" = "Tempo";
 "music.tempo.bpm" = "Tempo (BPM)";
+"a11y.tap.tempo" = "Measure tempo by tapping";
+"a11y.tap.tempo.hint" = "Tap repeatedly in rhythm to measure BPM";
 "music.timeSignature" = "Time Signature";
 "music.info" = "Music Info";
 "music.basicInfo" = "Basic Info";

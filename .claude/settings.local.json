@@ -143,7 +143,13 @@
       "Bash(gh pr create --base main --head feat/debug-sampledata-marketing --title 'feat: 콘티 개편·UI 다듬기 + 디버그 샘플데이터·마케팅 \\(v2.0.0\\)' --body ' *)",
       "Bash(awk '{print $2, $11, $12, $13}')",
       "Bash(gh pr *)",
-      "Bash(git fetch *)"
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git tag *)",
+      "Read(//Users/bear/**)",
+      "Bash(env)",
+      "Bash(sed -n '88,135p' Musicon/Views/Songs/CreateSongView.swift)",
+      "Bash(sed -n '55,105p' Musicon/Components/Setlists/SetlistItemOrderAndInfoSection.swift)"
     ],
     "deny": [],
     "ask": []

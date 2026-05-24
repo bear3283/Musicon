@@ -48,6 +48,8 @@
 "music.key" = "Tonalidad";
 "music.tempo" = "Tempo";
 "music.tempo.bpm" = "Tempo (BPM)";
+"a11y.tap.tempo" = "Medir el tempo tocando";
+"a11y.tap.tempo.hint" = "Toca al ritmo varias veces para medir los BPM";
 "music.timeSignature" = "Compás";
 "music.info" = "Info musical";
 "music.basicInfo" = "Info básica";

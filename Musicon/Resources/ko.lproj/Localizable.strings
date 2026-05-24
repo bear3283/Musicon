@@ -48,6 +48,8 @@
 "music.key" = "코드";
 "music.tempo" = "템포";
 "music.tempo.bpm" = "템포 (BPM)";
+"a11y.tap.tempo" = "탭으로 템포 측정";
+"a11y.tap.tempo.hint" = "리듬에 맞춰 여러 번 두드리면 BPM이 측정됩니다";
 "music.timeSignature" = "박자";
 "music.info" = "음악 정보";
 "music.basicInfo" = "기본 정보";
