@@ -232,3 +232,4 @@ struct ContentPlaceholderView: View {
     RootView()
         .modelContainer(for: [Song.self, Setlist.self], inMemory: true)
 }
+ 

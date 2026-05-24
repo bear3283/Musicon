@@ -1,5 +1,6 @@
 v2.0.1 — UI Update & Improvements
 
+• New: Added a Tap Tempo pad — tap in rhythm on the song info screen and the BPM is measured automatically.
 • Improved: Structure editing now fits more section chips per row (4) and stretches them to fill the screen width.
 • Improved: On iPhone landscape, setlist song details show info & structure beside the sheet music in two columns.
 • Improved: On iPhone landscape, the setlist name, date, and song info move up into the title bar and the tab bar is hidden to give the sheet music more room.
