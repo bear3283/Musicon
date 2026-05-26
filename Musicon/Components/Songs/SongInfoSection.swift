@@ -157,11 +157,16 @@ struct SongInfoSection: View {
                 HStack(spacing: Spacing.sm) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Spacing.sm) {
-                            // 메타 정보 — "C · 130 BPM · 4/4" 한 줄 텍스트 (코드·BPM·박자 볼드 강조)
-                            Text(metaStringForDisplay)
-                                .font(.cardSubtitle)
-                                .fontWeight(.bold)
-                                .foregroundStyle(Color.textPrimary)
+                            // 메타 정보 — 콘티와 동일한 색상 배지 (키=파랑·BPM=초록·박자=주황)
+                            if let key = song.key, !key.isEmpty {
+                                Badge(key, style: .code, isLarge: DeviceType.isIPad)
+                            }
+                            if let tempo = song.tempo {
+                                Badge("\(tempo) BPM", style: .tempo, isLarge: DeviceType.isIPad)
+                            }
+                            if let ts = song.timeSignature, !ts.isEmpty {
+                                Badge(ts, style: .signature, isLarge: DeviceType.isIPad)
+                            }
 
                             // 태그 도트 + 이름
                             if let tags = song.tags, !tags.isEmpty {

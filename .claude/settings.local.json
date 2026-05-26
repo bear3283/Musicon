@@ -155,7 +155,9 @@
       "Bash(sed -n '95,120p' Musicon/Views/Songs/SongDetailView.swift)",
       "Bash(sed -n '205,225p' Musicon/Views/Setlists/SetlistDetailView.swift)",
       "Bash(sed -n '145,222p' Musicon/Views/Songs/SongListView.swift)",
-      "Bash(sed -n '235,285p' Musicon/Views/Setlists/SetlistListView.swift)"
+      "Bash(sed -n '235,285p' Musicon/Views/Setlists/SetlistListView.swift)",
+      "Bash(sed -n '30,42p' Musicon/Components/Songs/SongInfoSection.swift)",
+      "Bash(sed -n '155,178p' Musicon/Components/Songs/SongInfoSection.swift)"
     ],
     "deny": [],
     "ask": []

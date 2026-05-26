@@ -159,9 +159,10 @@ struct SongDetailView: View {
     @ViewBuilder
     private func detailLayout(screenHeight: CGFloat, isIPad: Bool) -> some View {
         let outerPadding: CGFloat = isIPad ? Spacing.xxl : Spacing.md
-        let sheetHeight: CGFloat = isIPad ? 720 : 520
+        // 세로: 악보를 이미지 비율(자연 크기)대로 크게 — 상한을 넉넉히 (콘티 세로 악보처럼)
+        let sheetHeight: CGFloat = isIPad ? 1200 : 900
 
-        VStack(alignment: .leading, spacing: Spacing.md) {
+        VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.lg : Spacing.md) {
             v2Card {
                 SongInfoSection(song: song, isEditing: $isEditingInfo)
             }
@@ -187,7 +188,7 @@ struct SongDetailView: View {
         HStack(alignment: .top, spacing: Spacing.lg) {
             // 왼쪽 열: 정보 + 구조 (편집 시 아래로 스크롤, 악보 침범 안 함)
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: Spacing.md) {
+                VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.lg : Spacing.md) {
                     v2Card {
                         SongInfoSection(song: song, isEditing: $isEditingInfo)
                     }
@@ -214,11 +215,12 @@ struct SongDetailView: View {
     @ViewBuilder
     private func v2Card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         content()
-            .padding(Spacing.md)
+            // 콘티 sectionCard 와 동일: iPad 는 넉넉한 패딩(lg), 그림자 0.5
+            .padding(DeviceType.isIPad ? Spacing.lg : Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceCard)
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
-            .ambientShadow(intensity: 0.7)
+            .ambientShadow(intensity: 0.5)
     }
 }
 
