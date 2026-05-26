@@ -16,6 +16,7 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
     private let title: String
     private let subtitle: String?
     private let image: UIImage?
+    private let youtubeLinks: [String]
 
     /// Initialize with URL and display information
     /// - Parameters:
@@ -23,11 +24,13 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
     ///   - title: Display title (e.g., song title or setlist title)
     ///   - subtitle: Optional subtitle (e.g., "Musicon에서 공유됨")
     ///   - image: Optional preview image shown in share sheet metadata
-    init(url: URL, title: String, subtitle: String? = nil, image: UIImage? = nil) {
+    ///   - youtubeLinks: 공유 텍스트에 함께 포함할 유튜브 링크들 (콘티는 포함된 모든 곡)
+    init(url: URL, title: String, subtitle: String? = nil, image: UIImage? = nil, youtubeLinks: [String] = []) {
         self.url = url
         self.title = title
         self.subtitle = subtitle
         self.image = image
+        self.youtubeLinks = youtubeLinks
         super.init()
     }
 
@@ -59,26 +62,37 @@ class ShareActivityItemSource: NSObject, UIActivityItemSource {
                 || activityType == .mail
 
             if isMessaging {
-                return Self.buildShareMessage(title: title, urlString: decodedURLString)
+                return Self.buildShareMessage(title: title, urlString: decodedURLString, youtubeLinks: youtubeLinks)
             }
         }
 
         // 복사 등 나머지: 앱 다운로드 안내 포함 텍스트 반환
-        return Self.buildShareMessage(title: title, urlString: decodedURLString)
+        return Self.buildShareMessage(title: title, urlString: decodedURLString, youtubeLinks: youtubeLinks)
     }
 
     /// 공유 메시지 조합
     /// 앱이 없는 수신자도 App Store에서 바로 다운로드할 수 있도록 링크 포함
-    private static func buildShareMessage(title: String, urlString: String) -> String {
-        return """
+    private static func buildShareMessage(title: String, urlString: String, youtubeLinks: [String] = []) -> String {
+        var message = """
         🎵 \(title)
 
         Musicon 앱으로 열기:
         \(urlString)
+        """
+
+        // 유튜브 링크 포함 (곡/콘티에 유튜브가 있으면 — 콘티는 모든 곡)
+        let validLinks = youtubeLinks.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        if !validLinks.isEmpty {
+            message += "\n\n▶️ YouTube\n" + validLinks.joined(separator: "\n")
+        }
+
+        message += """
+
 
         앱이 없으신가요? 아래에서 다운받고 콘티를 공유받으세요 👇
         \(ShareURLHelper.appStoreURL)
         """
+        return message
     }
 
     /// Rich link metadata for preview

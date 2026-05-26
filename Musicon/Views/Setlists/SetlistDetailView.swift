@@ -12,10 +12,12 @@ import CloudKit
 
 struct SetlistDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     let setlist: Setlist
 
     @State private var vm = SetlistDetailViewModel()
     @State private var showingChordView = false
+    @State private var showShareSuccess = false
     // iPhone 가로: 제목 정보를 네비바(principal)로 올림 (곡 상세와 통일)
     @State private var isLandscape: Bool = {
         guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return false }
@@ -270,14 +272,22 @@ struct SetlistDetailView: View {
                     subtitle: LocalizedString.setlistShareFromApp.localized,
                     previewImage: vm.shareCardImage,
                     detailImage: vm.shareDetailImage,
-                    onComplete: { _ in
+                    youtubeLinks: sortedItems.compactMap { $0.youtubeLink }
+                        .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
+                    onComplete: { completed in
                         vm.showingShareActivity = false
                         vm.shareURLToPresent = nil
                         vm.shareCardImage = nil
                         vm.shareDetailImage = nil
+                        if completed { showShareSuccess = true }
                     }
                 )
             }
+        }
+        .alert("공유 완료", isPresented: $showShareSuccess) {
+            Button(LocalizedString.actionConfirm.localized) { dismiss() }
+        } message: {
+            Text("공유가 완료되었습니다. 콘티 목록으로 이동합니다.")
         }
         .overlay {
             if showingChordView {
