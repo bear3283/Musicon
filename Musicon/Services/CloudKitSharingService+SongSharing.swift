@@ -311,12 +311,12 @@ extension CloudKitSharingService {
 
     /// Public DB에서 공유된 곡 번들 가져오기
     func importSongBundleFromPublic(slug: String, into modelContext: ModelContext) async throws -> [Song] {
-        let actualSlug = ShareURLHelper.extractBundleSlug(slug)
-
         isSharing = true
         defer { isSharing = false }
 
-        let predicate = NSPredicate(format: "shareSlug == %@", actualSlug)
+        // 저장된 shareSlug 는 "bundle/" 접두사를 포함한다(export + getSharedContentType 와 동일).
+        // 접두사를 떼면 저장값과 불일치하여 notFound 가 발생하므로 전체 슬러그로 조회한다.
+        let predicate = NSPredicate(format: "shareSlug == %@", slug)
         let query = CKQuery(recordType: "PublicSharedSongBundle", predicate: predicate)
 
         do {
