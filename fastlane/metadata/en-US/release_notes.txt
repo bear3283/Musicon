@@ -1,8 +1,8 @@
-v2.1.1 — Tap Tempo & UI improvements
+v2.1.2 — Sharing & cleanup improvements
 
-• New: Added a Tap Tempo pad — tap in rhythm on the song info screen and the BPM is measured automatically.
-• Improved: Structure editing now fits more section chips per row (4) and stretches them to fill the screen width.
-• Improved: On iPhone landscape, setlist song details show info & structure beside the sheet music in two columns.
-• Improved: On iPhone landscape, the setlist name, date, and song info move up into the title bar and the tab bar is hidden to give the sheet music more room.
-• Improved: Tap anywhere outside a text field to dismiss the keyboard.
-• Improved: Unified delete confirmation for folders, tags, and section sets.
+• New: Select multiple setlists and share them all at once.
+• New: Select multiple songs or setlists and delete them at once.
+• Improved: Importing a shared link now shows the added song/setlist names and takes you to the right list.
+• Improved: Songs now share with a card image like setlists, and YouTube links are included in the shared text.
+• Improved: Song detail unified with the setlist design — colored key/BPM/time badges and a larger sheet view.
+• Fixed: Resolved an error when importing a multi-song bundle share link.
