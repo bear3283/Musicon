@@ -212,7 +212,7 @@ struct SetlistListView: View {
                                 }
                             } label: {
                                 Image(systemName: isSelectionMode ? "xmark.circle.fill" : "checkmark.circle")
-                                    .foregroundStyle(isSelectionMode ? .red : Color.brandAccent)
+                                    .foregroundStyle(isSelectionMode ? Color.secondary : Color.brandAccent)
                             }
                             .accessibilityLabel(isSelectionMode ? LocalizedString.songListDeselectMode.localized : LocalizedString.songListSelectMode.localized)
                             .sensoryFeedback(MusiconHaptic.selection, trigger: isSelectionMode)
@@ -408,12 +408,14 @@ struct SetlistListView: View {
     // MARK: - Selection Action Bar (다중 공유)
 
     private var selectionActionBar: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 10) {
             Text(LocalizedString.songListSelectedCountLabel.localized(selectedSetlistIds.count))
                 .font(.cardSubtitle)
                 .foregroundStyle(Color.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
 
-            Spacer()
+            Spacer(minLength: 4)
 
             Button {
                 if selectedSetlistIds.count == filteredSetlists.count {
@@ -424,17 +426,26 @@ struct SetlistListView: View {
             } label: {
                 Text(selectedSetlistIds.count == filteredSetlists.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
                     .font(.cardSubtitle)
+                    .lineLimit(1)
+                    .fixedSize()
             }
 
-            // 선택 삭제
+            // 선택 삭제 (공유 버튼과 동일한 캡슐 형식, 빨강)
             Button {
                 showingBulkDeleteAlert = true
             } label: {
-                Image(systemName: "trash")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.red)
-                    .padding(.horizontal, Spacing.sm)
-                    .padding(.vertical, Spacing.sm)
+                HStack(spacing: 4) {
+                    Image(systemName: "trash")
+                    Text(LocalizedString.actionDelete.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.red)
+                .clipShape(Capsule())
+                .ambientShadow(color: .red, intensity: 0.6)
+                .fixedSize()
             }
             .disabled(selectedSetlistIds.isEmpty)
             .accessibilityLabel(LocalizedString.actionDelete.localized)
@@ -457,6 +468,7 @@ struct SetlistListView: View {
                 .background(LinearGradient.accentGlow)
                 .clipShape(Capsule())
                 .ambientShadow(color: .brandAccent, intensity: 0.8)
+                .fixedSize()
             }
             .disabled(isExportingBundle || selectedSetlistIds.isEmpty)
         }
