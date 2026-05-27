@@ -9,6 +9,11 @@
 import SwiftUI
 import SwiftData
 
+extension Notification.Name {
+    /// 공유 가져오기 완료 후 해당 목록 탭으로 이동 (userInfo["songs"]: Bool)
+    static let musiconNavigateToList = Notification.Name("musiconNavigateToList")
+}
+
 enum SidebarTab: Hashable {
     case songs
     case setlists
@@ -59,6 +64,11 @@ struct RootView: View {
             set: { if !$0 { hasCompletedOnboarding = true } }
         )) {
             OnboardingView()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .musiconNavigateToList)) { note in
+            guard let toSongs = note.userInfo?["songs"] as? Bool else { return }
+            currentTab = toSongs ? .songs : .setlists
+            selectedTab = toSongs ? .songs : .setlists
         }
     }
 
