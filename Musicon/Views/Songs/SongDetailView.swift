@@ -201,9 +201,9 @@ struct SongDetailView: View {
             .frame(maxWidth: .infinity)
             .scrollDismissesKeyboard(.interactively)
 
-            // 오른쪽 열: 악보 (고정 높이)
+            // 오른쪽 열: 악보 (콘티 가로처럼 악보만 크게 — 추가/메모 숨김)
             v2Card {
-                SheetMusicSection(song: song, availableHeight: sheetHeight)
+                SheetMusicSection(song: song, availableHeight: sheetHeight, landscapeFill: true)
             }
             .frame(width: rightWidth)
         }

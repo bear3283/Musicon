@@ -15,6 +15,8 @@ struct SheetMusicSection: View {
     @Environment(\.modelContext) private var modelContext
     let song: Song
     var availableHeight: CGFloat? = nil
+    /// 가로 채움 모드(콘티 가로처럼): 추가/메모를 숨기고 악보를 카드 높이에 맞게 크게 표시
+    var landscapeFill: Bool = false
 
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var selectedImageIndex: Int?
@@ -66,6 +68,8 @@ struct SheetMusicSection: View {
                 // 첫 번째 이미지의 aspect ratio를 기준으로 높이 계산
                 let screenWidth = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
                 let calculatedHeight: CGFloat = {
+                    // 가로 채움: 헤더 공간만 빼고 악보가 카드 높이를 채우도록 크게
+                    if landscapeFill { return max((availableHeight ?? 600) - 44, 200) }
                     if let firstImageData = song.sheetMusicImages.first,
                        let firstImage = UIImage(data: firstImageData) {
                         let aspectRatio = firstImage.size.height / firstImage.size.width
@@ -170,6 +174,8 @@ struct SheetMusicSection: View {
                 .frame(height: calculatedHeight)
             }
 
+            // 가로 채움 모드에선 추가/메모 숨김 (콘티 가로처럼 악보만 크게)
+            if !landscapeFill {
             // 악보 추가 버튼들
             HStack(spacing: 12) {
                 // 사진 라이브러리 버튼
@@ -259,6 +265,7 @@ struct SheetMusicSection: View {
                     .accessibilityLabel(LocalizedString.songNotes.localized)
                     .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
             }
+            }  // if !landscapeFill
         }
         .onAppear {
             notes = song.notes ?? ""
