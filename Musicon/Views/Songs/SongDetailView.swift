@@ -12,6 +12,7 @@ import CloudKit
 
 struct SongDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     let song: Song
 
     @State private var isEditingInfo = false
@@ -21,6 +22,8 @@ struct SongDetailView: View {
     @State private var isCreatingShare = false
     @State private var sharingError: Error?
     @State private var showChordPreview = false
+    @State private var songShareImage: UIImage?
+    @State private var showShareSuccess = false
 
     var body: some View {
         ZStack {
@@ -99,9 +102,12 @@ struct SongDetailView: View {
                     url: shareURL,
                     title: song.title,
                     subtitle: "Musicon에서 공유됨",
-                    onComplete: { _ in
+                    previewImage: songShareImage,
+                    youtubeLinks: (song.youtubeLink.map { [$0] }) ?? [],
+                    onComplete: { completed in
                         showingShareActivity = false
                         shareURLToPresent = nil
+                        if completed { showShareSuccess = true }
                     }
                 )
             }
@@ -121,6 +127,11 @@ struct SongDetailView: View {
                 }
             }
         }
+        .alert("공유 완료", isPresented: $showShareSuccess) {
+            Button(LocalizedString.actionConfirm.localized) { dismiss() }
+        } message: {
+            Text("공유가 완료되었습니다. 곡 목록으로 이동합니다.")
+        }
     }
 
     // MARK: - Sharing
@@ -132,6 +143,10 @@ struct SongDetailView: View {
 
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSongToPublic(song: song, modelContext: modelContext)
+            // OG 카드 이미지 생성 (콘티와 동일 방식)
+            let renderer = ImageRenderer(content: SongShareCardView(song: song))
+            renderer.scale = 2.0
+            songShareImage = renderer.uiImage
             shareURLToPresent = shareURL
             showingShareActivity = true
         } catch {

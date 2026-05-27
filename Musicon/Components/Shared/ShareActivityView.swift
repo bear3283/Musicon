@@ -31,9 +31,10 @@ struct ShareActivityView: UIViewControllerRepresentable {
         subtitle: String? = nil,
         previewImage: UIImage? = nil,
         detailImage: UIImage? = nil,
+        youtubeLinks: [String] = [],
         onComplete: ((Bool) -> Void)? = nil
     ) {
-        let itemSource = ShareActivityItemSource(url: url, title: title, subtitle: subtitle, image: previewImage)
+        let itemSource = ShareActivityItemSource(url: url, title: title, subtitle: subtitle, image: previewImage, youtubeLinks: youtubeLinks)
         // detailImage를 activityItems에 직접 포함:
         // 카카오톡/메시지 앱은 LPLinkMetadata.imageProvider를 무시하므로
         // 상세 카드 이미지를 별도 항목으로 전달해야 실제 이미지로 수신됨

@@ -149,7 +149,13 @@
       "Read(//Users/bear/**)",
       "Bash(env)",
       "Bash(sed -n '88,135p' Musicon/Views/Songs/CreateSongView.swift)",
-      "Bash(sed -n '55,105p' Musicon/Components/Setlists/SetlistItemOrderAndInfoSection.swift)"
+      "Bash(sed -n '55,105p' Musicon/Components/Setlists/SetlistItemOrderAndInfoSection.swift)",
+      "Bash(sed -n '120,160p' Musicon/Views/Songs/SongDetailView.swift)",
+      "Bash(sed -n '/class ShareActivityItemSource/,/^}/p' Musicon/Components/Shared/ShareActivityView.swift)",
+      "Bash(sed -n '95,120p' Musicon/Views/Songs/SongDetailView.swift)",
+      "Bash(sed -n '205,225p' Musicon/Views/Setlists/SetlistDetailView.swift)",
+      "Bash(sed -n '145,222p' Musicon/Views/Songs/SongListView.swift)",
+      "Bash(sed -n '235,285p' Musicon/Views/Setlists/SetlistListView.swift)"
     ],
     "deny": [],
     "ask": []
