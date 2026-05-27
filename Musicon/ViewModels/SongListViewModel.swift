@@ -45,6 +45,7 @@ final class SongListViewModel {
     var isExportingBundle: Bool = false
     var showingShareActivity: Bool = false
     var bundleShareURL: URL?
+    var showingBulkDeleteAlert: Bool = false
 
     // MARK: - Filter Logic
 

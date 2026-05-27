@@ -18,6 +18,8 @@ struct MusiconApp: App {
     @State private var importSlug: String?  // Changed from importToken to support new readable format
     @State private var importType: SharedEntityType?
     @State private var importError: Error?
+    @State private var importSuccessType: SharedEntityType?  // 가져오기 완료 알럿 + 목록 이동용
+    @State private var importSuccessMessage: String?  // 가져온 항목 이름 요약
     /// UI Test / 스크린샷 자동화 모드 (in-memory + CloudKit off + 샘플 데이터 시딩)
     static let isUITestMode: Bool = ProcessInfo.processInfo.arguments.contains("-UITestMode")
     #if DEBUG
@@ -178,6 +180,26 @@ struct MusiconApp: App {
                         Text(error.localizedDescription)
                     }
                 }
+                .alert("가져오기 완료", isPresented: Binding(
+                    get: { importSuccessType != nil },
+                    set: { if !$0 { importSuccessType = nil } }
+                ), presenting: importSuccessType) { type in
+                    Button(LocalizedString.actionConfirm.localized) {
+                        let toSongs = (type == .song || type == .songBundle)
+                        NotificationCenter.default.post(
+                            name: .musiconNavigateToList,
+                            object: nil,
+                            userInfo: ["songs": toSongs]
+                        )
+                        importSuccessType = nil
+                        importSuccessMessage = nil
+                    }
+                } message: { type in
+                    let toSongs = (type == .song || type == .songBundle)
+                    let dest = toSongs ? "곡 목록으로 이동합니다." : "콘티 목록으로 이동합니다."
+                    let names = importSuccessMessage.map { "\($0)\n\n" } ?? ""
+                    Text("\(names)가져오기가 완료되었습니다. \(dest)")
+                }
                 #if DEBUG
                 // DEBUG 언어 전환: locale 적용 + 변경 시 전체 트리 리빌드로 문자열 갱신
                 .environment(\.locale, debugLanguage.locale)
@@ -246,7 +268,7 @@ struct MusiconApp: App {
             return LocalizedString.importAlertTitleSong.localized
         case .setlist:
             return LocalizedString.importAlertTitleSetlist.localized
-        case .songBundle:
+        case .songBundle, .setlistBundle:
             return LocalizedString.importAlertTitleBundle.localized
         case .none:
             return LocalizedString.importAlertTitle.localized
@@ -261,7 +283,18 @@ struct MusiconApp: App {
             return LocalizedString.importDisplayNameSetlist.localized
         case .songBundle:
             return LocalizedString.importDisplayNameBundle.localized
+        case .setlistBundle:
+            return LocalizedString.importDisplayNameSetlist.localized
         }
+    }
+
+    /// 콘티 1개 요약 — "• 콘티명" + 포함 곡 들여쓰기 목록
+    @MainActor
+    private func setlistSummary(_ setlist: Setlist) -> String {
+        let items = (setlist.items ?? []).sorted { $0.order < $1.order }
+        var lines = ["• \(setlist.title)"]
+        lines += items.map { "   - \($0.title)" }
+        return lines.joined(separator: "\n")
     }
 
     @MainActor
@@ -274,29 +307,42 @@ struct MusiconApp: App {
         do {
             let modelContext = sharedModelContainer.mainContext
 
+            let summary: String
             switch type {
             case .song:
-                _ = try await CloudKitSharingService.shared.importSongFromPublic(
+                let song = try await CloudKitSharingService.shared.importSongFromPublic(
                     slug: slug,
                     into: modelContext
                 )
+                summary = "• \(song.title)"
 
             case .setlist:
-                _ = try await CloudKitSharingService.shared.importSetlistFromPublic(
+                let setlist = try await CloudKitSharingService.shared.importSetlistFromPublic(
                     slug: slug,
                     into: modelContext
                 )
+                summary = setlistSummary(setlist)
 
             case .songBundle:
-                _ = try await CloudKitSharingService.shared.importSongBundleFromPublic(
+                let songs = try await CloudKitSharingService.shared.importSongBundleFromPublic(
                     slug: slug,
                     into: modelContext
                 )
+                summary = songs.map { "• \($0.title)" }.joined(separator: "\n")
+
+            case .setlistBundle:
+                let setlists = try await CloudKitSharingService.shared.importSetlistBundleFromPublic(
+                    slug: slug,
+                    into: modelContext
+                )
+                summary = setlists.map { setlistSummary($0) }.joined(separator: "\n\n")
             }
 
-            // Reset state
+            // Reset state + 완료 안내 (목록 이동 트리거)
             importSlug = nil
             importType = nil
+            importSuccessType = type
+            importSuccessMessage = summary
 
         } catch {
             importError = error

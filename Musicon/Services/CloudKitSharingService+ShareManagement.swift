@@ -307,6 +307,17 @@ extension CloudKitSharingService {
     /// 네트워크 오류와 "레코드 없음"을 분리해서 처리
     func getSharedContentType(slug: String) async throws -> SharedEntityType {
 
+        if ShareURLHelper.isSetlistBundleSlug(slug) {
+            let predicate = NSPredicate(format: "shareSlug == %@", slug)
+            let query = CKQuery(recordType: "PublicSharedSetlistBundle", predicate: predicate)
+            do {
+                let (bundleResults, _) = try await publicDatabase.records(matching: query, desiredKeys: ["shareSlug"])
+                if !bundleResults.isEmpty { return .setlistBundle }
+            } catch {
+                if isNetworkError(error) { throw SharingError.networkError }
+            }
+        }
+
         if ShareURLHelper.isBundleSlug(slug) {
             let predicate = NSPredicate(format: "shareSlug == %@", slug)
             let query = CKQuery(recordType: "PublicSharedSongBundle", predicate: predicate)
