@@ -104,7 +104,7 @@ struct SongListView: View {
                             }
                         } label: {
                             Image(systemName: vm.isSelectionMode ? "xmark.circle.fill" : "checkmark.circle")
-                                .foregroundStyle(vm.isSelectionMode ? .red : Color.brandAccent)
+                                .foregroundStyle(vm.isSelectionMode ? Color.secondary : Color.brandAccent)
                         }
                         .accessibilityLabel(vm.isSelectionMode ? LocalizedString.songListDeselectMode.localized : LocalizedString.songListSelectMode.localized)
                         .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isSelectionMode)
@@ -307,12 +307,14 @@ struct SongListView: View {
     // MARK: - Selection Action Bar
 
     private var selectionActionBar: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 10) {
             Text(LocalizedString.songListSelectedCountLabel.localized(vm.selectedSongIds.count))
                 .font(.cardSubtitle)
                 .foregroundStyle(Color.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
 
-            Spacer()
+            Spacer(minLength: 4)
 
             Button {
                 if vm.selectedSongIds.count == filteredSongs.count {
@@ -323,17 +325,26 @@ struct SongListView: View {
             } label: {
                 Text(vm.selectedSongIds.count == filteredSongs.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
                     .font(.cardSubtitle)
+                    .lineLimit(1)
+                    .fixedSize()
             }
 
-            // 선택 삭제
+            // 선택 삭제 (공유 버튼과 동일한 캡슐 형식, 빨강)
             Button {
                 vm.showingBulkDeleteAlert = true
             } label: {
-                Image(systemName: "trash")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.red)
-                    .padding(.horizontal, Spacing.sm)
-                    .padding(.vertical, Spacing.sm)
+                HStack(spacing: 4) {
+                    Image(systemName: "trash")
+                    Text(LocalizedString.actionDelete.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.red)
+                .clipShape(Capsule())
+                .ambientShadow(color: .red, intensity: 0.6)
+                .fixedSize()
             }
             .disabled(vm.selectedSongIds.isEmpty)
             .accessibilityLabel(LocalizedString.actionDelete.localized)
@@ -359,6 +370,7 @@ struct SongListView: View {
                 .background(LinearGradient.accentGlow)
                 .clipShape(Capsule())
                 .ambientShadow(color: .brandAccent, intensity: 0.8)
+                .fixedSize()
             }
             .disabled(vm.isExportingBundle || vm.selectedSongIds.isEmpty)
         }
