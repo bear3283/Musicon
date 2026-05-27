@@ -161,6 +161,21 @@ struct SongListView: View {
                     Text(String(format: LocalizedString.alertDeleteSongMessage.localized, song.title))
                 }
             }
+            .alert("선택한 곡 삭제", isPresented: Binding(
+                get: { vm.showingBulkDeleteAlert },
+                set: { vm.showingBulkDeleteAlert = $0 }
+            )) {
+                Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                    let toDelete = songs.filter { vm.selectedSongIds.contains($0.id) }
+                    for song in toDelete {
+                        modelContext.delete(song)
+                    }
+                    withAnimation { vm.exitSelectionMode() }
+                }
+            } message: {
+                Text("선택한 \(vm.selectedSongIds.count)곡을 삭제합니다. 이 작업은 되돌릴 수 없습니다.")
+            }
             .safeAreaInset(edge: .bottom) {
                 if vm.isSelectionMode && !vm.selectedSongIds.isEmpty {
                     selectionActionBar
@@ -309,6 +324,19 @@ struct SongListView: View {
                 Text(vm.selectedSongIds.count == filteredSongs.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
                     .font(.cardSubtitle)
             }
+
+            // 선택 삭제
+            Button {
+                vm.showingBulkDeleteAlert = true
+            } label: {
+                Image(systemName: "trash")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.red)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, Spacing.sm)
+            }
+            .disabled(vm.selectedSongIds.isEmpty)
+            .accessibilityLabel(LocalizedString.actionDelete.localized)
 
             Button {
                 Task {

@@ -47,6 +47,7 @@ struct SetlistListView: View {
     @State private var showingShareActivity = false
     @State private var shareError: Error?
     @State private var showBundleShareSuccess = false
+    @State private var showingBulkDeleteAlert = false
 
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
@@ -328,6 +329,21 @@ struct SetlistListView: View {
                     Text(error.localizedDescription)
                 }
             }
+            .alert("선택한 콘티 삭제", isPresented: $showingBulkDeleteAlert) {
+                Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                    let toDelete = filteredSetlists.filter { selectedSetlistIds.contains($0.id) }
+                    for setlist in toDelete {
+                        modelContext.delete(setlist)
+                    }
+                    withAnimation {
+                        isSelectionMode = false
+                        selectedSetlistIds.removeAll()
+                    }
+                }
+            } message: {
+                Text("선택한 \(selectedSetlistIds.count)개 콘티를 삭제합니다. 이 작업은 되돌릴 수 없습니다.")
+            }
         }
     }
 
@@ -409,6 +425,19 @@ struct SetlistListView: View {
                 Text(selectedSetlistIds.count == filteredSetlists.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
                     .font(.cardSubtitle)
             }
+
+            // 선택 삭제
+            Button {
+                showingBulkDeleteAlert = true
+            } label: {
+                Image(systemName: "trash")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.red)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, Spacing.sm)
+            }
+            .disabled(selectedSetlistIds.isEmpty)
+            .accessibilityLabel(LocalizedString.actionDelete.localized)
 
             Button {
                 Task { await shareSelectedSetlists() }
