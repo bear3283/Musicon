@@ -246,7 +246,7 @@ struct MusiconApp: App {
             return LocalizedString.importAlertTitleSong.localized
         case .setlist:
             return LocalizedString.importAlertTitleSetlist.localized
-        case .songBundle:
+        case .songBundle, .setlistBundle:
             return LocalizedString.importAlertTitleBundle.localized
         case .none:
             return LocalizedString.importAlertTitle.localized
@@ -261,6 +261,8 @@ struct MusiconApp: App {
             return LocalizedString.importDisplayNameSetlist.localized
         case .songBundle:
             return LocalizedString.importDisplayNameBundle.localized
+        case .setlistBundle:
+            return LocalizedString.importDisplayNameSetlist.localized
         }
     }
 
@@ -289,6 +291,12 @@ struct MusiconApp: App {
 
             case .songBundle:
                 _ = try await CloudKitSharingService.shared.importSongBundleFromPublic(
+                    slug: slug,
+                    into: modelContext
+                )
+
+            case .setlistBundle:
+                _ = try await CloudKitSharingService.shared.importSetlistBundleFromPublic(
                     slug: slug,
                     into: modelContext
                 )

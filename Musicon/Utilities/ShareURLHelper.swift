@@ -250,6 +250,34 @@ struct ShareURLHelper {
         return slug.hasPrefix("bundle/")
     }
 
+    // MARK: - Setlist Bundle Share URL Generation
+
+    /// 여러 콘티(번들) 공유 URL
+    /// Format: musicon://share/setbundle/{setlist1}-{setlist2}-{shortID}
+    static func generateSetlistBundleShareURL(setlistTitles: [String]) -> (url: String, slug: String) {
+        let shortID = generateShortID()
+        let urlSafeTitles = setlistTitles.map { makeURLSafe($0, maxLength: 15, skipEncoding: true) }
+        var path = urlSafeTitles.joined(separator: "-")
+
+        let prefixPart = "setbundle/"
+        let idPart = "-\(shortID)"
+        let availableLength = maxURLLength - "musicon://share/".count - prefixPart.count - idPart.count
+        if path.count > availableLength {
+            let truncated = max(20, availableLength - 10)
+            path = String(path.prefix(truncated))
+            if let lastHyphen = path.lastIndex(of: "-") { path = String(path[..<lastHyphen]) }
+            path += "-외\(setlistTitles.count)개"
+        }
+
+        let slug = "setbundle/\(path)-\(shortID)"
+        return (url: "musicon://share/\(slug)", slug: slug)
+    }
+
+    /// 콘티 번들 슬러그인지 확인
+    static func isSetlistBundleSlug(_ slug: String) -> Bool {
+        return slug.hasPrefix("setbundle/")
+    }
+
     /// Extract the actual slug from a bundle slug (removes "bundle/" prefix)
     static func extractBundleSlug(_ slug: String) -> String {
         if slug.hasPrefix("bundle/") {

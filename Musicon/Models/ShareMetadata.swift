@@ -44,4 +44,5 @@ enum SharedEntityType: String, Codable {
     case song
     case setlist
     case songBundle  // 다중 곡 공유
+    case setlistBundle  // 다중 콘티 공유
 }
