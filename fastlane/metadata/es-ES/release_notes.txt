@@ -1,8 +1,8 @@
-v2.1.1 — Tap Tempo y mejoras de interfaz
+v2.1.2 — Mejoras de compartir y organización
 
-• Nuevo: Añadido un pad de Tap Tempo — toca al ritmo en la pantalla de información de la canción y los BPM se miden automáticamente.
-• Mejora: Al editar la estructura ahora caben más secciones por fila (4) y se ajustan para llenar el ancho de la pantalla.
-• Mejora: En iPhone horizontal, el detalle de la canción del setlist muestra información y estructura junto a la partitura en dos columnas.
-• Mejora: En iPhone horizontal, el nombre, la fecha y la información de las canciones del setlist suben a la barra de título y la barra de pestañas se oculta para dar más espacio a la partitura.
-• Mejora: Toca en cualquier lugar fuera de un campo de texto para ocultar el teclado.
-• Mejora: Confirmación de eliminación unificada para carpetas, etiquetas y conjuntos de secciones.
+• Nuevo: Selecciona varios setlists y compártelos todos a la vez.
+• Nuevo: Selecciona varias canciones o setlists y elimínalas a la vez.
+• Mejora: Al importar un enlace compartido se muestran los nombres añadidos y se abre la lista correspondiente.
+• Mejora: Las canciones se comparten con imagen de tarjeta como los setlists, e incluyen los enlaces de YouTube en el texto.
+• Mejora: Detalle de canción unificado con el diseño del setlist — insignias de color (tono/BPM/compás) y partitura más grande.
+• Corrección: Se solucionó un error al importar un enlace de varias canciones.
