@@ -1,8 +1,5 @@
-v2.1.2 — Sharing & cleanup improvements
+v2.1.3 — Fixes & polish
 
-• New: Select multiple setlists and share them all at once.
-• New: Select multiple songs or setlists and delete them at once.
-• Improved: Importing a shared link now shows the added song/setlist names and takes you to the right list.
-• Improved: Songs now share with a card image like setlists, and YouTube links are included in the shared text.
-• Improved: Song detail unified with the setlist design — colored key/BPM/time badges and a larger sheet view.
-• Fixed: Resolved an error when importing a multi-song bundle share link.
+• Fixed: On multi-page sheets, annotations from the previous page no longer carry over to the next page when you swipe.
+• Improved: Tags are now sorted alphabetically (management, filters, selection).
+• Improved: On Mac, changes made while editing song info are saved safely even without tapping Done or after closing the window.
