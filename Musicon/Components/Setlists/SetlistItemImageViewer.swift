@@ -184,9 +184,10 @@ struct SetlistItemImageViewer: View {
                     try? modelContext.save()
                 }
             }
-            .onChange(of: currentIndex) { _, newIndex in
+            .onChange(of: currentIndex) { oldIndex, newIndex in
                 if isAnnotating {
-                    annotationBuffer.setDrawing(currentDrawing, forImageIndex: currentIndex)
+                    // 이전 페이지 인덱스에 저장 (onChange 실행 시점에 currentIndex 는 이미 newIndex 라 사용 금지)
+                    annotationBuffer.setDrawing(currentDrawing, forImageIndex: oldIndex)
                     currentDrawing = annotationBuffer.drawing(forImageIndex: newIndex)
                 }
                 showIndicatorTemporarily()

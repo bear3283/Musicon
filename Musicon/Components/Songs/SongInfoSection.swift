@@ -73,6 +73,7 @@ struct SongInfoSection: View {
                         .textFieldStyle(.plain)
                         .tint(.brandAccent)
                         .v2InputField()
+                        .onSubmit { isEditing = false }  // Enter/Return → 편집 종료 → 저장 트리거
                         .accessibilityLabel(LocalizedString.songInfoTitleLabel.localized)
                         .accessibilityHint(LocalizedString.songInfoTitleLabel.localized)
                 }
@@ -329,6 +330,12 @@ struct SongInfoSection: View {
                 if let youtubeLink = song.youtubeLink, !youtubeLink.isEmpty {
                     fetchYoutubeTitle(from: youtubeLink)
                 }
+            }
+        }
+        // Mac (Catalyst/Designed for iPad) 대응: "완료" 누르지 않고 떠나도 안전 저장
+        .onDisappear {
+            if isEditing {
+                saveSongInfo()
             }
         }
     }
