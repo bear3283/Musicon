@@ -20,7 +20,7 @@ struct SongFilterView: View {
     // 태그 필터 (Phase 1)
     @Binding var selectedTagIds: Set<UUID>
     @Binding var tagFilterMode: TagFilterMode
-    @Query(sort: [SortDescriptor(\Tag.usageCount, order: .reverse), SortDescriptor(\Tag.name)])
+    @Query(sort: [SortDescriptor(\Tag.name)])  // 가나다 순
     private var allTags: [Tag]
 
     let availableKeys: [String]

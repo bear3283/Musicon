@@ -13,7 +13,7 @@ struct TagManagementView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    @Query(sort: [SortDescriptor(\Tag.usageCount, order: .reverse), SortDescriptor(\Tag.name)])
+    @Query(sort: [SortDescriptor(\Tag.name)])  // 가나다 순
     private var tags: [Tag]
 
     @State private var showingAddTag = false
