@@ -1,8 +1,5 @@
-v2.1.2 — Mejoras de compartir y organización
+v2.1.3 — Correcciones y ajustes
 
-• Nuevo: Selecciona varios setlists y compártelos todos a la vez.
-• Nuevo: Selecciona varias canciones o setlists y elimínalas a la vez.
-• Mejora: Al importar un enlace compartido se muestran los nombres añadidos y se abre la lista correspondiente.
-• Mejora: Las canciones se comparten con imagen de tarjeta como los setlists, e incluyen los enlaces de YouTube en el texto.
-• Mejora: Detalle de canción unificado con el diseño del setlist — insignias de color (tono/BPM/compás) y partitura más grande.
-• Corrección: Se solucionó un error al importar un enlace de varias canciones.
+• Corregido: En partituras de varias páginas, las anotaciones de la página anterior ya no se trasladan a la siguiente al pasar la página.
+• Mejora: Las etiquetas se ordenan alfabéticamente (gestión, filtros, selección).
+• Mejora: En Mac, los cambios al editar la información de la canción se guardan de forma segura aunque no pulses "Listo" o cierres la ventana.
