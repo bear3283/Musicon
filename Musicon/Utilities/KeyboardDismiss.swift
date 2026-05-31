@@ -26,6 +26,21 @@ final class KeyboardDismissGestureDelegate: NSObject, UIGestureRecognizerDelegat
     ) -> Bool {
         true
     }
+
+    /// 텍스트 입력 위젯(UITextField·UITextView) 또는 그 자손을 탭하면 이 제스처를 발동하지 않는다.
+    /// → 포커스된 필드를 다시 탭했을 때 paste 메뉴/커서 이동 등 시스템 기본 동작이 정상 노출되도록.
+    /// (SwiftUI 의 TextField·TextEditor 도 내부적으로 UITextField·UITextView 를 사용하므로 동일하게 보호된다)
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldReceive touch: UITouch
+    ) -> Bool {
+        var view = touch.view
+        while let v = view {
+            if v is UITextField || v is UITextView { return false }
+            view = v.superview
+        }
+        return true
+    }
 }
 
 extension UIApplication {
