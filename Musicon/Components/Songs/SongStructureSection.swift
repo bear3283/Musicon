@@ -17,9 +17,11 @@ struct SongStructureSection: View {
     @Query private var customSections: [CustomSectionType]
     @Query(sort: \SectionTemplate.order) private var templates: [SectionTemplate]
 
-    @State private var showingAddSection = false
+    // 텍스트 필드가 있는 시트(섹션 편집·추가)는 부모(SongDetailView)에서 GeometryReader 바깥에 표시한다.
+    // → 키보드가 올라올 때 GeometryReader 재계산으로 시트가 닫히는 문제 방지
+    @Binding var showingAddSection: Bool
+    @Binding var editingSection: SongSection?
     @State private var showingTemplateSheet = false
-    @State private var editingSection: SongSection?
     @State private var deletingSection: SongSection?
     @State private var draggingSection: SongSection?
     @State private var showingClearAllAlert = false
@@ -402,12 +404,7 @@ struct SongStructureSection: View {
                 .accessibilityHint(LocalizedString.sectionClearAllHint.localized)
             }
         }
-        .sheet(isPresented: $showingAddSection) {
-            AddSectionView(song: song, initialType: .custom)
-        }
-        .sheet(item: $editingSection) { section in
-            EditSectionLabelView(section: section)
-        }
+        // 섹션 추가·편집 시트는 부모(SongDetailView)에서 GeometryReader 바깥에 표시 — 키보드로 인한 시트 닫힘 방지
         .sheet(isPresented: $showingTemplateSheet) {
             ApplyTemplateSheet(song: song)
         }
@@ -515,7 +512,12 @@ struct SongStructureSection: View {
 }
 
 #Preview {
-    SongStructureSection(song: Song(title: "Test"), isEditing: .constant(false))
+    SongStructureSection(
+        song: Song(title: "Test"),
+        isEditing: .constant(false),
+        showingAddSection: .constant(false),
+        editingSection: .constant(nil)
+    )
         .padding()
         .modelContainer(for: Song.self, inMemory: true)
 }

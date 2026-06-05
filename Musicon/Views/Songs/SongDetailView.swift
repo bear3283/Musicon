@@ -17,6 +17,9 @@ struct SongDetailView: View {
 
     @State private var isEditingInfo = false
     @State private var isEditingStructure = false
+    // 섹션 추가·편집 시트는 GeometryReader 바깥(루트)에서 표시 — 키보드로 인한 시트 닫힘 방지
+    @State private var showingAddSection = false
+    @State private var editingSection: SongSection?
     @State private var showingShareActivity = false
     @State private var shareURLToPresent: URL?
     @State private var isCreatingShare = false
@@ -96,6 +99,13 @@ struct SongDetailView: View {
                 }
             }
         }
+        // 섹션 추가·편집 시트 — GeometryReader 바깥(루트)에서 표시해야 키보드가 떠도 시트가 닫히지 않는다
+        .sheet(isPresented: $showingAddSection) {
+            AddSectionView(song: song, initialType: .custom)
+        }
+        .sheet(item: $editingSection) { section in
+            EditSectionLabelView(section: section)
+        }
         .sheet(isPresented: $showingShareActivity) {
             if let shareURL = shareURLToPresent {
                 ShareActivityView(
@@ -168,7 +178,12 @@ struct SongDetailView: View {
             }
 
             v2Card {
-                SongStructureSection(song: song, isEditing: $isEditingStructure)
+                SongStructureSection(
+                    song: song,
+                    isEditing: $isEditingStructure,
+                    showingAddSection: $showingAddSection,
+                    editingSection: $editingSection
+                )
             }
 
             v2Card {
@@ -193,7 +208,12 @@ struct SongDetailView: View {
                         SongInfoSection(song: song, isEditing: $isEditingInfo)
                     }
                     v2Card {
-                        SongStructureSection(song: song, isEditing: $isEditingStructure)
+                        SongStructureSection(
+                            song: song,
+                            isEditing: $isEditingStructure,
+                            showingAddSection: $showingAddSection,
+                            editingSection: $editingSection
+                        )
                     }
                 }
                 .padding(.bottom, Spacing.md)
