@@ -245,6 +245,7 @@
 "tag.filterMode" = "Modo de filtro";
 "tag.filterMode.any" = "Qualquer (OU)";
 "tag.filterMode.all" = "Todas (E)";
+"tag.filter.all" = "Todas";
 "tag.empty" = "Sem tags";
 "tag.empty.description" = "Adicione tags para organizar suas músicas e setlists";
 "tag.delete.confirm" = "Excluir tag";

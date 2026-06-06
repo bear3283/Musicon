@@ -239,6 +239,7 @@
 "tag.filterMode" = "필터 모드";
 "tag.filterMode.any" = "하나라도 포함";
 "tag.filterMode.all" = "모두 포함";
+"tag.filter.all" = "전체";
 "tag.empty" = "태그가 없습니다";
 "tag.empty.description" = "태그를 추가하여 곡과 콘티를 분류해보세요";
 "tag.delete.confirm" = "태그 삭제";

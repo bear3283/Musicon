@@ -259,6 +259,7 @@ enum LocalizedString {
     static let tagFilterMode = "tag.filterMode"
     static let tagFilterModeAny = "tag.filterMode.any"
     static let tagFilterModeAll = "tag.filterMode.all"
+    static let tagFilterAll = "tag.filter.all"
     static let tagEmpty = "tag.empty"
     static let tagEmptyDescription = "tag.empty.description"
     static let tagDeleteConfirm = "tag.delete.confirm"
