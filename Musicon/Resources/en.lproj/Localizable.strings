@@ -239,6 +239,7 @@
 "tag.filterMode" = "Filter Mode";
 "tag.filterMode.any" = "Any (OR)";
 "tag.filterMode.all" = "All (AND)";
+"tag.filter.all" = "All";
 "tag.empty" = "No Tags";
 "tag.empty.description" = "Add tags to organize your songs and setlists";
 "tag.delete.confirm" = "Delete Tag";

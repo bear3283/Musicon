@@ -12,6 +12,7 @@ import SwiftData
 struct SongListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Song.createdAt, order: .reverse) private var songs: [Song]
+    @Query(sort: \Tag.name) private var allTags: [Tag]
 
     @State private var vm = SongListViewModel()
 
@@ -35,10 +36,22 @@ struct SongListView: View {
                 Color.brandSurface.ignoresSafeArea()
 
                 Group {
-                    if filteredSongs.isEmpty {
+                    if songs.isEmpty {
                         emptyStateView
                     } else {
-                        songCardList(vm: vm)
+                        VStack(spacing: 0) {
+                            if !allTags.isEmpty {
+                                TagFilterChipBar(tags: allTags, selectedTagIds: $vm.selectedTagIds)
+                            }
+
+                            if filteredSongs.isEmpty {
+                                Spacer(minLength: 0)
+                                emptyStateView
+                                Spacer(minLength: 0)
+                            } else {
+                                songCardList(vm: vm)
+                            }
+                        }
                     }
                 }
 
