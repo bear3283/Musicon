@@ -261,6 +261,10 @@
 
 "folder.management" = "Gerenciar pastas";
 "folder.management.description" = "Organize músicas e setlists com pastas";
+"folder.browser.toggleLayout" = "Alternar layout";
+"folder.browser.setlistCount" = "%d setlists";
+"folder.browser.emptySubfolders" = "Sem subpastas";
+"action.back" = "Voltar";
 "folder.add" = "Adicionar pasta";
 "folder.edit" = "Editar pasta";
 "folder.delete" = "Excluir pasta";

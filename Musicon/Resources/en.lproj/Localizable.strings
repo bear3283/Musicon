@@ -255,6 +255,10 @@
 
 "folder.management" = "Folder Management";
 "folder.management.description" = "Organize songs and setlists with folders";
+"folder.browser.toggleLayout" = "Toggle layout";
+"folder.browser.setlistCount" = "%d setlists";
+"folder.browser.emptySubfolders" = "No subfolders";
+"action.back" = "Back";
 "folder.add" = "Add Folder";
 "folder.edit" = "Edit Folder";
 "folder.delete" = "Delete Folder";

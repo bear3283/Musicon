@@ -261,6 +261,10 @@
 
 "folder.management" = "Gestión de carpetas";
 "folder.management.description" = "Organiza canciones y listas con carpetas";
+"folder.browser.toggleLayout" = "Cambiar diseño";
+"folder.browser.setlistCount" = "%d listas";
+"folder.browser.emptySubfolders" = "Sin subcarpetas";
+"action.back" = "Atrás";
 "folder.add" = "Agregar carpeta";
 "folder.edit" = "Editar carpeta";
 "folder.delete" = "Eliminar carpeta";

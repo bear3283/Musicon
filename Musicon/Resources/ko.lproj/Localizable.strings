@@ -255,6 +255,10 @@
 
 "folder.management" = "폴더 관리";
 "folder.management.description" = "곡과 콘티를 폴더로 정리";
+"folder.browser.toggleLayout" = "보기 형식 전환";
+"folder.browser.setlistCount" = "콘티 %d개";
+"folder.browser.emptySubfolders" = "하위 폴더가 없습니다";
+"action.back" = "뒤로";
 "folder.add" = "폴더 추가";
 "folder.edit" = "폴더 편집";
 "folder.delete" = "폴더 삭제";

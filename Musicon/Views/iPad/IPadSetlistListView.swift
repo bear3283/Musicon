@@ -11,6 +11,10 @@ import SwiftData
 struct SetlistListContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Setlist.createdAt, order: .reverse) private var setlists: [Setlist]
+    @Query(sort: \Folder.sortOrder) private var allFolders: [Folder]
+    // 폴더 브라우저 상태
+    @State private var currentFolder: Folder?
+    @AppStorage("setlistFolderLayout") private var folderLayout: String = "grid"
     @State private var searchText = ""
     @State private var showingCreateSheet = false
     @State private var showingFilterSheet = false
@@ -80,6 +84,11 @@ struct SetlistListContentView: View {
             result = result.filter { $0.isFavorite }
         }
 
+        // 폴더 필터 (폴더 진입 시 해당 폴더의 콘티만, 루트면 전체)
+        if let folder = currentFolder {
+            result = result.filter { $0.folder?.id == folder.id }
+        }
+
         // 정렬 적용
         result = sortSetlists(result)
 
@@ -111,15 +120,35 @@ struct SetlistListContentView: View {
         startDate != nil || endDate != nil || minSongCount != nil || maxSongCount != nil || !selectedTagIds.isEmpty
     }
 
+    private var rootFolders: [Folder] {
+        allFolders.filter { $0.parent == nil }
+    }
+
     var body: some View {
         ZStack {
             Color.brandSurface.ignoresSafeArea()
 
             Group {
-                if filteredSetlists.isEmpty {
+                if setlists.isEmpty {
                     v2EmptyState
                 } else {
-                    setlistCardList
+                    VStack(spacing: 0) {
+                        if !rootFolders.isEmpty {
+                            SetlistFolderBrowser(
+                                rootFolders: rootFolders,
+                                currentFolder: $currentFolder,
+                                layout: $folderLayout
+                            )
+                        }
+
+                        if filteredSetlists.isEmpty {
+                            Spacer(minLength: 0)
+                            v2EmptyState
+                            Spacer(minLength: 0)
+                        } else {
+                            setlistCardList
+                        }
+                    }
                 }
             }
 

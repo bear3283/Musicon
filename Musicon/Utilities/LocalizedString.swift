@@ -175,6 +175,10 @@ enum LocalizedString {
     // MARK: - Folder Management (Phase 2)
     static let folderManagement = "folder.management"
     static let folderManagementDescription = "folder.management.description"
+    static let folderBrowserToggleLayout = "folder.browser.toggleLayout"
+    static let folderBrowserSetlistCount = "folder.browser.setlistCount"
+    static let folderBrowserEmptySubfolders = "folder.browser.emptySubfolders"
+    static let actionBack = "action.back"
     static let folderAdd = "folder.add"
     static let folderEdit = "folder.edit"
     static let folderDelete = "folder.delete"
