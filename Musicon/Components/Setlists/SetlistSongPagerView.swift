@@ -53,7 +53,7 @@ struct SetlistSongPagerView: View {
         VStack(spacing: 0) {
             // 상단 고정 헤더
             VStack(spacing: Spacing.lg) {
-                SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                SetlistInfoSection(setlist: setlist, isEditing: $isEditing, showsEditButton: true)
             }
             .padding(.horizontal, Spacing.sm)
             .padding(.top, Spacing.lg)
@@ -190,7 +190,7 @@ struct SetlistSongPagerView: View {
             VStack(spacing: 0) {
                 // 헤더 — 스크롤과 함께 올라감
                 VStack(spacing: Spacing.lg) {
-                    SetlistInfoSection(setlist: setlist, isEditing: $isEditing)
+                    SetlistInfoSection(setlist: setlist, isEditing: $isEditing, showsEditButton: true)
                 }
                 .padding(.horizontal, Spacing.lg)
                 .padding(.top, Spacing.lg)

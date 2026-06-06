@@ -12,6 +12,8 @@ struct SetlistInfoSection: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var setlist: Setlist
     @Binding var isEditing: Bool
+    /// 정보 카드 우측에 편집 진입 버튼(원형 연필) 표시 여부 — 콘티 상세에서만 true
+    var showsEditButton: Bool = false
 
     @State private var editedTitle: String = ""
     @State private var editedDate: Date = Date()
@@ -87,6 +89,24 @@ struct SetlistInfoSection: View {
                     }
                     .fixedSize()
                     .layoutPriority(1)
+
+                    // 정보 수정 버튼 — 곡 상세와 동일한 원형 채움 연필 (살짝 크게)
+                    if showsEditButton {
+                        Button {
+                            withAnimation(MusiconMotion.transition) { isEditing = true }
+                        } label: {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Color.brandAccent)
+                                .frame(width: 36, height: 36)
+                                .background(Color.brandAccent.opacity(0.12))
+                                .clipShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .fixedSize()
+                        .accessibilityLabel(LocalizedString.actionEdit.localized)
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
+                    }
                 }
             } else {
                 Text(LocalizedString.setlistInfoTitle.localized)
