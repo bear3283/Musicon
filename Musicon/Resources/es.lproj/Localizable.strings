@@ -651,6 +651,14 @@
 "setlist.duplicate.alert.title" = "Lista duplicada";
 "setlist.duplicate.alert.confirm" = "OK";
 "setlist.duplicate.suffix" = " Copia";
+
+"song.duplicate.action" = "Duplicar canción";
+"song.duplicate.suffix" = " Copia";
+"song.duplicate.title" = "Duplicar canción";
+"song.duplicate.footer" = "Los elementos seleccionados se copiarán en la canción duplicada.";
+"song.duplicate.alert.title" = "Canción duplicada";
+"song.duplicate.alert.confirm" = "Aceptar";
+"song.duplicateSuccessMessage" = "La canción '%@' ha sido creada.\nVerifícala en la lista de canciones.";
 "setlist.share.fromApp" = "Compartido desde Musicon";
 "setlist.share.errorTitle" = "Error al compartir";
 "setlist.songListSection.header" = "Lista de canciones";

@@ -679,6 +679,15 @@ enum LocalizedString {
     static let setlistDuplicateAlertTitle = "setlist.duplicate.alert.title"
     static let setlistDuplicateAlertConfirm = "setlist.duplicate.alert.confirm"
     static let setlistDuplicateSuffix = "setlist.duplicate.suffix"
+
+    // MARK: - Song Duplication
+    static let songDuplicateAction = "song.duplicate.action"
+    static let songDuplicateSuffix = "song.duplicate.suffix"
+    static let songDuplicateTitle = "song.duplicate.title"
+    static let songDuplicateFooter = "song.duplicate.footer"
+    static let songDuplicateAlertTitle = "song.duplicate.alert.title"
+    static let songDuplicateAlertConfirm = "song.duplicate.alert.confirm"
+    static let songDuplicateSuccessMessage = "song.duplicateSuccessMessage"
     static let setlistShareFromApp = "setlist.share.fromApp"
     static let setlistShareErrorTitle = "setlist.share.errorTitle"
     static let setlistSongListSectionHeader = "setlist.songListSection.header"

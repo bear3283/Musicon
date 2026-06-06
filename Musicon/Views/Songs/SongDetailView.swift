@@ -27,6 +27,12 @@ struct SongDetailView: View {
     @State private var showChordPreview = false
     @State private var songShareImage: UIImage?
     @State private var showShareSuccess = false
+    // 곡 복제
+    @State private var showingDuplicateOptions = false
+    @State private var duplicateIncludePins = true
+    @State private var duplicateIncludeAnnotations = true
+    @State private var duplicatedSongTitle: String?
+    @State private var showingDuplicateSuccess = false
 
     var body: some View {
         ZStack {
@@ -77,6 +83,17 @@ struct SongDetailView: View {
                     .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
                     .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showChordPreview)
 
+                    // 곡 복제 버튼
+                    Button {
+                        showingDuplicateOptions = true
+                    } label: {
+                        Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
+                            .labelStyle(.iconOnly)
+                    }
+                    .foregroundStyle(Color.brandAccent)
+                    .accessibilityLabel(LocalizedString.songDuplicateAction.localized)
+                    .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showingDuplicateOptions)
+
                     // CloudKit 공유 버튼
                     Button {
                         Task { await createOrPresentShare() }
@@ -97,6 +114,31 @@ struct SongDetailView: View {
 
                     // 편집 버튼은 각 섹션 카드 내부의 pencil/화살표로 이동됨
                 }
+            }
+        }
+        .sheet(isPresented: $showingDuplicateOptions) {
+            DuplicateOptionsSheet(
+                includePins: $duplicateIncludePins,
+                includeAnnotations: $duplicateIncludeAnnotations,
+                navigationTitle: LocalizedString.songDuplicateTitle.localized,
+                footerText: LocalizedString.songDuplicateFooter.localized
+            ) {
+                if let title = SongDuplicationService.duplicate(
+                    song,
+                    includePins: duplicateIncludePins,
+                    includeAnnotations: duplicateIncludeAnnotations,
+                    modelContext: modelContext
+                ) {
+                    duplicatedSongTitle = title
+                    showingDuplicateSuccess = true
+                }
+            }
+        }
+        .alert(LocalizedString.songDuplicateAlertTitle.localized, isPresented: $showingDuplicateSuccess) {
+            Button(LocalizedString.songDuplicateAlertConfirm.localized, role: .cancel) {}
+        } message: {
+            if let title = duplicatedSongTitle {
+                Text(LocalizedString.songDuplicateSuccessMessage.localized(title))
             }
         }
         // 섹션 추가·편집 시트 — GeometryReader 바깥(루트)에서 표시해야 키보드가 떠도 시트가 닫히지 않는다
