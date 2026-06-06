@@ -94,6 +94,8 @@ struct SongInfoSection: View {
                             .pickerStyle(.wheel)
                             .labelsHidden()
                             .tint(.brandAccent)
+                            // 조성 wheel 을 돌려 멈추면 해당 코드 자동 재생
+                            .chordPickerAutoSound(root: editedKey, quality: "")
                         }
                         .frame(maxWidth: .infinity)
 

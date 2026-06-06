@@ -390,6 +390,8 @@ enum LocalizedString {
     static let settingsSupportFooter = "settings.supportFooter"
     static let settingsSetlistLayout = "settings.setlistLayout"
     static let settingsSetlistLayoutDesc = "settings.setlistLayoutDesc"
+    static let settingsChordAutoSound = "settings.chordAutoSound"
+    static let settingsChordAutoSoundDesc = "settings.chordAutoSoundDesc"
     static let settingsSetlistLayoutScroll = "settings.setlistLayout.scroll"
     static let settingsSetlistLayoutPager = "settings.setlistLayout.pager"
 

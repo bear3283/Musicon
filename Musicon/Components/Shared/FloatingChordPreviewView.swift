@@ -230,6 +230,8 @@ private struct FloatingChordContent: View {
         .ambientShadow(color: .brandPrimary, intensity: 1.4)
         .sensoryFeedback(MusiconHaptic.impact, trigger: player.isPlaying)
         .sensoryFeedback(MusiconHaptic.success, trigger: progression.count)
+        // 코드 wheel 을 돌려 멈추면 자동 재생 (진행 재생 중에는 억제)
+        .chordPickerAutoSound(root: selectedRoot, quality: selectedQuality, suppress: progressionPlayActive)
         .onAppear {
             let norm = ChordAnalyzer.normalizedRoot(initialRoot)
             selectedRoot = norm

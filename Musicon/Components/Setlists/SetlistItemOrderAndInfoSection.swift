@@ -68,6 +68,8 @@ struct SetlistItemOrderAndInfoSection: View {
                     .onChange(of: editedKey) { _, _ in
                         saveChanges()
                     }
+                    // 조성 wheel 을 돌려 멈추면 해당 코드 자동 재생
+                    .chordPickerAutoSound(root: editedKey, quality: "")
                 }
                 .frame(maxWidth: .infinity)
 
