@@ -24,6 +24,11 @@ struct SetlistFolderBrowser: View {
         [GridItem(.adaptive(minimum: DeviceType.isIPad ? 150 : 110), spacing: 10)]
     }
 
+    private func goBack() {
+        guard let folder = currentFolder else { return }
+        withAnimation(MusiconMotion.snap) { currentFolder = folder.parent }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
@@ -52,6 +57,16 @@ struct SetlistFolderBrowser: View {
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)
         .padding(.bottom, 4)
+        .contentShape(Rectangle())
+        // 폴더 영역 오른쪽 스와이프 → 상위 폴더로 (폴더 진입 상태에서만)
+        .gesture(
+            DragGesture(minimumDistance: 24)
+                .onEnded { value in
+                    if value.translation.width > 60 && abs(value.translation.height) < 44 {
+                        goBack()
+                    }
+                }
+        )
     }
 
     // MARK: - Header (breadcrumb + layout toggle)
@@ -59,21 +74,27 @@ struct SetlistFolderBrowser: View {
     private var header: some View {
         HStack(spacing: Spacing.sm) {
             if let folder = currentFolder {
+                // < 아이콘 + breadcrumb 글자 전체가 뒤로가기 탭 영역
                 Button {
-                    withAnimation(MusiconMotion.snap) { currentFolder = folder.parent }
+                    goBack()
                 } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.brandAccent)
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color.brandAccent)
+                        Text(folder.breadcrumbPath)
+                            .font(.cardSubtitle)
+                            .foregroundStyle(Color.textPrimary)
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                    }
+                    .padding(.vertical, 4)
+                    .padding(.trailing, 8)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(LocalizedString.actionBack.localized)
-
-                Text(folder.breadcrumbPath)
-                    .font(.cardSubtitle)
-                    .foregroundStyle(Color.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.head)
+                .accessibilityAddTraits(.isButton)
             } else {
                 Image(systemName: "folder")
                     .font(.caption)
