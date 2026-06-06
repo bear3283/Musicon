@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct TapTempoControl: View {
     @Binding var bpm: Int
@@ -24,6 +25,7 @@ struct TapTempoControl: View {
     @State private var pressed = false
     @State private var tapCount = 0
     @State private var commitTask: Task<Void, Never>?
+    @State private var hapticTask: Task<Void, Never>?
 
     private var corner: CGFloat { size * 0.28 }
 
@@ -108,6 +110,9 @@ struct TapTempoControl: View {
             withAnimation(MusiconMotion.tap) { pressed = false }
         }
 
+        // 새 측정이 시작되면 이전 확정 햅틱 버스트 중단
+        hapticTask?.cancel()
+
         // 탭을 멈추면 자동 반영
         commitTask?.cancel()
         commitTask = Task { @MainActor in
@@ -115,9 +120,38 @@ struct TapTempoControl: View {
             guard !Task.isCancelled else { return }
             if let value = liveBPM {
                 bpm = value
+                playTempoHaptic(bpm: value)
             }
             withAnimation(.easeOut(duration: 0.4)) { liveBPM = nil }
             tapTimes.removeAll()
+        }
+    }
+
+    /// 확정된 BPM 간격으로 4박 햅틱을 재생해 템포를 촉각으로 느끼게 한다.
+    /// 1박은 강하게(accent), 2~4박은 약하게.
+    private func playTempoHaptic(bpm: Int) {
+        let safeBPM = min(max(bpm, range.lowerBound), range.upperBound)
+        let interval = 60.0 / Double(safeBPM)
+        let beats = 4
+
+        hapticTask?.cancel()
+        hapticTask = Task { @MainActor in
+            let accent = UIImpactFeedbackGenerator(style: .heavy)
+            let soft = UIImpactFeedbackGenerator(style: .light)
+            accent.prepare()
+            soft.prepare()
+
+            for beat in 0..<beats {
+                guard !Task.isCancelled else { return }
+                if beat == 0 {
+                    accent.impactOccurred(intensity: 1.0)
+                    accent.prepare()
+                } else {
+                    soft.impactOccurred(intensity: 0.6)
+                    soft.prepare()
+                }
+                try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+            }
         }
     }
 }
