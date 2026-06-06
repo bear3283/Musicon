@@ -364,6 +364,8 @@
 "settings.supportFooter" = "문의사항이나 개선 제안이 있으시면 언제든지 연락주세요";
 "settings.setlistLayout" = "콘티 곡 목록 형식";
 "settings.setlistLayoutDesc" = "카드 좌우 스크롤 또는 세로 스크롤 선택";
+"settings.chordAutoSound" = "코드 피커 자동 재생";
+"settings.chordAutoSoundDesc" = "코드·조성 피커를 돌려 멈추면 소리 재생";
 "settings.setlistLayout.scroll" = "스크롤";
 "settings.setlistLayout.pager" = "카드";
 

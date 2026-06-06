@@ -14,6 +14,7 @@ struct SettingsContentView: View {
     @StateObject private var cloudKitManager = CloudKitManager.shared
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @AppStorage("setlistDetailLayout") private var setlistDetailLayout: String = "pager"
+    @AppStorage("chordPickerAutoSound") private var chordPickerAutoSound: Bool = true
 
     var body: some View {
         ZStack {
@@ -97,6 +98,28 @@ struct SettingsContentView: View {
                 }
             }
             .sensoryFeedback(MusiconHaptic.selection, trigger: setlistDetailLayout)
+
+            settingsCardRow {
+                HStack(spacing: Spacing.md) {
+                    iconBadge("speaker.wave.2.fill")
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedString.settingsChordAutoSound.localized)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                        Text(LocalizedString.settingsChordAutoSoundDesc.localized)
+                            .font(.cardCaption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
+
+                    Spacer()
+
+                    Toggle("", isOn: $chordPickerAutoSound)
+                        .labelsHidden()
+                        .tint(.brandAccent)
+                }
+            }
+            .sensoryFeedback(MusiconHaptic.selection, trigger: chordPickerAutoSound)
         } header: {
             sectionHeader("라이브러리 관리")
         }

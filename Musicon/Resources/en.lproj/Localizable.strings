@@ -364,6 +364,8 @@
 "settings.supportFooter" = "Feel free to contact us with any questions or suggestions";
 "settings.setlistLayout" = "Setlist View Style";
 "settings.setlistLayoutDesc" = "Card pager or vertical scroll";
+"settings.chordAutoSound" = "Chord Picker Auto-Play";
+"settings.chordAutoSoundDesc" = "Play a sound when the chord/key picker settles";
 "settings.setlistLayout.scroll" = "Scroll";
 "settings.setlistLayout.pager" = "Card";
 

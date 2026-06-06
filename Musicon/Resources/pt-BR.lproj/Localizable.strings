@@ -362,6 +362,8 @@
 "settings.supportFooter" = "Sinta-se à vontade para nos contatar com perguntas ou sugestões";
 "settings.setlistLayout" = "Estilo de visualização da setlist";
 "settings.setlistLayoutDesc" = "Paginador de cartões ou rolagem vertical";
+"settings.chordAutoSound" = "Reprodução automática do seletor de acordes";
+"settings.chordAutoSoundDesc" = "Toca um som quando o seletor de acorde/tom para";
 "settings.setlistLayout.scroll" = "Rolagem";
 "settings.setlistLayout.pager" = "Cartão";
 

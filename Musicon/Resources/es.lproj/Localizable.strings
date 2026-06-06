@@ -362,6 +362,8 @@
 "settings.supportFooter" = "No dudes en contactarnos con cualquier pregunta o sugerencia";
 "settings.setlistLayout" = "Estilo de vista de lista";
 "settings.setlistLayoutDesc" = "Paginador de tarjetas o desplazamiento vertical";
+"settings.chordAutoSound" = "Reproducción automática del selector de acordes";
+"settings.chordAutoSoundDesc" = "Reproduce un sonido al detener el selector de acorde/tonalidad";
 "settings.setlistLayout.scroll" = "Desplaz.";
 "settings.setlistLayout.pager" = "Tarjeta";
 
