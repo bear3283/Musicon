@@ -22,16 +22,15 @@ struct SetlistShareCardView: View {
         return formatter.string(from: date)
     }
 
-    private let cardGold = Color(red: 0.85, green: 0.65, blue: 0.13)
+    // 앱 현재 테마 팔레트 기반 색상 (ImageRenderer 로 캡처되므로 shared 직접 참조)
+    private let palette = ThemeManager.shared.current.palette
+    private var cardGold: Color { palette.accent }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // Background gradient
+            // Background gradient — 테마 surface 계열
             LinearGradient(
-                colors: [
-                    Color(red: 0.10, green: 0.10, blue: 0.14),
-                    Color(red: 0.07, green: 0.07, blue: 0.10)
-                ],
+                colors: [palette.surface, palette.surfaceSubtle],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -50,7 +49,7 @@ struct SetlistShareCardView: View {
                         .foregroundStyle(cardGold)
                     Text("Musicon")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.white.opacity(0.5))
+                        .foregroundStyle(palette.textSecondary)
                     Spacer()
                     if let dateStr = formattedDate {
                         Text(dateStr)
@@ -63,7 +62,7 @@ struct SetlistShareCardView: View {
                 // Title
                 Text(setlist.title)
                     .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(palette.textPrimary)
                     .lineLimit(2)
                     .padding(.bottom, 12)
 
@@ -84,7 +83,7 @@ struct SetlistShareCardView: View {
 
                             Text(item.title)
                                 .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.9))
+                                .foregroundStyle(palette.textPrimary.opacity(0.9))
                                 .lineLimit(1)
 
                             if let key = item.key, !key.isEmpty {
@@ -98,7 +97,7 @@ struct SetlistShareCardView: View {
                     if extraCount > 0 {
                         Text("+\(extraCount) more")
                             .font(.system(size: 12, weight: .regular))
-                            .foregroundStyle(.white.opacity(0.4))
+                            .foregroundStyle(palette.textTertiary)
                             .padding(.top, 2)
                     }
                 }

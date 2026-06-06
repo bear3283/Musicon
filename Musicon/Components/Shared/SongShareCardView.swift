@@ -11,7 +11,9 @@ import SwiftUI
 struct SongShareCardView: View {
     let song: Song
 
-    private let cardGold = Color(red: 0.85, green: 0.65, blue: 0.13)
+    // 앱 현재 테마 팔레트 기반 색상 (ImageRenderer 로 캡처되므로 shared 직접 참조)
+    private let palette = ThemeManager.shared.current.palette
+    private var cardGold: Color { palette.accent }
 
     /// 연속 동일 섹션을 묶어 "V → C → B" 형태로 (최대 8개)
     private var structureSummary: String {
@@ -38,10 +40,7 @@ struct SongShareCardView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             LinearGradient(
-                colors: [
-                    Color(red: 0.10, green: 0.10, blue: 0.14),
-                    Color(red: 0.07, green: 0.07, blue: 0.10)
-                ],
+                colors: [palette.surface, palette.surfaceSubtle],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -59,7 +58,7 @@ struct SongShareCardView: View {
                         .foregroundStyle(cardGold)
                     Text("Musicon")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.white.opacity(0.5))
+                        .foregroundStyle(palette.textSecondary)
                     Spacer()
                     if !song.sheetMusicImages.isEmpty {
                         HStack(spacing: 4) {
@@ -76,7 +75,7 @@ struct SongShareCardView: View {
                 // 제목
                 Text(song.title)
                     .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(palette.textPrimary)
                     .lineLimit(2)
                     .padding(.bottom, 14)
 
@@ -87,7 +86,7 @@ struct SongShareCardView: View {
                             if idx > 0 {
                                 Text("·")
                                     .font(.system(size: 14))
-                                    .foregroundStyle(.white.opacity(0.3))
+                                    .foregroundStyle(palette.textTertiary)
                             }
                             Text(part)
                                 .font(.system(size: 15, weight: .semibold))
@@ -106,7 +105,7 @@ struct SongShareCardView: View {
 
                     Text(structureSummary)
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(palette.textPrimary.opacity(0.85))
                         .lineLimit(2)
                 }
 
