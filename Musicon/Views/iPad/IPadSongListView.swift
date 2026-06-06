@@ -16,6 +16,13 @@ struct SongListContentView: View {
     @State private var showingFilterSheet = false
     @State private var songToDelete: Song?
 
+    // 곡 복제
+    @State private var duplicateOptionsTarget: Song?
+    @State private var duplicateIncludePins = true
+    @State private var duplicateIncludeAnnotations = true
+    @State private var duplicatedSongTitle: String?
+    @State private var showingDuplicateSuccess = false
+
     // 필터 상태
     @State private var selectedKeys: Set<String> = []
     @State private var minTempo: Int?
@@ -218,6 +225,31 @@ struct SongListContentView: View {
             )
             .presentationDetents([.medium, .large])
         }
+        .sheet(item: $duplicateOptionsTarget) { target in
+            DuplicateOptionsSheet(
+                includePins: $duplicateIncludePins,
+                includeAnnotations: $duplicateIncludeAnnotations,
+                navigationTitle: LocalizedString.songDuplicateTitle.localized,
+                footerText: LocalizedString.songDuplicateFooter.localized
+            ) {
+                if let title = SongDuplicationService.duplicate(
+                    target,
+                    includePins: duplicateIncludePins,
+                    includeAnnotations: duplicateIncludeAnnotations,
+                    modelContext: modelContext
+                ) {
+                    duplicatedSongTitle = title
+                    showingDuplicateSuccess = true
+                }
+            }
+        }
+        .alert(LocalizedString.songDuplicateAlertTitle.localized, isPresented: $showingDuplicateSuccess) {
+            Button(LocalizedString.songDuplicateAlertConfirm.localized, role: .cancel) {}
+        } message: {
+            if let title = duplicatedSongTitle {
+                Text(LocalizedString.songDuplicateSuccessMessage.localized(title))
+            }
+        }
         .alert(LocalizedString.alertDeleteSongTitle.localized, isPresented: Binding(
             get: { songToDelete != nil },
             set: { if !$0 { songToDelete = nil } }
@@ -260,6 +292,13 @@ struct SongListContentView: View {
                         Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                     }
                     .tint(.red)
+
+                    Button {
+                        duplicateOptionsTarget = song
+                    } label: {
+                        Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
+                    }
+                    .tint(.blue)
                 }
                 .swipeActions(edge: .leading, allowsFullSwipe: true) {
                     Button {
