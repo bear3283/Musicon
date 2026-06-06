@@ -1,3 +1,8 @@
-v2.1.5 — Corrección de edición de secciones
+v2.1.6 — Mejor organización y ejecución
 
-• Corregido: Al tocar un campo de texto mientras se edita una sección de la canción, el editor ya no se cierra ni te devuelve a la canción.
+• Duplica una canción desde el deslizamiento en la lista o desde el detalle.
+• Organiza y explora más rápido: barra de etiquetas para canciones y navegador de carpetas (lista/cuadrícula) para listas.
+• Gira el selector de acorde/tonalidad y suena al detenerse; fija un BPM con tap tempo y siente el ritmo con vibración.
+• La partitura ahora se centra al exportar a PDF.
+• Las tarjetas de vista previa para compartir se adaptan a los colores de tu tema.
+• Pulido del botón de edición de listas, la navegación atrás de carpetas y más.

@@ -1,3 +1,8 @@
-v2.1.5 — Correção de edição de seções
+v2.1.6 — Melhor organização e execução
 
-• Correção: Ao tocar em um campo de texto durante a edição de uma seção da música, o editor não fecha mais nem volta para a música.
+• Duplique uma música pelo deslize na lista ou pelos detalhes da música.
+• Organize e navegue mais rápido: barra de tags para músicas e navegador de pastas (lista/grade) para setlists.
+• Gire o seletor de acorde/tom e ele toca ao parar; defina um BPM com tap tempo e sinta o ritmo pela vibração.
+• A partitura agora fica centralizada ao exportar para PDF.
+• Os cartões de pré-visualização de compartilhamento seguem as cores do seu tema.
+• Refinamos o botão de edição de setlist, a navegação de voltar das pastas e mais.

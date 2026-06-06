@@ -1,3 +1,8 @@
-v2.1.5 — Section editing fix
+v2.1.6 — Better organizing & playing
 
-• Fixed: Tapping a text field while editing a song section no longer closes the editor and kicks you back to the song.
+• Duplicate a song from the list swipe or the song detail.
+• Organize and browse faster: a tag bar for songs, a folder browser (list/grid) for setlists.
+• Spin the chord/key picker and it plays on stop; confirm a BPM with tap tempo and feel the beat through haptics.
+• Sheet music is now centered when exporting to PDF.
+• Share preview cards now match your app theme colors.
+• Polished the setlist edit button, folder back navigation, and more.
