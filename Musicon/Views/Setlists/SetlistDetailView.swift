@@ -230,13 +230,7 @@ struct SetlistDetailView: View {
                         .foregroundStyle(Color.brandAccent)
                         .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingShareActivity)
 
-                        Button {
-                            withAnimation(MusiconMotion.transition) { vm.isEditing = true }
-                        } label: {
-                            Image(systemName: "pencil")
-                        }
-                        .foregroundStyle(Color.brandAccent)
-                        .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isEditing)
+                        // 편집 진입은 정보 카드 내 원형 연필 버튼으로 이동 (곡 상세와 동일)
                     }
                 }
             }
@@ -421,7 +415,7 @@ struct SetlistDetailView: View {
         return ScrollView {
             VStack(spacing: Spacing.md) {
                 v2Card {
-                    SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
+                    SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing, showsEditButton: true)
                 }
 
                 v2Card {
