@@ -23,6 +23,13 @@ final class SongListViewModel {
     var showingFilterSheet = false
     var songToDelete: Song?
 
+    // MARK: - Duplication State
+    var duplicateOptionsTarget: Song?
+    var duplicateIncludePins = true
+    var duplicateIncludeAnnotations = true
+    var duplicatedSongTitle: String?
+    var showingDuplicateSuccess = false
+
     // MARK: - Search & Filter State
 
     var searchText: String = ""
@@ -129,6 +136,19 @@ final class SongListViewModel {
         song.isFavorite.toggle()
         song.updatedAt = Date()
         try? modelContext.save()
+    }
+
+    /// 곡 복제 (핀/필기 포함 여부 선택)
+    func duplicate(_ song: Song, modelContext: ModelContext) {
+        if let title = SongDuplicationService.duplicate(
+            song,
+            includePins: duplicateIncludePins,
+            includeAnnotations: duplicateIncludeAnnotations,
+            modelContext: modelContext
+        ) {
+            duplicatedSongTitle = title
+            showingDuplicateSuccess = true
+        }
     }
 
     /// 선택된 곡들을 번들로 공유

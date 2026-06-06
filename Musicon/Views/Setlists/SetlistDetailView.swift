@@ -462,6 +462,9 @@ struct SetlistDetailView: View {
 struct DuplicateOptionsSheet: View {
     @Binding var includePins: Bool
     @Binding var includeAnnotations: Bool
+    // 곡/콘티 양쪽에서 재사용 — 기본값은 콘티 문구
+    var navigationTitle: String = "콘티 복제"
+    var footerText: String = "선택한 항목이 복제된 콘티에 함께 복사됩니다."
     let onDuplicate: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -506,11 +509,11 @@ struct DuplicateOptionsSheet: View {
                     Text("복제에 포함할 항목")
                         .font(.labelLarge)
                 } footer: {
-                    Text("선택한 항목이 복제된 콘티에 함께 복사됩니다.")
+                    Text(footerText)
                         .font(.cardCaption)
                 }
             }
-            .navigationTitle("콘티 복제")
+            .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

@@ -143,6 +143,23 @@ struct SongListView: View {
                     onReset: { vm.clearFilters() }
                 )
             }
+            .sheet(item: $vm.duplicateOptionsTarget) { target in
+                DuplicateOptionsSheet(
+                    includePins: $vm.duplicateIncludePins,
+                    includeAnnotations: $vm.duplicateIncludeAnnotations,
+                    navigationTitle: LocalizedString.songDuplicateTitle.localized,
+                    footerText: LocalizedString.songDuplicateFooter.localized
+                ) {
+                    vm.duplicate(target, modelContext: modelContext)
+                }
+            }
+            .alert(LocalizedString.songDuplicateAlertTitle.localized, isPresented: $vm.showingDuplicateSuccess) {
+                Button(LocalizedString.songDuplicateAlertConfirm.localized, role: .cancel) {}
+            } message: {
+                if let title = vm.duplicatedSongTitle {
+                    Text(LocalizedString.songDuplicateSuccessMessage.localized(title))
+                }
+            }
             .alert(LocalizedString.alertDeleteSongTitle.localized, isPresented: Binding(
                 get: { vm.songToDelete != nil },
                 set: { if !$0 { vm.songToDelete = nil } }
@@ -226,6 +243,13 @@ struct SongListView: View {
                                 Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                             }
                             .tint(.red)
+
+                            Button {
+                                vm.duplicateOptionsTarget = song
+                            } label: {
+                                Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
+                            }
+                            .tint(.blue)
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             Button {
