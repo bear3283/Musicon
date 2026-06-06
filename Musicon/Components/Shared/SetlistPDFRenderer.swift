@@ -334,7 +334,7 @@ class SetlistPDFRenderer {
 
                 var drawRect = imageRect
                 if imageAspect > rectAspect {
-                    // 이미지가 더 넓음 - 너비에 맞춤
+                    // 이미지가 더 넓음 - 너비에 맞춤 (상단 정렬, 메모가 바로 아래 따라옴)
                     let newHeight = imageRect.width / imageAspect
                     drawRect = CGRect(
                         x: imageRect.minX,
@@ -343,10 +343,10 @@ class SetlistPDFRenderer {
                         height: newHeight
                     )
                 } else {
-                    // 이미지가 더 높음 - 높이에 맞춤
+                    // 이미지가 더 높음 - 높이에 맞추고 가로 중앙정렬
                     let newWidth = imageRect.height * imageAspect
                     drawRect = CGRect(
-                        x: imageRect.minX,
+                        x: imageRect.minX + (imageRect.width - newWidth) / 2,
                         y: imageRect.minY,
                         width: newWidth,
                         height: imageRect.height
