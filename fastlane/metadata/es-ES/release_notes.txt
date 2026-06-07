@@ -1,8 +1,5 @@
-v2.1.6 — Mejor organización y ejecución
+v2.1.7 — Soporte para japonés y chino
 
-• Duplica una canción desde el deslizamiento en la lista o desde el detalle.
-• Organiza y explora más rápido: barra de etiquetas para canciones y navegador de carpetas (lista/cuadrícula) para listas.
-• Gira el selector de acorde/tonalidad y suena al detenerse; fija un BPM con tap tempo y siente el ritmo con vibración.
-• La partitura ahora se centra al exportar a PDF.
-• Las tarjetas de vista previa para compartir se adaptan a los colores de tu tema.
-• Pulido del botón de edición de listas, la navegación atrás de carpetas y más.
+• Se añade soporte para japonés, chino simplificado y chino tradicional.
+• En el modo de actuación del iPad, la información de la canción (tono, tempo, compás) aparece ahora en la misma línea que el título.
+• En el modo de actuación, tocar la partitura desliza la vista completa desde la parte inferior.

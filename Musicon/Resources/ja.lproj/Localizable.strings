@@ -1,0 +1,784 @@
+/* Musicon - Japanese Localization */
+
+/* Tab Bar & Navigation */
+"tab.songs" = "曲";
+"tab.setlists" = "セットリスト";
+"tab.settings" = "設定";
+"nav.library" = "ライブラリ";
+"nav.start" = "はじめる";
+"nav.start.description" = "左のサイドバーから\n曲またはセットリストを選択してください";
+
+/* General Actions */
+"action.add" = "追加";
+"action.cancel" = "キャンセル";
+"action.delete" = "削除";
+"action.edit" = "編集";
+"action.done" = "完了";
+"action.apply" = "適用";
+"action.reset" = "リセット";
+"action.confirm" = "OK";
+"action.share" = "共有";
+"setlist.shareAction" = "セットリストを共有";
+"action.exportPDF" = "PDFで書き出す";
+
+/* Song List */
+"songs.title" = "曲一覧";
+"songs.empty" = "曲がありません";
+"songs.empty.description" = "+ ボタンを押して最初の曲を追加しましょう";
+"songs.add" = "新しい曲を追加";
+"songs.search" = "曲を検索";
+"songs.filter" = "フィルタ";
+
+/* Song Detail */
+"song.info" = "曲情報";
+"song.title" = "曲名";
+"song.title.placeholder" = "曲名";
+"song.structure" = "構成";
+"song.structure.empty" = "セクションを追加して曲の構成を作りましょう";
+"song.sheetMusic" = "楽譜";
+"song.sheetMusic.empty" = "楽譜画像を追加できます";
+"song.sheetMusic.add" = "楽譜を追加";
+"song.sheetMusic.loading" = "画像を読み込み中...";
+"song.sheetMusic.loadingHint" = "画像を読み込んでいます";
+"song.sheetMusic.photoHint" = "写真ライブラリから楽譜画像を選択します";
+"song.sheetMusic.fileHint" = "ファイルアプリから楽譜画像を選択します";
+"song.notes" = "メモ";
+
+/* Music Properties */
+"music.key" = "キー";
+"music.tempo" = "テンポ";
+"music.tempo.bpm" = "テンポ (BPM)";
+"a11y.tap.tempo" = "タップでテンポを測定";
+"a11y.tap.tempo.hint" = "リズムに合わせて数回タップするとBPMが測定されます";
+"music.timeSignature" = "拍子";
+"music.info" = "音楽情報";
+"music.basicInfo" = "基本情報";
+
+/* Section Types */
+"section.verse" = "バース";
+"section.chorus" = "コーラス";
+"section.preChorus" = "プリコーラス";
+"section.bridge" = "ブリッジ";
+"section.intro" = "イントロ";
+"section.outro" = "アウトロ";
+"section.instrumental" = "間奏";
+"section.custom" = "カスタム";
+
+/* Section Management */
+"section.add" = "セクションを追加";
+"section.edit" = "セクションを編集";
+"section.delete" = "セクションを削除";
+"section.delete.confirm" = "このセクションを削除しますか？";
+"section.custom.name" = "カスタム名";
+"section.custom.name.placeholder" = "例: Drop, Tag, Vamp...";
+"section.label" = "番号 (任意)";
+"section.label.placeholder" = "例: 1, 2, 3...";
+"section.preview" = "プレビュー";
+"section.preview.name" = "表示名:";
+"section.type" = "セクションタイプ";
+
+/* Setlist List */
+"setlists.title" = "セットリスト一覧";
+"setlists.empty" = "セットリストがありません";
+"setlists.empty.description" = "+ ボタンを押して最初のセットリストを作りましょう";
+"setlists.add" = "新しいセットリストを追加";
+"setlists.search" = "セットリストを検索";
+
+/* Setlist Detail */
+"setlist.info" = "セットリスト情報";
+"setlist.title.placeholder" = "セットリスト名";
+"setlist.songs" = "曲一覧";
+"setlist.songs.empty" = "曲がありません";
+"setlist.songs.empty.description" = "曲を追加してセットリストを構成しましょう";
+"setlist.songs.add" = "曲を追加";
+"setlist.performanceDate" = "公演日";
+"setlist.sheetMusic.view" = "楽譜を見る";
+"setlist.settings" = "曲の設定";
+
+/* Filters */
+"filter.title" = "フィルタ";
+"filter.key" = "キー";
+"filter.tempo" = "テンポ (BPM)";
+"filter.tempo.min" = "最小";
+"filter.tempo.max" = "最大";
+"filter.timeSignature" = "拍子";
+"filter.performanceDate" = "公演日";
+"filter.startDate" = "開始日";
+"filter.endDate" = "終了日";
+"filter.songCount" = "曲数";
+"filter.songCount.min" = "最小";
+"filter.songCount.max" = "最大";
+
+/* Alerts & Dialogs */
+"alert.delete.song.title" = "曲を削除";
+"alert.delete.song.message" = "「%@」を削除しますか？\nこの操作は取り消せません。";
+"alert.delete.setlist.title" = "セットリストを削除";
+"alert.delete.setlist.message" = "「%@」を削除しますか？\n含まれる%d曲の情報も一緒に削除されます。";
+"alert.delete.setlistItem.title" = "曲を削除";
+"alert.delete.setlistItem.message" = "この曲をセットリストから削除しますか？";
+"alert.validation.title" = "入力エラー";
+"alert.validation.emptyTitle" = "タイトルを入力してください";
+"alert.validation.unknown" = "不明なエラーが発生しました";
+"alert.imageLimit.title" = "画像の上限を超えました";
+"alert.imageLimit.message" = "楽譜画像は最大10枚まで追加できます。";
+"alert.pdfExport.error.title" = "PDF生成に失敗";
+"alert.pdfExport.error.message" = "セットリストのPDF書き出しに失敗しました。もう一度お試しください。";
+"alert.pdfExport.progress" = "PDFを生成中...";
+"alert.shareComingSoon.title" = "共有機能は準備中";
+"alert.shareComingSoon.message" = "CloudKit共有機能は近日提供予定です。";
+
+/* Validation Errors */
+"error.title" = "エラー";
+"error.invalidTempo" = "正しいBPMを入力してください (1-300)";
+"error.duplicateOrder" = "曲の順序が重複しています";
+"error.imageCompressionFailed" = "画像の処理に失敗しました";
+
+/* Photo/Image Selection */
+"photo.library" = "写真ライブラリ";
+"photo.select" = "写真を選択";
+"photo.selectFrom" = "画像を追加";
+"photo.fileSelect" = "PDF / ファイルを追加";
+"photo.maxSelection" = "最大10枚まで選択できます";
+"photo.addOptions.title" = "楽譜画像を追加";
+
+/* Accessibility Labels */
+"a11y.filter" = "フィルタ";
+"a11y.filter.active" = "有効なフィルタがあります。フィルタの変更や解除ができます";
+"a11y.filter.inactive" = "曲一覧をフィルタします";
+"a11y.filter.setlist.active" = "有効なフィルタがあります。フィルタの変更や解除ができます";
+"a11y.filter.setlist.inactive" = "セットリスト一覧をフィルタします";
+"a11y.sortMenu" = "並べ替え";
+"a11y.song.add" = "新しい曲を追加";
+"a11y.song.add.hint" = "新しい曲を追加します";
+"a11y.song.view" = "曲の詳細を表示します";
+"a11y.song.title" = "曲名";
+"a11y.song.title.hint" = "曲の名前を入力してください";
+"a11y.song.edit.hint.enabled" = "編集モードを終了します";
+"a11y.song.edit.hint.disabled" = "編集モードに切り替えて曲情報を編集できます";
+"a11y.song.shareCloudKit" = "曲を共有";
+"a11y.song.shareCloudKit.hint" = "CloudKitで他のユーザーと曲を共有します";
+"a11y.setlist.add" = "新しいセットリストを追加";
+"a11y.setlist.add.hint" = "新しいセットリストを追加します";
+"a11y.setlist.view" = "セットリストの詳細を表示します";
+"a11y.setlist.title" = "セットリスト名";
+"a11y.setlist.title.hint" = "セットリストの名前を入力してください";
+"a11y.setlist.notes" = "メモ";
+"a11y.setlist.notes.hint" = "セットリストのメモを入力してください";
+"a11y.setlist.performanceDate" = "公演日";
+"a11y.setlist.performanceDate.hint" = "公演日を選択してください";
+"a11y.setlist.edit.hint.enabled" = "編集モードを終了します";
+"a11y.setlist.edit.hint.disabled" = "編集モードに切り替えて曲の順序変更や削除ができます";
+"a11y.setlist.share" = "共有";
+"a11y.setlist.share.hint" = "セットリストをPDFで書き出すか共有します";
+"a11y.setlist.shareCloudKit" = "セットリストを共有";
+"a11y.setlist.shareCloudKit.hint" = "CloudKitで他のユーザーとセットリストを共有します";
+"a11y.setlist.exportPDF" = "PDFで書き出す";
+"a11y.setlist.exportPDF.hint" = "セットリストをPDFファイルで書き出します";
+"a11y.setlist.sheetMusic" = "楽譜を見る";
+"a11y.setlist.sheetMusic.hint" = "セットリストのすべての楽譜を順番に表示します";
+"a11y.setlist.item.delete" = "曲を削除";
+"a11y.setlist.item.delete.hint" = "%@をセットリストから削除します";
+"a11y.setlist.item.settings" = "曲の設定";
+"a11y.setlist.item.settings.hint" = "キー、テンポ、構成、メモを変更できます";
+"a11y.setlist.item.add.disabled" = "先に曲名を入力してください";
+"a11y.setlist.item.add.enabled" = "新しい曲を追加します";
+"a11y.song.info.key" = "キー";
+"a11y.song.info.tempo" = "テンポ";
+"a11y.song.info.timeSignature" = "拍子";
+"a11y.song.property" = "キー %@";
+"a11y.song.property.tempo" = "テンポ %d BPM";
+"a11y.song.property.timeSignature" = "拍子 %@";
+
+/* PDF Export */
+"pdf.header.notes" = "メモ: %@";
+"pdf.structure" = "構成: %@";
+"pdf.notes" = "メモ: %@";
+"pdf.key" = "キー: %@";
+"pdf.tempo" = "テンポ: %d BPM";
+"pdf.timeSignature" = "拍子: %@";
+
+/* Song Count */
+"songs.count" = "%d曲";
+"songs.count.singular" = "%d曲";
+
+/* Add Song to Setlist */
+"addSong.noSongs" = "追加できる曲がありません";
+"addSong.noSongs.description" = "すべての曲が既にセットリストに追加されているか\n曲一覧に曲がありません";
+"addSong.noResults" = "「%@」に一致する曲が見つかりません";
+"addSong.selected" = "選択済み、解除するにはタップ";
+"addSong.deselect" = "解除するにはタップ";
+"addSong.select" = "選択するにはタップ";
+"addSong.hint.empty" = "先に曲を選択してください";
+"addSong.hint.add" = "%d曲をセットリストに追加します";
+
+/* Setlist Item Detail */
+"setlistItem.order" = "順序";
+"setlistItem.notes" = "セットリストメモ";
+"setlistItem.notes.placeholder" = "この曲に対するセットリスト用のメモを入力してください";
+
+/* Sheet Music View */
+"sheetMusic.page" = "楽譜 %d/%d";
+
+/* Tag System (Phase 1) */
+"error.emptyTagName" = "タグ名を入力してください";
+"error.tagNameTooLong" = "タグ名は20文字以内で入力してください";
+"error.duplicateTagName" = "同じ名前のタグが既にあります";
+
+"tag.management" = "タグ管理";
+"tag.management.description" = "曲とセットリストをタグで分類";
+"tag.add" = "タグを追加";
+"tag.edit" = "タグを編集";
+"tag.delete" = "タグを削除";
+"tag.name" = "タグ名";
+"tag.name.placeholder" = "例: Gospel, Worship, CCM";
+"tag.color" = "タグの色";
+"tag.usageCount" = "使用回数";
+"tag.frequentlyUsed" = "よく使う";
+"tag.allTags" = "すべてのタグ";
+"tag.selectTags" = "タグを選択";
+"tag.filterMode" = "フィルタモード";
+"tag.filterMode.any" = "いずれかを含む";
+"tag.filterMode.all" = "すべて含む";
+"tag.filter.all" = "すべて";
+"tag.empty" = "タグがありません";
+"tag.empty.description" = "タグを追加して曲とセットリストを分類しましょう";
+"tag.delete.confirm" = "タグを削除";
+"tag.delete.message" = "「%@」タグを削除しますか？曲とセットリストからこのタグが削除されます。";
+
+/* Folder System (Phase 2) */
+"error.emptyFolderName" = "フォルダ名を入力してください";
+"error.folderNameTooLong" = "フォルダ名は30文字以内で入力してください";
+"error.circularFolderReference" = "フォルダは自分自身を含むことができません";
+"error.folderDepthExceeded" = "フォルダは最大2階層までネストできます";
+"error.cannotDeleteSystemFolder" = "システムフォルダは削除できません";
+"error.folderHasSubfolders" = "サブフォルダがあるフォルダは削除できません";
+
+"folder.management" = "フォルダ管理";
+"folder.management.description" = "曲とセットリストをフォルダで整理";
+"folder.browser.toggleLayout" = "表示形式を切り替え";
+"folder.browser.setlistCount" = "%d件のセットリスト";
+"folder.browser.emptySubfolders" = "サブフォルダがありません";
+"action.back" = "戻る";
+"folder.add" = "フォルダを追加";
+"folder.edit" = "フォルダを編集";
+"folder.delete" = "フォルダを削除";
+"folder.name" = "フォルダ名";
+"folder.name.placeholder" = "例: 主日礼拝, 水曜礼拝, 特別集会";
+"folder.icon" = "アイコン";
+"folder.color" = "色";
+"folder.parent" = "親フォルダ";
+"folder.noParent" = "なし (最上位)";
+"folder.empty" = "フォルダがありません";
+"folder.empty.description" = "フォルダを追加して曲とセットリストを整理しましょう";
+"folder.delete.confirm" = "フォルダを削除";
+"folder.delete.message" = "「%@」フォルダを削除しますか？フォルダ内の曲とセットリストは削除されません。";
+"folder.all" = "すべての項目";
+"folder.selectFolder" = "フォルダを選択";
+"folder.moveToFolder" = "フォルダへ移動";
+
+/* Sort Options (Phase 3) */
+"sort.title" = "並べ替え";
+"sort.created.newest" = "新しい順";
+"sort.created.oldest" = "古い順";
+"sort.title.az" = "タイトル (A-Z)";
+"sort.title.za" = "タイトル (Z-A)";
+"sort.updated.newest" = "更新日が新しい順";
+"sort.tempo.low" = "テンポ (遅い順)";
+"sort.tempo.high" = "テンポ (速い順)";
+"sort.performance.newest" = "公演日 (新しい順)";
+"sort.performance.oldest" = "公演日 (古い順)";
+"sort.songCount.high" = "曲数 (多い順)";
+"sort.songCount.low" = "曲数 (少ない順)";
+
+/* Favorites (Phase 3) */
+"favorites.title" = "お気に入り";
+"favorites.add" = "お気に入りに追加";
+"favorites.remove" = "お気に入りを解除";
+"favorites.only" = "お気に入りのみ";
+"favorites.empty" = "お気に入りがありません";
+"favorites.empty.description" = "よく使う曲やセットリストをお気に入りに追加しましょう";
+
+/* Statistics Dashboard (Phase 4) */
+"statistics.title" = "統計";
+"statistics.description" = "曲とセットリストの統計を見る";
+"statistics.overview" = "概要";
+"statistics.totalSongs" = "総曲数";
+"statistics.totalSetlists" = "総セットリスト数";
+"statistics.totalTags" = "総タグ数";
+"statistics.favorites" = "お気に入り";
+"statistics.songAnalysis" = "曲の分析";
+"statistics.setlistAnalysis" = "セットリストの分析";
+"statistics.tempoRange" = "テンポの範囲";
+"statistics.keyDistribution" = "キーの分布";
+"statistics.timeSignature" = "拍子の分布";
+"statistics.avgSongs" = "セットリストあたりの平均曲数";
+"statistics.upcoming" = "予定された公演";
+"statistics.topTags" = "人気のタグ";
+"statistics.recentActivity" = "最近のアクティビティ";
+"statistics.performanceCalendar" = "公演カレンダー";
+"statistics.calendar.lessLabel" = "少ない";
+"statistics.calendar.moreLabel" = "多い";
+"statistics.calendar.a11y.hasEvent" = "%d回の公演";
+"statistics.calendar.a11y.noEvent" = "公演なし";
+
+/* Chord Preview */
+"chord.preview.title" = "コードを試聴";
+"chord.preview.root" = "コード";
+"chord.preview.quality" = "種類";
+"chord.preview.play" = "再生";
+
+/* Sheet Music View */
+"sheetMusic.imageOf" = "楽譜 %d/%d";
+"sheetMusic.order" = "順序";
+
+/* Performance Mode */
+"performance.darkMode.on" = "公演モード オン";
+"performance.darkMode.off" = "公演モード オフ";
+
+/* Onboarding */
+"onboarding.next" = "次へ";
+"onboarding.start" = "はじめる";
+"onboarding.skip" = "スキップ";
+"onboarding.page1.title" = "曲を追加";
+"onboarding.page1.subtitle" = "自分だけの曲ライブラリを";
+"onboarding.page1.description" = "タイトル、キー、テンポ、拍子、構成を記録し\n楽譜画像も一緒に保存できます。\nピンで重要な箇所をマークできます。";
+"onboarding.page2.title" = "セットリストを作成";
+"onboarding.page2.subtitle" = "公演を完璧に準備しましょう";
+"onboarding.page2.description" = "曲を好きな順番にまとめてセットリストを作りましょう。\n日付やメモを記録し、PDFで書き出して\nチームと共有できます。";
+"onboarding.page3.title" = "楽譜表示モード";
+"onboarding.page3.subtitle" = "ステージ上で集中しましょう";
+"onboarding.page3.description" = "公演中に楽譜をタップすると全画面で表示できます。\n曲の構成・キー・BPMが上部に表示され\n2本指で拡大・縮小もできます。";
+"onboarding.page4.title" = "楽譜に書き込む";
+"onboarding.page4.subtitle" = "マークして、書き込みましょう";
+"onboarding.page4.description" = "ピンで楽譜の好きな位置にカラーマーカーを残し\n箇所を一目で把握できます。\nApple Pencilや指で直接書き込むこともできます。";
+
+/* Settings Navigation */
+"settings.sectionManage" = "セクション管理";
+"settings.sectionManageDesc" = "基本セクションとカスタムセクションの管理";
+"settings.sectionTemplate" = "セクションセット";
+"settings.sectionTemplateDesc" = "よく使うセクション構成を管理";
+"settings.pdfExport" = "PDF書き出し設定";
+"settings.pdfExportDesc" = "PDFに含める項目を選択";
+"settings.icloudSync" = "iCloud同期";
+"settings.howToUse" = "使い方";
+"settings.appVersion" = "アプリのバージョン";
+"settings.appInfo" = "アプリ情報";
+"settings.instagramContact" = "Instagramでお問い合わせ";
+"settings.appStoreReview" = "App Storeでレビューを書く";
+"settings.support" = "サポート";
+"settings.supportFooter" = "ご質問や改善のご提案がございましたら、いつでもご連絡ください";
+"settings.setlistLayout" = "セットリストの曲一覧表示";
+"settings.setlistLayoutDesc" = "カードの横スクロールか縦スクロールを選択";
+"settings.chordAutoSound" = "コードピッカー自動再生";
+"settings.chordAutoSoundDesc" = "コード・キーのピッカーを回して止めると音が鳴る";
+"settings.setlistLayout.scroll" = "スクロール";
+"settings.setlistLayout.pager" = "カード";
+
+/* Section Customization */
+"section.infoHeader" = "セクション情報";
+"section.colorHeader" = "色";
+"section.colorTapHint" = "色の円をタップして色を変更できます";
+"section.buttonDisplayText" = "ボタン表示テキスト";
+"section.buttonDisplayDescription" = "クイック追加ボタンに表示されるテキスト";
+"section.createdText" = "作成されるセクション";
+"section.createdTextDescription" = "ボタンを押したときに実際に作成されるセクションテキスト";
+"section.nameLabel" = "セクション名";
+"section.customSectionType" = "カスタムセクションタイプ";
+"section.buttonPreview" = "ボタン:";
+"section.createdPreview" = "作成:";
+"section.buttonFallback" = "ボタン";
+"section.useDefaultIfEmpty" = "空欄の場合は既定値(%@)を使用";
+"section.useSameAsButton" = "空欄の場合はボタンテキストと同じく作成されます";
+"section.originalValue" = "元: %@";
+"section.resetDefault" = "基本セクションをリセット";
+"section.resetDefaultFooter" = "基本セクションのカスタマイズをすべてリセットします (カスタムセクションは保持されます)";
+"section.resetDefaultConfirm" = "基本セクションをリセット";
+"section.resetDefaultMessage" = "すべての基本セクションのカスタマイズがリセットされます。続行しますか？";
+"section.clearAll" = "すべてのセクションをリセット";
+"section.clearAllHint" = "すべてのセクションを一度に削除します";
+"section.clearAllTitle" = "すべてのセクションをリセット";
+"section.clearAllMessage" = "すべてのセクションを削除しますか？この操作は取り消せません。";
+"section.clearAllAction" = "すべて削除";
+
+/* Quick Add */
+"quickAdd.title" = "クイック追加 (%d/%d)";
+"quickAdd.label" = "クイック追加ボタン";
+"quickAdd.buttonHint" = "クイック追加に設定されたセクションは、曲構成の編集時にボタンとして表示されます (最大%d個)";
+"quickAdd.maxExceeded" = "上限を超えました";
+"quickAdd.maxMessage" = "クイック追加ボタンは最大%d個まで設定できます";
+
+/* Custom Section Types */
+"customSection.empty" = "カスタムセクションがありません";
+"customSection.emptyHint" = "自分だけのセクションタイプを追加しましょう";
+
+/* Section Templates */
+"template.nameHeader" = "セットの名前";
+"template.namePlaceholder" = "例: 基本構成, ポップス構成";
+"template.nameFooter" = "セットの名前を入力してください";
+"template.sectionListHeader" = "セクションを追加";
+"template.sectionListFooter" = "ボタンをタップしてセットにセクションを追加してください";
+"template.countFormat" = "%d個";
+"template.dragHint" = "ドラッグで並べ替え、スワイプで削除";
+"template.empty" = "セクションセットがありません";
+"template.emptySave" = "よく使うセクション構成をセットとして保存しましょう";
+"template.selectHeader" = "セクションセットを選択";
+"template.selectFooter" = "セットをタップして現在の曲に適用";
+"template.applyTitle" = "セットを適用";
+"template.applyEmpty" = "保存されたセクションセットがありません";
+"template.applyEmptyHint" = "先にセクションセットを作成してください";
+"template.edit" = "セットを編集";
+"template.new" = "新しいセット";
+"template.delete" = "セットを削除";
+"template.deleteConfirm" = "セットを削除";
+"template.deleteMessage" = "このセクションセットを削除しますか？";
+"template.emptyPreview" = "セットが空です";
+"template.addSection" = "セクションを追加";
+
+/* PDF Export Settings */
+"pdf.settings.headerInfo" = "ヘッダー情報";
+"pdf.settings.headerInfoFooter" = "PDF上部に表示されるセットリスト情報です";
+"pdf.settings.setlistTitle" = "セットリスト名";
+"pdf.settings.setlistTitleDesc" = "PDF上部にセットリスト名を表示";
+"pdf.settings.performanceDate" = "公演日";
+"pdf.settings.performanceDateDesc" = "PDF上部に公演日を表示";
+"pdf.settings.setlistNotes" = "セットリストメモ";
+"pdf.settings.setlistNotesDesc" = "PDF上部にセットリストメモを表示";
+"pdf.settings.songBasicInfo" = "曲の基本情報";
+"pdf.settings.songBasicInfoFooter" = "各曲の基本情報です";
+"pdf.settings.songNumber" = "曲番号";
+"pdf.settings.songNumberDesc" = "各曲の前に番号を表示";
+"pdf.settings.songTitle" = "曲名";
+"pdf.settings.songTitleDesc" = "曲名を表示 (必須推奨)";
+"pdf.settings.songDetailInfo" = "曲の詳細情報";
+"pdf.settings.songDetailInfoFooter" = "各曲の追加情報です";
+"pdf.settings.key" = "キー";
+"pdf.settings.keyDesc" = "キー (例: C, G, Am) を表示";
+"pdf.settings.tempo" = "テンポ";
+"pdf.settings.tempoDesc" = "テンポ (BPM) を表示";
+"pdf.settings.timeSignature" = "拍子";
+"pdf.settings.timeSignatureDesc" = "拍子 (例: 4/4, 3/4) を表示";
+"pdf.settings.songStructure" = "曲の構成";
+"pdf.settings.songStructureDesc" = "曲の構成 (例: V → C → V → B → C) を表示";
+"pdf.settings.songNotes" = "曲のメモ";
+"pdf.settings.songNotesDesc" = "各曲のメモを表示";
+"pdf.settings.pinSize" = "ピンのサイズ";
+"pdf.settings.pinSizeDesc" = "PDFに出力されるピンバッジのサイズ";
+"pdf.settings.pinSection" = "楽譜ピン";
+"pdf.settings.pinSectionFooter" = "各ピン固有のサイズ(倍率)に掛けて最終的なサイズが決まります";
+"pdf.settings.resetFooter" = "すべての設定を既定値(すべて含む)に戻します";
+"pdf.settings.navTitle" = "PDF書き出し設定";
+"pdf.pin.verySmall" = "とても小さい";
+"pdf.pin.small" = "小さい";
+"pdf.pin.normal" = "普通";
+"pdf.pin.large" = "大きい";
+"pdf.pin.veryLarge" = "とても大きい";
+"pdf.pin.max" = "最大";
+
+/* Song Info Section */
+"song.info.title" = "曲情報";
+"song.info.titleLabel" = "タイトル";
+"song.youtubeLink" = "YouTubeリンク";
+"song.youtubePlaceholder" = "ここにリンクを入力してください";
+"song.youtubeView" = "YouTubeで見る";
+"song.youtubeViewHint" = "YouTubeアプリまたはウェブサイトでこの曲を開きます";
+"song.tagLabel" = "タグ";
+"song.tagAdd" = "タグを追加";
+"song.classify" = "分類";
+
+/* Song Structure Section */
+"structure.title" = "構成";
+"structure.empty" = "曲の構成がありません";
+"structure.emptyHint" = "セクションを追加して曲の構成を作りましょう";
+"structure.dragHint" = "ドラッグで順序を変更してください";
+"structure.applyTemplate" = "セットを適用";
+"structure.applyTemplateHint" = "保存されたセクションセットを適用します";
+"structure.addFreeSection" = "自由セクションを追加";
+"structure.addFreeSectionHint" = "新しいセクションを自由に追加します";
+"structure.reorder" = "順序を変更";
+"structure.reorderDone" = "順序変更を完了";
+"structure.reorderHint" = "セクションの順序をドラッグで変更します";
+"structure.reorderDoneHint" = "順序変更モードを終了します";
+
+/* Sheet Music Section */
+"sheetMusic.imageLimitTitle" = "画像の上限を超えました";
+"sheetMusic.imageLimitMessage" = "楽譜画像は最大10枚まで追加できます。\n現在%d枚保存されています。";
+"sheetMusic.sectionTitle" = "楽譜";
+"sheetMusic.sectionEmpty" = "楽譜画像がありません";
+"sheetMusic.sectionEmptyHint" = "楽譜の写真を追加して練習できます";
+"sheetMusic.addFromSource" = "画像を読み込み中";
+"sheetMusic.addFromSourceHint" = "写真ライブラリから楽譜画像を選択します";
+"sheetMusic.photoButton" = "画像を追加";
+"sheetMusic.fileButton" = "PDF / ファイルを追加";
+"sheetMusic.deleteTitle" = "楽譜画像を削除";
+"sheetMusic.deleteMessage" = "この楽譜画像を削除しますか？";
+"sheetMusic.fromOriginal" = "元の曲から楽譜を追加してください";
+"sheetMusic.pinEditDone" = "ピン編集を完了";
+"sheetMusic.pinAdd" = "楽譜にセクションピンを追加";
+"sheetMusic.importPin" = "元の曲からピンを取り込む";
+"sheetMusic.chordPin.add" = "コードピンを追加";
+"sheetMusic.chordPin.done" = "コードピン編集を完了";
+"sheetMusic.chordPin.placeHint" = "楽譜をタップしてコードピンを置いてください";
+"sheetMusic.annotate.add" = "書き込みを追加";
+"sheetMusic.annotate.done" = "書き込みを完了";
+"sheetMusic.annotate.clearTitle" = "書き込みを削除";
+"sheetMusic.annotate.clearMessage" = "現在のページの書き込みをすべて削除します。";
+"sheetMusic.performance.exitTitle" = "公演モードを終了しますか？";
+"sheetMusic.performance.exitMessage" = "楽譜表示を閉じてセットリスト詳細に戻ります。";
+"sheetMusic.performance.exitConfirm" = "終了";
+
+/* Setlist Info Section */
+"setlist.info.title" = "セットリスト情報";
+"setlist.songCountFormat" = "%d曲";
+"setlist.titleLabel" = "タイトル";
+"setlist.notesLabel" = "メモ";
+"setlist.notesPlaceholder" = "メモを入力してください";
+"setlist.tagLabel" = "タグ";
+"setlist.tagAdd" = "タグを追加";
+"setlist.songsHeader" = "曲一覧";
+"setlist.songsEmptyHint" = "曲を追加してセットリストを構成しましょう";
+"setlist.songAdd" = "曲を追加";
+"setlist.duplicate" = "セットリストを複製";
+"setlist.duplicateSuccess" = "セットリストの複製が完了";
+"setlist.duplicateSuccessMessage" = "「%@」セットリストが作成されました。\nセットリスト一覧で確認してください。";
+"setlist.moreMenu" = "もっと見る";
+"setlist.moreMenuHint" = "共有、PDF、楽譜表示、複製、編集のオプション";
+"setlist.shareError" = "共有エラー";
+"setlist.sharedFrom" = "Musiconで共有";
+
+/* Setlist Song Card */
+"setlistCard.songEdit" = "曲を編集";
+"setlistCard.songEditHint" = "キー、テンポ、構成、メモを変更できます";
+"setlistCard.deleteTitle" = "曲を削除";
+"setlistCard.deleteMessage" = "この曲をセットリストから削除しますか？";
+
+/* Setlist Item Detail */
+"setlistItem.originalSong" = "元の曲を見る";
+"setlistItem.originalSongHint" = "元の曲の詳細画面に移動します";
+
+/* Select Songs for New Setlist */
+"selectSongs.title" = "曲を選択";
+"selectSongs.empty" = "曲がありません";
+"selectSongs.emptyHint" = "先に曲を追加してください";
+"selectSongs.search" = "曲を検索";
+"selectSongs.noResults" = "「%@」の検索結果がありません";
+"selectSongs.songsHeader" = "曲";
+"selectSongs.songCountFormat" = "%d曲";
+
+/* Tag/Folder Selection */
+"tag.searchPlaceholder" = "タグを検索";
+"tag.searchResults" = "検索結果";
+"tag.searchNoResults" = "検索結果がありません";
+"tag.notUsed" = "未使用";
+"tag.songCount" = "%d曲";
+"tag.setlistCount" = "%d件のセットリスト";
+"tag.preview" = "プレビュー";
+"tag.colorSelectA11y" = "色を選択";
+"folder.selectTapHint" = "タップして選択を変更";
+"folder.removeTapHint" = "タップしてフォルダを解除";
+"tag.selectTapHint" = "タップして選択を変更";
+"tag.removeTapHint" = "タップしてタグを解除";
+
+/* Statistics Extended */
+"statistics.topSongsInSetlists" = "セットリストによく登録された曲";
+"statistics.noSongsInSetlists" = "セットリストに登録された曲がありません";
+"statistics.usageCount" = "%d回";
+
+/* Song List Selection Mode */
+"songList.selectMode" = "曲を選択";
+"songList.deselectMode" = "選択を解除";
+"songList.selectedCount" = "%d曲選択中";
+"songList.selectAll" = "すべて選択";
+"songList.deselectAll" = "すべて解除";
+"songList.share" = "共有";
+
+/* Share/Import */
+"share.inviteTitle" = "%@の共有招待";
+"share.inviteMessage" = "%@さんが%@を共有しました";
+"share.acceptTitle" = "共有招待";
+"share.acceptButton" = "承認";
+"share.declineButton" = "拒否";
+"share.accepting" = "承認中...";
+"share.acceptFailTitle" = "共有の承認に失敗";
+"share.acceptSuccessTitle" = "共有の承認が完了";
+"share.acceptSuccessMessage" = "%@が正常に追加されました";
+"share.otherUser" = "他のユーザー";
+"share.itemGeneric" = "項目";
+"import.song" = "曲を取り込む";
+"import.setlist" = "セットリストを取り込む";
+"import.songBundle" = "曲集を取り込む";
+"import.confirm" = "自分のライブラリに取り込みますか？";
+"import.confirmSingle" = "この%@を自分のライブラリに取り込みますか？";
+"import.errorTitle" = "取り込みエラー";
+"import.ok" = "OK";
+
+/* Pin Edit */
+"pin.delete" = "ピンを削除";
+"pin.deleteConfirm" = "ピンを削除しますか？";
+"pin.typePicker" = "タップ → 追加  ·  ピンをタップ → サイズ  ·  X → 削除  ·  ドラッグ → 移動";
+"pin.directInput" = "直接入力 (MC、歌詞など)";
+
+/* Section Label Input */
+"section.labelInput.footer" = "数字や文字を入力できます";
+
+/* Section Edit View */
+"section.edit.title" = "セクションを編集";
+"section.number.optional" = "番号 (任意)";
+"section.number.placeholder" = "例: 1, 2, A, B, x2...";
+"section.number.footer" = "数字や文字を入力できます";
+"section.delete.confirmMessage" = "このセクションを削除しますか？";
+"section.type.picker" = "タイプ";
+"section.customName.input" = "名前";
+
+/* Section Templates (Apply) */
+"template.applySet.title" = "セクションセットを適用";
+"template.set.empty" = "セクションセットがありません";
+"template.set.emptyHint" = "設定でよく使うセクション構成をセットとして保存しましょう";
+"template.set.selectHeader" = "セクションセットを選択";
+"template.set.selectFooter" = "セットをタップして現在の曲に適用";
+"template.set.saveFirst" = "先にセクションセットを作成してください";
+
+/* Setlist Info */
+"setlist.info.titleHeader" = "セットリスト情報";
+"setlist.info.titlePlaceholder" = "セットリスト名";
+"setlist.info.performanceDateHeader" = "公演日";
+"setlist.info.notesHeader" = "メモ";
+"setlist.info.notesPlaceholder" = "メモを入力してください";
+"setlist.info.tagHeader" = "タグ";
+"setlist.info.tagAdd" = "タグを追加";
+
+/* Setlist Songs */
+"setlist.songList.header" = "曲一覧";
+"setlist.songList.empty" = "曲がありません";
+"setlist.songList.emptyHint" = "曲を追加してセットリストを構成しましょう";
+"setlist.songAdd.button" = "曲を追加";
+"setlist.songSelect.title" = "曲を選択";
+
+/* Setlist Detail Actions */
+"setlist.duplicate.action" = "セットリストを複製";
+"setlist.moreMenu.label" = "もっと見る";
+"setlist.moreMenu.a11yHint" = "共有、PDF、楽譜表示、複製、編集のオプション";
+"setlist.duplicate.alert.title" = "セットリストの複製が完了";
+"setlist.duplicate.alert.confirm" = "OK";
+"setlist.duplicate.suffix" = " のコピー";
+
+"song.duplicate.action" = "曲を複製";
+"song.duplicate.suffix" = " のコピー";
+"song.duplicate.title" = "曲を複製";
+"song.duplicate.footer" = "選択した項目が複製された曲に一緒にコピーされます。";
+"song.duplicate.alert.title" = "曲の複製が完了";
+"song.duplicate.alert.confirm" = "OK";
+"song.duplicateSuccessMessage" = "「%@」曲が作成されました。\n曲一覧で確認してください。";
+"setlist.share.fromApp" = "Musiconで共有";
+"setlist.share.errorTitle" = "共有エラー";
+"setlist.songListSection.header" = "曲一覧";
+
+/* Setlist Song Card Actions */
+"setlist.song.editLabel" = "曲を編集";
+"setlist.song.editHint" = "キー、テンポ、構成、メモを変更できます";
+"setlist.song.deleteLabel" = "曲を削除";
+"setlist.song.deleteConfirmMessage" = "この曲をセットリストから削除しますか？";
+
+/* Setlist Item Detail */
+"setlistItem.originalSong.view" = "元の曲を見る";
+"setlistItem.originalSong.hintNav" = "元の曲の詳細画面に移動します";
+
+/* Structure Section (Setlist Item) */
+"structure.clearAll" = "すべてのセクションをリセット";
+"structure.clearAll.hint" = "すべてのセクションを一度に削除します";
+"structure.clearAll.alert.title" = "すべてのセクションをリセット";
+"structure.clearAll.alert.message" = "すべてのセクションを削除しますか？この操作は取り消せません。";
+"structure.clearAll.alert.action" = "すべて削除";
+"structure.drag.hintMessage" = "ドラッグで順序を変更してください";
+"structure.freeSection.add" = "自由セクションを追加";
+"structure.freeSection.add.hint" = "新しいセクションを自由に追加します";
+"structure.section.delete.a11y" = "%@ セクションを削除";
+
+/* Sheet Music (Setlist Item) */
+"sheetMusic.empty" = "楽譜画像がありません";
+"sheetMusic.empty.fromOriginal" = "元の曲から楽譜を追加してください";
+"sheetMusic.image.a11y" = "楽譜画像 %d";
+"sheetMusic.image.zoomHint" = "大きく見るには押してください";
+"sheetMusic.viewer.title" = "楽譜 %d/%d";
+"sheetMusic.importPin.a11y" = "元の曲からピンを取り込む";
+"sheetMusic.pinEditDone.a11y" = "ピン編集を完了";
+"sheetMusic.pinAdd.a11y" = "楽譜にセクションピンを追加";
+
+/* Pin Edit */
+"pin.edit.hint" = "タップ → 追加  ·  ピンをタップ → サイズ  ·  X → 削除  ·  ドラッグ → 移動";
+"pin.directInput.placeholder" = "直接入力 (MC、歌詞など)";
+"pin.delete.a11y" = "ピンを削除";
+"pin.deleteConfirmMessage" = "ピンを削除しますか？";
+
+/* Tag & Folder Chips Accessibility */
+"chip.folder.a11yLabel" = "%@ フォルダ";
+"chip.tag.a11yLabel" = "%@ タグ";
+"chip.select.hint" = "タップして選択を変更";
+"chip.removeFolderHint" = "タップしてフォルダを解除";
+"chip.removeTagHint" = "タップしてタグを解除";
+
+/* Tag Selection Search */
+"tag.searchResults.header" = "検索結果";
+"tag.searchNoResultsText" = "検索結果がありません";
+
+/* Song Classification (Create) */
+"song.classify.header" = "分類";
+"song.tag.header" = "タグ";
+"song.tag.addButton" = "タグを追加";
+"song.youtubeLink.header" = "YouTubeリンク";
+"song.youtubeLink.placeholder" = "ここにリンクを入力してください";
+"sheetMusic.loading.hint" = "画像を読み込んでいます";
+"sheetMusic.select.hint" = "写真ライブラリから楽譜画像を選択します";
+"sheetMusic.fileSelect.hint" = "ファイルアプリから楽譜画像を選択します";
+
+/* Song List Selection Mode */
+"songList.selectCancel" = "選択を解除";
+"songList.selectToggle" = "曲を選択";
+"songList.selectedCountLabel" = "%d曲選択中";
+"songList.selectAllLabel" = "すべて選択";
+"songList.deselectAllLabel" = "すべて解除";
+"songList.shareLabel" = "共有";
+"songList.shareCountTitle" = "%d曲を共有";
+
+/* Accept Share View */
+"share.invite.typeTitle" = "%@の共有招待";
+"share.invite.senderMessage" = "%@さんが%@を共有しました";
+"share.accepting.progress" = "承認中...";
+"share.accept.action" = "承認";
+"share.decline.action" = "拒否";
+"share.fail.title" = "共有の承認に失敗";
+"share.success.addedMessage" = "%@が正常に追加されました";
+
+/* Import Alert */
+"import.alert.title.song" = "曲を取り込む";
+"import.alert.title.setlist" = "セットリストを取り込む";
+"import.alert.title.bundle" = "曲集を取り込む";
+"import.alert.title" = "取り込む";
+"import.alert.message" = "自分のライブラリに取り込みますか？";
+"import.alert.message.single" = "この%@を自分のライブラリに取り込みますか？";
+"import.error.alert.title" = "取り込みエラー";
+"import.displayName.song" = "曲";
+"import.displayName.setlist" = "セットリスト";
+"import.displayName.bundle" = "曲集";
+"import.confirm.action" = "取り込む";
+"import.error.confirm" = "OK";
+
+/* iPad Settings */
+"settings.sectionManage.label" = "セクション管理";
+"settings.sectionManageDesc.label" = "基本セクションとカスタムセクションの管理";
+"settings.sectionTemplate.label" = "セクションセット";
+"settings.sectionTemplateDesc.label" = "よく使うセクション構成を管理";
+"settings.pdfExport.label" = "PDF書き出し設定";
+"settings.pdfExportDesc.label" = "PDFに含める項目を選択";
+"settings.icloudSync.label" = "iCloud同期";
+"settings.howToUse.label" = "使い方";
+"settings.appVersion.label" = "アプリのバージョン";
+"settings.appInfo.header" = "アプリ情報";
+"settings.instagramContact.label" = "Instagramでお問い合わせ";
+"settings.appStoreReview.label" = "App Storeでレビューを書く";
+"settings.support.header" = "サポート";
+"settings.support.footerText" = "ご質問や改善のご提案がございましたら、いつでもご連絡ください";
+
+/* Setlist Song Simple Card Accessibility */
+"a11y.songCard.key" = "キー %@";
+"a11y.songCard.tempo" = "テンポ %d BPM";
+"a11y.songCard.timeSignature" = "拍子 %@";
