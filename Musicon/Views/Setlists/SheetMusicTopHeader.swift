@@ -105,27 +105,25 @@ struct SheetMusicTopHeader: View {
     private func iPadPortraitBody(chipFont: Font, chipPadH: CGFloat, chipPadV: CGFloat,
                                   chipSpacing: CGFloat, chipLineSpacing: CGFloat) -> some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
+            // 제목 + 정보(조표·BPM·박자)를 한 행에 배치
+            HStack(spacing: 12) {
                 Text("\(songOrder). \(item.title)")
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
-                let hasInfo = item.key != nil || item.tempo != nil || item.timeSignature != nil
-                if hasInfo {
-                    HStack(spacing: 8) {
-                        if let key = item.key {
-                            iPadMetaChip(key, background: .blue)
-                        }
-                        if let tempo = item.tempo {
-                            iPadMetaChip("\(tempo) BPM", background: .green)
-                        }
-                        if let ts = item.timeSignature {
-                            iPadMetaChip(ts, background: .orange)
-                        }
-                        Spacer()
-                    }
+
+                if let key = item.key {
+                    iPadMetaChip(key, background: .blue)
                 }
+                if let tempo = item.tempo {
+                    iPadMetaChip("\(tempo) BPM", background: .green)
+                }
+                if let ts = item.timeSignature {
+                    iPadMetaChip(ts, background: .orange)
+                }
+
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
