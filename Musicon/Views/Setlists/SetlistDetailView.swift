@@ -245,8 +245,12 @@ struct SetlistDetailView: View {
         .sheet(isPresented: $vm.showingAddSong) {
             AddSongToSetlistView(setlist: setlist)
         }
-        .navigationDestination(isPresented: $vm.showingSheetMusicView) {
-            SetlistSheetMusicView(setlist: setlist)
+        // 공연 시트(전체 악보)를 아래에서 올라오는 창으로 통일 (악보 단일 뷰어와 동일한 표시 방식)
+        // fullScreenCover 안에서는 자체 NavigationStack 이 있어야 툴바·완료 버튼이 표시됨
+        .fullScreenCover(isPresented: $vm.showingSheetMusicView) {
+            NavigationStack {
+                SetlistSheetMusicView(setlist: setlist)
+            }
         }
         .sheet(isPresented: $vm.showingShareSheet) {
             if let pdfURL = vm.pdfURL {
