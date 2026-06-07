@@ -1,0 +1,784 @@
+/* Musicon - Simplified Chinese Localization */
+
+/* Tab Bar & Navigation */
+"tab.songs" = "曲库";
+"tab.setlists" = "曲目单";
+"tab.settings" = "设置";
+"nav.library" = "曲库";
+"nav.start" = "开始";
+"nav.start.description" = "请从左侧边栏\n选择曲目或曲目单";
+
+/* General Actions */
+"action.add" = "添加";
+"action.cancel" = "取消";
+"action.delete" = "删除";
+"action.edit" = "编辑";
+"action.done" = "完成";
+"action.apply" = "应用";
+"action.reset" = "重置";
+"action.confirm" = "确定";
+"action.share" = "分享";
+"setlist.shareAction" = "分享曲目单";
+"action.exportPDF" = "导出为PDF";
+
+/* Song List */
+"songs.title" = "曲库";
+"songs.empty" = "暂无曲目";
+"songs.empty.description" = "点击 + 按钮添加第一首曲目";
+"songs.add" = "添加新曲目";
+"songs.search" = "搜索曲目";
+"songs.filter" = "筛选";
+
+/* Song Detail */
+"song.info" = "曲目信息";
+"song.title" = "曲名";
+"song.title.placeholder" = "曲名";
+"song.structure" = "曲目结构";
+"song.structure.empty" = "添加段落来构建曲目结构";
+"song.sheetMusic" = "乐谱";
+"song.sheetMusic.empty" = "可以添加乐谱图片";
+"song.sheetMusic.add" = "添加乐谱";
+"song.sheetMusic.loading" = "正在加载图片...";
+"song.sheetMusic.loadingHint" = "正在加载图片";
+"song.sheetMusic.photoHint" = "从相册选择乐谱图片";
+"song.sheetMusic.fileHint" = "从文件App选择乐谱图片";
+"song.notes" = "备注";
+
+/* Music Properties */
+"music.key" = "调";
+"music.tempo" = "速度";
+"music.tempo.bpm" = "速度 (BPM)";
+"a11y.tap.tempo" = "点击测量速度";
+"a11y.tap.tempo.hint" = "随节奏点击数次即可测量BPM";
+"music.timeSignature" = "拍号";
+"music.info" = "音乐信息";
+"music.basicInfo" = "基本信息";
+
+/* Section Types */
+"section.verse" = "主歌";
+"section.chorus" = "副歌";
+"section.preChorus" = "预副歌";
+"section.bridge" = "桥段";
+"section.intro" = "前奏";
+"section.outro" = "尾奏";
+"section.instrumental" = "间奏";
+"section.custom" = "自定义";
+
+/* Section Management */
+"section.add" = "添加段落";
+"section.edit" = "编辑段落";
+"section.delete" = "删除段落";
+"section.delete.confirm" = "确定删除此段落吗？";
+"section.custom.name" = "自定义名称";
+"section.custom.name.placeholder" = "例：Drop, Tag, Vamp...";
+"section.label" = "编号（可选）";
+"section.label.placeholder" = "例：1, 2, 3...";
+"section.preview" = "预览";
+"section.preview.name" = "显示名称：";
+"section.type" = "段落类型";
+
+/* Setlist List */
+"setlists.title" = "曲目单列表";
+"setlists.empty" = "暂无曲目单";
+"setlists.empty.description" = "点击 + 按钮创建第一个曲目单";
+"setlists.add" = "添加新曲目单";
+"setlists.search" = "搜索曲目单";
+
+/* Setlist Detail */
+"setlist.info" = "曲目单信息";
+"setlist.title.placeholder" = "曲目单名称";
+"setlist.songs" = "曲目列表";
+"setlist.songs.empty" = "暂无曲目";
+"setlist.songs.empty.description" = "添加曲目来构建曲目单";
+"setlist.songs.add" = "添加曲目";
+"setlist.performanceDate" = "演出日期";
+"setlist.sheetMusic.view" = "查看乐谱";
+"setlist.settings" = "曲目设置";
+
+/* Filters */
+"filter.title" = "筛选";
+"filter.key" = "调";
+"filter.tempo" = "速度 (BPM)";
+"filter.tempo.min" = "最小";
+"filter.tempo.max" = "最大";
+"filter.timeSignature" = "拍号";
+"filter.performanceDate" = "演出日期";
+"filter.startDate" = "开始日期";
+"filter.endDate" = "结束日期";
+"filter.songCount" = "曲目数量";
+"filter.songCount.min" = "最小";
+"filter.songCount.max" = "最大";
+
+/* Alerts & Dialogs */
+"alert.delete.song.title" = "删除曲目";
+"alert.delete.song.message" = "确定删除「%@」吗？\n此操作无法撤销。";
+"alert.delete.setlist.title" = "删除曲目单";
+"alert.delete.setlist.message" = "确定删除「%@」吗？\n包含的 %d 首曲目信息也将一并删除。";
+"alert.delete.setlistItem.title" = "删除曲目";
+"alert.delete.setlistItem.message" = "确定从曲目单中删除此曲目吗？";
+"alert.validation.title" = "输入错误";
+"alert.validation.emptyTitle" = "请输入标题";
+"alert.validation.unknown" = "发生未知错误";
+"alert.imageLimit.title" = "超出图片上限";
+"alert.imageLimit.message" = "乐谱图片最多可添加10张。";
+"alert.pdfExport.error.title" = "PDF生成失败";
+"alert.pdfExport.error.message" = "导出曲目单PDF失败，请重试。";
+"alert.pdfExport.progress" = "正在生成PDF...";
+"alert.shareComingSoon.title" = "分享功能准备中";
+"alert.shareComingSoon.message" = "CloudKit分享功能即将推出。";
+
+/* Validation Errors */
+"error.title" = "错误";
+"error.invalidTempo" = "请输入有效的BPM (1-300)";
+"error.duplicateOrder" = "曲目顺序重复";
+"error.imageCompressionFailed" = "图片处理失败";
+
+/* Photo/Image Selection */
+"photo.library" = "相册";
+"photo.select" = "选择照片";
+"photo.selectFrom" = "添加图片";
+"photo.fileSelect" = "添加PDF / 文件";
+"photo.maxSelection" = "最多可选择10张";
+"photo.addOptions.title" = "添加乐谱图片";
+
+/* Accessibility Labels */
+"a11y.filter" = "筛选";
+"a11y.filter.active" = "已有筛选条件，可更改或取消筛选";
+"a11y.filter.inactive" = "筛选曲目列表";
+"a11y.filter.setlist.active" = "已有筛选条件，可更改或取消筛选";
+"a11y.filter.setlist.inactive" = "筛选曲目单列表";
+"a11y.sortMenu" = "排序";
+"a11y.song.add" = "添加新曲目";
+"a11y.song.add.hint" = "添加新曲目";
+"a11y.song.view" = "查看曲目详情";
+"a11y.song.title" = "曲名";
+"a11y.song.title.hint" = "请输入曲目名称";
+"a11y.song.edit.hint.enabled" = "退出编辑模式";
+"a11y.song.edit.hint.disabled" = "进入编辑模式以修改曲目信息";
+"a11y.song.shareCloudKit" = "分享曲目";
+"a11y.song.shareCloudKit.hint" = "通过CloudKit与其他用户分享曲目";
+"a11y.setlist.add" = "添加新曲目单";
+"a11y.setlist.add.hint" = "添加新曲目单";
+"a11y.setlist.view" = "查看曲目单详情";
+"a11y.setlist.title" = "曲目单名称";
+"a11y.setlist.title.hint" = "请输入曲目单名称";
+"a11y.setlist.notes" = "备注";
+"a11y.setlist.notes.hint" = "请输入曲目单备注";
+"a11y.setlist.performanceDate" = "演出日期";
+"a11y.setlist.performanceDate.hint" = "请选择演出日期";
+"a11y.setlist.edit.hint.enabled" = "退出编辑模式";
+"a11y.setlist.edit.hint.disabled" = "进入编辑模式以调整曲目顺序或删除曲目";
+"a11y.setlist.share" = "分享";
+"a11y.setlist.share.hint" = "导出PDF或分享曲目单";
+"a11y.setlist.shareCloudKit" = "分享曲目单";
+"a11y.setlist.shareCloudKit.hint" = "通过CloudKit与其他用户分享曲目单";
+"a11y.setlist.exportPDF" = "导出为PDF";
+"a11y.setlist.exportPDF.hint" = "将曲目单导出为PDF文件";
+"a11y.setlist.sheetMusic" = "查看乐谱";
+"a11y.setlist.sheetMusic.hint" = "按顺序显示曲目单中所有乐谱";
+"a11y.setlist.item.delete" = "删除曲目";
+"a11y.setlist.item.delete.hint" = "从曲目单中删除 %@";
+"a11y.setlist.item.settings" = "曲目设置";
+"a11y.setlist.item.settings.hint" = "可修改调、速度、结构和备注";
+"a11y.setlist.item.add.disabled" = "请先输入曲目名称";
+"a11y.setlist.item.add.enabled" = "添加新曲目";
+"a11y.song.info.key" = "调";
+"a11y.song.info.tempo" = "速度";
+"a11y.song.info.timeSignature" = "拍号";
+"a11y.song.property" = "调 %@";
+"a11y.song.property.tempo" = "速度 %d BPM";
+"a11y.song.property.timeSignature" = "拍号 %@";
+
+/* PDF Export */
+"pdf.header.notes" = "备注：%@";
+"pdf.structure" = "结构：%@";
+"pdf.notes" = "备注：%@";
+"pdf.key" = "调：%@";
+"pdf.tempo" = "速度：%d BPM";
+"pdf.timeSignature" = "拍号：%@";
+
+/* Song Count */
+"songs.count" = "%d首";
+"songs.count.singular" = "%d首";
+
+/* Add Song to Setlist */
+"addSong.noSongs" = "没有可添加的曲目";
+"addSong.noSongs.description" = "所有曲目已在曲目单中\n或曲库中暂无曲目";
+"addSong.noResults" = "未找到与「%@」匹配的曲目";
+"addSong.selected" = "已选择，点击取消";
+"addSong.deselect" = "点击取消";
+"addSong.select" = "点击选择";
+"addSong.hint.empty" = "请先选择曲目";
+"addSong.hint.add" = "将 %d 首曲目添加到曲目单";
+
+/* Setlist Item Detail */
+"setlistItem.order" = "顺序";
+"setlistItem.notes" = "曲目单备注";
+"setlistItem.notes.placeholder" = "请输入此曲目的曲目单备注";
+
+/* Sheet Music View */
+"sheetMusic.page" = "乐谱 %d/%d";
+
+/* Tag System */
+"error.emptyTagName" = "请输入标签名称";
+"error.tagNameTooLong" = "标签名称请在20个字符以内";
+"error.duplicateTagName" = "已存在相同名称的标签";
+
+"tag.management" = "标签管理";
+"tag.management.description" = "使用标签分类曲目和曲目单";
+"tag.add" = "添加标签";
+"tag.edit" = "编辑标签";
+"tag.delete" = "删除标签";
+"tag.name" = "标签名称";
+"tag.name.placeholder" = "例：Gospel, Worship, CCM";
+"tag.color" = "标签颜色";
+"tag.usageCount" = "使用次数";
+"tag.frequentlyUsed" = "常用标签";
+"tag.allTags" = "所有标签";
+"tag.selectTags" = "选择标签";
+"tag.filterMode" = "筛选模式";
+"tag.filterMode.any" = "包含任意一个";
+"tag.filterMode.all" = "包含全部";
+"tag.filter.all" = "全部";
+"tag.empty" = "暂无标签";
+"tag.empty.description" = "添加标签来分类曲目和曲目单";
+"tag.delete.confirm" = "删除标签";
+"tag.delete.message" = "确定删除「%@」标签吗？该标签将从所有曲目和曲目单中移除。";
+
+/* Folder System */
+"error.emptyFolderName" = "请输入文件夹名称";
+"error.folderNameTooLong" = "文件夹名称请在30个字符以内";
+"error.circularFolderReference" = "文件夹不能包含自身";
+"error.folderDepthExceeded" = "文件夹最多可嵌套2层";
+"error.cannotDeleteSystemFolder" = "无法删除系统文件夹";
+"error.folderHasSubfolders" = "无法删除含有子文件夹的文件夹";
+
+"folder.management" = "文件夹管理";
+"folder.management.description" = "使用文件夹整理曲目和曲目单";
+"folder.browser.toggleLayout" = "切换显示方式";
+"folder.browser.setlistCount" = "%d个曲目单";
+"folder.browser.emptySubfolders" = "暂无子文件夹";
+"action.back" = "返回";
+"folder.add" = "添加文件夹";
+"folder.edit" = "编辑文件夹";
+"folder.delete" = "删除文件夹";
+"folder.name" = "文件夹名称";
+"folder.name.placeholder" = "例：主日礼拜, 周三礼拜, 特会";
+"folder.icon" = "图标";
+"folder.color" = "颜色";
+"folder.parent" = "上级文件夹";
+"folder.noParent" = "无（顶级）";
+"folder.empty" = "暂无文件夹";
+"folder.empty.description" = "添加文件夹来整理曲目和曲目单";
+"folder.delete.confirm" = "删除文件夹";
+"folder.delete.message" = "确定删除「%@」文件夹吗？文件夹内的曲目和曲目单不会被删除。";
+"folder.all" = "所有项目";
+"folder.selectFolder" = "选择文件夹";
+"folder.moveToFolder" = "移动到文件夹";
+
+/* Sort Options */
+"sort.title" = "排序";
+"sort.created.newest" = "最新添加";
+"sort.created.oldest" = "最早添加";
+"sort.title.az" = "标题 (A-Z)";
+"sort.title.za" = "标题 (Z-A)";
+"sort.updated.newest" = "最近更新";
+"sort.tempo.low" = "速度（慢到快）";
+"sort.tempo.high" = "速度（快到慢）";
+"sort.performance.newest" = "演出日期（最新）";
+"sort.performance.oldest" = "演出日期（最早）";
+"sort.songCount.high" = "曲目数量（多到少）";
+"sort.songCount.low" = "曲目数量（少到多）";
+
+/* Favorites */
+"favorites.title" = "收藏";
+"favorites.add" = "添加到收藏";
+"favorites.remove" = "取消收藏";
+"favorites.only" = "仅显示收藏";
+"favorites.empty" = "暂无收藏";
+"favorites.empty.description" = "将常用曲目和曲目单添加到收藏";
+
+/* Statistics Dashboard */
+"statistics.title" = "统计";
+"statistics.description" = "查看曲目和曲目单的统计数据";
+"statistics.overview" = "概览";
+"statistics.totalSongs" = "曲目总数";
+"statistics.totalSetlists" = "曲目单总数";
+"statistics.totalTags" = "标签总数";
+"statistics.favorites" = "收藏";
+"statistics.songAnalysis" = "曲目分析";
+"statistics.setlistAnalysis" = "曲目单分析";
+"statistics.tempoRange" = "速度范围";
+"statistics.keyDistribution" = "调分布";
+"statistics.timeSignature" = "拍号分布";
+"statistics.avgSongs" = "每个曲目单平均曲目数";
+"statistics.upcoming" = "即将到来的演出";
+"statistics.topTags" = "热门标签";
+"statistics.recentActivity" = "最近活动";
+"statistics.performanceCalendar" = "演出日历";
+"statistics.calendar.lessLabel" = "少";
+"statistics.calendar.moreLabel" = "多";
+"statistics.calendar.a11y.hasEvent" = "%d场演出";
+"statistics.calendar.a11y.noEvent" = "无演出";
+
+/* Chord Preview */
+"chord.preview.title" = "试听和弦";
+"chord.preview.root" = "和弦";
+"chord.preview.quality" = "类型";
+"chord.preview.play" = "播放";
+
+/* Sheet Music View */
+"sheetMusic.imageOf" = "乐谱 %d/%d";
+"sheetMusic.order" = "顺序";
+
+/* Performance Mode */
+"performance.darkMode.on" = "演出模式 开";
+"performance.darkMode.off" = "演出模式 关";
+
+/* Onboarding */
+"onboarding.next" = "下一步";
+"onboarding.start" = "开始使用";
+"onboarding.skip" = "跳过";
+"onboarding.page1.title" = "添加曲目";
+"onboarding.page1.subtitle" = "建立专属曲库";
+"onboarding.page1.description" = "记录标题、调、速度、拍号和曲目结构，\n并可附上乐谱图片。\n用图钉标记重要位置。";
+"onboarding.page2.title" = "创建曲目单";
+"onboarding.page2.subtitle" = "完美准备演出";
+"onboarding.page2.description" = "从曲库选择曲目，按喜好顺序排列创建曲目单。\n记录日期和备注，导出PDF\n与团队共享。";
+"onboarding.page3.title" = "乐谱显示模式";
+"onboarding.page3.subtitle" = "舞台上保持专注";
+"onboarding.page3.description" = "演出时点击乐谱可全屏显示。\n曲目结构、调和BPM始终显示在顶部，\n支持双指缩放。";
+"onboarding.page4.title" = "在乐谱上书写";
+"onboarding.page4.subtitle" = "标记并书写";
+"onboarding.page4.description" = "用图钉在乐谱任意位置留下彩色标记，\n一目了然地掌握位置。\n也可用Apple Pencil或手指直接书写。";
+
+/* Settings Navigation */
+"settings.sectionManage" = "段落管理";
+"settings.sectionManageDesc" = "管理默认段落和自定义段落";
+"settings.sectionTemplate" = "段落集合";
+"settings.sectionTemplateDesc" = "管理常用段落组合";
+"settings.pdfExport" = "PDF导出设置";
+"settings.pdfExportDesc" = "选择PDF中包含的内容";
+"settings.icloudSync" = "iCloud同步";
+"settings.howToUse" = "使用说明";
+"settings.appVersion" = "应用版本";
+"settings.appInfo" = "应用信息";
+"settings.instagramContact" = "Instagram联系我们";
+"settings.appStoreReview" = "在App Store中评价";
+"settings.support" = "支持";
+"settings.supportFooter" = "如有问题或建议，欢迎随时联系我们";
+"settings.setlistLayout" = "曲目单列表显示方式";
+"settings.setlistLayoutDesc" = "选择横向卡片滚动或纵向滚动";
+"settings.chordAutoSound" = "和弦选择器自动播放";
+"settings.chordAutoSoundDesc" = "转动和弦/调选择器停下后自动播放声音";
+"settings.setlistLayout.scroll" = "滚动";
+"settings.setlistLayout.pager" = "卡片";
+
+/* Section Customization */
+"section.infoHeader" = "段落信息";
+"section.colorHeader" = "颜色";
+"section.colorTapHint" = "点击颜色圆圈可更改颜色";
+"section.buttonDisplayText" = "按钮显示文字";
+"section.buttonDisplayDescription" = "快速添加按钮上显示的文字";
+"section.createdText" = "创建的段落";
+"section.createdTextDescription" = "按下按钮时实际创建的段落文字";
+"section.nameLabel" = "段落名称";
+"section.customSectionType" = "自定义段落类型";
+"section.buttonPreview" = "按钮：";
+"section.createdPreview" = "创建：";
+"section.buttonFallback" = "按钮";
+"section.useDefaultIfEmpty" = "留空时使用默认值（%@）";
+"section.useSameAsButton" = "留空时与按钮文字相同";
+"section.originalValue" = "原：%@";
+"section.resetDefault" = "重置默认段落";
+"section.resetDefaultFooter" = "重置所有默认段落的自定义设置（保留自定义段落）";
+"section.resetDefaultConfirm" = "重置默认段落";
+"section.resetDefaultMessage" = "所有默认段落的自定义设置将被重置，确定继续吗？";
+"section.clearAll" = "重置所有段落";
+"section.clearAllHint" = "一次性删除所有段落";
+"section.clearAllTitle" = "重置所有段落";
+"section.clearAllMessage" = "确定删除所有段落吗？此操作无法撤销。";
+"section.clearAllAction" = "全部删除";
+
+/* Quick Add */
+"quickAdd.title" = "快速添加 (%d/%d)";
+"quickAdd.label" = "快速添加按钮";
+"quickAdd.buttonHint" = "设置为快速添加的段落将在编辑曲目结构时显示为按钮（最多 %d 个）";
+"quickAdd.maxExceeded" = "超出上限";
+"quickAdd.maxMessage" = "快速添加按钮最多可设置 %d 个";
+
+/* Custom Section Types */
+"customSection.empty" = "暂无自定义段落";
+"customSection.emptyHint" = "添加属于自己的段落类型";
+
+/* Section Templates */
+"template.nameHeader" = "集合名称";
+"template.namePlaceholder" = "例：基本结构, 流行结构";
+"template.nameFooter" = "请输入集合名称";
+"template.sectionListHeader" = "添加段落";
+"template.sectionListFooter" = "点击按钮向集合中添加段落";
+"template.countFormat" = "%d个";
+"template.dragHint" = "拖动排序，滑动删除";
+"template.empty" = "暂无段落集合";
+"template.emptySave" = "将常用段落组合保存为集合";
+"template.selectHeader" = "选择段落集合";
+"template.selectFooter" = "点击集合应用到当前曲目";
+"template.applyTitle" = "应用集合";
+"template.applyEmpty" = "暂无保存的段落集合";
+"template.applyEmptyHint" = "请先创建段落集合";
+"template.edit" = "编辑集合";
+"template.new" = "新建集合";
+"template.delete" = "删除集合";
+"template.deleteConfirm" = "删除集合";
+"template.deleteMessage" = "确定删除此段落集合吗？";
+"template.emptyPreview" = "集合为空";
+"template.addSection" = "添加段落";
+
+/* PDF Export Settings */
+"pdf.settings.headerInfo" = "页眉信息";
+"pdf.settings.headerInfoFooter" = "显示在PDF顶部的曲目单信息";
+"pdf.settings.setlistTitle" = "曲目单名称";
+"pdf.settings.setlistTitleDesc" = "在PDF顶部显示曲目单名称";
+"pdf.settings.performanceDate" = "演出日期";
+"pdf.settings.performanceDateDesc" = "在PDF顶部显示演出日期";
+"pdf.settings.setlistNotes" = "曲目单备注";
+"pdf.settings.setlistNotesDesc" = "在PDF顶部显示曲目单备注";
+"pdf.settings.songBasicInfo" = "曲目基本信息";
+"pdf.settings.songBasicInfoFooter" = "每首曲目的基本信息";
+"pdf.settings.songNumber" = "曲目编号";
+"pdf.settings.songNumberDesc" = "在每首曲目前显示编号";
+"pdf.settings.songTitle" = "曲名";
+"pdf.settings.songTitleDesc" = "显示曲名（建议必选）";
+"pdf.settings.songDetailInfo" = "曲目详细信息";
+"pdf.settings.songDetailInfoFooter" = "每首曲目的附加信息";
+"pdf.settings.key" = "调";
+"pdf.settings.keyDesc" = "显示调（例：C, G, Am）";
+"pdf.settings.tempo" = "速度";
+"pdf.settings.tempoDesc" = "显示速度（BPM）";
+"pdf.settings.timeSignature" = "拍号";
+"pdf.settings.timeSignatureDesc" = "显示拍号（例：4/4, 3/4）";
+"pdf.settings.songStructure" = "曲目结构";
+"pdf.settings.songStructureDesc" = "显示曲目结构（例：V → C → V → B → C）";
+"pdf.settings.songNotes" = "曲目备注";
+"pdf.settings.songNotesDesc" = "显示每首曲目的备注";
+"pdf.settings.pinSize" = "图钉大小";
+"pdf.settings.pinSizeDesc" = "PDF中输出的图钉徽章大小";
+"pdf.settings.pinSection" = "乐谱图钉";
+"pdf.settings.pinSectionFooter" = "与每个图钉独有的大小（倍率）相乘得出最终大小";
+"pdf.settings.resetFooter" = "将所有设置恢复为默认值（全部包含）";
+"pdf.settings.navTitle" = "PDF导出设置";
+"pdf.pin.verySmall" = "极小";
+"pdf.pin.small" = "小";
+"pdf.pin.normal" = "普通";
+"pdf.pin.large" = "大";
+"pdf.pin.veryLarge" = "很大";
+"pdf.pin.max" = "最大";
+
+/* Song Info Section */
+"song.info.title" = "曲目信息";
+"song.info.titleLabel" = "标题";
+"song.youtubeLink" = "YouTube链接";
+"song.youtubePlaceholder" = "在此输入链接";
+"song.youtubeView" = "在YouTube中查看";
+"song.youtubeViewHint" = "在YouTube应用或网站中打开此曲目";
+"song.tagLabel" = "标签";
+"song.tagAdd" = "添加标签";
+"song.classify" = "分类";
+
+/* Song Structure Section */
+"structure.title" = "结构";
+"structure.empty" = "暂无曲目结构";
+"structure.emptyHint" = "添加段落来构建曲目结构";
+"structure.dragHint" = "拖动调整顺序";
+"structure.applyTemplate" = "应用集合";
+"structure.applyTemplateHint" = "应用已保存的段落集合";
+"structure.addFreeSection" = "添加自由段落";
+"structure.addFreeSectionHint" = "自由添加新段落";
+"structure.reorder" = "调整顺序";
+"structure.reorderDone" = "完成排序";
+"structure.reorderHint" = "拖动调整段落顺序";
+"structure.reorderDoneHint" = "退出排序模式";
+
+/* Sheet Music Section */
+"sheetMusic.imageLimitTitle" = "超出图片上限";
+"sheetMusic.imageLimitMessage" = "乐谱图片最多可添加10张。\n当前已保存 %d 张。";
+"sheetMusic.sectionTitle" = "乐谱";
+"sheetMusic.sectionEmpty" = "暂无乐谱图片";
+"sheetMusic.sectionEmptyHint" = "添加乐谱照片以便练习";
+"sheetMusic.addFromSource" = "正在加载图片";
+"sheetMusic.addFromSourceHint" = "从相册选择乐谱图片";
+"sheetMusic.photoButton" = "添加图片";
+"sheetMusic.fileButton" = "添加PDF / 文件";
+"sheetMusic.deleteTitle" = "删除乐谱图片";
+"sheetMusic.deleteMessage" = "确定删除此乐谱图片吗？";
+"sheetMusic.fromOriginal" = "请从原曲目添加乐谱";
+"sheetMusic.pinEditDone" = "完成图钉编辑";
+"sheetMusic.pinAdd" = "在乐谱上添加段落图钉";
+"sheetMusic.importPin" = "从原曲目导入图钉";
+"sheetMusic.chordPin.add" = "添加和弦图钉";
+"sheetMusic.chordPin.done" = "完成和弦图钉编辑";
+"sheetMusic.chordPin.placeHint" = "点击乐谱以放置和弦图钉";
+"sheetMusic.annotate.add" = "添加书写";
+"sheetMusic.annotate.done" = "完成书写";
+"sheetMusic.annotate.clearTitle" = "删除书写";
+"sheetMusic.annotate.clearMessage" = "删除当前页面的所有书写内容。";
+"sheetMusic.performance.exitTitle" = "确定退出演出模式吗？";
+"sheetMusic.performance.exitMessage" = "关闭乐谱显示并返回曲目单详情。";
+"sheetMusic.performance.exitConfirm" = "退出";
+
+/* Setlist Info Section */
+"setlist.info.title" = "曲目单信息";
+"setlist.songCountFormat" = "%d首";
+"setlist.titleLabel" = "标题";
+"setlist.notesLabel" = "备注";
+"setlist.notesPlaceholder" = "请输入备注";
+"setlist.tagLabel" = "标签";
+"setlist.tagAdd" = "添加标签";
+"setlist.songsHeader" = "曲目列表";
+"setlist.songsEmptyHint" = "添加曲目来构建曲目单";
+"setlist.songAdd" = "添加曲目";
+"setlist.duplicate" = "复制曲目单";
+"setlist.duplicateSuccess" = "曲目单复制完成";
+"setlist.duplicateSuccessMessage" = "已创建「%@」曲目单。\n请在曲目单列表中查看。";
+"setlist.moreMenu" = "更多";
+"setlist.moreMenuHint" = "分享、PDF、乐谱显示、复制、编辑选项";
+"setlist.shareError" = "分享错误";
+"setlist.sharedFrom" = "通过Musicon分享";
+
+/* Setlist Song Card */
+"setlistCard.songEdit" = "编辑曲目";
+"setlistCard.songEditHint" = "可修改调、速度、结构和备注";
+"setlistCard.deleteTitle" = "删除曲目";
+"setlistCard.deleteMessage" = "确定从曲目单中删除此曲目吗？";
+
+/* Setlist Item Detail */
+"setlistItem.originalSong" = "查看原曲目";
+"setlistItem.originalSongHint" = "跳转到原曲目详情页面";
+
+/* Select Songs for New Setlist */
+"selectSongs.title" = "选择曲目";
+"selectSongs.empty" = "暂无曲目";
+"selectSongs.emptyHint" = "请先添加曲目";
+"selectSongs.search" = "搜索曲目";
+"selectSongs.noResults" = "未找到「%@」的搜索结果";
+"selectSongs.songsHeader" = "曲目";
+"selectSongs.songCountFormat" = "%d首";
+
+/* Tag/Folder Selection */
+"tag.searchPlaceholder" = "搜索标签";
+"tag.searchResults" = "搜索结果";
+"tag.searchNoResults" = "无搜索结果";
+"tag.notUsed" = "未使用";
+"tag.songCount" = "%d首曲目";
+"tag.setlistCount" = "%d个曲目单";
+"tag.preview" = "预览";
+"tag.colorSelectA11y" = "选择颜色";
+"folder.selectTapHint" = "点击更改选择";
+"folder.removeTapHint" = "点击移除文件夹";
+"tag.selectTapHint" = "点击更改选择";
+"tag.removeTapHint" = "点击移除标签";
+
+/* Statistics Extended */
+"statistics.topSongsInSetlists" = "曲目单中使用最多的曲目";
+"statistics.noSongsInSetlists" = "曲目单中暂无曲目";
+"statistics.usageCount" = "%d次";
+
+/* Song List Selection Mode */
+"songList.selectMode" = "选择曲目";
+"songList.deselectMode" = "取消选择";
+"songList.selectedCount" = "已选 %d 首";
+"songList.selectAll" = "全选";
+"songList.deselectAll" = "全部取消";
+"songList.share" = "分享";
+
+/* Share/Import */
+"share.inviteTitle" = "%@ 的分享邀请";
+"share.inviteMessage" = "%@ 分享了 %@";
+"share.acceptTitle" = "分享邀请";
+"share.acceptButton" = "接受";
+"share.declineButton" = "拒绝";
+"share.accepting" = "正在接受...";
+"share.acceptFailTitle" = "接受分享失败";
+"share.acceptSuccessTitle" = "接受分享成功";
+"share.acceptSuccessMessage" = "%@ 已成功添加";
+"share.otherUser" = "其他用户";
+"share.itemGeneric" = "项目";
+"import.song" = "导入曲目";
+"import.setlist" = "导入曲目单";
+"import.songBundle" = "导入曲目集";
+"import.confirm" = "是否导入到我的曲库？";
+"import.confirmSingle" = "是否将此%@导入到我的曲库？";
+"import.errorTitle" = "导入错误";
+"import.ok" = "确定";
+
+/* Pin Edit */
+"pin.delete" = "删除图钉";
+"pin.deleteConfirm" = "确定删除图钉吗？";
+"pin.typePicker" = "点击→添加  ·  点击图钉→大小  ·  X→删除  ·  拖动→移动";
+"pin.directInput" = "直接输入（旁白、歌词等）";
+
+/* Section Label Input */
+"section.labelInput.footer" = "可输入数字或字母";
+
+/* Section Edit View */
+"section.edit.title" = "编辑段落";
+"section.number.optional" = "编号（可选）";
+"section.number.placeholder" = "例：1, 2, A, B, x2...";
+"section.number.footer" = "可输入数字或字母";
+"section.delete.confirmMessage" = "确定删除此段落吗？";
+"section.type.picker" = "类型";
+"section.customName.input" = "名称";
+
+/* Section Templates (Apply) */
+"template.applySet.title" = "应用段落集合";
+"template.set.empty" = "暂无段落集合";
+"template.set.emptyHint" = "在设置中将常用段落组合保存为集合";
+"template.set.selectHeader" = "选择段落集合";
+"template.set.selectFooter" = "点击集合应用到当前曲目";
+"template.set.saveFirst" = "请先创建段落集合";
+
+/* Setlist Info */
+"setlist.info.titleHeader" = "曲目单信息";
+"setlist.info.titlePlaceholder" = "曲目单名称";
+"setlist.info.performanceDateHeader" = "演出日期";
+"setlist.info.notesHeader" = "备注";
+"setlist.info.notesPlaceholder" = "请输入备注";
+"setlist.info.tagHeader" = "标签";
+"setlist.info.tagAdd" = "添加标签";
+
+/* Setlist Songs */
+"setlist.songList.header" = "曲目列表";
+"setlist.songList.empty" = "暂无曲目";
+"setlist.songList.emptyHint" = "添加曲目来构建曲目单";
+"setlist.songAdd.button" = "添加曲目";
+"setlist.songSelect.title" = "选择曲目";
+
+/* Setlist Detail Actions */
+"setlist.duplicate.action" = "复制曲目单";
+"setlist.moreMenu.label" = "更多";
+"setlist.moreMenu.a11yHint" = "分享、PDF、乐谱显示、复制、编辑选项";
+"setlist.duplicate.alert.title" = "曲目单复制完成";
+"setlist.duplicate.alert.confirm" = "确定";
+"setlist.duplicate.suffix" = " 的副本";
+
+"song.duplicate.action" = "复制曲目";
+"song.duplicate.suffix" = " 的副本";
+"song.duplicate.title" = "复制曲目";
+"song.duplicate.footer" = "选定的内容将一并复制到新曲目中。";
+"song.duplicate.alert.title" = "曲目复制完成";
+"song.duplicate.alert.confirm" = "确定";
+"song.duplicateSuccessMessage" = "已创建「%@」曲目。\n请在曲库中查看。";
+"setlist.share.fromApp" = "通过Musicon分享";
+"setlist.share.errorTitle" = "分享错误";
+"setlist.songListSection.header" = "曲目列表";
+
+/* Setlist Song Card Actions */
+"setlist.song.editLabel" = "编辑曲目";
+"setlist.song.editHint" = "可修改调、速度、结构和备注";
+"setlist.song.deleteLabel" = "删除曲目";
+"setlist.song.deleteConfirmMessage" = "确定从曲目单中删除此曲目吗？";
+
+/* Setlist Item Detail */
+"setlistItem.originalSong.view" = "查看原曲目";
+"setlistItem.originalSong.hintNav" = "跳转到原曲目详情页面";
+
+/* Structure Section (Setlist Item) */
+"structure.clearAll" = "重置所有段落";
+"structure.clearAll.hint" = "一次性删除所有段落";
+"structure.clearAll.alert.title" = "重置所有段落";
+"structure.clearAll.alert.message" = "确定删除所有段落吗？此操作无法撤销。";
+"structure.clearAll.alert.action" = "全部删除";
+"structure.drag.hintMessage" = "拖动调整顺序";
+"structure.freeSection.add" = "添加自由段落";
+"structure.freeSection.add.hint" = "自由添加新段落";
+"structure.section.delete.a11y" = "删除 %@ 段落";
+
+/* Sheet Music (Setlist Item) */
+"sheetMusic.empty" = "暂无乐谱图片";
+"sheetMusic.empty.fromOriginal" = "请从原曲目添加乐谱";
+"sheetMusic.image.a11y" = "乐谱图片 %d";
+"sheetMusic.image.zoomHint" = "按住可放大查看";
+"sheetMusic.viewer.title" = "乐谱 %d/%d";
+"sheetMusic.importPin.a11y" = "从原曲目导入图钉";
+"sheetMusic.pinEditDone.a11y" = "完成图钉编辑";
+"sheetMusic.pinAdd.a11y" = "在乐谱上添加段落图钉";
+
+/* Pin Edit */
+"pin.edit.hint" = "点击→添加  ·  点击图钉→大小  ·  X→删除  ·  拖动→移动";
+"pin.directInput.placeholder" = "直接输入（旁白、歌词等）";
+"pin.delete.a11y" = "删除图钉";
+"pin.deleteConfirmMessage" = "确定删除图钉吗？";
+
+/* Tag & Folder Chips Accessibility */
+"chip.folder.a11yLabel" = "%@ 文件夹";
+"chip.tag.a11yLabel" = "%@ 标签";
+"chip.select.hint" = "点击更改选择";
+"chip.removeFolderHint" = "点击移除文件夹";
+"chip.removeTagHint" = "点击移除标签";
+
+/* Tag Selection Search */
+"tag.searchResults.header" = "搜索结果";
+"tag.searchNoResultsText" = "无搜索结果";
+
+/* Song Classification (Create) */
+"song.classify.header" = "分类";
+"song.tag.header" = "标签";
+"song.tag.addButton" = "添加标签";
+"song.youtubeLink.header" = "YouTube链接";
+"song.youtubeLink.placeholder" = "在此输入链接";
+"sheetMusic.loading.hint" = "正在加载图片";
+"sheetMusic.select.hint" = "从相册选择乐谱图片";
+"sheetMusic.fileSelect.hint" = "从文件App选择乐谱图片";
+
+/* Song List Selection Mode */
+"songList.selectCancel" = "取消选择";
+"songList.selectToggle" = "选择曲目";
+"songList.selectedCountLabel" = "已选 %d 首";
+"songList.selectAllLabel" = "全选";
+"songList.deselectAllLabel" = "全部取消";
+"songList.shareLabel" = "分享";
+"songList.shareCountTitle" = "分享 %d 首曲目";
+
+/* Accept Share View */
+"share.invite.typeTitle" = "%@ 的分享邀请";
+"share.invite.senderMessage" = "%@ 分享了 %@";
+"share.accepting.progress" = "正在接受...";
+"share.accept.action" = "接受";
+"share.decline.action" = "拒绝";
+"share.fail.title" = "接受分享失败";
+"share.success.addedMessage" = "%@ 已成功添加";
+
+/* Import Alert */
+"import.alert.title.song" = "导入曲目";
+"import.alert.title.setlist" = "导入曲目单";
+"import.alert.title.bundle" = "导入曲目集";
+"import.alert.title" = "导入";
+"import.alert.message" = "是否导入到我的曲库？";
+"import.alert.message.single" = "是否将此%@导入到我的曲库？";
+"import.error.alert.title" = "导入错误";
+"import.displayName.song" = "曲目";
+"import.displayName.setlist" = "曲目单";
+"import.displayName.bundle" = "曲目集";
+"import.confirm.action" = "导入";
+"import.error.confirm" = "确定";
+
+/* iPad Settings */
+"settings.sectionManage.label" = "段落管理";
+"settings.sectionManageDesc.label" = "管理默认段落和自定义段落";
+"settings.sectionTemplate.label" = "段落集合";
+"settings.sectionTemplateDesc.label" = "管理常用段落组合";
+"settings.pdfExport.label" = "PDF导出设置";
+"settings.pdfExportDesc.label" = "选择PDF中包含的内容";
+"settings.icloudSync.label" = "iCloud同步";
+"settings.howToUse.label" = "使用说明";
+"settings.appVersion.label" = "应用版本";
+"settings.appInfo.header" = "应用信息";
+"settings.instagramContact.label" = "Instagram联系我们";
+"settings.appStoreReview.label" = "在App Store中评价";
+"settings.support.header" = "支持";
+"settings.support.footerText" = "如有问题或建议，欢迎随时联系我们";
+
+/* Setlist Song Simple Card Accessibility */
+"a11y.songCard.key" = "调 %@";
+"a11y.songCard.tempo" = "速度 %d BPM";
+"a11y.songCard.timeSignature" = "拍号 %@";
