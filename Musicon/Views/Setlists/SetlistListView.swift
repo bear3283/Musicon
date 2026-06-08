@@ -53,6 +53,13 @@ struct SetlistListView: View {
     @State private var showBundleShareSuccess = false
     @State private var showingBulkDeleteAlert = false
 
+    // 폴더 이동
+    @State private var setlistToMoveToFolder: Setlist?
+    @State private var showingFolderMoveSheet = false
+    @State private var moveTargetFolder: Folder?
+    @State private var showingBulkFolderMoveSheet = false
+    @State private var bulkMoveTargetFolder: Folder?
+
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -373,6 +380,35 @@ struct SetlistListView: View {
             } message: {
                 Text("선택한 \(selectedSetlistIds.count)개 콘티를 삭제합니다. 이 작업은 되돌릴 수 없습니다.")
             }
+            .sheet(isPresented: $showingFolderMoveSheet, onDismiss: {
+                if let setlist = setlistToMoveToFolder,
+                   moveTargetFolder?.id != setlist.folder?.id {
+                    setlist.folder = moveTargetFolder
+                    setlist.updatedAt = Date()
+                    try? modelContext.save()
+                }
+                setlistToMoveToFolder = nil
+                moveTargetFolder = nil
+            }) {
+                FolderSelectionSheet(selectedFolder: $moveTargetFolder)
+            }
+            .sheet(isPresented: $showingBulkFolderMoveSheet, onDismiss: {
+                if let folder = bulkMoveTargetFolder {
+                    let toMove = filteredSetlists.filter { selectedSetlistIds.contains($0.id) }
+                    for setlist in toMove {
+                        setlist.folder = folder
+                        setlist.updatedAt = Date()
+                    }
+                    try? modelContext.save()
+                    withAnimation {
+                        isSelectionMode = false
+                        selectedSetlistIds.removeAll()
+                    }
+                }
+                bulkMoveTargetFolder = nil
+            }) {
+                FolderSelectionSheet(selectedFolder: $bulkMoveTargetFolder)
+            }
         }
     }
 
@@ -404,6 +440,15 @@ struct SetlistListView: View {
                                 Label(LocalizedString.setlistDuplicateAction.localized, systemImage: "doc.on.doc")
                             }
                             .tint(.blue)
+
+                            Button {
+                                moveTargetFolder = setlist.folder
+                                setlistToMoveToFolder = setlist
+                                showingFolderMoveSheet = true
+                            } label: {
+                                Label(LocalizedString.folderMoveToFolder.localized, systemImage: "folder")
+                            }
+                            .tint(.orange)
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             Button {
@@ -415,6 +460,38 @@ struct SetlistListView: View {
                                 )
                             }
                             .tint(setlist.isFavorite ? .gray : .yellow)
+                        }
+                        .contextMenu {
+                            Button {
+                                moveTargetFolder = setlist.folder
+                                setlistToMoveToFolder = setlist
+                                showingFolderMoveSheet = true
+                            } label: {
+                                Label(LocalizedString.folderMoveToFolder.localized, systemImage: "folder")
+                            }
+
+                            Button {
+                                toggleFavorite(setlist)
+                            } label: {
+                                Label(
+                                    setlist.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                    systemImage: setlist.isFavorite ? "star.slash.fill" : "star.fill"
+                                )
+                            }
+
+                            Button {
+                                duplicateOptionsTarget = setlist
+                            } label: {
+                                Label(LocalizedString.setlistDuplicateAction.localized, systemImage: "doc.on.doc")
+                            }
+
+                            Divider()
+
+                            Button(role: .destructive) {
+                                setlistToDelete = setlist
+                            } label: {
+                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                            }
                         }
                     }
                 }
@@ -458,6 +535,26 @@ struct SetlistListView: View {
                     .lineLimit(1)
                     .fixedSize()
             }
+
+            // 선택 폴더 이동
+            Button {
+                bulkMoveTargetFolder = nil
+                showingBulkFolderMoveSheet = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "folder")
+                    Text(LocalizedString.folderMoveToFolder.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.orange)
+                .clipShape(Capsule())
+                .ambientShadow(color: .orange, intensity: 0.6)
+                .fixedSize()
+            }
+            .disabled(selectedSetlistIds.isEmpty)
 
             // 선택 삭제 (공유 버튼과 동일한 캡슐 형식, 빨강)
             Button {

@@ -1,5 +1,5 @@
-v2.1.7 — Suporte para japonês e chinês
+v2.1.8 — Mover para pasta & seleção múltipla no iPad
 
-• Adicionado suporte para japonês, chinês simplificado e chinês tradicional.
-• No modo de performance do iPad, as informações da música (tom, tempo, compasso) aparecem agora na mesma linha do título.
-• No modo de performance, tocar a partitura desliza a visualização completa de baixo para cima.
+• Deslize ou pressione longamente um setlist para movê-lo rapidamente para uma pasta.
+• Selecione vários setlists e mova-os para uma pasta de uma vez.
+• As listas de setlists e músicas no iPad agora suportam seleção múltipla (excluir, compartilhar e mover para pasta).
