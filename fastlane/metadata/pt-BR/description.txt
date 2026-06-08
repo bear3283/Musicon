@@ -1,30 +1,30 @@
 Musicon é o gerenciador completo de setlists e partituras criado para equipes de louvor, bandas e músicos solo.
 
-── BIBLIOTECA DE MÚSICAS ──
+BIBLIOTECA DE MÚSICAS
 Organize todas as suas músicas em um só lugar. Registre o título, tom, andamento, compasso e estrutura da música (verso, refrão, ponte e mais). Anexe imagens de partituras, marque seções com marcadores personalizados e anote com escrita manual — sem tocar em material protegido por direitos autorais.
 
-── FERRAMENTAS DE ACORDES ──
+FERRAMENTAS DE ACORDES
 Explore diagramas de guitarra e piano, navegue por acordes slash e crie suas próprias progressões para ouvi-las. Salve seus acordes e progressões favoritos em uma coleção pessoal para reprodução instantânea a qualquer momento.
 
-── ESCRITA MANUAL EM PARTITURAS ──
+ESCRITA MANUAL EM PARTITURAS
 Escreva, destaque e desenhe diretamente nas partituras com Apple Pencil ou dedo. Adicione digitação, sinais ou notas pessoais exatamente onde precisa. As anotações sincronizam em todos os dispositivos via iCloud e podem ser incluídas ao compartilhar ou exportar para PDF.
 
-── CONSTRUTOR DE SETLISTS ──
+CONSTRUTOR DE SETLISTS
 Crie setlists em segundos selecionando músicas da sua biblioteca. Cada música em um setlist é um instantâneo independente — altere o tom ou andamento para uma apresentação específica sem afetar o original. Adicione notas por música para toda a equipe.
 
-── MODO PERFORMANCE ──
+MODO PERFORMANCE
 Deslize pelas partituras em tela cheia durante uma apresentação. A estrutura da música permanece sempre visível (barra superior para partituras horizontais, painel lateral para verticais). A tela nunca apaga enquanto você está no palco.
 
-── EXPORTAR E COMPARTILHAR ──
+EXPORTAR E COMPARTILHAR
 Exporte qualquer setlist como um PDF elegante com um toque (com anotações incluídas). Ao compartilhar um setlist, um cartão de imagem detalhado é gerado automaticamente. Compartilhe músicas e setlists como links — os destinatários recebem uma cópia independente que podem editar livremente.
 
-── iPHONE + iPAD ──
+iPHONE + iPAD
 Layout totalmente adaptativo. iPhone usa uma interface de abas familiar; iPad usa uma visualização dividida com barra lateral.
 
-── SINCRONIZAÇÃO iCLOUD ──
+SINCRONIZAÇÃO iCLOUD
 Todos os dados sincronizam automaticamente via iCloud.
 
-── IDIOMAS ──
+IDIOMAS
 Disponível em coreano, inglês, espanhol e português do Brasil.
 
 Perfeito para líderes de louvor, diretores de banda, professores de música e qualquer músico que precise gerenciar músicas e setlists para apresentações ao vivo.
