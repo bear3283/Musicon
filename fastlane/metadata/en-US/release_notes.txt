@@ -1,5 +1,5 @@
-v2.1.7 — Japanese & Chinese language support
+v2.1.8 — Folder Move & iPad Multi-Select
 
-• Added support for Japanese, Simplified Chinese, and Traditional Chinese.
-• On iPad performance mode, song info (key, tempo, time signature) now appears on the same line as the song title.
-• In performance mode, tapping the sheet music slides up the full sheet music view from the bottom.
+• Swipe or long-press a setlist to quickly move it to a folder.
+• Select multiple setlists and move them to a folder all at once.
+• iPad setlist and song lists now support multi-select mode (delete, share, and move to folder).

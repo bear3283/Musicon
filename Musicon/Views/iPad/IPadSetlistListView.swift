@@ -34,6 +34,23 @@ struct SetlistListContentView: View {
     @State private var sortOption: SetlistSortOption = .createdAtDesc
     @State private var showFavoritesOnly: Bool = false
 
+    // 다중 선택
+    @State private var isSelectionMode = false
+    @State private var selectedSetlistIds: Set<UUID> = []
+    @State private var isExportingBundle = false
+    @State private var bundleShareURL: URL?
+    @State private var showingShareActivity = false
+    @State private var shareError: Error?
+    @State private var showBundleShareSuccess = false
+    @State private var showingBulkDeleteAlert = false
+
+    // 폴더 이동
+    @State private var setlistToMoveToFolder: Setlist?
+    @State private var showingFolderMoveSheet = false
+    @State private var moveTargetFolder: Folder?
+    @State private var showingBulkFolderMoveSheet = false
+    @State private var bulkMoveTargetFolder: Folder?
+
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -43,7 +60,6 @@ struct SetlistListContentView: View {
     var filteredSetlists: [Setlist] {
         var result = setlists
 
-        // 검색 필터
         if !searchText.isEmpty {
             result = result.filter {
                 $0.title.localizedStandardContains(searchText) ||
@@ -52,7 +68,6 @@ struct SetlistListContentView: View {
             }
         }
 
-        // 날짜 필터
         if let startDate = startDate {
             result = result.filter { setlist in
                 guard let performanceDate = setlist.performanceDate else { return false }
@@ -66,7 +81,6 @@ struct SetlistListContentView: View {
             }
         }
 
-        // 곡 수 필터
         if let minSongCount = minSongCount {
             result = result.filter { ($0.items ?? []).count >= minSongCount }
         }
@@ -74,24 +88,19 @@ struct SetlistListContentView: View {
             result = result.filter { ($0.items ?? []).count <= maxSongCount }
         }
 
-        // 태그 필터
         if !selectedTagIds.isEmpty {
             result = TagFilterHelper.filterSetlists(result, byTagIds: selectedTagIds, mode: tagFilterMode)
         }
 
-        // 즐겨찾기 필터
         if showFavoritesOnly {
             result = result.filter { $0.isFavorite }
         }
 
-        // 폴더 필터 (폴더 진입 시 해당 폴더의 콘티만, 루트면 전체)
         if let folder = currentFolder {
             result = result.filter { $0.folder?.id == folder.id }
         }
 
-        // 정렬 적용
         result = sortSetlists(result)
-
         return result
     }
 
@@ -133,7 +142,7 @@ struct SetlistListContentView: View {
                     v2EmptyState
                 } else {
                     VStack(spacing: 0) {
-                        if !rootFolders.isEmpty {
+                        if !rootFolders.isEmpty && !isSelectionMode {
                             SetlistFolderBrowser(
                                 rootFolders: rootFolders,
                                 currentFolder: $currentFolder,
@@ -152,7 +161,7 @@ struct SetlistListContentView: View {
                 }
             }
 
-            if !filteredSetlists.isEmpty {
+            if !filteredSetlists.isEmpty && !isSelectionMode {
                 VStack {
                     Spacer()
                     HStack {
@@ -198,17 +207,38 @@ struct SetlistListContentView: View {
             }
 
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    ForEach(SetlistSortOption.allCases) { option in
+                HStack(spacing: 12) {
+                    if !filteredSetlists.isEmpty {
                         Button {
-                            sortOption = option
+                            withAnimation {
+                                if isSelectionMode {
+                                    isSelectionMode = false
+                                    selectedSetlistIds.removeAll()
+                                } else {
+                                    isSelectionMode = true
+                                }
+                            }
                         } label: {
-                            Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
+                            Image(systemName: isSelectionMode ? "xmark.circle.fill" : "checkmark.circle")
+                                .foregroundStyle(isSelectionMode ? Color.secondary : Color.brandAccent)
+                        }
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: isSelectionMode)
+                    }
+
+                    if !isSelectionMode {
+                        Menu {
+                            ForEach(SetlistSortOption.allCases) { option in
+                                Button {
+                                    sortOption = option
+                                } label: {
+                                    Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down.circle")
+                                .foregroundStyle(Color.brandAccent)
                         }
                     }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down.circle")
-                        .foregroundStyle(Color.brandAccent)
                 }
             }
         }
@@ -253,6 +283,96 @@ struct SetlistListContentView: View {
                 Text(LocalizedString.alertDeleteSetlistMessage.localized(setlist.title, (setlist.items ?? []).count))
             }
         }
+        .alert("선택한 콘티 삭제", isPresented: $showingBulkDeleteAlert) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                let toDelete = filteredSetlists.filter { selectedSetlistIds.contains($0.id) }
+                for setlist in toDelete {
+                    modelContext.delete(setlist)
+                }
+                withAnimation {
+                    isSelectionMode = false
+                    selectedSetlistIds.removeAll()
+                }
+            }
+        } message: {
+            Text("선택한 \(selectedSetlistIds.count)개 콘티를 삭제합니다. 이 작업은 되돌릴 수 없습니다.")
+        }
+        .safeAreaInset(edge: .bottom) {
+            if isSelectionMode && !selectedSetlistIds.isEmpty {
+                selectionActionBar
+            }
+        }
+        .sheet(isPresented: $showingShareActivity) {
+            if let url = bundleShareURL {
+                let selected = filteredSetlists.filter { selectedSetlistIds.contains($0.id) }
+                let titles = selected.map { $0.title }.joined(separator: ", ")
+                let youtubeLinks = selected
+                    .flatMap { $0.items ?? [] }
+                    .compactMap { $0.youtubeLink }
+                    .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+                ShareActivityView(
+                    url: url,
+                    title: "콘티 \(selected.count)개",
+                    subtitle: titles,
+                    youtubeLinks: youtubeLinks,
+                    onComplete: { completed in
+                        showingShareActivity = false
+                        bundleShareURL = nil
+                        if completed { showBundleShareSuccess = true }
+                    }
+                )
+            }
+        }
+        .alert("공유 완료", isPresented: $showBundleShareSuccess) {
+            Button(LocalizedString.actionConfirm.localized) {
+                withAnimation {
+                    isSelectionMode = false
+                    selectedSetlistIds.removeAll()
+                }
+            }
+        } message: {
+            Text("콘티 공유가 완료되었습니다.")
+        }
+        .alert("공유 오류", isPresented: Binding(
+            get: { shareError != nil },
+            set: { if !$0 { shareError = nil } }
+        )) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareError = nil }
+        } message: {
+            if let error = shareError {
+                Text(error.localizedDescription)
+            }
+        }
+        .sheet(isPresented: $showingFolderMoveSheet, onDismiss: {
+            if let setlist = setlistToMoveToFolder,
+               moveTargetFolder?.id != setlist.folder?.id {
+                setlist.folder = moveTargetFolder
+                setlist.updatedAt = Date()
+                try? modelContext.save()
+            }
+            setlistToMoveToFolder = nil
+            moveTargetFolder = nil
+        }) {
+            FolderSelectionSheet(selectedFolder: $moveTargetFolder)
+        }
+        .sheet(isPresented: $showingBulkFolderMoveSheet, onDismiss: {
+            if let folder = bulkMoveTargetFolder {
+                let toMove = filteredSetlists.filter { selectedSetlistIds.contains($0.id) }
+                for setlist in toMove {
+                    setlist.folder = folder
+                    setlist.updatedAt = Date()
+                }
+                try? modelContext.save()
+                withAnimation {
+                    isSelectionMode = false
+                    selectedSetlistIds.removeAll()
+                }
+            }
+            bulkMoveTargetFolder = nil
+        }) {
+            FolderSelectionSheet(selectedFolder: $bulkMoveTargetFolder)
+        }
     }
 
     private func toggleFavorite(_ setlist: Setlist) {
@@ -261,33 +381,89 @@ struct SetlistListContentView: View {
         try? modelContext.save()
     }
 
+    @MainActor
+    private func shareSelectedSetlists() async {
+        let selected = filteredSetlists.filter { selectedSetlistIds.contains($0.id) }
+        guard !selected.isEmpty else { return }
+        isExportingBundle = true
+        defer { isExportingBundle = false }
+        do {
+            let url = try await CloudKitSharingService.shared.exportSetlistBundleToPublic(setlists: selected, modelContext: modelContext)
+            bundleShareURL = url
+            showingShareActivity = true
+        } catch {
+            shareError = error
+        }
+    }
+
     // MARK: - V2 Components
 
     private var setlistCardList: some View {
-        List {
+        List(selection: isSelectionMode ? $selectedSetlistIds : .constant(Set<UUID>())) {
             ForEach(filteredSetlists) { setlist in
-                NavigationLink(value: setlist) {
-                    SetlistRowView(setlist: setlist)
-                }
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    // role: .destructive 제거 — 확인 알럿 전 행이 미리 접혔다 되돌아오는 혼란 방지
-                    Button {
-                        setlistToDelete = setlist
-                    } label: {
-                        Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                Group {
+                    if isSelectionMode {
+                        SetlistRowView(setlist: setlist)
+                            .tag(setlist.id)
+                    } else {
+                        NavigationLink(value: setlist) {
+                            SetlistRowView(setlist: setlist)
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button {
+                                setlistToDelete = setlist
+                            } label: {
+                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                            }
+                            .tint(.red)
+
+                            Button {
+                                moveTargetFolder = setlist.folder
+                                setlistToMoveToFolder = setlist
+                                showingFolderMoveSheet = true
+                            } label: {
+                                Label(LocalizedString.folderMoveToFolder.localized, systemImage: "folder")
+                            }
+                            .tint(.orange)
+                        }
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            Button {
+                                toggleFavorite(setlist)
+                            } label: {
+                                Label(
+                                    setlist.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                    systemImage: setlist.isFavorite ? "star.slash.fill" : "star.fill"
+                                )
+                            }
+                            .tint(setlist.isFavorite ? .gray : .yellow)
+                        }
+                        .contextMenu {
+                            Button {
+                                moveTargetFolder = setlist.folder
+                                setlistToMoveToFolder = setlist
+                                showingFolderMoveSheet = true
+                            } label: {
+                                Label(LocalizedString.folderMoveToFolder.localized, systemImage: "folder")
+                            }
+
+                            Button {
+                                toggleFavorite(setlist)
+                            } label: {
+                                Label(
+                                    setlist.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                    systemImage: setlist.isFavorite ? "star.slash.fill" : "star.fill"
+                                )
+                            }
+
+                            Divider()
+
+                            Button(role: .destructive) {
+                                setlistToDelete = setlist
+                            } label: {
+                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                            }
+                        }
                     }
-                    .tint(.red)
-                }
-                .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                    Button {
-                        toggleFavorite(setlist)
-                    } label: {
-                        Label(
-                            setlist.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
-                            systemImage: setlist.isFavorite ? "star.slash.fill" : "star.fill"
-                        )
-                    }
-                    .tint(setlist.isFavorite ? .gray : .yellow)
                 }
                 .listRowBackground(
                     RoundedRectangle(cornerRadius: CornerRadius.medium)
@@ -301,7 +477,97 @@ struct SetlistListContentView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .environment(\.editMode, isSelectionMode ? .constant(.active) : .constant(.inactive))
         .animation(MusiconMotion.transition, value: filteredSetlists.count)
+    }
+
+    // MARK: - Selection Action Bar
+
+    private var selectionActionBar: some View {
+        HStack(spacing: 10) {
+            Text(LocalizedString.songListSelectedCountLabel.localized(selectedSetlistIds.count))
+                .font(.cardSubtitle)
+                .foregroundStyle(Color.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            Spacer(minLength: 4)
+
+            Button {
+                if selectedSetlistIds.count == filteredSetlists.count {
+                    selectedSetlistIds.removeAll()
+                } else {
+                    selectedSetlistIds = Set(filteredSetlists.map { $0.id })
+                }
+            } label: {
+                Text(selectedSetlistIds.count == filteredSetlists.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
+                    .font(.cardSubtitle)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+
+            Button {
+                bulkMoveTargetFolder = nil
+                showingBulkFolderMoveSheet = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "folder")
+                    Text(LocalizedString.folderMoveToFolder.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.orange)
+                .clipShape(Capsule())
+                .ambientShadow(color: .orange, intensity: 0.6)
+                .fixedSize()
+            }
+            .disabled(selectedSetlistIds.isEmpty)
+
+            Button {
+                showingBulkDeleteAlert = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "trash")
+                    Text(LocalizedString.actionDelete.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.red)
+                .clipShape(Capsule())
+                .ambientShadow(color: .red, intensity: 0.6)
+                .fixedSize()
+            }
+            .disabled(selectedSetlistIds.isEmpty)
+
+            Button {
+                Task { await shareSelectedSetlists() }
+            } label: {
+                HStack(spacing: 4) {
+                    if isExportingBundle {
+                        ProgressView().scaleEffect(0.8)
+                    } else {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    Text(LocalizedString.songListShareLabel.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(LinearGradient.accentGlow)
+                .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 0.8)
+                .fixedSize()
+            }
+            .disabled(isExportingBundle || selectedSetlistIds.isEmpty)
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.md)
+        .background(.ultraThinMaterial)
     }
 
     private var v2EmptyState: some View {

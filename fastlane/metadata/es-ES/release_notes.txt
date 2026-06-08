@@ -1,5 +1,5 @@
-v2.1.7 — Soporte para japonés y chino
+v2.1.8 — Mover a carpeta & selección múltiple en iPad
 
-• Se añade soporte para japonés, chino simplificado y chino tradicional.
-• En el modo de actuación del iPad, la información de la canción (tono, tempo, compás) aparece ahora en la misma línea que el título.
-• En el modo de actuación, tocar la partitura desliza la vista completa desde la parte inferior.
+• Desliza o mantén pulsado un setlist para moverlo rápidamente a una carpeta.
+• Selecciona varios setlists y muévelos a una carpeta de una vez.
+• Las listas de setlists y canciones en iPad ahora admiten selección múltiple (eliminar, compartir y mover a carpeta).

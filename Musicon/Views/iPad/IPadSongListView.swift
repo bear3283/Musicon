@@ -12,116 +12,11 @@ struct SongListContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Song.createdAt, order: .reverse) private var songs: [Song]
     @Query(sort: \Tag.name) private var allTags: [Tag]
-    @State private var searchText = ""
-    @State private var showingCreateSheet = false
-    @State private var showingFilterSheet = false
-    @State private var songToDelete: Song?
 
-    // 곡 복제
-    @State private var duplicateOptionsTarget: Song?
-    @State private var duplicateIncludePins = true
-    @State private var duplicateIncludeAnnotations = true
-    @State private var duplicatedSongTitle: String?
-    @State private var showingDuplicateSuccess = false
-
-    // 필터 상태
-    @State private var selectedKeys: Set<String> = []
-    @State private var minTempo: Int?
-    @State private var maxTempo: Int?
-    @State private var selectedTimeSignatures: Set<String> = []
-
-    // 태그 필터 상태
-    @State private var selectedTagIds: Set<UUID> = []
-    @State private var tagFilterMode: TagFilterMode = .any
-
-    // 정렬 및 즐겨찾기 상태
-    @State private var sortOption: SongSortOption = .createdAtDesc
-    @State private var showFavoritesOnly: Bool = false
+    @State private var vm = SongListViewModel()
 
     var filteredSongs: [Song] {
-        var result = songs
-
-        // 검색 필터
-        if !searchText.isEmpty {
-            result = result.filter {
-                $0.title.localizedStandardContains(searchText) ||
-                ($0.key?.localizedStandardContains(searchText) ?? false) ||
-                ($0.tempo != nil && "\($0.tempo!)".contains(searchText)) ||
-                ($0.timeSignature?.localizedStandardContains(searchText) ?? false)
-            }
-        }
-
-        // 코드 필터
-        if !selectedKeys.isEmpty {
-            result = result.filter { song in
-                if let key = song.key {
-                    return selectedKeys.contains(key)
-                }
-                return false
-            }
-        }
-
-        // 템포 필터
-        if let minTempo = minTempo {
-            result = result.filter { song in
-                if let tempo = song.tempo { return tempo >= minTempo }
-                return false
-            }
-        }
-        if let maxTempo = maxTempo {
-            result = result.filter { song in
-                if let tempo = song.tempo { return tempo <= maxTempo }
-                return false
-            }
-        }
-
-        // 박자 필터
-        if !selectedTimeSignatures.isEmpty {
-            result = result.filter { song in
-                if let timeSignature = song.timeSignature {
-                    return selectedTimeSignatures.contains(timeSignature)
-                }
-                return false
-            }
-        }
-
-        // 태그 필터
-        if !selectedTagIds.isEmpty {
-            result = TagFilterHelper.filterSongs(result, byTagIds: selectedTagIds, mode: tagFilterMode)
-        }
-
-        // 즐겨찾기 필터
-        if showFavoritesOnly {
-            result = result.filter { $0.isFavorite }
-        }
-
-        // 정렬 적용
-        result = sortSongs(result)
-
-        return result
-    }
-
-    private func sortSongs(_ songs: [Song]) -> [Song] {
-        switch sortOption {
-        case .createdAtDesc:
-            return songs.sorted { $0.createdAt > $1.createdAt }
-        case .createdAtAsc:
-            return songs.sorted { $0.createdAt < $1.createdAt }
-        case .titleAsc:
-            return songs.sorted { $0.title.localizedCompare($1.title) == .orderedAscending }
-        case .titleDesc:
-            return songs.sorted { $0.title.localizedCompare($1.title) == .orderedDescending }
-        case .updatedAtDesc:
-            return songs.sorted { $0.updatedAt > $1.updatedAt }
-        case .tempoAsc:
-            return songs.sorted { ($0.tempo ?? 0) < ($1.tempo ?? 0) }
-        case .tempoDesc:
-            return songs.sorted { ($0.tempo ?? 0) > ($1.tempo ?? 0) }
-        }
-    }
-
-    var hasActiveFilters: Bool {
-        !selectedKeys.isEmpty || minTempo != nil || maxTempo != nil || !selectedTimeSignatures.isEmpty || !selectedTagIds.isEmpty
+        vm.filteredSongs(from: songs)
     }
 
     var availableKeys: [String] {
@@ -133,6 +28,8 @@ struct SongListContentView: View {
     }
 
     var body: some View {
+        @Bindable var vm = vm
+
         ZStack {
             Color.brandSurface.ignoresSafeArea()
 
@@ -142,7 +39,7 @@ struct SongListContentView: View {
                 } else {
                     VStack(spacing: 0) {
                         if !allTags.isEmpty {
-                            TagFilterChipBar(tags: allTags, selectedTagIds: $selectedTagIds)
+                            TagFilterChipBar(tags: allTags, selectedTagIds: $vm.selectedTagIds)
                         }
 
                         if filteredSongs.isEmpty {
@@ -150,29 +47,29 @@ struct SongListContentView: View {
                             v2EmptyState
                             Spacer(minLength: 0)
                         } else {
-                            songCardList
+                            songCardList(vm: vm)
                         }
                     }
                 }
             }
 
-            if !filteredSongs.isEmpty {
+            if !filteredSongs.isEmpty && !vm.isSelectionMode {
                 VStack {
                     Spacer()
                     HStack {
                         Spacer()
                         FloatingActionButton(icon: "plus") {
-                            showingCreateSheet = true
+                            vm.showingCreateSheet = true
                         }
                         .padding(.trailing, Spacing.lg)
                         .padding(.bottom, Spacing.lg)
-                        .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
+                        .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingCreateSheet)
                     }
                 }
             }
         }
         .navigationTitle(LocalizedString.songsTitle.localized)
-        .searchable(text: $searchText, prompt: LocalizedString.songsSearch.localized)
+        .searchable(text: $vm.searchText, prompt: LocalizedString.songsSearch.localized)
         .tint(Color.brandAccent)
         .navigationDestination(for: Song.self) { song in
             SongDetailView(song: song)
@@ -181,148 +78,218 @@ struct SongListContentView: View {
             ToolbarItem(placement: .topBarLeading) {
                 HStack(spacing: Spacing.sm) {
                     Button {
-                        showingFilterSheet = true
+                        vm.showingFilterSheet = true
                     } label: {
-                        Image(systemName: hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                        Image(systemName: vm.hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                             .foregroundStyle(Color.brandAccent)
                     }
-                    .sensoryFeedback(MusiconHaptic.selection, trigger: showingFilterSheet)
+                    .sensoryFeedback(MusiconHaptic.selection, trigger: vm.showingFilterSheet)
 
                     Button {
-                        showFavoritesOnly.toggle()
+                        vm.showFavoritesOnly.toggle()
                     } label: {
-                        Image(systemName: showFavoritesOnly ? "star.fill" : "star")
-                            .foregroundStyle(showFavoritesOnly ? .yellow : Color.brandAccent)
+                        Image(systemName: vm.showFavoritesOnly ? "star.fill" : "star")
+                            .foregroundStyle(vm.showFavoritesOnly ? .yellow : Color.brandAccent)
                     }
-                    .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showFavoritesOnly)
+                    .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showFavoritesOnly)
                 }
             }
 
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    ForEach(SongSortOption.allCases) { option in
+                HStack(spacing: 12) {
+                    if !filteredSongs.isEmpty {
                         Button {
-                            sortOption = option
+                            withAnimation {
+                                if vm.isSelectionMode {
+                                    vm.exitSelectionMode()
+                                } else {
+                                    vm.isSelectionMode = true
+                                }
+                            }
                         } label: {
-                            Label(option.localizedName, systemImage: sortOption == option ? "checkmark" : option.iconName)
+                            Image(systemName: vm.isSelectionMode ? "xmark.circle.fill" : "checkmark.circle")
+                                .foregroundStyle(vm.isSelectionMode ? Color.secondary : Color.brandAccent)
+                        }
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isSelectionMode)
+                    }
+
+                    if !vm.isSelectionMode {
+                        Menu {
+                            ForEach(SongSortOption.allCases) { option in
+                                Button {
+                                    vm.sortOption = option
+                                } label: {
+                                    Label(option.localizedName, systemImage: vm.sortOption == option ? "checkmark" : option.iconName)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down.circle")
+                                .foregroundStyle(Color.brandAccent)
                         }
                     }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down.circle")
-                        .foregroundStyle(Color.brandAccent)
                 }
             }
         }
-        .sheet(isPresented: $showingCreateSheet) {
+        .sheet(isPresented: $vm.showingCreateSheet) {
             CreateSongView()
                 .presentationDetents([.large])
         }
-        .sheet(isPresented: $showingFilterSheet) {
+        .sheet(isPresented: $vm.showingFilterSheet) {
             SongFilterView(
-                selectedKeys: $selectedKeys,
-                minTempo: $minTempo,
-                maxTempo: $maxTempo,
-                selectedTimeSignatures: $selectedTimeSignatures,
-                selectedTagIds: $selectedTagIds,
-                tagFilterMode: $tagFilterMode,
+                selectedKeys: $vm.selectedKeys,
+                minTempo: $vm.minTempo,
+                maxTempo: $vm.maxTempo,
+                selectedTimeSignatures: $vm.selectedTimeSignatures,
+                selectedTagIds: $vm.selectedTagIds,
+                tagFilterMode: $vm.tagFilterMode,
                 availableKeys: availableKeys,
                 availableTimeSignatures: availableTimeSignatures,
-                onReset: {
-                    selectedKeys.removeAll()
-                    minTempo = nil
-                    maxTempo = nil
-                    selectedTimeSignatures.removeAll()
-                    selectedTagIds.removeAll()
-                    tagFilterMode = .any
-                }
+                onReset: { vm.clearFilters() }
             )
             .presentationDetents([.medium, .large])
         }
-        .sheet(item: $duplicateOptionsTarget) { target in
+        .sheet(item: $vm.duplicateOptionsTarget) { target in
             DuplicateOptionsSheet(
-                includePins: $duplicateIncludePins,
-                includeAnnotations: $duplicateIncludeAnnotations,
+                includePins: $vm.duplicateIncludePins,
+                includeAnnotations: $vm.duplicateIncludeAnnotations,
                 navigationTitle: LocalizedString.songDuplicateTitle.localized,
                 footerText: LocalizedString.songDuplicateFooter.localized
             ) {
-                if let title = SongDuplicationService.duplicate(
-                    target,
-                    includePins: duplicateIncludePins,
-                    includeAnnotations: duplicateIncludeAnnotations,
-                    modelContext: modelContext
-                ) {
-                    duplicatedSongTitle = title
-                    showingDuplicateSuccess = true
-                }
+                vm.duplicate(target, modelContext: modelContext)
             }
         }
-        .alert(LocalizedString.songDuplicateAlertTitle.localized, isPresented: $showingDuplicateSuccess) {
+        .alert(LocalizedString.songDuplicateAlertTitle.localized, isPresented: $vm.showingDuplicateSuccess) {
             Button(LocalizedString.songDuplicateAlertConfirm.localized, role: .cancel) {}
         } message: {
-            if let title = duplicatedSongTitle {
+            if let title = vm.duplicatedSongTitle {
                 Text(LocalizedString.songDuplicateSuccessMessage.localized(title))
             }
         }
         .alert(LocalizedString.alertDeleteSongTitle.localized, isPresented: Binding(
-            get: { songToDelete != nil },
-            set: { if !$0 { songToDelete = nil } }
+            get: { vm.songToDelete != nil },
+            set: { if !$0 { vm.songToDelete = nil } }
         )) {
             Button(LocalizedString.actionCancel.localized, role: .cancel) {
-                songToDelete = nil
+                vm.songToDelete = nil
             }
             Button(LocalizedString.actionDelete.localized, role: .destructive) {
-                if let song = songToDelete {
+                if let song = vm.songToDelete {
                     modelContext.delete(song)
-                    songToDelete = nil
+                    vm.songToDelete = nil
                 }
             }
         } message: {
-            if let song = songToDelete {
+            if let song = vm.songToDelete {
                 Text(String(format: LocalizedString.alertDeleteSongMessage.localized, song.title))
+            }
+        }
+        .alert("선택한 곡 삭제", isPresented: Binding(
+            get: { vm.showingBulkDeleteAlert },
+            set: { vm.showingBulkDeleteAlert = $0 }
+        )) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                let toDelete = songs.filter { vm.selectedSongIds.contains($0.id) }
+                for song in toDelete {
+                    modelContext.delete(song)
+                }
+                withAnimation { vm.exitSelectionMode() }
+            }
+        } message: {
+            Text("선택한 \(vm.selectedSongIds.count)곡을 삭제합니다. 이 작업은 되돌릴 수 없습니다.")
+        }
+        .safeAreaInset(edge: .bottom) {
+            if vm.isSelectionMode && !vm.selectedSongIds.isEmpty {
+                selectionActionBar(vm: vm)
+            }
+        }
+        .sheet(isPresented: $vm.showingShareActivity) {
+            if let shareURL = vm.bundleShareURL {
+                let selectedSongs = songs.filter { vm.selectedSongIds.contains($0.id) }
+                let titles = selectedSongs.map { $0.title }.joined(separator: ", ")
+                ShareActivityView(
+                    url: shareURL,
+                    title: LocalizedString.songListShareCountTitle.localized(selectedSongs.count),
+                    subtitle: titles,
+                    onComplete: { completed in
+                        vm.showingShareActivity = false
+                        vm.bundleShareURL = nil
+                        if completed {
+                            withAnimation { vm.exitSelectionMode() }
+                        }
+                    }
+                )
             }
         }
     }
 
-    private func toggleFavorite(_ song: Song) {
-        song.isFavorite.toggle()
-        song.updatedAt = Date()
-        try? modelContext.save()
-    }
+    // MARK: - Song Card List
 
-    // MARK: - V2 Components
+    @ViewBuilder
+    private func songCardList(vm: SongListViewModel) -> some View {
+        @Bindable var vm = vm
 
-    private var songCardList: some View {
-        List {
+        List(selection: vm.isSelectionMode ? $vm.selectedSongIds : .constant(Set<UUID>())) {
             ForEach(filteredSongs) { song in
-                NavigationLink(value: song) {
-                    SongRowView(song: song)
-                }
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    // role: .destructive 제거 — 확인 알럿 전 행이 미리 접혔다 되돌아오는 혼란 방지
-                    Button {
-                        songToDelete = song
-                    } label: {
-                        Label(LocalizedString.actionDelete.localized, systemImage: "trash")
-                    }
-                    .tint(.red)
+                Group {
+                    if vm.isSelectionMode {
+                        SongRowView(song: song)
+                            .tag(song.id)
+                    } else {
+                        NavigationLink(value: song) {
+                            SongRowView(song: song)
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button {
+                                vm.songToDelete = song
+                            } label: {
+                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                            }
+                            .tint(.red)
 
-                    Button {
-                        duplicateOptionsTarget = song
-                    } label: {
-                        Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
+                            Button {
+                                vm.duplicateOptionsTarget = song
+                            } label: {
+                                Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
+                            }
+                            .tint(.blue)
+                        }
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            Button {
+                                vm.toggleFavorite(song, modelContext: modelContext)
+                            } label: {
+                                Label(
+                                    song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                    systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
+                                )
+                            }
+                            .tint(song.isFavorite ? .gray : .yellow)
+                        }
+                        .contextMenu {
+                            Button {
+                                vm.toggleFavorite(song, modelContext: modelContext)
+                            } label: {
+                                Label(
+                                    song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
+                                    systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
+                                )
+                            }
+
+                            Button {
+                                vm.duplicateOptionsTarget = song
+                            } label: {
+                                Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
+                            }
+
+                            Divider()
+
+                            Button(role: .destructive) {
+                                vm.songToDelete = song
+                            } label: {
+                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
+                            }
+                        }
                     }
-                    .tint(.blue)
-                }
-                .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                    Button {
-                        toggleFavorite(song)
-                    } label: {
-                        Label(
-                            song.isFavorite ? LocalizedString.favoritesRemove.localized : LocalizedString.favoritesAdd.localized,
-                            systemImage: song.isFavorite ? "star.slash.fill" : "star.fill"
-                        )
-                    }
-                    .tint(song.isFavorite ? .gray : .yellow)
                 }
                 .listRowBackground(
                     RoundedRectangle(cornerRadius: CornerRadius.medium)
@@ -336,8 +303,86 @@ struct SongListContentView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .environment(\.editMode, vm.isSelectionMode ? .constant(.active) : .constant(.inactive))
         .animation(MusiconMotion.transition, value: filteredSongs.count)
     }
+
+    // MARK: - Selection Action Bar
+
+    @ViewBuilder
+    private func selectionActionBar(vm: SongListViewModel) -> some View {
+        @Bindable var vm = vm
+
+        HStack(spacing: 10) {
+            Text(LocalizedString.songListSelectedCountLabel.localized(vm.selectedSongIds.count))
+                .font(.cardSubtitle)
+                .foregroundStyle(Color.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            Spacer(minLength: 4)
+
+            Button {
+                if vm.selectedSongIds.count == filteredSongs.count {
+                    vm.selectedSongIds.removeAll()
+                } else {
+                    vm.selectedSongIds = Set(filteredSongs.map { $0.id })
+                }
+            } label: {
+                Text(vm.selectedSongIds.count == filteredSongs.count ? LocalizedString.songListDeselectAllLabel.localized : LocalizedString.songListSelectAllLabel.localized)
+                    .font(.cardSubtitle)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+
+            Button {
+                vm.showingBulkDeleteAlert = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "trash")
+                    Text(LocalizedString.actionDelete.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.red)
+                .clipShape(Capsule())
+                .ambientShadow(color: .red, intensity: 0.6)
+                .fixedSize()
+            }
+            .disabled(vm.selectedSongIds.isEmpty)
+
+            Button {
+                Task {
+                    await vm.shareSelectedSongs(songs: songs, modelContext: modelContext)
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    if vm.isExportingBundle {
+                        ProgressView().scaleEffect(0.8)
+                    } else {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    Text(LocalizedString.songListShareLabel.localized)
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(LinearGradient.accentGlow)
+                .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 0.8)
+                .fixedSize()
+            }
+            .disabled(vm.isExportingBundle || vm.selectedSongIds.isEmpty)
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.md)
+        .background(.ultraThinMaterial)
+    }
+
+    // MARK: - Empty State
 
     private var v2EmptyState: some View {
         VStack(spacing: Spacing.lg) {
@@ -363,7 +408,7 @@ struct SongListContentView: View {
             }
 
             Button {
-                showingCreateSheet = true
+                vm.showingCreateSheet = true
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "plus")
@@ -379,7 +424,7 @@ struct SongListContentView: View {
                 .ambientShadow(color: .brandAccent, intensity: 1.2)
             }
             .padding(.top, Spacing.sm)
-            .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
+            .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingCreateSheet)
         }
         .padding(Spacing.xl)
     }
