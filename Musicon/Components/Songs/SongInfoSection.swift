@@ -137,6 +137,8 @@ struct SongInfoSection: View {
                     }
                     .frame(height: 140)
                     .v2InputField()
+
+                ChordSoundHintView()
                 }
 
                 // 유튜브 링크 입력 (편집 모드에서만)

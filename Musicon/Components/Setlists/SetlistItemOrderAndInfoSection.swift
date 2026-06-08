@@ -121,6 +121,8 @@ struct SetlistItemOrderAndInfoSection: View {
             .background(Color(.systemGray6))
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
 
+            ChordSoundHintView()
+
             // 유튜브 링크 입력
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Text(LocalizedString.songYoutubeLink.localized)
