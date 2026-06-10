@@ -156,8 +156,7 @@ struct SetlistDetailView: View {
                 }
             }
         }
-        // iPad: 제목을 네비게이션 바로 올려 본문 헤더를 슬림하게 (곡 상세와 동일 패턴)
-        .navigationTitle(DeviceType.isIPad && !vm.isEditing ? setlist.title : "")
+        .navigationTitle(!vm.isEditing ? setlist.title : "")
         .navigationBarTitleDisplayMode(.inline)
         .tint(Color.brandAccent)
         // iPhone 가로: 탭바 숨겨 카드가 하단까지 꽉 차도록
@@ -190,47 +189,112 @@ struct SetlistDetailView: View {
                 }
             } else {
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        Button {
-                            withAnimation(MusiconMotion.sheet) {
-                                showingChordView.toggle()
+                    if DeviceType.isIPad {
+                        HStack(spacing: 12) {
+                            Button {
+                                withAnimation(MusiconMotion.sheet) {
+                                    showingChordView.toggle()
+                                }
+                            } label: {
+                                Image(systemName: "pianokeys")
+                                    .symbolEffect(.bounce, value: showingChordView)
+                            }
+                            .foregroundStyle(showingChordView ? Color.brandAccent : Color.brandAccent.opacity(0.6))
+                            .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
+                            .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showingChordView)
+
+                            Button { vm.showingSheetMusicView = true } label: {
+                                Image(systemName: "music.note.list")
+                            }
+                            .foregroundStyle(hasSheetMusic ? Color.brandAccent : Color.textTertiary)
+                            .disabled(!hasSheetMusic)
+                            .accessibilityLabel("악보 보기")
+                            .accessibilityHint(hasSheetMusic ? "" : "악보 이미지가 있는 곡이 없어 비활성 상태입니다")
+                            .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showingSheetMusicView)
+
+                            pdfMenu
+
+                            Button {
+                                Task {
+                                    await vm.createOrPresentShare(
+                                        setlist: setlist,
+                                        sortedItems: sortedItems,
+                                        includeAnnotations: shareIncludeAnnotations,
+                                        includePins: shareIncludePins,
+                                        modelContext: modelContext
+                                    )
+                                }
+                            } label: {
+                                Image(systemName: "square.and.arrow.up")
+                            }
+                            .foregroundStyle(Color.brandAccent)
+                            .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingShareActivity)
+
+                            Button {
+                                withAnimation(MusiconMotion.transition) {
+                                    vm.isEditing = true
+                                }
+                            } label: {
+                                Image(systemName: "pencil")
+                            }
+                            .foregroundStyle(Color.brandAccent)
+                            .accessibilityLabel(LocalizedString.actionEdit.localized)
+                            .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isEditing)
+                        }
+                    } else {
+                        Menu {
+                            Button {
+                                withAnimation(MusiconMotion.transition) { vm.isEditing = true }
+                            } label: {
+                                Label(LocalizedString.actionEdit.localized, systemImage: "pencil")
+                            }
+
+                            Button {
+                                withAnimation(MusiconMotion.sheet) { showingChordView.toggle() }
+                            } label: {
+                                Label(LocalizedString.chordPreviewTitle.localized, systemImage: "pianokeys")
+                            }
+
+                            Button {
+                                vm.showingSheetMusicView = true
+                            } label: {
+                                Label("악보 보기", systemImage: "music.note.list")
+                            }
+                            .disabled(!hasSheetMusic)
+
+                            Menu {
+                                Button {
+                                    vm.exportToPDF(setlist: setlist, layout: .landscape2Column)
+                                } label: {
+                                    Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+                                }
+                                Button {
+                                    vm.exportToPDF(setlist: setlist, layout: .portrait1Column)
+                                } label: {
+                                    Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+                                }
+                            } label: {
+                                Label(LocalizedString.actionExportPDF.localized, systemImage: "doc")
+                            }
+
+                            Button {
+                                Task {
+                                    await vm.createOrPresentShare(
+                                        setlist: setlist,
+                                        sortedItems: sortedItems,
+                                        includeAnnotations: shareIncludeAnnotations,
+                                        includePins: shareIncludePins,
+                                        modelContext: modelContext
+                                    )
+                                }
+                            } label: {
+                                Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
                             }
                         } label: {
-                            Image(systemName: "pianokeys")
-                                .symbolEffect(.bounce, value: showingChordView)
+                            Image(systemName: "ellipsis.circle")
+                                .foregroundStyle(Color.brandAccent)
                         }
-                        .foregroundStyle(showingChordView ? Color.brandAccent : Color.brandAccent.opacity(0.6))
-                        .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
-                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showingChordView)
-
-                        Button { vm.showingSheetMusicView = true } label: {
-                            Image(systemName: "music.note.list")
-                        }
-                        .foregroundStyle(hasSheetMusic ? Color.brandAccent : Color.textTertiary)
-                        .disabled(!hasSheetMusic)
-                        .accessibilityLabel("악보 보기")
-                        .accessibilityHint(hasSheetMusic ? "" : "악보 이미지가 있는 곡이 없어 비활성 상태입니다")
                         .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showingSheetMusicView)
-
-                        pdfMenu
-
-                        Button {
-                            Task {
-                                await vm.createOrPresentShare(
-                                    setlist: setlist,
-                                    sortedItems: sortedItems,
-                                    includeAnnotations: shareIncludeAnnotations,
-                                    includePins: shareIncludePins,
-                                    modelContext: modelContext
-                                )
-                            }
-                        } label: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .foregroundStyle(Color.brandAccent)
-                        .sensoryFeedback(MusiconHaptic.impact, trigger: vm.showingShareActivity)
-
-                        // 편집 진입은 정보 카드 내 원형 연필 버튼으로 이동 (곡 상세와 동일)
                     }
                 }
             }
@@ -419,7 +483,7 @@ struct SetlistDetailView: View {
         return ScrollView {
             VStack(spacing: Spacing.md) {
                 v2Card {
-                    SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing, showsEditButton: true)
+                    SetlistInfoSection(setlist: setlist, isEditing: $vm.isEditing)
                 }
 
                 v2Card {

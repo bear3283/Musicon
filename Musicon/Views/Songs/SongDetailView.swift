@@ -65,54 +65,75 @@ struct SongDetailView: View {
             }
         }
         .navigationTitle(song.title)
-        .navigationBarTitleDisplayMode(DeviceType.isIPad ? .inline : .large)
+        .navigationBarTitleDisplayMode(.inline)
         .tint(.brandAccent)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 12) {
-                    // 코드 미리듣기 버튼
-                    Button {
-                        withAnimation(MusiconMotion.sheet) {
-                            showChordPreview.toggle()
+                if DeviceType.isIPad {
+                    HStack(spacing: 12) {
+                        Button {
+                            withAnimation(MusiconMotion.sheet) {
+                                showChordPreview.toggle()
+                            }
+                        } label: {
+                            Image(systemName: "pianokeys")
+                                .symbolEffect(.bounce, value: showChordPreview)
                         }
-                    } label: {
-                        Image(systemName: "pianokeys")
-                            .symbolEffect(.bounce, value: showChordPreview)
-                    }
-                    .foregroundStyle(showChordPreview ? Color.brandAccent : Color.brandAccent.opacity(0.6))
-                    .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
-                    .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showChordPreview)
+                        .foregroundStyle(showChordPreview ? Color.brandAccent : Color.brandAccent.opacity(0.6))
+                        .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
+                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showChordPreview)
 
-                    // 곡 복제 버튼
-                    Button {
-                        showingDuplicateOptions = true
-                    } label: {
-                        Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
-                            .labelStyle(.iconOnly)
-                    }
-                    .foregroundStyle(Color.brandAccent)
-                    .accessibilityLabel(LocalizedString.songDuplicateAction.localized)
-                    .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showingDuplicateOptions)
-
-                    // CloudKit 공유 버튼
-                    Button {
-                        Task { await createOrPresentShare() }
-                    } label: {
-                        if isCreatingShare {
-                            ProgressView()
-                                .scaleEffect(0.8)
-                        } else {
-                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                        Button {
+                            showingDuplicateOptions = true
+                        } label: {
+                            Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
                                 .labelStyle(.iconOnly)
                         }
-                    }
-                    .disabled(isCreatingShare)
-                    .foregroundStyle(Color.brandAccent)
-                    .accessibilityLabel(LocalizedString.a11ySongShareCloudKit.localized)
-                    .accessibilityHint(LocalizedString.a11ySongShareCloudKitHint.localized)
-                    .sensoryFeedback(MusiconHaptic.impact, trigger: showingShareActivity)
+                        .foregroundStyle(Color.brandAccent)
+                        .accessibilityLabel(LocalizedString.songDuplicateAction.localized)
+                        .sensoryFeedback(MusiconHaptic.lightImpact, trigger: showingDuplicateOptions)
 
-                    // 편집 버튼은 각 섹션 카드 내부의 pencil/화살표로 이동됨
+                        Button {
+                            Task { await createOrPresentShare() }
+                        } label: {
+                            if isCreatingShare {
+                                ProgressView()
+                                    .scaleEffect(0.8)
+                            } else {
+                                Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                                    .labelStyle(.iconOnly)
+                            }
+                        }
+                        .disabled(isCreatingShare)
+                        .foregroundStyle(Color.brandAccent)
+                        .accessibilityLabel(LocalizedString.a11ySongShareCloudKit.localized)
+                        .accessibilityHint(LocalizedString.a11ySongShareCloudKitHint.localized)
+                        .sensoryFeedback(MusiconHaptic.impact, trigger: showingShareActivity)
+                    }
+                } else {
+                    Menu {
+                        Button {
+                            withAnimation(MusiconMotion.sheet) { showChordPreview.toggle() }
+                        } label: {
+                            Label(LocalizedString.chordPreviewTitle.localized, systemImage: "pianokeys")
+                        }
+
+                        Button {
+                            showingDuplicateOptions = true
+                        } label: {
+                            Label(LocalizedString.songDuplicateAction.localized, systemImage: "doc.on.doc")
+                        }
+
+                        Button {
+                            Task { await createOrPresentShare() }
+                        } label: {
+                            Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                        }
+                        .disabled(isCreatingShare)
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .foregroundStyle(Color.brandAccent)
+                    }
                 }
             }
         }
