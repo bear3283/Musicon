@@ -1,5 +1,5 @@
-v2.1.8 — Mover para pasta & seleção múltipla no iPad
+v2.1.9 — Melhorias de interface
 
-• Deslize ou pressione longamente um setlist para movê-lo rapidamente para uma pasta.
-• Selecione vários setlists e mova-os para uma pasta de uma vez.
-• As listas de setlists e músicas no iPad agora suportam seleção múltipla (excluir, compartilhar e mover para pasta).
+• O nome agora aparece na barra de navegação nas telas de detalhes de músicas e setlists no iPhone.
+• Os botões da barra de ferramentas no iPhone foram consolidados em um único menu (···).
+• Um botão de edição foi adicionado à barra de ferramentas do detalhe de setlist no iPad.

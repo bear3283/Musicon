@@ -1,5 +1,5 @@
-v2.1.8 — Folder Move & iPad Multi-Select
+v2.1.9 — UI Improvements
 
-• Swipe or long-press a setlist to quickly move it to a folder.
-• Select multiple setlists and move them to a folder all at once.
-• iPad setlist and song lists now support multi-select mode (delete, share, and move to folder).
+• Song and setlist names now appear in the navigation bar on iPhone.
+• Toolbar buttons on iPhone song and setlist detail screens are consolidated into a single menu (···).
+• An edit button has been added to the iPad setlist detail toolbar for easy song management.
