@@ -1,5 +1,5 @@
-v2.1.8 — Mover a carpeta & selección múltiple en iPad
+v2.1.9 — Mejoras de interfaz
 
-• Desliza o mantén pulsado un setlist para moverlo rápidamente a una carpeta.
-• Selecciona varios setlists y muévelos a una carpeta de una vez.
-• Las listas de setlists y canciones en iPad ahora admiten selección múltiple (eliminar, compartir y mover a carpeta).
+• El nombre ahora aparece en la barra de navegación en las pantallas de detalle de canciones y setlists en iPhone.
+• Los botones de la barra de herramientas en iPhone se han consolidado en un único menú (···).
+• Se ha añadido un botón de edición en la barra de herramientas del detalle de setlist en iPad.
