@@ -1,0 +1,5 @@
+v2.1.9 — Améliorations UI
+
+• Les noms des chansons et setlists s'affichent maintenant dans la barre de navigation sur iPhone.
+• Les boutons de la barre d'outils sur les écrans de détail sont regroupés dans un seul menu (···) sur iPhone.
+• Un bouton Modifier a été ajouté à la barre d'outils du détail des setlists sur iPad.

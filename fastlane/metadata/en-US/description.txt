@@ -25,6 +25,6 @@ iCLOUD SYNC
 All data syncs automatically via iCloud so your library is always up to date across every device.
 
 LANGUAGES
-Available in Korean, English, Spanish, and Brazilian Portuguese.
+Available in Korean, English, Japanese, Simplified Chinese, Traditional Chinese, Spanish, Brazilian Portuguese, German, French, and Italian.
 
 Perfect for worship leaders, band directors, music teachers, and any musician who needs to manage songs and setlists for live performance.

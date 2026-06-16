@@ -1,0 +1,27 @@
+Musicon est le gestionnaire tout-en-un de setlists et de partitions conçu pour les équipes de louange, les groupes et les musiciens solo.
+
+BIBLIOTHÈQUE DE CHANSONS
+Organisez toutes vos chansons en un seul endroit. Enregistrez le titre, la tonalité, le tempo, la signature rythmique et la structure de la chanson (couplet, refrain, pont, etc.). Joignez des images de partitions, marquez les sections avec des épingles personnalisées et annotez les partitions à la main — sans toucher aux matériels protégés par le droit d'auteur.
+
+OUTILS D'ACCORDS
+Explorez les diagrammes d'accords de guitare et de piano, parcourez les accords slash et créez vos propres progressions d'accords pour les entendre. Sauvegardez vos accords et progressions favoris dans une collection personnelle pour une lecture instantanée.
+
+ÉCRITURE SUR LES PARTITIONS
+Écrivez, surlignez et dessinez directement sur vos partitions avec l'Apple Pencil ou votre doigt. Ajoutez des doigtés, des repères ou des notes personnelles exactement là où vous en avez besoin. Les annotations se synchronisent sur tous vos appareils via iCloud et peuvent être incluses lors du partage ou de l'exportation PDF.
+
+CONSTRUCTEUR DE SETLIST
+Créez des setlists en quelques secondes en sélectionnant des chansons de votre bibliothèque. Chaque chanson est un instantané indépendant — changez la tonalité ou le tempo pour une performance sans affecter l'original. Ajoutez des notes par chanson pour toute l'équipe.
+
+MODE PERFORMANCE
+Faites défiler les partitions en plein écran pendant une performance. La structure des sections reste visible en permanence — barre supérieure pour les partitions en paysage, panneau latéral pour le portrait — pour que vous sachiez toujours où vous en êtes. L'écran ne s'éteint jamais pendant que vous êtes sur scène.
+
+EXPORT & PARTAGE
+Exportez n'importe quelle setlist en PDF soigné d'une simple pression (annotations incluses). Lors du partage, une carte d'image détaillée est automatiquement générée — avec numéro de chanson, tonalité, tempo, structure des sections, partitions et notes. Partagez des chansons et setlists sous forme de liens — les destinataires reçoivent une copie indépendante modifiable.
+
+iPhone + iPad
+Mise en page entièrement adaptative. L'iPhone utilise une interface à onglets ; l'iPad utilise une vue partagée avec barre latérale pour maximiser l'espace.
+
+SYNC iCLOUD
+Toutes les données se synchronisent automatiquement via iCloud pour que votre bibliothèque soit toujours à jour sur chaque appareil.
+
+Parfait pour les leaders de louange, les directeurs de groupe, les professeurs de musique et tout musicien qui gère des chansons et des setlists pour des performances en direct.

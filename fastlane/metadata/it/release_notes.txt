@@ -1,0 +1,5 @@
+v2.1.9 — Miglioramenti UI
+
+• I nomi dei brani e delle setlist appaiono ora nella barra di navigazione su iPhone.
+• I pulsanti della barra degli strumenti nelle schermate di dettaglio su iPhone sono consolidati in un unico menu (···).
+• Un pulsante Modifica è stato aggiunto alla barra degli strumenti del dettaglio setlist su iPad.
