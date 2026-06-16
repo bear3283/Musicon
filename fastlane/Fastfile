@@ -1,5 +1,10 @@
 default_platform(:ios)
 
+# App Store Connect API 키 (모든 lane 공용)
+ASC_KEY_ID      = "4X8R6MX3N6"
+ASC_ISSUER_ID   = "3cd7828b-a1b1-4cd7-8e9a-c5d595d6b517"
+ASC_KEY_PATH    = File.expand_path("~/Library/Mobile Documents/com~apple~CloudDocs/다운로드/Fillca 관련/AuthKey_4X8R6MX3N6.p8")
+
 platform :ios do
 
   # ── 스크린샷 자동 촬영 ─────────────────────────────────────
@@ -16,9 +21,17 @@ platform :ios do
   end
 
   # ── App Store 메타데이터 업로드 ────────────────────────────
-  desc "스크린샷 + 메타데이터 App Store Connect 업로드"
+  desc "메타데이터 App Store Connect 업로드 (바이너리 제외)"
   lane :upload_metadata do
+    api_key = app_store_connect_api_key(
+      key_id: ASC_KEY_ID,
+      issuer_id: ASC_ISSUER_ID,
+      key_filepath: ASC_KEY_PATH,
+      duration: 1200,
+      in_house: false
+    )
     deliver(
+      api_key: api_key,
       app_identifier: "com.bear3745.Musicon",
       submit_for_review: false,
       force: true,
@@ -32,6 +45,13 @@ platform :ios do
   # ── TestFlight 배포 ────────────────────────────────────────
   desc "TestFlight 빌드 업로드"
   lane :beta do
+    api_key = app_store_connect_api_key(
+      key_id: ASC_KEY_ID,
+      issuer_id: ASC_ISSUER_ID,
+      key_filepath: ASC_KEY_PATH,
+      duration: 1200,
+      in_house: false
+    )
     build_app(
       workspace: "Musicon.xcworkspace",
       scheme: "Musicon",
@@ -39,6 +59,7 @@ platform :ios do
       export_method: "app-store"
     )
     upload_to_testflight(
+      api_key: api_key,
       skip_waiting_for_build_processing: true
     )
   end
@@ -46,6 +67,13 @@ platform :ios do
   # ── App Store 제출 ─────────────────────────────────────────
   desc "App Store 심사 제출"
   lane :release do
+    api_key = app_store_connect_api_key(
+      key_id: ASC_KEY_ID,
+      issuer_id: ASC_ISSUER_ID,
+      key_filepath: ASC_KEY_PATH,
+      duration: 1200,
+      in_house: false
+    )
     build_app(
       workspace: "Musicon.xcworkspace",
       scheme: "Musicon",
@@ -53,6 +81,7 @@ platform :ios do
       export_method: "app-store"
     )
     deliver(
+      api_key: api_key,
       app_identifier: "com.bear3745.Musicon",
       submit_for_review: true,
       automatic_release: false,
