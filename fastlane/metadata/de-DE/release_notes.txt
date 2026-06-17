@@ -1,5 +1,4 @@
-v2.1.9 — UI-Verbesserungen
+v2.1.10 — Deutsch · Französisch · Italienisch
 
-• Song- und Setlist-Namen werden jetzt auf dem iPhone in der Navigationsleiste angezeigt.
-• Toolbar-Buttons in den Song- und Setlist-Detailansichten auf iPhone werden in einem einzelnen Menü (···) zusammengefasst.
-• Eine Bearbeiten-Schaltfläche wurde zur iPad Setlist-Detailansicht hinzugefügt.
+• Deutsche, französische und italienische In-App-Lokalisierung hinzugefügt
+• Deutsche, französische und italienische App Store-Metadaten hinzugefügt

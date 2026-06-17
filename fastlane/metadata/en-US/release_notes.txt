@@ -1,5 +1,4 @@
-v2.1.9 — UI Improvements
+v2.1.10 — German · French · Italian
 
-• Song and setlist names now appear in the navigation bar on iPhone.
-• Toolbar buttons on iPhone song and setlist detail screens are consolidated into a single menu (···).
-• An edit button has been added to the iPad setlist detail toolbar for easy song management.
+• Added German, French, and Italian in-app localization
+• Added German, French, and Italian App Store metadata
