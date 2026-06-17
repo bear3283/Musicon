@@ -25,6 +25,6 @@ SINCRONIZACIÓN iCLOUD
 Todos los datos se sincronizan automáticamente a través de iCloud.
 
 IDIOMAS
-Disponible en coreano, inglés, español y portugués de Brasil.
+Disponible en coreano, inglés, japonés, chino simplificado y tradicional, español, portugués de Brasil, alemán, francés e italiano.
 
 Perfecto para líderes de alabanza, directores de banda, profesores de música y cualquier músico que necesite gestionar canciones y setlists para actuaciones en vivo.

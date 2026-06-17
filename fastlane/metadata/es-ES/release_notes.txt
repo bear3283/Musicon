@@ -1,5 +1,4 @@
-v2.1.9 — Mejoras de interfaz
+v2.1.10 — Alemán · Francés · Italiano
 
-• El nombre ahora aparece en la barra de navegación en las pantallas de detalle de canciones y setlists en iPhone.
-• Los botones de la barra de herramientas en iPhone se han consolidado en un único menú (···).
-• Se ha añadido un botón de edición en la barra de herramientas del detalle de setlist en iPad.
+• Localización en alemán, francés e italiano añadida a la app
+• Metadatos de App Store en alemán, francés e italiano añadidos
