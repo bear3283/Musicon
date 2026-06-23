@@ -25,7 +25,9 @@ final class TeamSyncService: ObservableObject {
     @Published var isSyncing = false
     @Published var lastSyncError: Error?
 
-    private let container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
+    // lazy: 앱 시작/StateObject 생성 시점이 아니라 실제 동기화 호출 시에만 CKContainer 생성.
+    // (init 부작용 제거 — entitlements 없는 환경에서의 조기 트랩도 회피)
+    private lazy var container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
     private var privateDB: CKDatabase { container.privateCloudDatabase }
 
     // MARK: - Zone
