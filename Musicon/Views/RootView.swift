@@ -17,18 +17,21 @@ extension Notification.Name {
 enum SidebarTab: Hashable {
     case songs
     case setlists
+    case team
     case settings
 }
 
 enum MainTab: Int, CaseIterable {
     case songs = 0
     case setlists = 1
-    case settings = 2
+    case team = 2
+    case settings = 3
 
     var title: String {
         switch self {
         case .songs: return LocalizedString.tabSongs.localized
         case .setlists: return LocalizedString.tabSetlists.localized
+        case .team: return "찬양팀"  // 현지화 키는 P7(다국어 단계)에서 LocalizedString으로 전환
         case .settings: return LocalizedString.tabSettings.localized
         }
     }
@@ -37,6 +40,7 @@ enum MainTab: Int, CaseIterable {
         switch self {
         case .songs: return "music.note"
         case .setlists: return "music.note.list"
+        case .team: return "person.3.fill"
         case .settings: return "gearshape"
         }
     }
@@ -87,6 +91,13 @@ struct RootView: View {
                     Label(MainTab.setlists.title, systemImage: MainTab.setlists.icon)
                 }
 
+            TeamListView()
+                .modelContainer(TeamDataStore.container)  // 저장소 B 주입
+                .tag(MainTab.team)
+                .tabItem {
+                    Label(MainTab.team.title, systemImage: MainTab.team.icon)
+                }
+
             SettingsView()
                 .tag(MainTab.settings)
                 .tabItem {
@@ -113,6 +124,10 @@ struct RootView: View {
                         SongListContentView()
                     case .setlists:
                         SetlistListContentView()
+                    case .team:
+                        // iPad: detail의 NavigationStack 재사용 → 중첩 방지
+                        TeamListView(embedInNavigationStack: false)
+                            .modelContainer(TeamDataStore.container)
                     case .settings:
                         SettingsContentView()
                     }
@@ -142,6 +157,7 @@ struct SidebarView: View {
         [
             SidebarItem(id: .songs,    title: LocalizedString.tabSongs.localized,    icon: "music.note"),
             SidebarItem(id: .setlists, title: LocalizedString.tabSetlists.localized, icon: "music.note.list"),
+            SidebarItem(id: .team,     title: "찬양팀",                              icon: "person.3.fill"),
             SidebarItem(id: .settings, title: LocalizedString.tabSettings.localized, icon: "gearshape"),
         ]
     }
