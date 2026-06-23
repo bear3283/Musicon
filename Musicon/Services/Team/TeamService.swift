@@ -94,6 +94,49 @@ struct TeamService {
         return try context.fetch(descriptor).first
     }
 
+    // MARK: - Membership Management (P4, R6-R8)
+
+    /// 팀원 추가(초대) — 권한 manageMembers 필요. P4 단일 사용자 단계에선 수동 등록.
+    @discardableResult
+    func addMember(to team: WorshipTeam, userID: String, displayName: String, role: TeamRole = .member) throws -> TeamMembership {
+        try requirePermission(.manageMembers, in: team)
+        let member = TeamMembership(teamID: team.id, userID: userID, displayName: displayName, role: role, status: .active)
+        context.insert(member)
+        try context.save()
+        return member
+    }
+
+    /// 팀원 제거 — manageMembers 필요. 팀장은 제거 불가.
+    func removeMember(_ member: TeamMembership, from team: WorshipTeam) throws {
+        try requirePermission(.manageMembers, in: team)
+        guard member.role != .leader else { throw TeamError.cannotRemoveLeader }
+        member.status = .removed
+        try context.save()
+    }
+
+    /// 역할 변경(부팀장 임명 등) — manageRoles 필요(팀장 전용).
+    func changeRole(_ member: TeamMembership, to role: TeamRole, in team: WorshipTeam) throws {
+        try requirePermission(.manageRoles, in: team)
+        member.role = role
+        // 역할 변경 시 개별 권한 오버라이드는 초기화(역할 기본값 사용)
+        member.permissionOverride = nil
+        try context.save()
+    }
+
+    /// 팀원 개별 권한 설정 — manageRoles 필요(팀장 전용).
+    func setPermissionOverride(_ member: TeamMembership, permissions: TeamPermission?, in team: WorshipTeam) throws {
+        try requirePermission(.manageRoles, in: team)
+        member.permissionOverride = permissions
+        try context.save()
+    }
+
+    /// 현재 사용자가 팀에서 특정 권한을 가졌는지 확인, 없으면 throw.
+    private func requirePermission(_ permission: TeamPermission, in team: WorshipTeam) throws {
+        guard let me = try myMembership(in: team), me.can(permission) else {
+            throw TeamError.notAuthorized
+        }
+    }
+
     // MARK: - Delete
 
     /// 팀 삭제 — 팀장만 가능. 관련 멤버십/폴더/곡/콘티/로그/요청을 함께 정리.

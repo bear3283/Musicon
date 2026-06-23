@@ -27,7 +27,9 @@ struct MusiconApp: App {
     @StateObject private var debugLanguage = DebugLanguageManager.shared
     #endif
 
-    var sharedModelContainer: ModelContainer = {
+    // static: 찬양팀 탭(저장소 B 환경)에서도 개인 데이터(저장소 A)에 접근하기 위해 타입 레벨로 노출.
+    // 컨테이너 생성 로직은 변경 없음 — 단지 인스턴스 → 타입 레벨(데이터 영향 없음).
+    static let sharedModelContainer: ModelContainer = {
         // ⚠️⚠️⚠️ CRITICAL WARNING: SwiftData Schema Management ⚠️⚠️⚠️
         //
         // NEVER modify this Schema without understanding migration impact!
@@ -121,7 +123,7 @@ struct MusiconApp: App {
                     }
                     // UI Test 모드: 샘플 데이터 시딩
                     if Self.isUITestMode {
-                        SampleDataLoader.populateIfNeeded(sharedModelContainer.mainContext)
+                        SampleDataLoader.populateIfNeeded(Self.sharedModelContainer.mainContext)
                     }
                     // CloudKit 컨테이너 초기화 실패 여부 확인 (성공할 때까지 플래그 유지)
                     if UserDefaults.standard.bool(forKey: "cloudKitContainerInitFailed") {
@@ -206,7 +208,7 @@ struct MusiconApp: App {
                 .id(debugLanguage.refreshID)
                 #endif
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(Self.sharedModelContainer)
     }
 
     // MARK: - URL Handling
@@ -305,7 +307,7 @@ struct MusiconApp: App {
         }
 
         do {
-            let modelContext = sharedModelContainer.mainContext
+            let modelContext = Self.sharedModelContainer.mainContext
 
             let summary: String
             switch type {

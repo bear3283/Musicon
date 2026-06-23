@@ -35,8 +35,8 @@ struct TeamDetailView: View {
                 VStack(spacing: Spacing.lg) {
                     header
                     inviteCard
+                    menuSection
                     membersSection
-                    upcomingSection
                 }
                 .padding(Spacing.lg)
             }
@@ -170,37 +170,52 @@ struct TeamDetailView: View {
         }
     }
 
-    // MARK: - Upcoming (P3+ 안내)
+    // MARK: - Menu (자료실/활동/팀원/요청)
 
-    private var upcomingSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("다음 단계")
-                .font(.cardTitle)
-                .foregroundStyle(Color.textPrimary)
-            ForEach([
-                ("folder", "팀 폴더로 곡·콘티 관리"),
-                ("plus.rectangle.on.folder", "내 곡/콘티를 팀에 추가"),
-                ("bell.badge", "콘티 변경 알림 받기"),
-                ("person.2.badge.gearshape", "팀원·권한 관리")
-            ], id: \.0) { icon, label in
-                HStack(spacing: Spacing.md) {
-                    Image(systemName: icon)
-                        .frame(width: 24)
-                        .foregroundStyle(Color.textSecondary)
-                    Text(label)
-                        .font(.bodyMedium)
-                        .foregroundStyle(Color.textSecondary)
-                    Spacer()
+    private var menuSection: some View {
+        VStack(spacing: Spacing.sm) {
+            NavigationLink {
+                TeamContentBrowserView(teamID: team.id, membership: myMembership)
+            } label: {
+                menuRow("tray.full", "팀 자료실", "곡·콘티·폴더 관리")
+            }
+            NavigationLink {
+                TeamActivityFeedView(teamID: team.id)
+            } label: {
+                menuRow("bell.badge", "활동", "변경 내역·알림")
+            }
+            NavigationLink {
+                TeamMemberView(team: team)
+            } label: {
+                menuRow("person.2", "팀원 관리", "역할·권한 설정")
+            }
+            if myMembership?.can(.approveRequests) ?? false {
+                NavigationLink {
+                    TeamRequestInboxView(teamID: team.id)
+                } label: {
+                    menuRow("exclamationmark.bubble", "수정 요청", "팀원 요청 승인/반려")
                 }
-                .padding(.vertical, 2)
             }
         }
+    }
+
+    private func menuRow(_ icon: String, _ title: String, _ subtitle: String) -> some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: icon)
+                .font(.system(size: 20))
+                .foregroundStyle(Color.brandAccent)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.cardTitle).foregroundStyle(Color.textPrimary)
+                Text(subtitle).font(.labelMedium).foregroundStyle(Color.textSecondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.textSecondary)
+        }
         .padding(Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: CornerRadius.large)
-                .fill(Color.surfaceSubtle)
-        )
+        .background(RoundedRectangle(cornerRadius: CornerRadius.large).fill(Color.surfaceCard))
     }
 
     // MARK: - Actions
