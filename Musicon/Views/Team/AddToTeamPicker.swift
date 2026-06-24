@@ -97,7 +97,7 @@ struct AddToTeamPicker: View {
                     ForEach(personalSetlists) { setlist in
                         selectableRow(
                             title: setlist.title,
-                            subtitle: "\((setlist.items ?? []).count)곡",
+                            subtitle: setlistSongNames(setlist),
                             isSelected: selectedSetlistIDs.contains(setlist.id)
                         ) {
                             toggle(&selectedSetlistIDs, setlist.id)
@@ -120,7 +120,9 @@ struct AddToTeamPicker: View {
                     .foregroundStyle(isSelected ? Color.brandAccent : Color.textSecondary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.cardTitle).foregroundStyle(Color.textPrimary)
+                        .lineLimit(1)
                     Text(subtitle).font(.labelMedium).foregroundStyle(Color.textSecondary)
+                        .lineLimit(2)   // 콘티 곡 이름이 길면 2줄까지, 넘으면 말줄임
                 }
                 Spacer()
             }
@@ -143,6 +145,16 @@ struct AddToTeamPicker: View {
         if let key = song.key { parts.append(key) }
         if let tempo = song.tempo { parts.append("\(tempo) BPM") }
         return parts.isEmpty ? "정보 없음" : parts.joined(separator: " · ")
+    }
+
+    /// 콘티에 포함된 곡 이름 목록(순서대로). 빈 콘티는 안내 문구.
+    private func setlistSongNames(_ setlist: Setlist) -> String {
+        let names = (setlist.items ?? [])
+            .sorted { $0.order < $1.order }
+            .map { $0.title.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        guard !names.isEmpty else { return "곡 없음" }
+        return names.joined(separator: ", ")
     }
 
     // MARK: - Logic
