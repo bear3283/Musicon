@@ -12,6 +12,8 @@ struct SongInfoSection: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var song: Song
     @Binding var isEditing: Bool
+    /// 읽기 전용(팀 곡 표시 등) — 편집 진입 버튼 숨김. 기본 false(개인 화면 영향 없음).
+    var isReadOnly: Bool = false
 
     @State private var editedTitle: String = ""
     @State private var editedKey: String = ""
@@ -216,23 +218,25 @@ struct SongInfoSection: View {
                         }
                     }
 
-                    // 우측 고정 편집 버튼 — 곡 정보만 편집 모드 진입
-                    Button {
-                        withAnimation(MusiconMotion.transition) {
-                            isEditing = true
+                    // 우측 고정 편집 버튼 — 곡 정보만 편집 모드 진입 (읽기 전용이면 숨김)
+                    if !isReadOnly {
+                        Button {
+                            withAnimation(MusiconMotion.transition) {
+                                isEditing = true
+                            }
+                        } label: {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.brandAccent)
+                                .frame(width: 32, height: 32)
+                                .background(Color.brandAccent.opacity(0.12))
+                                .clipShape(Circle())
                         }
-                    } label: {
-                        Image(systemName: "pencil")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Color.brandAccent)
-                            .frame(width: 32, height: 32)
-                            .background(Color.brandAccent.opacity(0.12))
-                            .clipShape(Circle())
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(LocalizedString.actionEdit.localized)
+                        .accessibilityHint(LocalizedString.a11ySongEditHintDisabled.localized)
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(LocalizedString.actionEdit.localized)
-                    .accessibilityHint(LocalizedString.a11ySongEditHintDisabled.localized)
-                    .sensoryFeedback(MusiconHaptic.selection, trigger: isEditing)
                 }
             }
 
