@@ -95,11 +95,61 @@ enum TeamModelAdapter {
         return song
     }
 
+    // MARK: - TeamSetlist → Setlist (콘티 전체)
+
+    /// 팀 콘티를 표시용 임시 Setlist로 변환(곡 포함) → 콘티 상세(SetlistDetailView)로 동일 표시.
+    static func previewSetlist(from t: TeamSetlist) -> Setlist {
+        let tid = t.id
+        if let existing = try? context.fetch(FetchDescriptor<Setlist>(predicate: #Predicate { $0.id == tid })) {
+            existing.forEach { context.delete($0) }
+        }
+
+        let setlist = Setlist(
+            id: t.id,
+            title: t.title,
+            performanceDate: t.performanceDate,
+            notes: t.notes
+        )
+        let items = (t.items ?? []).sorted { $0.order < $1.order }.map { ti -> SetlistItem in
+            let item = SetlistItem(
+                id: ti.id,
+                order: ti.order,
+                title: ti.title,
+                key: ti.key,
+                tempo: ti.tempo,
+                timeSignature: ti.timeSignature,
+                notes: ti.notes,
+                youtubeLink: ti.youtubeLink,
+                sheetMusicImages: ti.sheetMusicImages,
+                sections: decodeItemSections(ti.sectionsJSON)
+            )
+            item.sectionPinsJSON = ti.sectionPinsJSON
+            item.chordPinsJSON = ti.chordPinsJSON
+            item.annotationDataPerImage = ti.annotationDataPerImage
+            item.annotationCanvasSizesJSON = ti.annotationCanvasSizesJSON
+            return item
+        }
+        setlist.items = items
+        context.insert(setlist)
+        return setlist
+    }
+
     // MARK: - Section JSON 역직렬화
 
     private static func decodeSongSections(_ json: String?) -> [SongSection] {
         TeamContentService.decodeSections(json).map {
             SongSection(
+                type: SectionType(rawValue: $0.typeRawValue) ?? .verse,
+                order: $0.order,
+                customLabel: $0.customLabel,
+                customName: $0.customName
+            )
+        }
+    }
+
+    private static func decodeItemSections(_ json: String?) -> [SetlistItemSection] {
+        TeamContentService.decodeSections(json).map {
+            SetlistItemSection(
                 type: SectionType(rawValue: $0.typeRawValue) ?? .verse,
                 order: $0.order,
                 customLabel: $0.customLabel,

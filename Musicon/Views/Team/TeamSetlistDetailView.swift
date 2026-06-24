@@ -2,8 +2,9 @@
 //  TeamSetlistDetailView.swift
 //  Musicon
 //
-//  팀 콘티 상세 (P3 조회 + P3b 순서 편집) — 곡 목록 표시, 권한 시 순서 변경(R10 알림).
-//  편집권 없으면 보기 전용 + 수정요청(R7).
+//  팀 콘티 상세 — 기존 SetlistDetailView를 그대로 재사용해 개인 콘티와 100% 동일한 UI로 표시.
+//  TeamSetlist → 임시 Setlist(격리 in-memory) 변환 후 읽기 전용으로 띄움(곡 펼침·악보 동일).
+//  순서 변경(권한자)은 별도 시트로 분리(R10 알림), 편집권 없으면 수정 요청(R7).
 //
 
 import SwiftUI
@@ -15,84 +16,94 @@ struct TeamSetlistDetailView: View {
     let setlist: TeamSetlist
     let membership: TeamMembership?
 
-    @State private var items: [TeamSetlistItem] = []
-    @State private var isReordering = false
+    @State private var previewSetlist: Setlist?
     @State private var showingRequest = false
+    @State private var showingReorder = false
 
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
     private var canRequest: Bool { membership?.can(.requestEdit) ?? false }
 
     var body: some View {
-        ZStack {
-            Color.brandSurface.ignoresSafeArea()
-            if items.isEmpty {
-                VStack {
-                    Spacer()
-                    Text("곡이 없습니다").font(.bodyMedium).foregroundStyle(Color.textSecondary)
-                    Spacer()
-                }
+        Group {
+            if let previewSetlist {
+                // 기존 콘티 상세 화면을 그대로 재사용(읽기 전용) — 개인 콘티와 동일한 UI(곡 펼침·악보)
+                SetlistDetailView(setlist: previewSetlist, isReadOnly: true)
+                    .modelContainer(TeamModelAdapter.previewContainer)
             } else {
-                List {
-                    ForEach(items) { item in
-                        NavigationLink {
-                            TeamSetlistItemDetailView(item: item)
-                        } label: {
-                            HStack(spacing: Spacing.md) {
-                                Text("\(item.order + 1)")
-                                    .font(.labelLarge)
-                                    .foregroundStyle(Color.textSecondary)
-                                    .frame(width: 24)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(item.title).foregroundStyle(Color.textPrimary)
-                                    if let key = item.key {
-                                        Text(key).font(.labelMedium).foregroundStyle(Color.textSecondary)
-                                    }
-                                }
-                                Spacer()
-                                if !item.sheetMusicImages.isEmpty {
-                                    Image(systemName: "doc.richtext")
-                                        .font(.labelMedium)
-                                        .foregroundStyle(Color.textSecondary)
-                                }
-                            }
-                        }
-                        .listRowBackground(Color.surfaceCard)
-                    }
-                    .onMove(perform: moveItems)  // editMode active(순서 변경 모드)일 때만 작동
-                }
-                .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
-                .environment(\.editMode, .constant(isReordering ? .active : .inactive))
+                Color.brandSurface.ignoresSafeArea()
             }
         }
-        .navigationTitle(setlist.title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 trailingToolbarButton
             }
         }
+        .sheet(isPresented: $showingReorder, onDismiss: refresh) {
+            TeamSetlistReorderView(setlist: setlist)
+        }
         .sheet(isPresented: $showingRequest) {
             TeamEditRequestView(teamID: setlist.teamID, targetType: .setlist, targetID: setlist.id, targetTitle: setlist.title)
         }
-        .onAppear(perform: reload)
+        .onAppear(perform: refresh)
     }
 
     @ViewBuilder
     private var trailingToolbarButton: some View {
         if canEdit {
-            Button(isReordering ? "완료" : "순서 변경") {
-                if isReordering { commitReorder() }
-                isReordering.toggle()
-            }
+            Button { showingReorder = true } label: { Image(systemName: "arrow.up.arrow.down") }
+                .accessibilityLabel("곡 순서 변경")
         } else if canRequest {
             Button { showingRequest = true } label: { Image(systemName: "exclamationmark.bubble") }
                 .accessibilityLabel("수정 요청")
         }
     }
 
-    private func reload() {
-        items = (setlist.items ?? []).sorted { $0.order < $1.order }
+    private func refresh() {
+        previewSetlist = TeamModelAdapter.previewSetlist(from: setlist)
+    }
+}
+
+// MARK: - 순서 변경 시트 (권한자)
+
+private struct TeamSetlistReorderView: View {
+    @Environment(\.modelContext) private var teamContext
+    @Environment(\.dismiss) private var dismiss
+
+    let setlist: TeamSetlist
+    @State private var items: [TeamSetlistItem] = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(items) { item in
+                    HStack(spacing: Spacing.md) {
+                        Text("\(item.order + 1)")
+                            .font(.labelLarge)
+                            .foregroundStyle(Color.textSecondary)
+                            .frame(width: 24)
+                        Text(item.title).foregroundStyle(Color.textPrimary)
+                        Spacer()
+                        Image(systemName: "line.3.horizontal")
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                }
+                .onMove(perform: moveItems)
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("곡 순서 변경")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("취소") { dismiss() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("완료") { commitReorder(); dismiss() }.fontWeight(.semibold)
+                }
+            }
+            .onAppear {
+                items = (setlist.items ?? []).sorted { $0.order < $1.order }
+            }
+        }
     }
 
     private func moveItems(from source: IndexSet, to destination: Int) {
