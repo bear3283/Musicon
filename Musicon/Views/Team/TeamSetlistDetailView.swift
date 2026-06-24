@@ -34,18 +34,27 @@ struct TeamSetlistDetailView: View {
             } else {
                 List {
                     ForEach(items) { item in
-                        HStack(spacing: Spacing.md) {
-                            Text("\(item.order + 1)")
-                                .font(.labelLarge)
-                                .foregroundStyle(Color.textSecondary)
-                                .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(item.title).foregroundStyle(Color.textPrimary)
-                                if let key = item.key {
-                                    Text(key).font(.labelMedium).foregroundStyle(Color.textSecondary)
+                        NavigationLink {
+                            TeamSetlistItemDetailView(item: item)
+                        } label: {
+                            HStack(spacing: Spacing.md) {
+                                Text("\(item.order + 1)")
+                                    .font(.labelLarge)
+                                    .foregroundStyle(Color.textSecondary)
+                                    .frame(width: 24)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(item.title).foregroundStyle(Color.textPrimary)
+                                    if let key = item.key {
+                                        Text(key).font(.labelMedium).foregroundStyle(Color.textSecondary)
+                                    }
+                                }
+                                Spacer()
+                                if !item.sheetMusicImages.isEmpty {
+                                    Image(systemName: "doc.richtext")
+                                        .font(.labelMedium)
+                                        .foregroundStyle(Color.textSecondary)
                                 }
                             }
-                            Spacer()
                         }
                         .listRowBackground(Color.surfaceCard)
                     }

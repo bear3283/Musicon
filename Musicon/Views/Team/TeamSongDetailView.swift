@@ -33,6 +33,7 @@ struct TeamSongDetailView: View {
                     infoCard
                     if !sections.isEmpty { structureCard }
                     if let notes = song.notes, !notes.isEmpty { notesCard(notes) }
+                    sheetMusicCard
                 }
                 .padding(Spacing.lg)
             }
@@ -72,6 +73,13 @@ struct TeamSongDetailView: View {
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: CornerRadius.large).fill(Color.surfaceCard))
+    }
+
+    private var sheetMusicCard: some View {
+        TeamSheetMusicViewer(images: song.sheetMusicImages, availableHeight: DeviceType.isIPad ? 1000 : 700)
+            .padding(Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: CornerRadius.large).fill(Color.surfaceCard))
     }
 
     private var structureCard: some View {
