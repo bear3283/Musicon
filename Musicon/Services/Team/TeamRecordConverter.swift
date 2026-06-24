@@ -337,7 +337,8 @@ struct TeamRecordConverter {
             targetID: targetID,
             requesterUserID: r["requesterUserID"] as? String ?? "",
             requesterName: r["requesterName"] as? String ?? "",
-            message: r["message"] as? String ?? ""
+            message: r["message"] as? String ?? "",
+            createdAt: r["createdAt"] as? Date ?? Date()   // 원본 생성 시각 보존
         )
         e.id = id
         e.statusRawValue = r["statusRawValue"] as? String ?? e.statusRawValue
