@@ -27,16 +27,29 @@ final class TeamSyncService: ObservableObject {
 
     // lazy: 앱 시작/StateObject 생성 시점이 아니라 실제 동기화 호출 시에만 CKContainer 생성.
     // (init 부작용 제거 — entitlements 없는 환경에서의 조기 트랩도 회피)
-    private lazy var container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
-    private var privateDB: CKDatabase { container.privateCloudDatabase }
+    lazy var container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
+    var privateDB: CKDatabase { container.privateCloudDatabase }
+    var sharedDB: CKDatabase { container.sharedCloudDatabase }
 
     // MARK: - Zone
 
+    /// 내가 만든 팀의 존 ID(Private DB). ownerName = 현재 사용자.
     static func zoneID(forTeam teamID: UUID) -> CKRecordZone.ID {
         CKRecordZone.ID(zoneName: "team-\(teamID.uuidString)", ownerName: CKCurrentUserDefaultName)
     }
 
-    private func ensureZone(_ zoneID: CKRecordZone.ID) async throws {
+    /// 공유받은 팀이면 소유자 ownerName으로 존 ID 구성(Shared DB), 아니면 내 존(P2c 라우팅).
+    static func zoneID(for team: WorshipTeam) -> CKRecordZone.ID {
+        let owner = team.sharedZoneOwnerName ?? CKCurrentUserDefaultName
+        return CKRecordZone.ID(zoneName: "team-\(team.id.uuidString)", ownerName: owner)
+    }
+
+    /// 팀에 맞는 데이터베이스: 공유받은 팀 → sharedDB, 내 팀 → privateDB.
+    func database(for team: WorshipTeam) -> CKDatabase {
+        team.isSharedWithMe ? sharedDB : privateDB
+    }
+
+    func ensureZone(_ zoneID: CKRecordZone.ID) async throws {
         let zone = CKRecordZone(zoneID: zoneID)
         _ = try await privateDB.modifyRecordZones(saving: [zone], deleting: [])
         print("[TeamSync] zone ready: \(zoneID.zoneName)")
@@ -62,12 +75,16 @@ final class TeamSyncService: ObservableObject {
         lastSyncError = nil
         defer { isSyncing = false }
         do {
-            let zoneID = Self.zoneID(forTeam: team.id)
-            try await ensureZone(zoneID)
+            let zoneID = Self.zoneID(for: team)
+            let db = database(for: team)
+            // 내가 소유한 팀만 존 생성. 공유받은 팀의 존은 소유자가 관리.
+            if !team.isSharedWithMe {
+                try await ensureZone(zoneID)
+            }
             // pull 먼저: 서버 최신을 받은 뒤 로컬 변경을 올림 → 무분별한 덮어쓰기 방지
-            try await pull(teamID: team.id, context: context)
+            try await pull(zoneID: zoneID, database: db, context: context)
             try await push(team: team, context: context)
-            print("[TeamSync] sync complete: \(team.name)")
+            print("[TeamSync] sync complete: \(team.name)\(team.isSharedWithMe ? " [shared]" : "")")
         } catch {
             print("[TeamSync] ❌ sync failed: \(error.localizedDescription)")
             lastSyncError = error
@@ -75,22 +92,47 @@ final class TeamSyncService: ObservableObject {
     }
 
     /// 내 모든 팀 다운로드(앱 진입/새로고침 시).
-    /// CloudKit의 team-* 존을 직접 발견 → 새 기기에서도 내 팀을 자동 수신(P2b 다기기 발견).
+    /// Private DB(내가 만든 팀) + Shared DB(공유받은 팀)의 team-* 존을 모두 발견·수신(P2b 다기기 + P2c 공유).
     func pullAllTeams(context: ModelContext) async {
         isSyncing = true
         defer { isSyncing = false }
+        var ownZones = 0, sharedZones = 0
+
+        // 1) 내가 만든 팀(Private DB)
         do {
             let zones = try await privateDB.allRecordZones()
-            let teamZones = zones.filter { $0.zoneID.zoneName.hasPrefix("team-") }
-            for zone in teamZones {
-                if let teamID = Self.teamID(fromZoneName: zone.zoneID.zoneName) {
-                    try await pull(teamID: teamID, context: context)
-                }
+            for zone in zones where zone.zoneID.zoneName.hasPrefix("team-") {
+                try await pull(zoneID: zone.zoneID, database: privateDB, context: context)
+                ownZones += 1
             }
-            print("[TeamSync] pullAllTeams complete: \(teamZones.count) team zones")
         } catch {
-            print("[TeamSync] ❌ pullAllTeams failed: \(error.localizedDescription)")
+            print("[TeamSync] ⚠️ private pull failed: \(error.localizedDescription)")
             lastSyncError = error
+        }
+
+        // 2) 공유받은 팀(Shared DB) — 존의 ownerName이 소유자 것이므로 로컬 팀에 기록.
+        do {
+            let zones = try await sharedDB.allRecordZones()
+            for zone in zones where zone.zoneID.zoneName.hasPrefix("team-") {
+                try await pull(zoneID: zone.zoneID, database: sharedDB, context: context)
+                markSharedOwner(zone.zoneID, context: context)
+                sharedZones += 1
+            }
+        } catch {
+            // sharedDB는 공유 수락 전엔 비어있음 — 실패해도 무시(내 팀 동기화엔 영향 없음)
+            print("[TeamSync] shared pull: \(error.localizedDescription)")
+        }
+
+        try? context.save()
+        print("[TeamSync] pullAllTeams complete: own=\(ownZones), shared=\(sharedZones)")
+    }
+
+    /// 공유 존에서 받은 팀에 소유자 ownerName 기록(이후 동기화가 sharedDB로 라우팅되도록).
+    private func markSharedOwner(_ zoneID: CKRecordZone.ID, context: ModelContext) {
+        guard let teamID = Self.teamID(fromZoneName: zoneID.zoneName) else { return }
+        let all = (try? context.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+        if let team = all.first(where: { $0.id == teamID }), team.sharedZoneOwnerName != zoneID.ownerName {
+            team.sharedZoneOwnerName = zoneID.ownerName
         }
     }
 
@@ -103,12 +145,14 @@ final class TeamSyncService: ObservableObject {
     // MARK: - Upload (push)
 
     func push(team: WorshipTeam, context: ModelContext) async throws {
-        let zoneID = Self.zoneID(forTeam: team.id)
+        let zoneID = Self.zoneID(for: team)
+        let db = database(for: team)
         let records = recordsForTeam(team, context: context, zoneID: zoneID)
         guard !records.isEmpty else { return }
 
         // last-writer-wins: 전체 스냅샷 강제 저장(.allKeys), 부분 성공 허용(atomically: false)
-        let result = try await privateDB.modifyRecords(
+        // 공유받은 팀(sharedDB)은 참가자 권한이 readWrite일 때만 저장 성공 — 권한 없으면 부분 실패 허용.
+        let result = try await db.modifyRecords(
             saving: records,
             deleting: [],
             savePolicy: .allKeys,
@@ -151,15 +195,20 @@ final class TeamSyncService: ObservableObject {
 
     // MARK: - Download (pull)
 
+    /// 내 팀(Private DB) 편의 오버로드.
     func pull(teamID: UUID, context: ModelContext) async throws {
-        let zoneID = Self.zoneID(forTeam: teamID)
+        try await pull(zoneID: Self.zoneID(forTeam: teamID), database: privateDB, context: context)
+    }
+
+    /// 존 ID + 데이터베이스를 명시해 증분 다운로드(P2c: shared/private 라우팅).
+    func pull(zoneID: CKRecordZone.ID, database: CKDatabase, context: ModelContext) async throws {
         var token = TeamSyncTokenStore.token(for: zoneID)
         var totalChanges = 0
 
         do {
             while true {
                 // 반환은 명명된 튜플: (modificationResultsByID:, deletions:, changeToken:, moreComing:)
-                let changes = try await privateDB.recordZoneChanges(inZoneWith: zoneID, since: token)
+                let changes = try await database.recordZoneChanges(inZoneWith: zoneID, since: token)
 
                 for (_, result) in changes.modificationResultsByID {
                     if case .success(let modification) = result {

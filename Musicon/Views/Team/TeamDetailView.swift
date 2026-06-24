@@ -8,6 +8,7 @@
 
 import SwiftUI
 import SwiftData
+import CloudKit
 
 struct TeamDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -18,6 +19,11 @@ struct TeamDetailView: View {
     @State private var members: [TeamMembership] = []
     @State private var showingDeleteConfirm = false
     @State private var errorMessage: String?
+
+    // P2c 공유
+    @State private var activeShare: CKShare?
+    @State private var showingShareSheet = false
+    @State private var isPreparingShare = false
 
     private var myMembership: TeamMembership? {
         members.first { $0.userID == TeamCurrentUser.id }
@@ -78,6 +84,25 @@ struct TeamDetailView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+        .sheet(isPresented: $showingShareSheet) {
+            if let share = activeShare {
+                TeamShareSheet(share: share, container: TeamSyncService.shared.container, teamName: team.name)
+            }
+        }
+    }
+
+    // MARK: - Sharing (P2c)
+
+    private func prepareAndPresentShare() async {
+        isPreparingShare = true
+        defer { isPreparingShare = false }
+        do {
+            let share = try await TeamSyncService.shared.ensureShare(for: team, context: modelContext)
+            activeShare = share
+            showingShareSheet = true
+        } catch {
+            errorMessage = "초대 준비 실패: \(error.localizedDescription)"
+        }
     }
 
     // MARK: - Header
@@ -108,24 +133,43 @@ struct TeamDetailView: View {
 
     private var inviteCard: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("초대 코드")
-                .font(.labelLarge)
-                .foregroundStyle(Color.textSecondary)
             HStack {
-                Text(team.inviteCode)
-                    .font(.system(.title2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(Color.textPrimary)
+                Text(team.isSharedWithMe ? "공유받은 팀" : "팀원 초대")
+                    .font(.labelLarge)
+                    .foregroundStyle(Color.textSecondary)
                 Spacer()
-                Button {
-                    UIPasteboard.general.string = team.inviteCode
-                } label: {
-                    Label("복사", systemImage: "doc.on.doc")
-                        .font(.labelLarge)
-                }
             }
-            Text("실시간 팀 공유·초대는 다음 업데이트에서 활성화됩니다.")
-                .font(.labelMedium)
-                .foregroundStyle(Color.textSecondary)
+            if team.isSharedWithMe {
+                Text("이 팀은 다른 사람이 공유한 팀입니다.")
+                    .font(.cardSubtitle)
+                    .foregroundStyle(Color.textPrimary)
+            } else if isLeader {
+                Button {
+                    Task { await prepareAndPresentShare() }
+                } label: {
+                    HStack {
+                        if isPreparingShare {
+                            ProgressView().tint(.white)
+                        } else {
+                            Image(systemName: "person.crop.circle.badge.plus")
+                        }
+                        Text(isPreparingShare ? "준비 중…" : "팀원 초대하기")
+                    }
+                    .font(.cardTitle)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.md)
+                    .background(RoundedRectangle(cornerRadius: CornerRadius.medium).fill(Color.brandAccent))
+                    .foregroundStyle(.white)
+                }
+                .disabled(isPreparingShare)
+                Text("메시지·메일·링크로 초대하면 곡·콘티 변경이 실시간으로 공유됩니다.")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+            } else {
+                Text("팀장이 팀원을 초대할 수 있습니다.")
+                    .font(.cardSubtitle)
+                    .foregroundStyle(Color.textSecondary)
+            }
         }
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)

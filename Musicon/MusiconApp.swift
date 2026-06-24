@@ -365,10 +365,17 @@ struct MusiconApp: App {
                 return
             }
 
+            // 찬양팀 공유(존 단위 + team- 존)면 팀 수락 경로로, 아니면 기존(개인 곡/콘티) 경로.
+            let isZoneWide = metadata.share.recordID.recordName == CKRecordNameZoneWideShare
+            let isTeamZone = metadata.share.recordID.zoneID.zoneName.hasPrefix("team-")
 
             Task { @MainActor in
-                self.shareMetadata = metadata
-                self.showingAcceptShare = true
+                if isZoneWide && isTeamZone {
+                    await TeamSyncService.shared.acceptShare(metadata, context: TeamDataStore.container.mainContext)
+                } else {
+                    self.shareMetadata = metadata
+                    self.showingAcceptShare = true
+                }
             }
         }
     }

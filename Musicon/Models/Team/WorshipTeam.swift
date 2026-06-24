@@ -27,8 +27,15 @@ final class WorshipTeam {
     /// 팀 초대 식별자. P1: 로컬 생성 코드. P2: CKShare URL 연동.
     var inviteCode: String = ""
 
+    /// 공유받은 팀이면 소유자의 CloudKit ownerName(존 ID 구성에 필요). nil = 내가 만든 팀(Private DB).
+    /// P2c CKShare 공유 라우팅: nil → privateDatabase, 값 있음 → sharedDatabase.
+    var sharedZoneOwnerName: String?
+
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
+
+    /// 공유받은 팀 여부(내가 만든 팀이 아님).
+    var isSharedWithMe: Bool { sharedZoneOwnerName != nil }
 
     init(
         id: UUID = UUID(),

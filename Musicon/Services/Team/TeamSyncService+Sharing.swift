@@ -1,0 +1,90 @@
+//
+//  TeamSyncService+Sharing.swift
+//  Musicon
+//
+//  찬양팀 실제 멀티유저 공유 (P2c) — CKShare 존 단위 공유로 다른 사용자 초대/수락.
+//  소유자: 팀 존에 CKShare(recordZoneID:) 생성 → 공유 URL로 초대(UICloudSharingController).
+//  참가자: 초대 URL 수락 → sharedCloudDatabase에서 팀 존 접근 → 동기화.
+//
+//  ⚠️ 실제 동작은 CloudKit Production 스키마 배포 + 서로 다른 두 iCloud 계정 필요.
+//     런타임 미검증(2계정 테스트 필요). 빌드 검증만 완료.
+//  See: claudedocs/WORSHIP_TEAM_CLOUDKIT_SCHEMA.md
+//
+
+import Foundation
+import CloudKit
+import SwiftData
+
+extension TeamSyncService {
+
+    // MARK: - Create / Fetch Share (소유자)
+
+    /// 팀 존에 대한 CKShare를 보장(없으면 생성). 초대 URL을 가진 share 반환.
+    /// 내가 소유한 팀에서만 호출(공유받은 팀은 재공유 불가 — P2c 범위).
+    func ensureShare(for team: WorshipTeam, context: ModelContext) async throws -> CKShare {
+        guard !team.isSharedWithMe else { throw TeamError.notAuthorized }
+
+        let zoneID = Self.zoneID(forTeam: team.id)
+        try await ensureZone(zoneID)
+        // 변경분이 서버에 있어야 공유가 의미 있으므로 먼저 업로드
+        try await push(team: team, context: context)
+
+        // 기존 share 조회
+        if let existing = try await fetchShare(zoneID: zoneID) {
+            return existing
+        }
+
+        // 존 단위 공유 생성(iOS 15+). 팀 정보를 공유 카드에 표시.
+        let share = CKShare(recordZoneID: zoneID)
+        share[CKShare.SystemFieldKey.title] = team.name as CKRecordValue
+        share.publicPermission = .none   // 초대받은 사람만 접근
+
+        _ = try await privateDB.modifyRecords(saving: [share], deleting: [], savePolicy: .changedKeys, atomically: true)
+        print("[TeamSync] share created for \(team.name): \(share.url?.absoluteString ?? "no url")")
+        return share
+    }
+
+    /// 존에 이미 연결된 CKShare 조회(없으면 nil).
+    func fetchShare(zoneID: CKRecordZone.ID) async throws -> CKShare? {
+        let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
+        let results = try await privateDB.records(for: [shareID])
+        guard let result = results[shareID] else { return nil }
+        switch result {
+        case .success(let record):
+            return record as? CKShare
+        case .failure(let error):
+            if let ckError = error as? CKError, ckError.code == .unknownItem {
+                return nil   // 아직 공유 없음
+            }
+            throw error
+        }
+    }
+
+    // MARK: - Accept Share (참가자)
+
+    /// 초대 URL의 메타데이터를 수락 → sharedDatabase 접근 권한 획득.
+    /// 수락 후 pullAllTeams로 공유받은 팀이 로컬에 들어옴.
+    func acceptShare(_ metadata: CKShare.Metadata, context: ModelContext) async {
+        do {
+            _ = try await container.accept([metadata])
+            print("[TeamSync] share accepted: \(metadata.share[CKShare.SystemFieldKey.title] as? String ?? "팀")")
+            await pullAllTeams(context: context)
+        } catch {
+            print("[TeamSync] ❌ accept failed: \(error.localizedDescription)")
+            lastSyncError = error
+        }
+    }
+
+    // MARK: - Leave / Stop Sharing
+
+    /// 참가자가 공유 나가기(로컬 팀 제거 + sharedDB 토큰 정리).
+    func leaveSharedTeam(_ team: WorshipTeam, context: ModelContext) async {
+        guard team.isSharedWithMe else { return }
+        let zoneID = Self.zoneID(for: team)
+        TeamSyncTokenStore.clear(for: zoneID)
+        // 로컬 제거(팀 스코프 레코드 정리는 TeamService.deleteTeam 권한 가드 우회 — 여기선 로컬만)
+        context.delete(team)
+        try? context.save()
+        print("[TeamSync] left shared team: \(team.name)")
+    }
+}
