@@ -9,6 +9,7 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct TeamSetlistDetailView: View {
     @Environment(\.modelContext) private var teamContext
@@ -20,6 +21,13 @@ struct TeamSetlistDetailView: View {
     @State private var showingRequest = false
     @State private var showingReorder = false
     @State private var showingImportSuccess = false
+
+    // 외부 링크 공유
+    @State private var isSharing = false
+    @State private var shareURL: URL?
+    @State private var shareImage: UIImage?
+    @State private var showingShare = false
+    @State private var shareError: Error?
 
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
     private var canRequest: Bool { membership?.can(.requestEdit) ?? false }
@@ -51,8 +59,18 @@ struct TeamSetlistDetailView: View {
                     } label: {
                         Label("내 콘티로 가져오기", systemImage: "square.and.arrow.down")
                     }
+                    Button {
+                        Task { await shareSetlist() }
+                    } label: {
+                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(isSharing)
                 } label: {
-                    Image(systemName: "ellipsis.circle").foregroundStyle(Color.brandAccent)
+                    if isSharing {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "ellipsis.circle").foregroundStyle(Color.brandAccent)
+                    }
                 }
             }
         }
@@ -67,11 +85,51 @@ struct TeamSetlistDetailView: View {
         } message: {
             Text("'\(setlist.title)'이(가) 내 콘티 목록에 복사되었습니다. 팀 콘티와 별개로 자유롭게 수정할 수 있습니다.")
         }
+        .sheet(isPresented: $showingShare) {
+            if let shareURL {
+                ShareActivityView(
+                    url: shareURL,
+                    title: setlist.title,
+                    subtitle: "Musicon에서 공유됨",
+                    previewImage: shareImage,
+                    onComplete: { _ in
+                        showingShare = false
+                        self.shareURL = nil
+                    }
+                )
+            }
+        }
+        .alert("공유 오류", isPresented: .constant(shareError != nil)) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareError = nil }
+        } message: {
+            Text(shareError?.localizedDescription ?? "")
+        }
         .onAppear(perform: refresh)
     }
 
     private func refresh() {
         previewSetlist = TeamModelAdapter.previewSetlist(from: setlist)
+    }
+
+    /// 팀 콘티를 외부 링크로 공유(개인 콘티 공유와 동일 — Public DB 업로드 후 공유 시트).
+    private func shareSetlist() async {
+        guard let previewSetlist else { return }
+        isSharing = true
+        defer { isSharing = false }
+        do {
+            let url = try await CloudKitSharingService.shared.exportSetlistToPublic(
+                setlist: previewSetlist,
+                modelContext: TeamModelAdapter.previewContainer.mainContext
+            )
+            let sortedItems = (previewSetlist.items ?? []).sorted { $0.order < $1.order }
+            let renderer = ImageRenderer(content: SetlistShareCardView(setlist: previewSetlist, sortedItems: sortedItems))
+            renderer.scale = 2.0
+            shareImage = renderer.uiImage
+            shareURL = url
+            showingShare = true
+        } catch {
+            shareError = error
+        }
     }
 
     /// 팀 콘티를 내 개인 콘티 라이브러리(저장소 A)로 복제(곡 포함). 팀 콘티와 독립.

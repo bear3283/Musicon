@@ -10,6 +10,7 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct TeamSongDetailView: View {
     @Environment(\.modelContext) private var teamContext
@@ -22,6 +23,13 @@ struct TeamSongDetailView: View {
     @State private var showChordPreview = false
     @State private var showingImportSuccess = false
     @State private var previewSong: Song?
+
+    // 외부 링크 공유
+    @State private var isSharing = false
+    @State private var shareURL: URL?
+    @State private var shareImage: UIImage?
+    @State private var showingShare = false
+    @State private var shareError: Error?
 
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
     private var canRequest: Bool { membership?.can(.requestEdit) ?? false }
@@ -63,8 +71,18 @@ struct TeamSongDetailView: View {
                     } label: {
                         Label("내 곡으로 가져오기", systemImage: "square.and.arrow.down")
                     }
+                    Button {
+                        Task { await shareSong() }
+                    } label: {
+                        Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(isSharing)
                 } label: {
-                    Image(systemName: "ellipsis.circle").foregroundStyle(Color.brandAccent)
+                    if isSharing {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "ellipsis.circle").foregroundStyle(Color.brandAccent)
+                    }
                 }
             }
         }
@@ -79,7 +97,47 @@ struct TeamSongDetailView: View {
         } message: {
             Text("'\(song.title)'이(가) 내 곡 목록에 복사되었습니다. 팀 곡과 별개로 자유롭게 수정할 수 있습니다.")
         }
+        .sheet(isPresented: $showingShare) {
+            if let shareURL {
+                ShareActivityView(
+                    url: shareURL,
+                    title: song.title,
+                    subtitle: "Musicon에서 공유됨",
+                    previewImage: shareImage,
+                    youtubeLinks: (song.youtubeLink.map { [$0] }) ?? [],
+                    onComplete: { _ in
+                        showingShare = false
+                        self.shareURL = nil
+                    }
+                )
+            }
+        }
+        .alert("공유 오류", isPresented: .constant(shareError != nil)) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareError = nil }
+        } message: {
+            Text(shareError?.localizedDescription ?? "")
+        }
         .onAppear(perform: refreshPreview)
+    }
+
+    /// 팀 곡을 외부 링크로 공유(개인 곡 공유와 동일 — Public DB 업로드 후 공유 시트).
+    private func shareSong() async {
+        guard let previewSong else { return }
+        isSharing = true
+        defer { isSharing = false }
+        do {
+            let url = try await CloudKitSharingService.shared.exportSongToPublic(
+                song: previewSong,
+                modelContext: TeamModelAdapter.previewContainer.mainContext
+            )
+            let renderer = ImageRenderer(content: SongShareCardView(song: previewSong))
+            renderer.scale = 2.0
+            shareImage = renderer.uiImage
+            shareURL = url
+            showingShare = true
+        } catch {
+            shareError = error
+        }
     }
 
     // MARK: - Actions
