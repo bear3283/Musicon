@@ -69,9 +69,50 @@ extension TeamSyncService {
             _ = try await container.accept([metadata])
             print("[TeamSync] share accepted: \(metadata.share[CKShare.SystemFieldKey.title] as? String ?? "팀")")
             await pullAllTeams(context: context)
+            // C2: 수락한 본인의 멤버십 보장(없으면 팀원으로 생성·업로드) → "권한 없는 유령 상태" 방지
+            await ensureMyMembership(for: metadata, context: context)
         } catch {
             print("[TeamSync] ❌ accept failed: \(error.localizedDescription)")
             lastSyncError = error
+        }
+    }
+
+    /// 공유 수락 시 본인 TeamMembership을 보장. 팀장이 미리 만든 게 있으면 그대로,
+    /// 없으면 팀원(.member)으로 생성하고 shared DB에 push(쓰기 권한 있는 경우).
+    private func ensureMyMembership(for metadata: CKShare.Metadata, context: ModelContext) async {
+        guard let teamID = Self.teamID(fromZoneName: metadata.share.recordID.zoneID.zoneName) else { return }
+        // 공유 참가자 본인 ID(권위) → 없으면 현재 사용자 ID 폴백
+        let myUserID = metadata.share.currentUserParticipant?.userIdentity.userRecordID?.recordName
+            ?? TeamCurrentUser.id
+
+        let members = (try? context.fetch(FetchDescriptor<TeamMembership>())) ?? []
+        if members.contains(where: { $0.teamID == teamID && $0.userID == myUserID && $0.status != .removed }) {
+            return  // 이미 멤버
+        }
+
+        // 표시 이름: 공유 참가자 실제 이름(있으면) → 없으면 로컬 기본값
+        let displayName: String = {
+            if let comps = metadata.share.currentUserParticipant?.userIdentity.nameComponents {
+                let name = PersonNameComponentsFormatter().string(from: comps)
+                if !name.isEmpty { return name }
+            }
+            return TeamCurrentUser.displayName
+        }()
+
+        let membership = TeamMembership(
+            teamID: teamID,
+            userID: myUserID,
+            displayName: displayName,
+            role: .member,
+            status: .active
+        )
+        context.insert(membership)
+        try? context.save()
+        print("[TeamSync] created my membership for team \(teamID)")
+
+        // shared DB에 push(쓰기 권한 readWrite 참가자만 성공 — readOnly면 로컬 유지)
+        if let team = (try? context.fetch(FetchDescriptor<WorshipTeam>()))?.first(where: { $0.id == teamID }) {
+            try? await push(team: team, context: context)
         }
     }
 
