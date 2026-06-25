@@ -205,35 +205,50 @@ struct TeamContentBrowserView: View {
     }
 
     private func deleteFolder(_ f: TeamFolder) {
+        let id = f.id  // 삭제 전 id 캡처
         let service = TeamContentService(context: teamContext)
-        service.deleteFolder(f)
+        service.deleteFolder(f)   // 내부 곡/콘티는 루트로 이동(수정 → push 반영)
         try? service.save()
         reload()
-        Task { await syncAfterChange() }
+        Task { await propagateDelete([id]) }
     }
 
     private func deleteSong(_ s: TeamSong) {
+        let id = s.id
         let service = TeamContentService(context: teamContext)
         service.deleteSong(s)
         try? service.save()
         reload()
-        Task { await syncAfterChange() }
+        Task { await propagateDelete([id]) }
     }
 
     private func deleteSetlist(_ sl: TeamSetlist) {
+        // 콘티 + 하위 곡(별도 레코드)도 함께 클라우드에서 삭제 — 삭제 전 id 수집
+        var ids = [sl.id]
+        ids += (sl.items ?? []).map { $0.id }
         let service = TeamContentService(context: teamContext)
         service.deleteSetlist(sl)
         try? service.save()
         reload()
-        Task { await syncAfterChange() }
+        Task { await propagateDelete(ids) }
+    }
+
+    private func currentTeam() -> WorshipTeam? {
+        let all = (try? teamContext.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+        return all.first { $0.id == teamID }
+    }
+
+    /// 삭제를 CloudKit에 전파(C3) 후 동기화.
+    private func propagateDelete(_ ids: [UUID]) async {
+        guard let team = currentTeam() else { return }
+        await TeamSyncService.shared.deleteFromCloud(recordIDs: ids, for: team)
+        await TeamSyncService.shared.sync(team: team, context: teamContext)
+        reload()
     }
 
     private func syncAfterChange() async {
-        // 변경된 팀만 동기화. 팀 객체 조회.
-        let all = (try? teamContext.fetch(FetchDescriptor<WorshipTeam>())) ?? []
-        if let team = all.first(where: { $0.id == teamID }) {
-            await TeamSyncService.shared.sync(team: team, context: teamContext)
-            reload()
-        }
+        guard let team = currentTeam() else { return }
+        await TeamSyncService.shared.sync(team: team, context: teamContext)
+        reload()
     }
 }

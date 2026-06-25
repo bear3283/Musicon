@@ -216,9 +216,11 @@ final class TeamSyncService: ObservableObject {
                         totalChanges += 1
                     }
                 }
-                // 삭제 전파는 P2b. P2a는 수신만 로깅.
-                if !changes.deletions.isEmpty {
-                    print("[TeamSync] pull: \(changes.deletions.count) deletions (P2b에서 처리)")
+                // 삭제 전파(C3): 서버에서 삭제된 레코드를 로컬에서도 제거.
+                for deletion in changes.deletions {
+                    if deleteLocal(recordName: deletion.recordID.recordName, context: context) {
+                        totalChanges += 1
+                    }
                 }
 
                 token = changes.changeToken
@@ -236,6 +238,46 @@ final class TeamSyncService: ObservableObject {
             try context.save()
         }
         print("[TeamSync] pull: \(totalChanges) changes applied (\(zoneID.zoneName))")
+    }
+
+    // MARK: - Delete Propagation (C3)
+
+    /// 로컬에서 곡/콘티/폴더 등을 삭제할 때 CloudKit 존에서도 제거 → 다른 기기로 삭제 전파.
+    func deleteFromCloud(recordIDs: [UUID], for team: WorshipTeam) async {
+        guard !recordIDs.isEmpty else { return }
+        let zoneID = Self.zoneID(for: team)
+        let db = database(for: team)
+        let ckIDs = recordIDs.map { CKRecord.ID(recordName: $0.uuidString, zoneID: zoneID) }
+        do {
+            _ = try await db.modifyRecords(saving: [], deleting: ckIDs, savePolicy: .changedKeys, atomically: false)
+            print("[TeamSync] deleted \(ckIDs.count) records from cloud (\(team.name))")
+        } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
+            // 아직 업로드 전이거나 이미 없음 — 무해
+            print("[TeamSync] cloud delete skipped: \(error.localizedDescription)")
+        } catch {
+            print("[TeamSync] ⚠️ cloud delete failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// recordName(=id)으로 로컬 팀 모델을 찾아 삭제. 삭제했으면 true.
+    @discardableResult
+    func deleteLocal(recordName: String, context: ModelContext) -> Bool {
+        guard let id = UUID(uuidString: recordName) else { return false }
+        func del<T: PersistentModel & TeamIdentifiable>(_ type: T.Type) -> Bool {
+            guard let all = try? context.fetch(FetchDescriptor<T>()),
+                  let obj = all.first(where: { $0.idValue == id }) else { return false }
+            context.delete(obj)
+            return true
+        }
+        // 자주 삭제되는 타입부터
+        if del(TeamSong.self) { return true }
+        if del(TeamSetlist.self) { return true }
+        if del(TeamSetlistItem.self) { return true }
+        if del(TeamFolder.self) { return true }
+        if del(TeamMembership.self) { return true }
+        if del(TeamChangeLogEntry.self) { return true }
+        if del(TeamEditRequest.self) { return true }
+        return false
     }
 }
 
