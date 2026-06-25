@@ -136,6 +136,10 @@ struct MusiconApp: App {
                     Task {
                         await CloudKitManager.shared.checkAccountStatus()
                     }
+                    // 찬양팀: CloudKit 사용자 ID 확보(C1) — 멀티유저 권한/멤버십 식별 기반
+                    Task {
+                        await TeamCurrentUser.bootstrapCloudID()
+                    }
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     // 백그라운드 → 포어그라운드 진입 시 iCloud 계정 상태 재확인
