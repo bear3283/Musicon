@@ -3,8 +3,9 @@
 //  Musicon
 //
 //  팀 곡 상세 — 기존 SongDetailView를 그대로 재사용해 개인 곡과 100% 동일한 UI로 표시.
-//  TeamSong → 임시 Song(격리 in-memory) 변환 후 읽기 전용 모드로 띄움(악보·핀·필기·곡구조 동일).
-//  편집은 팀 권한 기반(편집권자: 정보 수정 / 그 외: 수정 요청).
+//  TeamSong → 임시 Song(격리 in-memory) 변환 후 읽기 전용으로 띄움(악보·핀·필기·곡구조 동일).
+//  우측 상단 … 메뉴(개인 곡과 동일 형태): 편집권자=곡 수정 / 팀원=수정 요청,
+//  공통=코드 미리보기·내 곡으로 가져오기(복제).
 //
 
 import SwiftUI
@@ -18,6 +19,8 @@ struct TeamSongDetailView: View {
 
     @State private var showingEdit = false
     @State private var showingRequest = false
+    @State private var showChordPreview = false
+    @State private var showingImportSuccess = false
     @State private var previewSong: Song?
 
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
@@ -26,16 +29,43 @@ struct TeamSongDetailView: View {
     var body: some View {
         Group {
             if let previewSong {
-                // 기존 곡 상세 화면을 그대로 재사용(읽기 전용) — 개인 곡과 동일한 UI
                 SongDetailView(song: previewSong, isReadOnly: true)
                     .modelContainer(TeamModelAdapter.previewContainer)
             } else {
                 Color.brandSurface.ignoresSafeArea()
             }
         }
+        .overlay(alignment: .center) {
+            if showChordPreview {
+                FloatingChordPreviewView(isPresented: $showChordPreview, initialRoot: song.key ?? "C")
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                trailingToolbarButton
+                Menu {
+                    if canEdit {
+                        Button { showingEdit = true } label: {
+                            Label("곡 수정", systemImage: "pencil")
+                        }
+                    } else if canRequest {
+                        Button { showingRequest = true } label: {
+                            Label("수정 요청", systemImage: "exclamationmark.bubble")
+                        }
+                    }
+                    Button {
+                        withAnimation(MusiconMotion.sheet) { showChordPreview.toggle() }
+                    } label: {
+                        Label(LocalizedString.chordPreviewTitle.localized, systemImage: "pianokeys")
+                    }
+                    Button {
+                        importToMyLibrary()
+                    } label: {
+                        Label("내 곡으로 가져오기", systemImage: "square.and.arrow.down")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle").foregroundStyle(Color.brandAccent)
+                }
             }
         }
         .sheet(isPresented: $showingEdit, onDismiss: refreshPreview) {
@@ -44,19 +74,15 @@ struct TeamSongDetailView: View {
         .sheet(isPresented: $showingRequest) {
             TeamEditRequestView(teamID: song.teamID, targetType: .song, targetID: song.id, targetTitle: song.title)
         }
+        .alert("내 곡으로 가져왔습니다", isPresented: $showingImportSuccess) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text("'\(song.title)'이(가) 내 곡 목록에 복사되었습니다. 팀 곡과 별개로 자유롭게 수정할 수 있습니다.")
+        }
         .onAppear(perform: refreshPreview)
     }
 
-    @ViewBuilder
-    private var trailingToolbarButton: some View {
-        if canEdit {
-            Button { showingEdit = true } label: { Image(systemName: "pencil") }
-                .accessibilityLabel("곡 수정")
-        } else if canRequest {
-            Button { showingRequest = true } label: { Image(systemName: "exclamationmark.bubble") }
-                .accessibilityLabel("수정 요청")
-        }
-    }
+    // MARK: - Actions
 
     private func refreshPreview() {
         previewSong = TeamModelAdapter.previewSong(from: song)
@@ -68,5 +94,34 @@ struct TeamSongDetailView: View {
             await TeamSyncService.shared.sync(team: team, context: teamContext)
         }
         refreshPreview()
+    }
+
+    /// 팀 곡을 내 개인 곡 라이브러리(저장소 A)로 복제. 팀 곡과 독립.
+    private func importToMyLibrary() {
+        let ctx = MusiconApp.sharedModelContainer.mainContext
+        let newSong = Song(
+            title: song.title,
+            tempo: song.tempo,
+            key: song.key,
+            timeSignature: song.timeSignature,
+            youtubeLink: song.youtubeLink,
+            sheetMusicImages: song.sheetMusicImages
+        )
+        newSong.notes = song.notes
+        newSong.sectionPinsJSON = song.sectionPinsJSON
+        newSong.chordPinsJSON = song.chordPinsJSON
+        newSong.annotationDataPerImage = song.annotationDataPerImage
+        newSong.annotationCanvasSizesJSON = song.annotationCanvasSizesJSON
+        newSong.sections = TeamContentService.decodeSections(song.sectionsJSON).map { sv in
+            SongSection(
+                type: SectionType(rawValue: sv.typeRawValue) ?? .verse,
+                order: sv.order,
+                customLabel: sv.customLabel,
+                customName: sv.customName
+            )
+        }
+        ctx.insert(newSong)
+        try? ctx.save()
+        showingImportSuccess = true
     }
 }

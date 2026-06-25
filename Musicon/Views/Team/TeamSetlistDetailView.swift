@@ -19,6 +19,7 @@ struct TeamSetlistDetailView: View {
     @State private var previewSetlist: Setlist?
     @State private var showingRequest = false
     @State private var showingReorder = false
+    @State private var showingImportSuccess = false
 
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
     private var canRequest: Bool { membership?.can(.requestEdit) ?? false }
@@ -35,7 +36,24 @@ struct TeamSetlistDetailView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                trailingToolbarButton
+                Menu {
+                    if canEdit {
+                        Button { showingReorder = true } label: {
+                            Label("곡 순서 변경", systemImage: "arrow.up.arrow.down")
+                        }
+                    } else if canRequest {
+                        Button { showingRequest = true } label: {
+                            Label("수정 요청", systemImage: "exclamationmark.bubble")
+                        }
+                    }
+                    Button {
+                        importToMyLibrary()
+                    } label: {
+                        Label("내 콘티로 가져오기", systemImage: "square.and.arrow.down")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle").foregroundStyle(Color.brandAccent)
+                }
             }
         }
         .sheet(isPresented: $showingReorder, onDismiss: refresh) {
@@ -44,22 +62,55 @@ struct TeamSetlistDetailView: View {
         .sheet(isPresented: $showingRequest) {
             TeamEditRequestView(teamID: setlist.teamID, targetType: .setlist, targetID: setlist.id, targetTitle: setlist.title)
         }
-        .onAppear(perform: refresh)
-    }
-
-    @ViewBuilder
-    private var trailingToolbarButton: some View {
-        if canEdit {
-            Button { showingReorder = true } label: { Image(systemName: "arrow.up.arrow.down") }
-                .accessibilityLabel("곡 순서 변경")
-        } else if canRequest {
-            Button { showingRequest = true } label: { Image(systemName: "exclamationmark.bubble") }
-                .accessibilityLabel("수정 요청")
+        .alert("내 콘티로 가져왔습니다", isPresented: $showingImportSuccess) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text("'\(setlist.title)'이(가) 내 콘티 목록에 복사되었습니다. 팀 콘티와 별개로 자유롭게 수정할 수 있습니다.")
         }
+        .onAppear(perform: refresh)
     }
 
     private func refresh() {
         previewSetlist = TeamModelAdapter.previewSetlist(from: setlist)
+    }
+
+    /// 팀 콘티를 내 개인 콘티 라이브러리(저장소 A)로 복제(곡 포함). 팀 콘티와 독립.
+    private func importToMyLibrary() {
+        let ctx = MusiconApp.sharedModelContainer.mainContext
+        let newSetlist = Setlist(
+            title: setlist.title,
+            performanceDate: setlist.performanceDate,
+            notes: setlist.notes
+        )
+        let items = (setlist.items ?? []).sorted { $0.order < $1.order }.map { ti -> SetlistItem in
+            let item = SetlistItem(
+                order: ti.order,
+                title: ti.title,
+                key: ti.key,
+                tempo: ti.tempo,
+                timeSignature: ti.timeSignature,
+                notes: ti.notes,
+                youtubeLink: ti.youtubeLink,
+                sheetMusicImages: ti.sheetMusicImages,
+                sections: TeamContentService.decodeSections(ti.sectionsJSON).map { sv in
+                    SetlistItemSection(
+                        type: SectionType(rawValue: sv.typeRawValue) ?? .verse,
+                        order: sv.order,
+                        customLabel: sv.customLabel,
+                        customName: sv.customName
+                    )
+                }
+            )
+            item.sectionPinsJSON = ti.sectionPinsJSON
+            item.chordPinsJSON = ti.chordPinsJSON
+            item.annotationDataPerImage = ti.annotationDataPerImage
+            item.annotationCanvasSizesJSON = ti.annotationCanvasSizesJSON
+            return item
+        }
+        newSetlist.items = items
+        ctx.insert(newSetlist)
+        try? ctx.save()
+        showingImportSuccess = true
     }
 }
 

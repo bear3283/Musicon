@@ -70,10 +70,11 @@ struct SongDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(.brandAccent)
         .toolbar {
+            // 읽기 전용(팀 곡)에선 SongDetailView 자체 액션 toolbar를 만들지 않음
+            // → 팀 곡 화면이 자신의 편집/공유 메뉴를 충돌 없이 표시
+            if !isReadOnly {
             ToolbarItem(placement: .topBarTrailing) {
-                if isReadOnly {
-                    EmptyView()
-                } else if DeviceType.isIPad {
+                if DeviceType.isIPad {
                     HStack(spacing: 12) {
                         Button {
                             withAnimation(MusiconMotion.sheet) {
@@ -140,6 +141,7 @@ struct SongDetailView: View {
                     }
                 }
             }
+            }  // if !isReadOnly
         }
         .sheet(isPresented: $showingDuplicateOptions) {
             DuplicateOptionsSheet(
