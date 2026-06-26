@@ -12,6 +12,8 @@ import CloudKit
 @main
 struct MusiconApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    // 찬양팀 실시간 동기화(I4): CloudKit silent push 수신용 AppDelegate
+    @UIApplicationDelegateAdaptor(TeamPushDelegate.self) private var teamPushDelegate
     @State private var shareMetadata: CKShare.Metadata?
     @State private var showingAcceptShare = false
     @State private var showingImportAlert = false
@@ -136,9 +138,10 @@ struct MusiconApp: App {
                     Task {
                         await CloudKitManager.shared.checkAccountStatus()
                     }
-                    // 찬양팀: CloudKit 사용자 ID 확보(C1) — 멀티유저 권한/멤버십 식별 기반
+                    // 찬양팀: CloudKit 사용자 ID 확보(C1) + 실시간 동기화 구독 등록(I4)
                     Task {
                         await TeamCurrentUser.bootstrapCloudID()
+                        await TeamSyncService.shared.registerSubscriptions()
                     }
                 }
                 .onChange(of: scenePhase) { _, newPhase in

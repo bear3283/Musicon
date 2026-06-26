@@ -240,6 +240,36 @@ final class TeamSyncService: ObservableObject {
         print("[TeamSync] pull: \(totalChanges) changes applied (\(zoneID.zoneName))")
     }
 
+    // MARK: - Push Subscriptions (I4 — 실시간 R2)
+
+    /// private/shared DB에 변경 구독 등록 → 다른 기기/팀원의 변경 시 silent push 수신.
+    /// 멱등(같은 subscriptionID면 덮어씀). iCloud 미로그인 시 조용히 실패.
+    func registerSubscriptions() async {
+        await registerSubscription(database: privateDB, id: "team-private-changes")
+        await registerSubscription(database: sharedDB, id: "team-shared-changes")
+    }
+
+    private func registerSubscription(database: CKDatabase, id: String) async {
+        let sub = CKDatabaseSubscription(subscriptionID: id)
+        let info = CKSubscription.NotificationInfo()
+        info.shouldSendContentAvailable = true   // silent push(사용자 대면 알림 아님 → 권한 불필요)
+        sub.notificationInfo = info
+        do {
+            _ = try await database.modifySubscriptions(saving: [sub], deleting: [])
+            print("[TeamSync] subscription registered: \(id)")
+        } catch {
+            print("[TeamSync] subscription failed (\(id)): \(error.localizedDescription)")
+        }
+    }
+
+    /// 푸시 수신 시 호출 — 구독 알림이면 전체 팀 동기화.
+    /// context는 @MainActor 내부에서 획득(AppDelegate의 액터 밖 접근 회피).
+    func handleRemoteNotification(subscriptionID: String?) async -> Bool {
+        guard let subID = subscriptionID, subID.hasPrefix("team-") else { return false }
+        await pullAllTeams(context: TeamDataStore.container.mainContext)
+        return true
+    }
+
     // MARK: - Delete Propagation (C3)
 
     /// 로컬에서 곡/콘티/폴더 등을 삭제할 때 CloudKit 존에서도 제거 → 다른 기기로 삭제 전파.
