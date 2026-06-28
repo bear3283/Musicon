@@ -18,6 +18,7 @@ struct TeamMemberView: View {
     @State private var members: [TeamMembership] = []
     @State private var errorMessage: String?
     @State private var permissionTarget: TeamMembership?
+    @State private var transferTarget: TeamMembership?
 
     // 초대(CKShare)
     @State private var activeShare: CKShare?
@@ -29,6 +30,7 @@ struct TeamMemberView: View {
     }
     private var canManageMembers: Bool { myMembership?.can(.manageMembers) ?? false }
     private var canManageRoles: Bool { myMembership?.can(.manageRoles) ?? false }
+    private var iAmLeader: Bool { myMembership?.role == .leader }
 
     var body: some View {
         ZStack {
@@ -91,6 +93,17 @@ struct TeamMemberView: View {
         .alert("오류", isPresented: .constant(errorMessage != nil)) {
             Button("확인", role: .cancel) { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }
+        .confirmationDialog(
+            "팀장을 위임할까요?",
+            isPresented: Binding(get: { transferTarget != nil }, set: { if !$0 { transferTarget = nil } }),
+            titleVisibility: .visible,
+            presenting: transferTarget
+        ) { target in
+            Button("\(target.displayName)님에게 위임", role: .destructive) { transferLeadership(to: target) }
+            Button("취소", role: .cancel) { transferTarget = nil }
+        } message: { target in
+            Text("\(target.displayName)님이 팀장이 되고, 나는 부팀장이 됩니다. 팀장 권한(역할·권한 관리)이 넘어갑니다.")
+        }
         .onAppear(perform: reload)
     }
 
@@ -101,7 +114,16 @@ struct TeamMemberView: View {
                 .font(.system(size: 32))
                 .foregroundStyle(member.role == .leader ? Color.brandAccent : Color.textSecondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(member.displayName).font(.cardSubtitle).foregroundStyle(Color.textPrimary)
+                HStack(spacing: 6) {
+                    Text(member.displayName).font(.cardSubtitle).foregroundStyle(Color.textPrimary)
+                    if member.userID == TeamCurrentUser.id {
+                        Text("나")
+                            .font(.labelSmall)
+                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .background(Capsule().fill(Color.brandAccent.opacity(0.15)))
+                            .foregroundStyle(Color.brandAccent)
+                    }
+                }
                 Text(member.role.displayName).font(.labelMedium).foregroundStyle(Color.textSecondary)
             }
             Spacer()
@@ -119,6 +141,14 @@ struct TeamMemberView: View {
                     }
                     Button { permissionTarget = member } label: {
                         Label("개별 권한 설정", systemImage: "slider.horizontal.3")
+                    }
+                    // 팀장 위임(S6) — 현재 팀장만, 상대가 팀장이 아닐 때
+                    if iAmLeader && member.role != .leader {
+                        Button {
+                            transferTarget = member
+                        } label: {
+                            Label("팀장 위임", systemImage: "crown")
+                        }
                     }
                     if member.role != .leader {
                         Button(role: .destructive) { removeMember(member) } label: {
@@ -155,6 +185,22 @@ struct TeamMemberView: View {
     private func changeRole(_ member: TeamMembership, to role: TeamRole) {
         do {
             try TeamService(context: teamContext).changeRole(member, to: role, in: team)
+            reload(); syncTeam()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// 팀장 위임(S6) — 대상을 팀장으로, 나는 부팀장으로. 팀장만 가능.
+    private func transferLeadership(to member: TeamMembership) {
+        transferTarget = nil
+        do {
+            let service = TeamService(context: teamContext)
+            try service.changeRole(member, to: .leader, in: team)
+            if let me = myMembership {
+                // 위임 후엔 내가 더 이상 팀장이 아니므로 manageRoles 권한 가드를 피해 직접 강등
+                me.role = .coLeader
+                me.permissionOverride = nil
+                try? teamContext.save()
+            }
             reload(); syncTeam()
         } catch { errorMessage = error.localizedDescription }
     }
