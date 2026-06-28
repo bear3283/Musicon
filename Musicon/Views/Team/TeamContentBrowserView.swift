@@ -51,6 +51,7 @@ struct TeamContentBrowserView: View {
                                         }
                                     }
                                 }
+                                .modifier(TeamContentRowStyle())
                             }
                         }
                     }
@@ -60,7 +61,7 @@ struct TeamContentBrowserView: View {
                                 NavigationLink {
                                     TeamSongDetailView(song: s, membership: membership)
                                 } label: {
-                                    songRow(s)
+                                    TeamSongRowView(song: s)
                                 }
                                 .swipeActions {
                                     if membership?.can(.deleteContent) ?? false {
@@ -69,6 +70,7 @@ struct TeamContentBrowserView: View {
                                         }
                                     }
                                 }
+                                .modifier(TeamContentRowStyle())
                             }
                         }
                     }
@@ -78,7 +80,7 @@ struct TeamContentBrowserView: View {
                                 NavigationLink {
                                     TeamSetlistDetailView(setlist: sl, membership: membership)
                                 } label: {
-                                    setlistRow(sl)
+                                    TeamSetlistRowView(setlist: sl)
                                 }
                                 .swipeActions {
                                     if membership?.can(.deleteContent) ?? false {
@@ -87,11 +89,12 @@ struct TeamContentBrowserView: View {
                                         }
                                     }
                                 }
+                                .modifier(TeamContentRowStyle())
                             }
                         }
                     }
                 }
-                .listStyle(.insetGrouped)
+                .listStyle(.plain)
                 .scrollContentBackground(.hidden)
             }
         }
@@ -137,28 +140,6 @@ struct TeamContentBrowserView: View {
             Text(f.name).foregroundStyle(Color.textPrimary)
         } icon: {
             Image(systemName: f.iconName).foregroundStyle(Color(hex: f.colorHex))
-        }
-    }
-
-    private func songRow(_ s: TeamSong) -> some View {
-        Label {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(s.title).foregroundStyle(Color.textPrimary)
-                if let key = s.key { Text(key).font(.labelMedium).foregroundStyle(Color.textSecondary) }
-            }
-        } icon: {
-            Image(systemName: "music.note").foregroundStyle(Color.brandAccent)
-        }
-    }
-
-    private func setlistRow(_ sl: TeamSetlist) -> some View {
-        Label {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(sl.title).foregroundStyle(Color.textPrimary)
-                Text("\((sl.items ?? []).count)곡").font(.labelMedium).foregroundStyle(Color.textSecondary)
-            }
-        } icon: {
-            Image(systemName: "music.note.list").foregroundStyle(Color.brandAccent)
         }
     }
 
@@ -250,5 +231,22 @@ struct TeamContentBrowserView: View {
         guard let team = currentTeam() else { return }
         await TeamSyncService.shared.sync(team: team, context: teamContext)
         reload()
+    }
+}
+
+// MARK: - 행 카드 스타일 (개인 곡/콘티 목록과 동일)
+
+/// 개인 곡 목록(songCardList)과 같은 카드 행 스타일 — surfaceCard 배경 + ambient shadow + 구분선 숨김.
+struct TeamContentRowStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .listRowBackground(
+                RoundedRectangle(cornerRadius: CornerRadius.medium)
+                    .fill(Color.surfaceCard)
+                    .ambientShadow(intensity: 0.6)
+                    .padding(.vertical, 1)
+            )
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
     }
 }
