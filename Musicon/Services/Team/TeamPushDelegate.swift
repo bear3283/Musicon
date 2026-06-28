@@ -42,4 +42,35 @@ final class TeamPushDelegate: NSObject, UIApplicationDelegate {
         // 시뮬레이터/미로그인 등 — 무해(실시간만 비활성, 수동 동기화는 유지)
         print("[TeamPush] remote notification register failed: \(error.localizedDescription)")
     }
+
+    // MARK: - CKShare 수락 (표준 진입점)
+
+    /// 메시지/메일 등에서 공유를 수락하면 iOS가 이 메서드를 호출(onOpenURL 아님).
+    /// 팀 공유(zone-wide + team- 존)면 팀 수락 경로, 아니면 개인 곡/콘티 공유 경로로 전달.
+    func application(
+        _ application: UIApplication,
+        userDidAcceptCloudKitShareWith metadata: CKShare.Metadata
+    ) {
+        let isZoneWide = metadata.share.recordID.recordName == CKRecordNameZoneWideShare
+        let isTeamZone = metadata.share.recordID.zoneID.zoneName.hasPrefix("team-")
+
+        if isZoneWide && isTeamZone {
+            // 찬양팀 초대 수락
+            Task { @MainActor in
+                await TeamSyncService.shared.acceptShare(metadata, context: TeamDataStore.container.mainContext)
+                // 목록 갱신 신호
+                NotificationCenter.default.post(name: .musiconTeamShareAccepted, object: nil)
+            }
+        } else {
+            // 개인 곡/콘티 공유 — MusiconApp의 수락 시트로 전달
+            NotificationCenter.default.post(name: .musiconCloudKitShareReceived, object: metadata)
+        }
+    }
+}
+
+extension Notification.Name {
+    /// 팀 초대 수락 완료 → 팀 목록 갱신
+    static let musiconTeamShareAccepted = Notification.Name("musiconTeamShareAccepted")
+    /// 개인 곡/콘티 CKShare 수락 메타데이터 수신 → MusiconApp이 수락 시트 표시
+    static let musiconCloudKitShareReceived = Notification.Name("musiconCloudKitShareReceived")
 }

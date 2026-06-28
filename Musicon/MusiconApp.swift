@@ -156,6 +156,13 @@ struct MusiconApp: App {
                 .onOpenURL { url in
                     handleIncomingURL(url)
                 }
+                // 개인 곡/콘티 CKShare 수락(표준 진입점 userDidAcceptCloudKitShareWith → AppDelegate에서 전달)
+                .onReceive(NotificationCenter.default.publisher(for: .musiconCloudKitShareReceived)) { note in
+                    if let metadata = note.object as? CKShare.Metadata {
+                        shareMetadata = metadata
+                        showingAcceptShare = true
+                    }
+                }
                 .sheet(isPresented: $showingAcceptShare) {
                     if let metadata = shareMetadata {
                         AcceptShareView(metadata: metadata)

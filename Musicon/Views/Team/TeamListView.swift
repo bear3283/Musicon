@@ -83,6 +83,10 @@ struct TeamListView: View {
                 // 탭 진입 시 1회 자동 동기화(다기기 팀 발견 포함). P2d에서 푸시 기반 실시간으로 확장.
                 await sync.pullAllTeams(context: modelContext)
             }
+            // 초대 수락 완료 시 목록 갱신(다른 탭에 있다가 수락 후 진입해도 반영)
+            .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { _ in
+                Task { await sync.pullAllTeams(context: modelContext) }
+            }
     }
 
     // MARK: - Team List
