@@ -34,8 +34,30 @@ struct TeamMemberView: View {
         ZStack {
             Color.brandSurface.ignoresSafeArea()
             List {
-                ForEach(members) { member in
-                    memberRow(member)
+                Section {
+                    ForEach(members) { member in
+                        memberRow(member)
+                    }
+                } header: {
+                    Text("팀원 (\(members.count))")
+                }
+
+                // 공유 관리(소유자) — 초대·참가자 제거는 시스템 공유 관리에서
+                if canManageMembers && !team.isSharedWithMe {
+                    Section {
+                        Button {
+                            Task { await prepareAndPresentShare() }
+                        } label: {
+                            HStack {
+                                Label("공유 관리 · 팀원 초대", systemImage: "person.2.badge.gearshape")
+                                Spacer()
+                                if isPreparingShare { ProgressView() }
+                            }
+                        }
+                        .disabled(isPreparingShare)
+                    } footer: {
+                        Text("팀원 초대와 제거는 '공유 관리'에서 합니다. 목록에서 제거해도 클라우드 접근은 공유 관리에서 참가자를 빼야 완전히 해제됩니다.")
+                    }
                 }
             }
             .listStyle(.insetGrouped)
