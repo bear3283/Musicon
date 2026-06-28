@@ -95,6 +95,7 @@ final class TeamSyncService: ObservableObject {
     /// Private DB(내가 만든 팀) + Shared DB(공유받은 팀)의 team-* 존을 모두 발견·수신(P2b 다기기 + P2c 공유).
     func pullAllTeams(context: ModelContext) async {
         isSyncing = true
+        lastSyncError = nil   // 새 시도 시작 시 이전 에러 초기화(성공하면 배너 사라짐)
         defer { isSyncing = false }
         var ownZones = 0, sharedZones = 0
 

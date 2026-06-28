@@ -34,6 +34,11 @@ struct TeamDetailView: View {
         myMembership?.role == .leader
     }
 
+    /// 팀 소유자(팀장) 표시 이름 — 공유받은 팀에서 "누가 공유했는지" 표시(S8).
+    private var ownerName: String? {
+        members.first { $0.role == .leader }?.displayName
+    }
+
     var body: some View {
         ZStack {
             Color.brandSurface.ignoresSafeArea()
@@ -157,7 +162,7 @@ struct TeamDetailView: View {
                 Spacer()
             }
             if team.isSharedWithMe {
-                Text("이 팀은 다른 사람이 공유한 팀입니다.")
+                Text(ownerName.map { "\($0)님이 공유한 팀입니다." } ?? "다른 사람이 공유한 팀입니다.")
                     .font(.cardSubtitle)
                     .foregroundStyle(Color.textPrimary)
             } else if isLeader {

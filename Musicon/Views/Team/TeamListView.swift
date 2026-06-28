@@ -15,7 +15,13 @@ struct TeamListView: View {
     @Query(sort: \WorshipTeam.createdAt, order: .reverse) private var teams: [WorshipTeam]
 
     @State private var showingCreateSheet = false
+    @State private var errorBannerDismissed = false
     @StateObject private var sync = TeamSyncService.shared
+
+    /// 동기화 실패 배너 표시 여부(S9) — 에러 있고, 동기화 중 아니고, 사용자가 닫지 않음
+    private var showSyncErrorBanner: Bool {
+        sync.lastSyncError != nil && !sync.isSyncing && !errorBannerDismissed
+    }
 
     /// iPhone(TabView)은 자체 NavigationStack 사용(true).
     /// iPad는 바깥 NavigationSplitView의 detail NavigationStack을 재사용(false) — 중첩 방지.
@@ -56,6 +62,12 @@ struct TeamListView: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
+            .safeAreaInset(edge: .top) {
+                if showSyncErrorBanner { syncErrorBanner }
+            }
+            .onChange(of: sync.isSyncing) { _, syncing in
+                if syncing { errorBannerDismissed = false }  // 새 동기화 시작 시 닫힘 해제
+            }
             .navigationTitle("찬양팀")
             .navigationBarTitleDisplayMode(.large)
             .tint(Color.brandAccent)
@@ -87,6 +99,38 @@ struct TeamListView: View {
             .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { _ in
                 Task { await sync.pullAllTeams(context: modelContext) }
             }
+    }
+
+    // MARK: - Sync Error Banner (S9)
+
+    private var syncErrorBanner: some View {
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("동기화에 실패했습니다")
+                    .font(.labelLarge)
+                    .foregroundStyle(Color.textPrimary)
+                Text("네트워크·iCloud 로그인을 확인해주세요")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            Spacer()
+            Button("다시 시도") {
+                errorBannerDismissed = false
+                Task { await sync.pullAllTeams(context: modelContext) }
+            }
+            .font(.labelLarge)
+            Button {
+                errorBannerDismissed = true
+            } label: {
+                Image(systemName: "xmark").font(.caption)
+            }
+            .foregroundStyle(Color.textSecondary)
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
+        .background(.orange.opacity(0.12))
     }
 
     // MARK: - Team List
