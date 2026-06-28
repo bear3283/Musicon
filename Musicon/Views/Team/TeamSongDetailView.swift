@@ -18,7 +18,6 @@ struct TeamSongDetailView: View {
     let song: TeamSong
     let membership: TeamMembership?
 
-    @State private var showingEdit = false
     @State private var showingRequest = false
     @State private var showChordPreview = false
     @State private var showingImportSuccess = false
@@ -37,8 +36,15 @@ struct TeamSongDetailView: View {
     var body: some View {
         Group {
             if let previewSong {
-                SongDetailView(song: previewSong, isReadOnly: true)
-                    .modelContainer(TeamModelAdapter.previewContainer)
+                // 기존 곡 상세 재사용. 편집권자는 정보(키/템포/박자 등)를 개인 곡과 동일한
+                // 인라인 UI(Picker·TapTempo·코드 미리듣기)로 편집 → 콜백에서 TeamSong 반영.
+                SongDetailView(
+                    song: previewSong,
+                    isReadOnly: true,
+                    infoEditableInReadOnly: canEdit,
+                    onInfoSaved: { reflectInfoToTeamSong() }
+                )
+                .modelContainer(TeamModelAdapter.previewContainer)
             } else {
                 Color.brandSurface.ignoresSafeArea()
             }
@@ -52,11 +58,8 @@ struct TeamSongDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    if canEdit {
-                        Button { showingEdit = true } label: {
-                            Label("곡 수정", systemImage: "pencil")
-                        }
-                    } else if canRequest {
+                    // 편집권자는 곡 정보 행의 연필로 인라인 편집(개인 곡과 동일). 비편집권자는 수정 요청.
+                    if !canEdit && canRequest {
                         Button { showingRequest = true } label: {
                             Label("수정 요청", systemImage: "exclamationmark.bubble")
                         }
@@ -85,9 +88,6 @@ struct TeamSongDetailView: View {
                     }
                 }
             }
-        }
-        .sheet(isPresented: $showingEdit, onDismiss: refreshPreview) {
-            TeamSongEditView(song: song) { Task { await sync() } }
         }
         .sheet(isPresented: $showingRequest) {
             TeamEditRequestView(teamID: song.teamID, targetType: .song, targetID: song.id, targetTitle: song.title)
@@ -152,6 +152,51 @@ struct TeamSongDetailView: View {
             await TeamSyncService.shared.sync(team: team, context: teamContext)
         }
         refreshPreview()
+    }
+
+    /// 인라인 편집 결과(임시 Song) → TeamSong 역반영 + 변경로그(R10) + 동기화.
+    /// TeamSong(옛 값) vs previewSong(편집값) 비교로 "무엇을 어떻게" 추출.
+    private func reflectInfoToTeamSong() {
+        guard let p = previewSong else { return }
+
+        var changes: [(field: String, old: String, new: String)] = []
+        func track(_ field: String, _ old: String?, _ new: String?) {
+            let o = old ?? "", n = new ?? ""
+            if o != n { changes.append((field, o.isEmpty ? "없음" : o, n.isEmpty ? "없음" : n)) }
+        }
+        if song.title != p.title { changes.append(("제목", song.title, p.title)) }
+        track("키", song.key, p.key)
+        if song.tempo != p.tempo {
+            changes.append(("템포", song.tempo.map { "\($0)" } ?? "없음", p.tempo.map { "\($0)" } ?? "없음"))
+        }
+        track("박자", song.timeSignature, p.timeSignature)
+        track("유튜브", song.youtubeLink, p.youtubeLink)
+
+        guard !changes.isEmpty else { return }   // 실제 변경 없으면 종료
+
+        // TeamSong에 반영
+        song.title = p.title
+        song.key = p.key
+        song.tempo = p.tempo
+        song.timeSignature = p.timeSignature
+        song.youtubeLink = p.youtubeLink
+        song.lastEditedByUserID = TeamCurrentUser.id
+        song.updatedAt = Date()
+
+        // 변경 로그(R9, R10)
+        let activity = TeamActivityService(context: teamContext)
+        let summary = TeamActivityService.songInfoSummary(title: song.title, changes: changes)
+        activity.log(teamID: song.teamID, targetType: .song, targetID: song.id,
+                     changeType: .songInfoChanged, summary: summary)
+
+        try? teamContext.save()
+        // previewSong과 TeamSong 값이 이미 일치하므로 preview 재생성 없이 동기화만(화면 깜빡임 방지)
+        Task {
+            let all = (try? teamContext.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+            if let team = all.first(where: { $0.id == song.teamID }) {
+                await TeamSyncService.shared.sync(team: team, context: teamContext)
+            }
+        }
     }
 
     /// 팀 곡을 내 개인 곡 라이브러리(저장소 A)로 복제. 팀 곡과 독립.

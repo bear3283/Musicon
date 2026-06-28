@@ -14,6 +14,10 @@ struct SongInfoSection: View {
     @Binding var isEditing: Bool
     /// 읽기 전용(팀 곡 표시 등) — 편집 진입 버튼 숨김. 기본 false(개인 화면 영향 없음).
     var isReadOnly: Bool = false
+    /// 팀 모드 — 정보 편집은 허용(연필 표시)하되 태그/폴더는 숨김(개인 데이터 개념). 저장 시 onSaved 콜백.
+    var teamMode: Bool = false
+    /// 정보 저장 완료 콜백(팀 모드: 임시 Song → TeamSong 역반영용).
+    var onSaved: (() -> Void)? = nil
 
     @State private var editedTitle: String = ""
     @State private var editedKey: String = ""
@@ -218,8 +222,8 @@ struct SongInfoSection: View {
                         }
                     }
 
-                    // 우측 고정 편집 버튼 — 곡 정보만 편집 모드 진입 (읽기 전용이면 숨김)
-                    if !isReadOnly {
+                    // 우측 고정 편집 버튼 — 곡 정보만 편집 모드 진입 (읽기 전용이면 숨김, 팀 모드면 표시)
+                    if !isReadOnly || teamMode {
                         Button {
                             withAnimation(MusiconMotion.transition) {
                                 isEditing = true
@@ -240,8 +244,8 @@ struct SongInfoSection: View {
                 }
             }
 
-            // 태그 섹션 (편집 모드)
-            if isEditing {
+            // 태그·폴더 섹션 (편집 모드) — 팀 모드에선 숨김(개인 데이터 개념)
+            if isEditing && !teamMode {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Text(LocalizedString.songTagLabel.localized)
                         .font(.cardCaption)
@@ -360,20 +364,21 @@ struct SongInfoSection: View {
         let trimmedLink = editedYoutubeLink.trimmingCharacters(in: .whitespacesAndNewlines)
         song.youtubeLink = trimmedLink.isEmpty ? nil : trimmedLink
 
-        // 태그 저장
-        song.tags = selectedTags
-
-        // 태그 사용 횟수 업데이트
-        for tag in selectedTags {
-            tag.updateUsageCount()
+        // 태그·폴더는 개인 데이터 개념 — 팀 모드에선 건드리지 않음
+        if !teamMode {
+            song.tags = selectedTags
+            for tag in selectedTags {
+                tag.updateUsageCount()
+            }
+            song.folder = selectedFolder
         }
-
-        // 폴더 저장 (Phase 2)
-        song.folder = selectedFolder
 
         song.updatedAt = Date()
 
         try? modelContext.save()
+
+        // 팀 모드: 부모가 임시 Song → TeamSong 역반영 + 변경로그 + 동기화
+        onSaved?()
     }
 
     private func fetchYoutubeTitle(from urlString: String) {
