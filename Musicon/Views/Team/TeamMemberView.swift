@@ -8,6 +8,7 @@
 
 import SwiftUI
 import SwiftData
+import CloudKit
 
 struct TeamMemberView: View {
     @Environment(\.modelContext) private var teamContext
@@ -15,10 +16,13 @@ struct TeamMemberView: View {
     let team: WorshipTeam
 
     @State private var members: [TeamMembership] = []
-    @State private var showingAdd = false
-    @State private var newName = ""
     @State private var errorMessage: String?
     @State private var permissionTarget: TeamMembership?
+
+    // 초대(CKShare)
+    @State private var activeShare: CKShare?
+    @State private var showingShareSheet = false
+    @State private var isPreparingShare = false
 
     private var myMembership: TeamMembership? {
         members.first { $0.userID == TeamCurrentUser.id }
@@ -40,21 +44,27 @@ struct TeamMemberView: View {
         .navigationTitle("팀원 관리")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if canManageMembers {
+            // 내가 소유한 팀에서 멤버 관리 권한이 있으면 초대(CKShare). 공유받은 팀은 재공유 불가.
+            if canManageMembers && !team.isSharedWithMe {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showingAdd = true } label: { Image(systemName: "person.badge.plus") }
+                    Button {
+                        Task { await prepareAndPresentShare() }
+                    } label: {
+                        if isPreparingShare { ProgressView() }
+                        else { Image(systemName: "person.badge.plus") }
+                    }
+                    .disabled(isPreparingShare)
+                    .accessibilityLabel("팀원 초대하기")
                 }
             }
         }
-        .alert("팀원 추가", isPresented: $showingAdd) {
-            TextField("이름", text: $newName)
-            Button("취소", role: .cancel) { newName = "" }
-            Button("추가") { addMember() }
-        } message: {
-            Text("실시간 초대는 다음 업데이트에서 제공됩니다. 지금은 이름으로 팀원을 등록합니다.")
-        }
         .sheet(item: $permissionTarget) { member in
             MemberPermissionView(team: team, member: member) { reload() }
+        }
+        .sheet(isPresented: $showingShareSheet) {
+            if let activeShare {
+                TeamShareSheet(share: activeShare, container: TeamSyncService.shared.container, teamName: team.name)
+            }
         }
         .alert("오류", isPresented: .constant(errorMessage != nil)) {
             Button("확인", role: .cancel) { errorMessage = nil }
@@ -107,17 +117,17 @@ struct TeamMemberView: View {
         members = (try? TeamService(context: teamContext).fetchMembers(of: team)) ?? []
     }
 
-    private func addMember() {
-        let name = newName.trimmingCharacters(in: .whitespaces)
-        newName = ""
-        guard !name.isEmpty else { return }
+    /// 팀원 초대(CKShare) — 공유 보장 후 시스템 공유 시트로 메시지·메일·링크 초대.
+    private func prepareAndPresentShare() async {
+        isPreparingShare = true
+        defer { isPreparingShare = false }
         do {
-            // P4: 로컬 등록(임시 userID). P2c CKShare에서 실제 초대로 대체.
-            try TeamService(context: teamContext).addMember(
-                to: team, userID: "invited-\(UUID().uuidString.prefix(8))", displayName: name)
-            reload()
-            syncTeam()
-        } catch { errorMessage = error.localizedDescription }
+            let share = try await TeamSyncService.shared.ensureShare(for: team, context: teamContext)
+            activeShare = share
+            showingShareSheet = true
+        } catch {
+            errorMessage = "초대 준비 실패: \(error.localizedDescription)"
+        }
     }
 
     private func changeRole(_ member: TeamMembership, to role: TeamRole) {
