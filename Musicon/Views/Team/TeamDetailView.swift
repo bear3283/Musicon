@@ -18,6 +18,7 @@ struct TeamDetailView: View {
 
     @State private var members: [TeamMembership] = []
     @State private var showingDeleteConfirm = false
+    @State private var showingLeaveConfirm = false
     @State private var errorMessage: String?
 
     // P2c 공유
@@ -58,13 +59,23 @@ struct TeamDetailView: View {
                 }
                 .accessibilityLabel("동기화")
             }
-            if isLeader {
+            if isLeader || team.isSharedWithMe {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button(role: .destructive) {
-                            showingDeleteConfirm = true
-                        } label: {
-                            Label("팀 삭제", systemImage: "trash")
+                        if team.isSharedWithMe {
+                            // 공유받은 팀: 나가기(로컬 제거 + 동기화 토큰 정리)
+                            Button(role: .destructive) {
+                                showingLeaveConfirm = true
+                            } label: {
+                                Label("팀 나가기", systemImage: "rectangle.portrait.and.arrow.right")
+                            }
+                        } else if isLeader {
+                            // 내가 만든 팀: 삭제
+                            Button(role: .destructive) {
+                                showingDeleteConfirm = true
+                            } label: {
+                                Label("팀 삭제", systemImage: "trash")
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -78,6 +89,12 @@ struct TeamDetailView: View {
             Button("취소", role: .cancel) {}
         } message: {
             Text("팀의 모든 곡·콘티·폴더·기록이 함께 삭제됩니다. 원본 개인 곡/콘티에는 영향이 없습니다.")
+        }
+        .confirmationDialog("이 찬양팀에서 나갈까요?", isPresented: $showingLeaveConfirm, titleVisibility: .visible) {
+            Button("나가기", role: .destructive) { leaveTeam() }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("내 기기에서 이 팀이 사라집니다. 팀 자체와 다른 팀원에게는 영향이 없으며, 다시 초대받으면 재참여할 수 있습니다.")
         }
         .alert("오류", isPresented: .constant(errorMessage != nil)) {
             Button("확인", role: .cancel) { errorMessage = nil }
@@ -289,6 +306,16 @@ struct TeamDetailView: View {
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    /// 공유받은 팀 나가기 — 로컬에서만 제거(존은 소유자 것이라 건드리지 않음). 재초대 시 재참여 가능.
+    private func leaveTeam() {
+        let ctx = modelContext
+        let leaving = team
+        Task {
+            await TeamSyncService.shared.leaveSharedTeam(leaving, context: ctx)
+            await MainActor.run { dismiss() }
         }
     }
 }
