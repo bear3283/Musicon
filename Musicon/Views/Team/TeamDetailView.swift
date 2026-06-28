@@ -82,6 +82,16 @@ struct TeamDetailView: View {
                                 Label("팀 삭제", systemImage: "trash")
                             }
                         }
+                        #if DEBUG
+                        // S13: CloudKit Dev 스키마에 TeamEditRequest 타입을 생성하기 위한 1회용.
+                        // 팀장 혼자선 수정요청 UI가 안 떠서, 더미 요청을 만들어 동기화 → 스키마 시딩.
+                        Divider()
+                        Button {
+                            seedEditRequestForSchema()
+                        } label: {
+                            Label("[DEBUG] 수정요청 스키마 시딩", systemImage: "ladybug")
+                        }
+                        #endif
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
@@ -323,4 +333,21 @@ struct TeamDetailView: View {
             await MainActor.run { dismiss() }
         }
     }
+
+    #if DEBUG
+    /// S13: 더미 TeamEditRequest 1건 생성 + 동기화 → CloudKit Dev에 TeamEditRequest 타입 시딩.
+    /// CloudKit Console에서 타입 확인 후 Production 추가 배포용. 배포 후엔 이 더미를 삭제해도 됨.
+    private func seedEditRequestForSchema() {
+        let activity = TeamActivityService(context: modelContext)
+        activity.createRequest(
+            teamID: team.id,
+            targetType: .song,
+            targetID: UUID(),
+            message: "[스키마 시딩용 더미 요청] 배포 후 삭제 가능"
+        )
+        try? activity.save()
+        errorMessage = "수정요청 더미 1건 생성·동기화했습니다. CloudKit Console(Development)에서 TeamEditRequest 타입을 확인한 뒤 Production에 추가 배포하세요."
+        Task { await TeamSyncService.shared.sync(team: team, context: modelContext) }
+    }
+    #endif
 }
