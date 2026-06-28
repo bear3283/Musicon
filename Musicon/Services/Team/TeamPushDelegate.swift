@@ -55,11 +55,9 @@ final class TeamPushDelegate: NSObject, UIApplicationDelegate {
         let isTeamZone = metadata.share.recordID.zoneID.zoneName.hasPrefix("team-")
 
         if isZoneWide && isTeamZone {
-            // 찬양팀 초대 수락
+            // 찬양팀 초대 수락 — 성공/실패 알림은 acceptShare 내부에서 발신(팀 이름·에러 포함)
             Task { @MainActor in
                 await TeamSyncService.shared.acceptShare(metadata, context: TeamDataStore.container.mainContext)
-                // 목록 갱신 신호
-                NotificationCenter.default.post(name: .musiconTeamShareAccepted, object: nil)
             }
         } else {
             // 개인 곡/콘티 공유 — MusiconApp의 수락 시트로 전달
@@ -69,8 +67,10 @@ final class TeamPushDelegate: NSObject, UIApplicationDelegate {
 }
 
 extension Notification.Name {
-    /// 팀 초대 수락 완료 → 팀 목록 갱신
+    /// 팀 초대 수락 완료 → 팀 목록 갱신 + 알럿 (userInfo["teamName"])
     static let musiconTeamShareAccepted = Notification.Name("musiconTeamShareAccepted")
+    /// 팀 초대 수락 실패 → 에러 알럿 (userInfo["error"])
+    static let musiconTeamShareFailed = Notification.Name("musiconTeamShareFailed")
     /// 개인 곡/콘티 CKShare 수락 메타데이터 수신 → MusiconApp이 수락 시트 표시
     static let musiconCloudKitShareReceived = Notification.Name("musiconCloudKitShareReceived")
 }

@@ -53,6 +53,10 @@ struct RootView: View {
     @State private var currentTab: MainTab = .songs
     @State private var themeManager = ThemeManager.shared
 
+    // 팀 초대 수락 피드백(S5)
+    @State private var acceptedTeamName: String?
+    @State private var shareFailedMessage: String?
+
     var body: some View {
         Group {
             if DeviceType.isIPad {
@@ -73,6 +77,32 @@ struct RootView: View {
             guard let toSongs = note.userInfo?["songs"] as? Bool else { return }
             currentTab = toSongs ? .songs : .setlists
             selectedTab = toSongs ? .songs : .setlists
+        }
+        // 팀 초대 수락 결과 알럿(S5) — 찬양팀 탭으로 이동 유도
+        .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { note in
+            acceptedTeamName = (note.userInfo?["teamName"] as? String) ?? "찬양팀"
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareFailed)) { note in
+            shareFailedMessage = (note.userInfo?["error"] as? String) ?? "초대를 수락하지 못했습니다."
+        }
+        .alert("찬양팀에 참여했습니다", isPresented: Binding(
+            get: { acceptedTeamName != nil }, set: { if !$0 { acceptedTeamName = nil } }
+        )) {
+            Button("찬양팀 보기") {
+                currentTab = .team
+                selectedTab = .team
+                acceptedTeamName = nil
+            }
+            Button("확인", role: .cancel) { acceptedTeamName = nil }
+        } message: {
+            Text("'\(acceptedTeamName ?? "")' 팀에 참여했습니다. 찬양팀 탭에서 곡·콘티를 확인하세요.")
+        }
+        .alert("초대 수락 실패", isPresented: Binding(
+            get: { shareFailedMessage != nil }, set: { if !$0 { shareFailedMessage = nil } }
+        )) {
+            Button("확인", role: .cancel) { shareFailedMessage = nil }
+        } message: {
+            Text(shareFailedMessage ?? "")
         }
     }
 

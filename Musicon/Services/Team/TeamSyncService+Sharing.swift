@@ -65,15 +65,21 @@ extension TeamSyncService {
     /// 초대 URL의 메타데이터를 수락 → sharedDatabase 접근 권한 획득.
     /// 수락 후 pullAllTeams로 공유받은 팀이 로컬에 들어옴.
     func acceptShare(_ metadata: CKShare.Metadata, context: ModelContext) async {
+        let teamName = metadata.share[CKShare.SystemFieldKey.title] as? String ?? "찬양팀"
         do {
             _ = try await container.accept([metadata])
-            print("[TeamSync] share accepted: \(metadata.share[CKShare.SystemFieldKey.title] as? String ?? "팀")")
+            print("[TeamSync] share accepted: \(teamName)")
             await pullAllTeams(context: context)
             // C2: 수락한 본인의 멤버십 보장(없으면 팀원으로 생성·업로드) → "권한 없는 유령 상태" 방지
             await ensureMyMembership(for: metadata, context: context)
+            // S5: 수락 완료 피드백(팀 이름 포함) — 목록 갱신 + 사용자 알럿
+            NotificationCenter.default.post(
+                name: .musiconTeamShareAccepted, object: nil, userInfo: ["teamName": teamName])
         } catch {
             print("[TeamSync] ❌ accept failed: \(error.localizedDescription)")
             lastSyncError = error
+            NotificationCenter.default.post(
+                name: .musiconTeamShareFailed, object: nil, userInfo: ["error": error.localizedDescription])
         }
     }
 
