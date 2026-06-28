@@ -16,10 +16,15 @@ struct TeamContentBrowserView: View {
     let membership: TeamMembership?
     /// 현재 폴더(nil = 루트)
     var folder: TeamFolder? = nil
+    /// 진입 시 표시할 탭(하위 폴더가 상위와 같은 탭을 유지하도록)
+    var initialTab: TeamContentTab = .songs
 
     @State private var folders: [TeamFolder] = []
     @State private var songs: [TeamSong] = []
     @State private var setlists: [TeamSetlist] = []
+
+    @State private var contentTab: TeamContentTab = .songs
+    @State private var didInitTab = false
 
     @State private var showingAddPicker = false
     @State private var showingCreateFolder = false
@@ -28,74 +33,31 @@ struct TeamContentBrowserView: View {
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
     private var canManageFolders: Bool { membership?.can(.manageFolders) ?? false }
 
+    /// 현재 탭에 표시할 항목이 없는지(폴더 + 해당 타입 모두 비어있음)
+    private var isCurrentTabEmpty: Bool {
+        folders.isEmpty && (contentTab == .songs ? songs.isEmpty : setlists.isEmpty)
+    }
+
     var body: some View {
         ZStack {
             Color.brandSurface.ignoresSafeArea()
 
-            if folders.isEmpty && songs.isEmpty && setlists.isEmpty {
-                emptyState
-            } else {
-                List {
-                    if !folders.isEmpty {
-                        Section("폴더") {
-                            ForEach(folders) { f in
-                                NavigationLink {
-                                    TeamContentBrowserView(teamID: teamID, membership: membership, folder: f)
-                                } label: {
-                                    folderRow(f)
-                                }
-                                .swipeActions {
-                                    if canManageFolders {
-                                        Button(role: .destructive) { deleteFolder(f) } label: {
-                                            Label("삭제", systemImage: "trash")
-                                        }
-                                    }
-                                }
-                                .modifier(TeamContentRowStyle())
-                            }
-                        }
-                    }
-                    if !songs.isEmpty {
-                        Section("곡") {
-                            ForEach(songs) { s in
-                                NavigationLink {
-                                    TeamSongDetailView(song: s, membership: membership)
-                                } label: {
-                                    TeamSongRowView(song: s)
-                                }
-                                .swipeActions {
-                                    if membership?.can(.deleteContent) ?? false {
-                                        Button(role: .destructive) { deleteSong(s) } label: {
-                                            Label("삭제", systemImage: "trash")
-                                        }
-                                    }
-                                }
-                                .modifier(TeamContentRowStyle())
-                            }
-                        }
-                    }
-                    if !setlists.isEmpty {
-                        Section("콘티") {
-                            ForEach(setlists) { sl in
-                                NavigationLink {
-                                    TeamSetlistDetailView(setlist: sl, membership: membership)
-                                } label: {
-                                    TeamSetlistRowView(setlist: sl)
-                                }
-                                .swipeActions {
-                                    if membership?.can(.deleteContent) ?? false {
-                                        Button(role: .destructive) { deleteSetlist(sl) } label: {
-                                            Label("삭제", systemImage: "trash")
-                                        }
-                                    }
-                                }
-                                .modifier(TeamContentRowStyle())
-                            }
-                        }
-                    }
+            VStack(spacing: 0) {
+                // 곡 / 콘티 탭 (메인 앱과 동일하게 분리해 관리)
+                Picker("", selection: $contentTab) {
+                    Text("곡").tag(TeamContentTab.songs)
+                    Text("콘티").tag(TeamContentTab.setlists)
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
+                .pickerStyle(.segmented)
+                .padding(.horizontal, Spacing.md)
+                .padding(.top, Spacing.sm)
+                .padding(.bottom, Spacing.xs)
+
+                if isCurrentTabEmpty {
+                    emptyState
+                } else {
+                    contentList
+                }
             }
         }
         .navigationTitle(folder?.name ?? "팀 자료실")
@@ -121,7 +83,11 @@ struct TeamContentBrowserView: View {
             }
         }
         .sheet(isPresented: $showingAddPicker, onDismiss: reload) {
-            AddToTeamPicker(teamID: teamID, folderID: folder?.id) {
+            AddToTeamPicker(
+                teamID: teamID,
+                folderID: folder?.id,
+                initialMode: contentTab == .songs ? .song : .setlist
+            ) {
                 Task { await syncAfterChange() }
             }
         }
@@ -130,7 +96,81 @@ struct TeamContentBrowserView: View {
             Button("취소", role: .cancel) { newFolderName = "" }
             Button("만들기") { createFolder() }
         }
-        .onAppear(perform: reload)
+        .onAppear {
+            if !didInitTab { contentTab = initialTab; didInitTab = true }
+            reload()
+        }
+    }
+
+    // MARK: - Content List
+
+    /// 폴더(공통) + 현재 탭(곡/콘티) 항목. 개인 목록과 동일한 카드 스타일.
+    private var contentList: some View {
+        List {
+            if !folders.isEmpty {
+                Section("폴더") {
+                    ForEach(folders) { f in
+                        NavigationLink {
+                            TeamContentBrowserView(teamID: teamID, membership: membership, folder: f, initialTab: contentTab)
+                        } label: {
+                            folderRow(f)
+                        }
+                        .swipeActions {
+                            if canManageFolders {
+                                Button(role: .destructive) { deleteFolder(f) } label: {
+                                    Label("삭제", systemImage: "trash")
+                                }
+                            }
+                        }
+                        .modifier(TeamContentRowStyle())
+                    }
+                }
+            }
+
+            if contentTab == .songs {
+                if !songs.isEmpty {
+                    Section("곡") {
+                        ForEach(songs) { s in
+                            NavigationLink {
+                                TeamSongDetailView(song: s, membership: membership)
+                            } label: {
+                                TeamSongRowView(song: s)
+                            }
+                            .swipeActions {
+                                if membership?.can(.deleteContent) ?? false {
+                                    Button(role: .destructive) { deleteSong(s) } label: {
+                                        Label("삭제", systemImage: "trash")
+                                    }
+                                }
+                            }
+                            .modifier(TeamContentRowStyle())
+                        }
+                    }
+                }
+            } else {
+                if !setlists.isEmpty {
+                    Section("콘티") {
+                        ForEach(setlists) { sl in
+                            NavigationLink {
+                                TeamSetlistDetailView(setlist: sl, membership: membership)
+                            } label: {
+                                TeamSetlistRowView(setlist: sl)
+                            }
+                            .swipeActions {
+                                if membership?.can(.deleteContent) ?? false {
+                                    Button(role: .destructive) { deleteSetlist(sl) } label: {
+                                        Label("삭제", systemImage: "trash")
+                                    }
+                                }
+                            }
+                            .modifier(TeamContentRowStyle())
+                        }
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
     }
 
     // MARK: - Rows
@@ -144,11 +184,13 @@ struct TeamContentBrowserView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: Spacing.md) {
-            Image(systemName: "tray")
+        let kind = contentTab == .songs ? "곡" : "콘티"
+        return VStack(spacing: Spacing.md) {
+            Spacer()
+            Image(systemName: contentTab == .songs ? "music.note" : "music.note.list")
                 .font(.system(size: 48, weight: .light))
                 .foregroundStyle(Color.brandAccent)
-            Text(canEdit ? "곡이나 콘티를 추가해보세요" : "아직 자료가 없습니다")
+            Text(canEdit ? "\(kind)을(를) 추가해보세요" : "아직 \(kind)이(가) 없습니다")
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
             if canEdit {
@@ -163,7 +205,9 @@ struct TeamContentBrowserView: View {
                         .foregroundStyle(.white)
                 }
             }
+            Spacer()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: - Data
@@ -232,6 +276,13 @@ struct TeamContentBrowserView: View {
         await TeamSyncService.shared.sync(team: team, context: teamContext)
         reload()
     }
+}
+
+// MARK: - 자료실 탭 (곡 / 콘티)
+
+enum TeamContentTab {
+    case songs
+    case setlists
 }
 
 // MARK: - 행 카드 스타일 (개인 곡/콘티 목록과 동일)

@@ -16,9 +16,12 @@ struct AddToTeamPicker: View {
 
     let teamID: UUID
     let folderID: UUID?
+    /// 시트가 처음 열릴 때 보여줄 모드(자료실 현재 탭과 맞춤)
+    var initialMode: PickMode = .song
     var onAdded: () -> Void = {}
 
     @State private var mode: PickMode = .song
+    @State private var didInitMode = false
     @State private var selectedSongIDs: Set<UUID> = []
     @State private var selectedSetlistIDs: Set<UUID> = []
 
@@ -49,7 +52,10 @@ struct AddToTeamPicker: View {
                         .disabled(selectedSongIDs.isEmpty && selectedSetlistIDs.isEmpty)
                 }
             }
-            .onAppear(perform: loadPersonalData)
+            .onAppear {
+                if !didInitMode { mode = initialMode; didInitMode = true }
+                loadPersonalData()
+            }
         }
     }
 
