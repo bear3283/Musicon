@@ -9,6 +9,7 @@
 
 import SwiftUI
 import SwiftData
+import CloudKit
 
 struct TeamListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -17,6 +18,12 @@ struct TeamListView: View {
     @State private var showingCreateSheet = false
     @State private var errorBannerDismissed = false
     @StateObject private var sync = TeamSyncService.shared
+    @StateObject private var cloudKit = CloudKitManager.shared
+
+    /// iCloud 미로그인/사용불가 — 팀 공유·동기화가 안 됨을 안내(S12)
+    private var iCloudUnavailable: Bool {
+        cloudKit.accountStatus != .available
+    }
 
     /// 동기화 실패 배너 표시 여부(S9) — 에러 있고, 동기화 중 아니고, 사용자가 닫지 않음
     private var showSyncErrorBanner: Bool {
@@ -63,7 +70,9 @@ struct TeamListView: View {
                 }
             }
             .safeAreaInset(edge: .top) {
-                if showSyncErrorBanner { syncErrorBanner }
+                // iCloud 미로그인이 우선(근본 원인) — 그 외 동기화 실패 배너
+                if iCloudUnavailable { iCloudBanner }
+                else if showSyncErrorBanner { syncErrorBanner }
             }
             .onChange(of: sync.isSyncing) { _, syncing in
                 if syncing { errorBannerDismissed = false }  // 새 동기화 시작 시 닫힘 해제
@@ -99,6 +108,27 @@ struct TeamListView: View {
             .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { _ in
                 Task { await sync.pullAllTeams(context: modelContext) }
             }
+    }
+
+    // MARK: - iCloud 미로그인 배너 (S12)
+
+    private var iCloudBanner: some View {
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: "icloud.slash")
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("iCloud 로그인이 필요합니다")
+                    .font(.labelLarge)
+                    .foregroundStyle(Color.textPrimary)
+                Text("팀 공유·동기화는 iCloud 로그인 후 사용할 수 있어요")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
+        .background(.orange.opacity(0.12))
     }
 
     // MARK: - Sync Error Banner (S9)
