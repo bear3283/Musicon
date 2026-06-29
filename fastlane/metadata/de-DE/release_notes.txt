@@ -1,4 +1,7 @@
-v2.1.10 — Deutsch · Französisch · Italienisch
+v2.2.1 — Zusammenarbeit im Lobpreisteam
 
-• Deutsche, französische und italienische In-App-Lokalisierung hinzugefügt
-• Deutsche, französische und italienische App Store-Metadaten hinzugefügt
+• Erstellen Sie ein Team, um Songs und Setlists gemeinsam zu verwalten
+• Echtzeit-Synchronisierung der Teambibliothek über iCloud
+• Rollen, Berechtigungen und Leiterübergabe
+• Änderungsbenachrichtigungen und Bearbeitungsanfragen
+• Stabilitätsverbesserungen und Fehlerbehebungen

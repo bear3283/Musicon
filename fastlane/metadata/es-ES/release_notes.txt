@@ -1,4 +1,7 @@
-v2.1.10 — Alemán · Francés · Italiano
+v2.2.1 — Colaboración del equipo de alabanza
 
-• Localización en alemán, francés e italiano añadida a la app
-• Metadatos de App Store en alemán, francés e italiano añadidos
+• Crea un equipo para gestionar canciones y listas juntos
+• Sincronización en tiempo real de la biblioteca del equipo con iCloud
+• Roles, permisos y delegación de líder
+• Notificaciones de cambios y solicitudes de edición
+• Mejoras de estabilidad y corrección de errores
