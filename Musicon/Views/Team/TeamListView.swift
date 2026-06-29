@@ -1,0 +1,267 @@
+//
+//  TeamListView.swift
+//  Musicon
+//
+//  찬양팀 탭 루트 (P1) — 내 팀 목록 + 팀 생성.
+//  팀 데이터 저장소 B(TeamDataStore.container)를 사용 — 호출 측에서 .modelContainer 주입.
+//  P1은 로컬 단일 사용자라 모든 WorshipTeam = 내 팀. 멤버십 필터는 P4 다중 사용자 단계.
+//
+
+import SwiftUI
+import SwiftData
+import CloudKit
+
+struct TeamListView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \WorshipTeam.createdAt, order: .reverse) private var teams: [WorshipTeam]
+
+    @State private var showingCreateSheet = false
+    @State private var errorBannerDismissed = false
+    @StateObject private var sync = TeamSyncService.shared
+    @StateObject private var cloudKit = CloudKitManager.shared
+
+    /// iCloud 미로그인/사용불가 — 팀 공유·동기화가 안 됨을 안내(S12)
+    private var iCloudUnavailable: Bool {
+        cloudKit.accountStatus != .available
+    }
+
+    /// 동기화 실패 배너 표시 여부(S9) — 에러 있고, 동기화 중 아니고, 사용자가 닫지 않음
+    private var showSyncErrorBanner: Bool {
+        sync.lastSyncError != nil && !sync.isSyncing && !errorBannerDismissed
+    }
+
+    /// iPhone(TabView)은 자체 NavigationStack 사용(true).
+    /// iPad는 바깥 NavigationSplitView의 detail NavigationStack을 재사용(false) — 중첩 방지.
+    var embedInNavigationStack: Bool = true
+
+    var body: some View {
+        if embedInNavigationStack {
+            NavigationStack { content }
+        } else {
+            content
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        ZStack {
+                Color.brandSurface.ignoresSafeArea()
+
+                if teams.isEmpty {
+                    emptyState
+                } else {
+                    teamList
+                }
+
+                if !teams.isEmpty {
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Spacer()
+                            FloatingActionButton(icon: "plus") {
+                                showingCreateSheet = true
+                            }
+                            .padding(.trailing, Spacing.lg)
+                            .padding(.bottom, Spacing.lg)
+                            .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
+                        }
+                    }
+                    .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .safeAreaInset(edge: .top) {
+                // iCloud 미로그인이 우선(근본 원인) — 그 외 동기화 실패 배너
+                if iCloudUnavailable { iCloudBanner }
+                else if showSyncErrorBanner { syncErrorBanner }
+            }
+            .onChange(of: sync.isSyncing) { _, syncing in
+                if syncing { errorBannerDismissed = false }  // 새 동기화 시작 시 닫힘 해제
+            }
+            .navigationTitle("찬양팀")
+            .navigationBarTitleDisplayMode(.large)
+            .tint(Color.brandAccent)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if sync.isSyncing {
+                        ProgressView()
+                    } else {
+                        Button {
+                            Task { await sync.pullAllTeams(context: modelContext) }
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                        .accessibilityLabel("새로고침")
+                    }
+                }
+            }
+            .navigationDestination(for: WorshipTeam.self) { team in
+                TeamDetailView(team: team)
+            }
+            .sheet(isPresented: $showingCreateSheet) {
+                CreateTeamView()
+            }
+            .task {
+                // 탭 진입 시 1회 자동 동기화(다기기 팀 발견 포함). P2d에서 푸시 기반 실시간으로 확장.
+                await sync.pullAllTeams(context: modelContext)
+            }
+            // 초대 수락 완료 시 목록 갱신(다른 탭에 있다가 수락 후 진입해도 반영)
+            .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { _ in
+                Task { await sync.pullAllTeams(context: modelContext) }
+            }
+    }
+
+    // MARK: - iCloud 미로그인 배너 (S12)
+
+    private var iCloudBanner: some View {
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: "icloud.slash")
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("iCloud 로그인이 필요합니다")
+                    .font(.labelLarge)
+                    .foregroundStyle(Color.textPrimary)
+                Text("팀 공유·동기화는 iCloud 로그인 후 사용할 수 있어요")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
+        .background(.orange.opacity(0.12))
+    }
+
+    // MARK: - Sync Error Banner (S9)
+
+    private var syncErrorBanner: some View {
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("동기화에 실패했습니다")
+                    .font(.labelLarge)
+                    .foregroundStyle(Color.textPrimary)
+                Text("네트워크·iCloud 로그인을 확인해주세요")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            Spacer()
+            Button("다시 시도") {
+                errorBannerDismissed = false
+                Task { await sync.pullAllTeams(context: modelContext) }
+            }
+            .font(.labelLarge)
+            Button {
+                errorBannerDismissed = true
+            } label: {
+                Image(systemName: "xmark").font(.caption)
+            }
+            .foregroundStyle(Color.textSecondary)
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
+        .background(.orange.opacity(0.12))
+    }
+
+    // MARK: - Team List
+
+    private var teamList: some View {
+        ScrollView {
+            LazyVStack(spacing: Spacing.md) {
+                ForEach(teams) { team in
+                    NavigationLink(value: team) {
+                        TeamRowCard(team: team)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, Spacing.lg)
+            .padding(.top, Spacing.md)
+            .padding(.bottom, 100)  // FAB 여백
+        }
+        .refreshable {
+            await sync.pullAllTeams(context: modelContext)
+        }
+    }
+
+    // MARK: - Empty State
+
+    private var emptyState: some View {
+        VStack(spacing: Spacing.lg) {
+            Image(systemName: "person.3.fill")
+                .font(.system(size: 56, weight: .light))
+                .foregroundStyle(Color.brandAccent)
+
+            VStack(spacing: Spacing.sm) {
+                Text("아직 찬양팀이 없습니다")
+                    .font(.sectionTitle)
+                    .foregroundStyle(Color.textPrimary)
+
+                Text("찬양팀을 만들어 곡과 콘티를\n팀원들과 함께 관리해보세요")
+                    .font(.bodyMedium)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Button {
+                showingCreateSheet = true
+            } label: {
+                Label("찬양팀 만들기", systemImage: "plus")
+                    .font(.cardTitle)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.vertical, Spacing.md)
+                    .background(
+                        RoundedRectangle(cornerRadius: CornerRadius.medium)
+                            .fill(Color.brandAccent)
+                    )
+                    .foregroundStyle(.white)
+            }
+            .sensoryFeedback(MusiconHaptic.impact, trigger: showingCreateSheet)
+        }
+        .padding(Spacing.lg)
+    }
+}
+
+// MARK: - Team Row Card
+
+struct TeamRowCard: View {
+    let team: WorshipTeam
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            ZStack {
+                RoundedRectangle(cornerRadius: CornerRadius.medium)
+                    .fill(Color(hex: team.colorHex))
+                    .frame(width: 48, height: 48)
+                Image(systemName: team.iconName)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(team.name)
+                    .font(.cardTitle)
+                    .foregroundStyle(Color.textPrimary)
+                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Image(systemName: team.isSharedWithMe ? "person.2.fill" : "person.fill")
+                        .font(.system(size: 11))
+                    Text(team.isSharedWithMe ? "공유받은 팀" : "내가 만든 팀")
+                        .font(.labelLarge)
+                }
+                .foregroundStyle(Color.textSecondary)
+            }
+
+            Spacer()
+
+            Image(systemName: "chevron.right")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Color.textSecondary)
+        }
+        .padding(Spacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: CornerRadius.large)
+                .fill(Color.surfaceCard)
+        )
+    }
+}

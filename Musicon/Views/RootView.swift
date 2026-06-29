@@ -17,18 +17,21 @@ extension Notification.Name {
 enum SidebarTab: Hashable {
     case songs
     case setlists
+    case team
     case settings
 }
 
 enum MainTab: Int, CaseIterable {
     case songs = 0
     case setlists = 1
-    case settings = 2
+    case team = 2
+    case settings = 3
 
     var title: String {
         switch self {
         case .songs: return LocalizedString.tabSongs.localized
         case .setlists: return LocalizedString.tabSetlists.localized
+        case .team: return "찬양팀"  // 현지화 키는 P7(다국어 단계)에서 LocalizedString으로 전환
         case .settings: return LocalizedString.tabSettings.localized
         }
     }
@@ -37,6 +40,7 @@ enum MainTab: Int, CaseIterable {
         switch self {
         case .songs: return "music.note"
         case .setlists: return "music.note.list"
+        case .team: return "person.3.fill"
         case .settings: return "gearshape"
         }
     }
@@ -48,6 +52,10 @@ struct RootView: View {
     @State private var navigationPath = NavigationPath()
     @State private var currentTab: MainTab = .songs
     @State private var themeManager = ThemeManager.shared
+
+    // 팀 초대 수락 피드백(S5)
+    @State private var acceptedTeamName: String?
+    @State private var shareFailedMessage: String?
 
     var body: some View {
         Group {
@@ -70,6 +78,32 @@ struct RootView: View {
             currentTab = toSongs ? .songs : .setlists
             selectedTab = toSongs ? .songs : .setlists
         }
+        // 팀 초대 수락 결과 알럿(S5) — 찬양팀 탭으로 이동 유도
+        .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { note in
+            acceptedTeamName = (note.userInfo?["teamName"] as? String) ?? "찬양팀"
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareFailed)) { note in
+            shareFailedMessage = (note.userInfo?["error"] as? String) ?? "초대를 수락하지 못했습니다."
+        }
+        .alert("찬양팀에 참여했습니다", isPresented: Binding(
+            get: { acceptedTeamName != nil }, set: { if !$0 { acceptedTeamName = nil } }
+        )) {
+            Button("찬양팀 보기") {
+                currentTab = .team
+                selectedTab = .team
+                acceptedTeamName = nil
+            }
+            Button("확인", role: .cancel) { acceptedTeamName = nil }
+        } message: {
+            Text("'\(acceptedTeamName ?? "")' 팀에 참여했습니다. 찬양팀 탭에서 곡·콘티를 확인하세요.")
+        }
+        .alert("초대 수락 실패", isPresented: Binding(
+            get: { shareFailedMessage != nil }, set: { if !$0 { shareFailedMessage = nil } }
+        )) {
+            Button("확인", role: .cancel) { shareFailedMessage = nil }
+        } message: {
+            Text(shareFailedMessage ?? "")
+        }
     }
 
     @ViewBuilder
@@ -85,6 +119,13 @@ struct RootView: View {
                 .tag(MainTab.setlists)
                 .tabItem {
                     Label(MainTab.setlists.title, systemImage: MainTab.setlists.icon)
+                }
+
+            TeamListView()
+                .modelContainer(TeamDataStore.container)  // 저장소 B 주입
+                .tag(MainTab.team)
+                .tabItem {
+                    Label(MainTab.team.title, systemImage: MainTab.team.icon)
                 }
 
             SettingsView()
@@ -113,6 +154,10 @@ struct RootView: View {
                         SongListContentView()
                     case .setlists:
                         SetlistListContentView()
+                    case .team:
+                        // iPad: detail의 NavigationStack 재사용 → 중첩 방지
+                        TeamListView(embedInNavigationStack: false)
+                            .modelContainer(TeamDataStore.container)
                     case .settings:
                         SettingsContentView()
                     }
@@ -142,6 +187,7 @@ struct SidebarView: View {
         [
             SidebarItem(id: .songs,    title: LocalizedString.tabSongs.localized,    icon: "music.note"),
             SidebarItem(id: .setlists, title: LocalizedString.tabSetlists.localized, icon: "music.note.list"),
+            SidebarItem(id: .team,     title: "찬양팀",                              icon: "person.3.fill"),
             SidebarItem(id: .settings, title: LocalizedString.tabSettings.localized, icon: "gearshape"),
         ]
     }

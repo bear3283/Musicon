@@ -14,6 +14,8 @@ struct SetlistDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     let setlist: Setlist
+    /// 읽기 전용(팀 콘티 표시 등) — 편집/공유/PDF/추가 숨김, 곡 펼침·악보 표시는 유지. 기본 false.
+    var isReadOnly: Bool = false
 
     @State private var vm = SetlistDetailViewModel()
     @State private var showingChordView = false
@@ -172,7 +174,27 @@ struct SetlistDetailView: View {
                     landscapeNavTitle
                 }
             }
-            if vm.isEditing {
+            if isReadOnly {
+                // 읽기 전용(팀 콘티): 보기 기능만 — 코드 미리보기 + 악보 전체보기
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 12) {
+                        Button {
+                            withAnimation(MusiconMotion.sheet) { showingChordView.toggle() }
+                        } label: {
+                            Image(systemName: "pianokeys")
+                        }
+                        .foregroundStyle(showingChordView ? Color.brandAccent : Color.brandAccent.opacity(0.6))
+                        .accessibilityLabel(LocalizedString.chordPreviewTitle.localized)
+
+                        Button { vm.showingSheetMusicView = true } label: {
+                            Image(systemName: "music.note.list")
+                        }
+                        .foregroundStyle(hasSheetMusic ? Color.brandAccent : Color.textTertiary)
+                        .disabled(!hasSheetMusic)
+                        .accessibilityLabel("악보 보기")
+                    }
+                }
+            } else if vm.isEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         withAnimation(MusiconMotion.transition) {

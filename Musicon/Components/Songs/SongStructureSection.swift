@@ -21,6 +21,8 @@ struct SongStructureSection: View {
     // → 키보드가 올라올 때 GeometryReader 재계산으로 시트가 닫히는 문제 방지
     @Binding var showingAddSection: Bool
     @Binding var editingSection: SongSection?
+    /// 읽기 전용(팀 곡 표시 등) — 추가/순서변경 버튼 숨김. 기본 false.
+    var isReadOnly: Bool = false
     @State private var showingTemplateSheet = false
     @State private var deletingSection: SongSection?
     @State private var draggingSection: SongSection?
@@ -61,6 +63,7 @@ struct SongStructureSection: View {
                 Text(LocalizedString.structureTitle.localized)
                     .font(.headline)
 
+                if !isReadOnly {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         // 세트 적용 버튼 (가장 왼쪽)
@@ -143,9 +146,10 @@ struct SongStructureSection: View {
                         .accessibilityHint(LocalizedString.structureAddFreeSectionHint.localized)
                     }
                 }
+                }  // if !isReadOnly — 추가 팔레트 숨김(읽기 전용)
 
-                // 순서 변경 토글 버튼 (섹션이 2개 이상일 때만 표시)
-                if sortedSections.count >= 2 {
+                // 순서 변경 토글 버튼 (섹션이 2개 이상일 때만 표시, 읽기 전용 제외)
+                if !isReadOnly && sortedSections.count >= 2 {
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                             isEditing.toggle()

@@ -12,6 +12,8 @@ import CloudKit
 @main
 struct MusiconApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    // 찬양팀 실시간 동기화(I4): CloudKit silent push 수신용 AppDelegate
+    @UIApplicationDelegateAdaptor(TeamPushDelegate.self) private var teamPushDelegate
     @State private var shareMetadata: CKShare.Metadata?
     @State private var showingAcceptShare = false
     @State private var showingImportAlert = false
@@ -27,7 +29,9 @@ struct MusiconApp: App {
     @StateObject private var debugLanguage = DebugLanguageManager.shared
     #endif
 
-    var sharedModelContainer: ModelContainer = {
+    // static: 찬양팀 탭(저장소 B 환경)에서도 개인 데이터(저장소 A)에 접근하기 위해 타입 레벨로 노출.
+    // 컨테이너 생성 로직은 변경 없음 — 단지 인스턴스 → 타입 레벨(데이터 영향 없음).
+    static let sharedModelContainer: ModelContainer = {
         // ⚠️⚠️⚠️ CRITICAL WARNING: SwiftData Schema Management ⚠️⚠️⚠️
         //
         // NEVER modify this Schema without understanding migration impact!
@@ -121,7 +125,7 @@ struct MusiconApp: App {
                     }
                     // UI Test 모드: 샘플 데이터 시딩
                     if Self.isUITestMode {
-                        SampleDataLoader.populateIfNeeded(sharedModelContainer.mainContext)
+                        SampleDataLoader.populateIfNeeded(Self.sharedModelContainer.mainContext)
                     }
                     // CloudKit 컨테이너 초기화 실패 여부 확인 (성공할 때까지 플래그 유지)
                     if UserDefaults.standard.bool(forKey: "cloudKitContainerInitFailed") {
@@ -133,6 +137,11 @@ struct MusiconApp: App {
                     // iCloud 계정 상태 확인
                     Task {
                         await CloudKitManager.shared.checkAccountStatus()
+                    }
+                    // 찬양팀: CloudKit 사용자 ID 확보(C1) + 실시간 동기화 구독 등록(I4)
+                    Task {
+                        await TeamCurrentUser.bootstrapCloudID()
+                        await TeamSyncService.shared.registerSubscriptions()
                     }
                 }
                 .onChange(of: scenePhase) { _, newPhase in
@@ -146,6 +155,13 @@ struct MusiconApp: App {
                 }
                 .onOpenURL { url in
                     handleIncomingURL(url)
+                }
+                // 개인 곡/콘티 CKShare 수락(표준 진입점 userDidAcceptCloudKitShareWith → AppDelegate에서 전달)
+                .onReceive(NotificationCenter.default.publisher(for: .musiconCloudKitShareReceived)) { note in
+                    if let metadata = note.object as? CKShare.Metadata {
+                        shareMetadata = metadata
+                        showingAcceptShare = true
+                    }
                 }
                 .sheet(isPresented: $showingAcceptShare) {
                     if let metadata = shareMetadata {
@@ -206,7 +222,7 @@ struct MusiconApp: App {
                 .id(debugLanguage.refreshID)
                 #endif
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(Self.sharedModelContainer)
     }
 
     // MARK: - URL Handling
@@ -305,7 +321,7 @@ struct MusiconApp: App {
         }
 
         do {
-            let modelContext = sharedModelContainer.mainContext
+            let modelContext = Self.sharedModelContainer.mainContext
 
             let summary: String
             switch type {
@@ -363,10 +379,17 @@ struct MusiconApp: App {
                 return
             }
 
+            // 찬양팀 공유(존 단위 + team- 존)면 팀 수락 경로로, 아니면 기존(개인 곡/콘티) 경로.
+            let isZoneWide = metadata.share.recordID.recordName == CKRecordNameZoneWideShare
+            let isTeamZone = metadata.share.recordID.zoneID.zoneName.hasPrefix("team-")
 
             Task { @MainActor in
-                self.shareMetadata = metadata
-                self.showingAcceptShare = true
+                if isZoneWide && isTeamZone {
+                    await TeamSyncService.shared.acceptShare(metadata, context: TeamDataStore.container.mainContext)
+                } else {
+                    self.shareMetadata = metadata
+                    self.showingAcceptShare = true
+                }
             }
         }
     }

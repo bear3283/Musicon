@@ -14,6 +14,12 @@ struct SongDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     let song: Song
+    /// 읽기 전용(팀 곡 표시 등) — 편집/공유/복제 액션 숨김. 기본 false(개인 화면 영향 없음).
+    var isReadOnly: Bool = false
+    /// 팀 모드 — readOnly여도 곡 정보(SongInfoSection)는 인라인 편집 허용. 태그/폴더 숨김.
+    var infoEditableInReadOnly: Bool = false
+    /// 팀 모드 정보 저장 콜백(임시 Song → TeamSong 역반영용).
+    var onInfoSaved: (() -> Void)? = nil
 
     @State private var isEditingInfo = false
     @State private var isEditingStructure = false
@@ -68,6 +74,9 @@ struct SongDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(.brandAccent)
         .toolbar {
+            // 읽기 전용(팀 곡)에선 SongDetailView 자체 액션 toolbar를 만들지 않음
+            // → 팀 곡 화면이 자신의 편집/공유 메뉴를 충돌 없이 표시
+            if !isReadOnly {
             ToolbarItem(placement: .topBarTrailing) {
                 if DeviceType.isIPad {
                     HStack(spacing: 12) {
@@ -136,6 +145,7 @@ struct SongDetailView: View {
                     }
                 }
             }
+            }  // if !isReadOnly
         }
         .sheet(isPresented: $showingDuplicateOptions) {
             DuplicateOptionsSheet(
@@ -237,7 +247,8 @@ struct SongDetailView: View {
 
         VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.lg : Spacing.md) {
             v2Card {
-                SongInfoSection(song: song, isEditing: $isEditingInfo)
+                SongInfoSection(song: song, isEditing: $isEditingInfo, isReadOnly: isReadOnly,
+                                teamMode: infoEditableInReadOnly, onSaved: onInfoSaved)
             }
 
             v2Card {
@@ -245,12 +256,13 @@ struct SongDetailView: View {
                     song: song,
                     isEditing: $isEditingStructure,
                     showingAddSection: $showingAddSection,
-                    editingSection: $editingSection
+                    editingSection: $editingSection,
+                    isReadOnly: isReadOnly
                 )
             }
 
             v2Card {
-                SheetMusicSection(song: song, availableHeight: sheetHeight)
+                SheetMusicSection(song: song, availableHeight: sheetHeight, isReadOnly: isReadOnly)
             }
         }
         .padding(outerPadding)
@@ -268,14 +280,16 @@ struct SongDetailView: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.lg : Spacing.md) {
                     v2Card {
-                        SongInfoSection(song: song, isEditing: $isEditingInfo)
+                        SongInfoSection(song: song, isEditing: $isEditingInfo, isReadOnly: isReadOnly,
+                                        teamMode: infoEditableInReadOnly, onSaved: onInfoSaved)
                     }
                     v2Card {
                         SongStructureSection(
                             song: song,
                             isEditing: $isEditingStructure,
                             showingAddSection: $showingAddSection,
-                            editingSection: $editingSection
+                            editingSection: $editingSection,
+                            isReadOnly: isReadOnly
                         )
                     }
                 }
@@ -286,7 +300,7 @@ struct SongDetailView: View {
 
             // 오른쪽 열: 악보 (콘티 가로처럼 악보만 크게 — 추가/메모 숨김)
             v2Card {
-                SheetMusicSection(song: song, availableHeight: sheetHeight, landscapeFill: true)
+                SheetMusicSection(song: song, availableHeight: sheetHeight, landscapeFill: true, isReadOnly: isReadOnly)
             }
             .frame(width: rightWidth)
         }

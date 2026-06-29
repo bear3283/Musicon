@@ -17,6 +17,8 @@ struct SheetMusicSection: View {
     var availableHeight: CGFloat? = nil
     /// 가로 채움 모드(콘티 가로처럼): 추가/메모를 숨기고 악보를 카드 높이에 맞게 크게 표시
     var landscapeFill: Bool = false
+    /// 읽기 전용(팀 곡 표시 등) — 사진 추가/삭제·메모 편집 숨김, 악보·핀·필기 표시는 유지. 기본 false.
+    var isReadOnly: Bool = false
 
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var selectedImageIndex: Int?
@@ -144,16 +146,18 @@ struct SheetMusicSection: View {
                                             }
                                             .clipShape(RoundedRectangle(cornerRadius: 8))
                                         .overlay(alignment: .topTrailing) {
-                                            Button {
-                                                deletingImageIndex = index
-                                            } label: {
-                                                Image(systemName: "xmark.circle.fill")
-                                                    .foregroundStyle(.white)
-                                                    .background(Circle().fill(.red))
+                                            if !isReadOnly {
+                                                Button {
+                                                    deletingImageIndex = index
+                                                } label: {
+                                                    Image(systemName: "xmark.circle.fill")
+                                                        .foregroundStyle(.white)
+                                                        .background(Circle().fill(.red))
+                                                }
+                                                .padding(4)
+                                                .accessibilityLabel(LocalizedString.sheetMusicDeleteTitle.localized)
+                                                .accessibilityHint(LocalizedString.sheetMusicDeleteMessage.localized)
                                             }
-                                            .padding(4)
-                                            .accessibilityLabel(LocalizedString.sheetMusicDeleteTitle.localized)
-                                            .accessibilityHint(LocalizedString.sheetMusicDeleteMessage.localized)
                                         }
                                 }
                                 .buttonStyle(.plain)
@@ -174,8 +178,8 @@ struct SheetMusicSection: View {
                 .frame(height: calculatedHeight)
             }
 
-            // 가로 채움 모드에선 추가/메모 숨김 (콘티 가로처럼 악보만 크게)
-            if !landscapeFill {
+            // 가로 채움 모드·읽기 전용에선 추가/메모 숨김 (악보·핀·필기 표시는 유지)
+            if !landscapeFill && !isReadOnly {
             // 악보 추가 버튼들
             HStack(spacing: 12) {
                 // 사진 라이브러리 버튼
