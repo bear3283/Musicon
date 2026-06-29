@@ -19,6 +19,7 @@ struct TeamMemberView: View {
     @State private var errorMessage: String?
     @State private var permissionTarget: TeamMembership?
     @State private var transferTarget: TeamMembership?
+    @State private var removeTarget: TeamMembership?
 
     // 초대(CKShare)
     @State private var activeShare: CKShare?
@@ -104,6 +105,17 @@ struct TeamMemberView: View {
         } message: { target in
             Text("\(target.displayName)님이 팀장이 되고, 나는 부팀장이 됩니다. 팀장 권한(역할·권한 관리)이 넘어갑니다.")
         }
+        .confirmationDialog(
+            "팀원을 제거할까요?",
+            isPresented: Binding(get: { removeTarget != nil }, set: { if !$0 { removeTarget = nil } }),
+            titleVisibility: .visible,
+            presenting: removeTarget
+        ) { target in
+            Button("\(target.displayName)님 제거", role: .destructive) { removeMember(target) }
+            Button("취소", role: .cancel) { removeTarget = nil }
+        } message: { target in
+            Text("\(target.displayName)님이 팀원 목록에서 제거됩니다. 클라우드 접근을 완전히 해제하려면 '공유 관리'에서 참가자도 빼주세요.")
+        }
         .onAppear(perform: reload)
     }
 
@@ -151,7 +163,7 @@ struct TeamMemberView: View {
                         }
                     }
                     if member.role != .leader {
-                        Button(role: .destructive) { removeMember(member) } label: {
+                        Button(role: .destructive) { removeTarget = member } label: {
                             Label("팀에서 제거", systemImage: "person.badge.minus")
                         }
                     }
@@ -206,6 +218,7 @@ struct TeamMemberView: View {
     }
 
     private func removeMember(_ member: TeamMembership) {
+        removeTarget = nil
         do {
             try TeamService(context: teamContext).removeMember(member, from: team)
             reload(); syncTeam()
