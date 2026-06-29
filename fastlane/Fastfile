@@ -11,7 +11,7 @@ platform :ios do
   desc "App Store 스크린샷 자동 촬영 (fastlane snapshot)"
   lane :screenshots do
     capture_screenshots(
-      workspace: "Musicon.xcworkspace",
+      project: "Musicon.xcodeproj",
       scheme: "MusiconUITests",
       output_directory: "./fastlane/screenshots",
       clear_previous_screenshots: true
@@ -53,7 +53,7 @@ platform :ios do
       in_house: false
     )
     build_app(
-      workspace: "Musicon.xcworkspace",
+      project: "Musicon.xcodeproj",
       scheme: "Musicon",
       configuration: "Release",
       export_method: "app-store"
@@ -75,7 +75,7 @@ platform :ios do
       in_house: false
     )
     build_app(
-      workspace: "Musicon.xcworkspace",
+      project: "Musicon.xcodeproj",
       scheme: "Musicon",
       configuration: "Release",
       export_method: "app-store"
