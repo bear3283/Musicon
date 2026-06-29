@@ -243,9 +243,13 @@ struct TeamRowCard: View {
                     .font(.cardTitle)
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(1)
-                Text("초대코드 \(team.inviteCode)")
-                    .font(.labelLarge)
-                    .foregroundStyle(Color.textSecondary)
+                HStack(spacing: 4) {
+                    Image(systemName: team.isSharedWithMe ? "person.2.fill" : "person.fill")
+                        .font(.system(size: 11))
+                    Text(team.isSharedWithMe ? "공유받은 팀" : "내가 만든 팀")
+                        .font(.labelLarge)
+                }
+                .foregroundStyle(Color.textSecondary)
             }
 
             Spacer()
