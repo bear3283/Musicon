@@ -120,8 +120,10 @@ final class TeamSyncService: ObservableObject {
                 sharedZones += 1
             }
         } catch {
-            // sharedDB는 공유 수락 전엔 비어있음 — 실패해도 무시(내 팀 동기화엔 영향 없음)
-            print("[TeamSync] shared pull: \(error.localizedDescription)")
+            // sharedDB allRecordZones 실패 → 공유받은 팀을 못 받아옴. 이전엔 조용히 삼켜
+            // "수락했는데 목록이 빈" 증상의 원인이 안 보였음 → 배너로 노출(진단 가능하도록).
+            print("[TeamSync] ⚠️ shared pull failed: \(error.localizedDescription)")
+            lastSyncError = error
         }
 
         try? context.save()
@@ -129,7 +131,7 @@ final class TeamSyncService: ObservableObject {
     }
 
     /// 공유 존에서 받은 팀에 소유자 ownerName 기록(이후 동기화가 sharedDB로 라우팅되도록).
-    private func markSharedOwner(_ zoneID: CKRecordZone.ID, context: ModelContext) {
+    func markSharedOwner(_ zoneID: CKRecordZone.ID, context: ModelContext) {
         guard let teamID = Self.teamID(fromZoneName: zoneID.zoneName) else { return }
         let all = (try? context.fetch(FetchDescriptor<WorshipTeam>())) ?? []
         if let team = all.first(where: { $0.id == teamID }), team.sharedZoneOwnerName != zoneID.ownerName {

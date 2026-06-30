@@ -69,6 +69,19 @@ extension TeamSyncService {
         do {
             _ = try await container.accept([metadata])
             print("[TeamSync] share accepted: \(teamName)")
+            // 수락한 공유 존을 메타데이터에서 직접 pull — pullAllTeams가 의존하는
+            // sharedDB.allRecordZones()는 수락 직후 서버 전파 지연으로 빈 배열을 반환할 수 있어
+            // 새로 합류한 팀이 목록에 안 들어오던 원인(런타임 미검증 경로). 존을 직접 지정해 우회.
+            let sharedZoneID = metadata.share.recordID.zoneID
+            do {
+                try await pull(zoneID: sharedZoneID, database: sharedDB, context: context)
+                markSharedOwner(sharedZoneID, context: context)
+                try? context.save()
+                print("[TeamSync] direct shared pull ok: \(sharedZoneID.zoneName)")
+            } catch {
+                print("[TeamSync] ❌ direct shared pull failed: \(error.localizedDescription)")
+                lastSyncError = error
+            }
             await pullAllTeams(context: context)
             // C2: 수락한 본인의 멤버십 보장(없으면 팀원으로 생성·업로드) → "권한 없는 유령 상태" 방지
             await ensureMyMembership(for: metadata, context: context)
