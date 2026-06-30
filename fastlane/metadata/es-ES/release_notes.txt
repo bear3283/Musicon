@@ -1,7 +1,7 @@
-v2.2.1 — Colaboración del equipo de alabanza
+v2.2.2 — Colaboración del equipo de alabanza
 
 • Crea un equipo para gestionar canciones y listas juntos
 • Sincronización en tiempo real de la biblioteca del equipo con iCloud
 • Roles, permisos y delegación de líder
 • Notificaciones de cambios y solicitudes de edición
-• Mejoras de estabilidad y corrección de errores
+• Mejora en la aceptación de invitaciones de equipo y estabilidad de uso compartido

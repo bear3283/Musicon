@@ -1,7 +1,7 @@
-v2.2.1 — Collaborazione del team di lode
+v2.2.2 — Collaborazione del team di lode
 
 • Crea un team per gestire brani e scalette insieme
 • Sincronizzazione in tempo reale della libreria del team tramite iCloud
 • Ruoli, autorizzazioni e delega del leader
 • Notifiche di modifica e richieste di modifica
-• Miglioramenti della stabilità e correzioni di bug
+• Migliorata l'accettazione degli inviti del team e la stabilità della condivisione

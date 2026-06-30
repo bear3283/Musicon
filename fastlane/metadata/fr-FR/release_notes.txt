@@ -1,7 +1,7 @@
-v2.2.1 — Collaboration d'équipe de louange
+v2.2.2 — Collaboration d'équipe de louange
 
 • Créez une équipe pour gérer chants et setlists ensemble
 • Synchronisation en temps réel de la bibliothèque d'équipe via iCloud
 • Rôles, autorisations et délégation du responsable
 • Notifications de modification et demandes de modification
-• Améliorations de la stabilité et corrections de bugs
+• Acceptation des invitations d'équipe et stabilité du partage améliorées

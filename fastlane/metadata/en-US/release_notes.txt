@@ -1,7 +1,7 @@
-v2.2.1 — Worship Team Collaboration
+v2.2.2 — Worship Team Collaboration
 
 • Create a team to manage songs and setlists together
 • Real-time team library sync via iCloud
 • Roles, permissions, and leader delegation
 • Change notifications and edit requests
-• Stability improvements and bug fixes
+• Improved team invite acceptance and sharing stability
