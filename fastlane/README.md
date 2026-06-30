@@ -47,6 +47,14 @@ TestFlight 빌드 업로드
 
 App Store 심사 제출
 
+### ios submit
+
+```sh
+[bundle exec] fastlane ios submit
+```
+
+이미 TestFlight에 올라간 빌드를 App Store 심사 제출 (재빌드/재업로드 안 함)
+
 ### ios screenshots_and_upload
 
 ```sh
