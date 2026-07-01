@@ -207,9 +207,10 @@ final class TeamSyncService: ObservableObject {
     func pull(zoneID: CKRecordZone.ID, database: CKDatabase, context: ModelContext) async throws {
         var token = TeamSyncTokenStore.token(for: zoneID)
         var totalChanges = 0
+        var didResetToken = false
 
-        do {
-            while true {
+        while true {
+            do {
                 // 반환은 명명된 튜플: (modificationResultsByID:, deletions:, changeToken:, moreComing:)
                 let changes = try await database.recordZoneChanges(inZoneWith: zoneID, since: token)
 
@@ -230,11 +231,21 @@ final class TeamSyncService: ObservableObject {
                 TeamSyncTokenStore.save(token, for: zoneID)
 
                 if !changes.moreComing { break }
+            } catch let error as CKError where error.code == .zoneNotFound {
+                // 아직 업로드된 적 없는 존 — 정상(첫 동기화 전)
+                print("[TeamSync] pull: zone not found (\(zoneID.zoneName)) — skip")
+                return
+            } catch let error as CKError where error.code == .changeTokenExpired {
+                // "client knowledge differs from server knowledge" — 저장된 서버 변경 토큰이 무효
+                // (존 재생성 등으로 발생). 토큰을 폐기하고 since:nil로 처음부터 전체 재수신.
+                // 무한 루프 방지를 위해 1회만 재설정.
+                guard !didResetToken else { throw error }
+                didResetToken = true
+                print("[TeamSync] pull: change token expired (\(zoneID.zoneName)) — reset & full refetch")
+                TeamSyncTokenStore.clear(for: zoneID)
+                token = nil
+                continue
             }
-        } catch let error as CKError where error.code == .zoneNotFound {
-            // 아직 업로드된 적 없는 존 — 정상(첫 동기화 전)
-            print("[TeamSync] pull: zone not found (\(zoneID.zoneName)) — skip")
-            return
         }
 
         if totalChanges > 0 {
