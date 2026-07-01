@@ -23,6 +23,8 @@ struct SongStructureSection: View {
     @Binding var editingSection: SongSection?
     /// 읽기 전용(팀 곡 표시 등) — 추가/순서변경 버튼 숨김. 기본 false.
     var isReadOnly: Bool = false
+    /// 팀 모드 — 읽기전용이어도 구조 편집 허용(팀 곡 편집권자). 반영은 상위 뷰에서 처리. 기본 false.
+    var teamMode: Bool = false
     @State private var showingTemplateSheet = false
     @State private var deletingSection: SongSection?
     @State private var draggingSection: SongSection?
@@ -63,7 +65,7 @@ struct SongStructureSection: View {
                 Text(LocalizedString.structureTitle.localized)
                     .font(.headline)
 
-                if !isReadOnly {
+                if !isReadOnly || teamMode {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         // 세트 적용 버튼 (가장 왼쪽)
@@ -149,7 +151,7 @@ struct SongStructureSection: View {
                 }  // if !isReadOnly — 추가 팔레트 숨김(읽기 전용)
 
                 // 순서 변경 토글 버튼 (섹션이 2개 이상일 때만 표시, 읽기 전용 제외)
-                if !isReadOnly && sortedSections.count >= 2 {
+                if (!isReadOnly || teamMode) && sortedSections.count >= 2 {
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                             isEditing.toggle()

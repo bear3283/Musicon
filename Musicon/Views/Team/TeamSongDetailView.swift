@@ -42,7 +42,8 @@ struct TeamSongDetailView: View {
                     song: previewSong,
                     isReadOnly: true,
                     infoEditableInReadOnly: canEdit,
-                    onInfoSaved: { reflectInfoToTeamSong() }
+                    onInfoSaved: { reflectInfoToTeamSong() },
+                    structureEditableInReadOnly: canEdit
                 )
                 .modelContainer(TeamModelAdapter.previewContainer)
             } else {
@@ -118,6 +119,31 @@ struct TeamSongDetailView: View {
             Text(shareError?.localizedDescription ?? "")
         }
         .onAppear(perform: refreshPreview)
+        .onDisappear { reflectStructureToTeamSong() }
+    }
+
+    /// 편집한 곡 구조(임시 Song.sections)를 TeamSong.sectionsJSON에 반영 + 변경로그 + 동기화.
+    /// 구조 편집은 임시 컨테이너에서 이뤄지므로, 화면을 벗어날 때 최종 상태를 TeamSong에 저장한다.
+    private func reflectStructureToTeamSong() {
+        guard canEdit, let p = previewSong else { return }
+        let newJSON = TeamContentService.sectionsJSON(from: p.sections)
+        guard newJSON != song.sectionsJSON else { return }   // 실제 변경 없으면 종료
+        song.sectionsJSON = newJSON
+        song.lastEditedByUserID = TeamCurrentUser.id
+        song.updatedAt = Date()
+
+        let activity = TeamActivityService(context: teamContext)
+        activity.log(teamID: song.teamID, targetType: .song, targetID: song.id,
+                     changeType: .songStructureEdited,
+                     summary: TeamActivityService.songStructureSummary(title: song.title))
+        try? teamContext.save()
+
+        Task {
+            let all = (try? teamContext.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+            if let team = all.first(where: { $0.id == song.teamID }) {
+                await TeamSyncService.shared.sync(team: team, context: teamContext)
+            }
+        }
     }
 
     /// 팀 곡을 외부 링크로 공유(개인 곡 공유와 동일 — Public DB 업로드 후 공유 시트).

@@ -20,6 +20,8 @@ struct SongDetailView: View {
     var infoEditableInReadOnly: Bool = false
     /// 팀 모드 정보 저장 콜백(임시 Song → TeamSong 역반영용).
     var onInfoSaved: (() -> Void)? = nil
+    /// 팀 모드 — readOnly여도 곡 구조(SongStructureSection) 편집 허용. 반영은 상위 뷰에서 처리.
+    var structureEditableInReadOnly: Bool = false
 
     @State private var isEditingInfo = false
     @State private var isEditingStructure = false
@@ -257,7 +259,8 @@ struct SongDetailView: View {
                     isEditing: $isEditingStructure,
                     showingAddSection: $showingAddSection,
                     editingSection: $editingSection,
-                    isReadOnly: isReadOnly
+                    isReadOnly: isReadOnly,
+                    teamMode: structureEditableInReadOnly
                 )
             }
 

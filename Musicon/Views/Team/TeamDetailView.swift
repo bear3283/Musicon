@@ -30,6 +30,9 @@ struct TeamDetailView: View {
     @State private var showingNameEditor = false
     @State private var nameInput = ""
 
+    // 공유 진단(우측상단 … 메뉴에서 진입)
+    @State private var showingDiagnostics = false
+
     private var myMembership: TeamMembership? {
         members.first { $0.userID == TeamCurrentUser.id }
     }
@@ -68,25 +71,32 @@ struct TeamDetailView: View {
                 }
                 .accessibilityLabel("동기화")
             }
-            if isLeader || team.isSharedWithMe {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if team.isSharedWithMe {
-                            // 공유받은 팀: 나가기(로컬 제거 + 동기화 토큰 정리)
-                            Button(role: .destructive) {
-                                showingLeaveConfirm = true
-                            } label: {
-                                Label("팀 나가기", systemImage: "rectangle.portrait.and.arrow.right")
-                            }
-                        } else if isLeader {
-                            // 내가 만든 팀: 삭제
-                            Button(role: .destructive) {
-                                showingDeleteConfirm = true
-                            } label: {
-                                Label("팀 삭제", systemImage: "trash")
-                            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    // 공유 진단(누가 수락했는지·동기화 상태) — 모든 팀원 접근
+                    Button {
+                        showingDiagnostics = true
+                    } label: {
+                        Label("공유 진단", systemImage: "stethoscope")
+                    }
+                    if team.isSharedWithMe {
+                        Divider()
+                        // 공유받은 팀: 나가기(로컬 제거 + 동기화 토큰 정리)
+                        Button(role: .destructive) {
+                            showingLeaveConfirm = true
+                        } label: {
+                            Label("팀 나가기", systemImage: "rectangle.portrait.and.arrow.right")
                         }
-                        #if DEBUG
+                    } else if isLeader {
+                        Divider()
+                        // 내가 만든 팀: 삭제
+                        Button(role: .destructive) {
+                            showingDeleteConfirm = true
+                        } label: {
+                            Label("팀 삭제", systemImage: "trash")
+                        }
+                    }
+                    #if DEBUG
                         // S13: CloudKit Dev 스키마에 TeamEditRequest 타입을 생성하기 위한 1회용.
                         // 팀장 혼자선 수정요청 UI가 안 떠서, 더미 요청을 만들어 동기화 → 스키마 시딩.
                         Divider()
@@ -100,7 +110,6 @@ struct TeamDetailView: View {
                         Image(systemName: "ellipsis.circle")
                     }
                 }
-            }
         }
         .onAppear {
             loadMembers()
@@ -130,6 +139,9 @@ struct TeamDetailView: View {
         }
         .sheet(isPresented: $showingNameEditor) {
             myNameEditorSheet
+        }
+        .navigationDestination(isPresented: $showingDiagnostics) {
+            TeamShareDiagnosticsView(team: team)
         }
     }
 
@@ -357,11 +369,6 @@ struct TeamDetailView: View {
                 TeamMemberView(team: team)
             } label: {
                 menuRow("person.2", "팀원 관리", "역할·권한 설정")
-            }
-            NavigationLink {
-                TeamShareDiagnosticsView(team: team)
-            } label: {
-                menuRow("stethoscope", "공유 진단", "누가 수락했는지·동기화 상태 확인")
             }
             if myMembership?.can(.approveRequests) ?? false {
                 NavigationLink {
