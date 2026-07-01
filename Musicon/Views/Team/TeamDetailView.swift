@@ -26,6 +26,10 @@ struct TeamDetailView: View {
     @State private var showingShareSheet = false
     @State private var isPreparingShare = false
 
+    // 팀에서 사용할 내 이름 설정/변경
+    @State private var showingNameEditor = false
+    @State private var nameInput = ""
+
     private var myMembership: TeamMembership? {
         members.first { $0.userID == TeamCurrentUser.id }
     }
@@ -45,8 +49,8 @@ struct TeamDetailView: View {
 
             ScrollView {
                 VStack(spacing: Spacing.lg) {
-                    header
-                    inviteCard
+                    identityRow
+                    myNameCard
                     menuSection
                     membersSection
                 }
@@ -98,7 +102,10 @@ struct TeamDetailView: View {
                 }
             }
         }
-        .onAppear(perform: loadMembers)
+        .onAppear {
+            loadMembers()
+            maybePromptForName()
+        }
         .confirmationDialog("이 찬양팀을 삭제할까요?", isPresented: $showingDeleteConfirm, titleVisibility: .visible) {
             Button("삭제", role: .destructive) { deleteTeam() }
             Button("취소", role: .cancel) {}
@@ -121,6 +128,38 @@ struct TeamDetailView: View {
                 TeamShareSheet(share: share, container: TeamSyncService.shared.container, teamName: team.name)
             }
         }
+        .sheet(isPresented: $showingNameEditor) {
+            myNameEditorSheet
+        }
+    }
+
+    // MARK: - My Name Editor
+
+    private var myNameEditorSheet: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("이름", text: $nameInput)
+                        .textInputAutocapitalization(.never)
+                } header: {
+                    Text("팀에서 사용할 이름")
+                } footer: {
+                    Text("다른 팀원에게 이 이름으로 표시됩니다. 언제든 변경할 수 있습니다.")
+                }
+            }
+            .navigationTitle("내 이름")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") { showingNameEditor = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("저장") { saveMyName() }
+                        .disabled(nameInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.height(220)])
     }
 
     // MARK: - Sharing (P2c)
@@ -137,78 +176,132 @@ struct TeamDetailView: View {
         }
     }
 
-    // MARK: - Header
+    // MARK: - Identity Row (로고+팀이름+내역할  |  초대/공유받음)
 
-    private var header: some View {
-        VStack(spacing: Spacing.sm) {
-            ZStack {
-                RoundedRectangle(cornerRadius: CornerRadius.large)
-                    .fill(Color(hex: team.colorHex))
-                    .frame(width: 72, height: 72)
-                Image(systemName: team.iconName)
-                    .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            Text(team.name)
-                .font(.sectionTitle)
-                .foregroundStyle(Color.textPrimary)
-            if let role = myMembership?.role {
-                Text("내 역할 · \(role.displayName)")
-                    .font(.labelLarge)
-                    .foregroundStyle(Color.textSecondary)
-            }
-        }
-        .padding(.top, Spacing.md)
-    }
-
-    // MARK: - Invite
-
-    private var inviteCard: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack {
-                Text(team.isSharedWithMe ? "공유받은 팀" : "팀원 초대")
-                    .font(.labelLarge)
-                    .foregroundStyle(Color.textSecondary)
-                Spacer()
-            }
-            if team.isSharedWithMe {
-                Text(ownerName.map { "\($0)님이 공유한 팀입니다." } ?? "다른 사람이 공유한 팀입니다.")
-                    .font(.cardSubtitle)
-                    .foregroundStyle(Color.textPrimary)
-            } else if isLeader {
-                Button {
-                    Task { await prepareAndPresentShare() }
-                } label: {
-                    HStack {
-                        if isPreparingShare {
-                            ProgressView().tint(.white)
-                        } else {
-                            Image(systemName: "person.crop.circle.badge.plus")
-                        }
-                        Text(isPreparingShare ? "준비 중…" : "팀원 초대하기")
-                    }
-                    .font(.cardTitle)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, Spacing.md)
-                    .background(RoundedRectangle(cornerRadius: CornerRadius.medium).fill(Color.brandAccent))
-                    .foregroundStyle(.white)
+    private var identityRow: some View {
+        HStack(spacing: Spacing.md) {
+            // 블록 A: 팀 정체성
+            HStack(spacing: Spacing.sm) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: CornerRadius.medium)
+                        .fill(Color(hex: team.colorHex))
+                        .frame(width: 52, height: 52)
+                    Image(systemName: team.iconName)
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(.white)
                 }
-                .disabled(isPreparingShare)
-                Text("메시지·메일·링크로 초대하면 곡·콘티 변경이 실시간으로 공유됩니다.")
-                    .font(.labelMedium)
-                    .foregroundStyle(Color.textSecondary)
-            } else {
-                Text("팀장이 팀원을 초대할 수 있습니다.")
-                    .font(.cardSubtitle)
-                    .foregroundStyle(Color.textSecondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(team.name)
+                        .font(.cardTitle)
+                        .foregroundStyle(Color.textPrimary)
+                        .lineLimit(1)
+                    if let role = myMembership?.role {
+                        Text("내 역할 · \(role.displayName)")
+                            .font(.labelMedium)
+                            .foregroundStyle(Color.textSecondary)
+                    }
+                }
             }
+            Spacer(minLength: Spacing.sm)
+            // 블록 B: 초대(팀장) / 공유받음(참가자)
+            inviteOrSharedBlock
         }
         .padding(Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: CornerRadius.large)
                 .fill(Color.surfaceCard)
         )
+    }
+
+    @ViewBuilder
+    private var inviteOrSharedBlock: some View {
+        if team.isSharedWithMe {
+            VStack(spacing: 4) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Color.brandAccent)
+                Text("공유받음")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+                if let owner = ownerName {
+                    Text("\(owner)님")
+                        .font(.labelMedium)
+                        .foregroundStyle(Color.textPrimary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(minWidth: 60)
+        } else if isLeader {
+            Button {
+                Task { await prepareAndPresentShare() }
+            } label: {
+                VStack(spacing: 4) {
+                    if isPreparingShare {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: "person.crop.circle.badge.plus")
+                            .font(.system(size: 20))
+                    }
+                    Text(isPreparingShare ? "준비 중" : "팀원 초대")
+                        .font(.labelMedium)
+                }
+                .foregroundStyle(.white)
+                .padding(.vertical, Spacing.sm)
+                .padding(.horizontal, Spacing.md)
+                .background(RoundedRectangle(cornerRadius: CornerRadius.medium).fill(Color.brandAccent))
+            }
+            .disabled(isPreparingShare)
+            .accessibilityLabel("팀원 초대하기")
+        } else {
+            VStack(spacing: 4) {
+                Image(systemName: "person.2")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Color.textSecondary)
+                Text("팀원")
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            .frame(minWidth: 60)
+        }
+    }
+
+    // MARK: - My Name (팀에서 사용할 내 이름)
+
+    @ViewBuilder
+    private var myNameCard: some View {
+        if let me = myMembership {
+            Button {
+                nameInput = me.displayName
+                showingNameEditor = true
+            } label: {
+                HStack(spacing: Spacing.md) {
+                    Image(systemName: "person.text.rectangle")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Color.brandAccent)
+                        .frame(width: 32)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("팀에서 내 이름")
+                            .font(.labelMedium)
+                            .foregroundStyle(Color.textSecondary)
+                        Text(me.displayName.isEmpty ? "이름 설정하기" : me.displayName)
+                            .font(.cardTitle)
+                            .foregroundStyle(Color.textPrimary)
+                    }
+                    Spacer()
+                    Image(systemName: "pencil")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Color.textSecondary)
+                }
+                .padding(Spacing.md)
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: CornerRadius.large)
+                        .fill(Color.surfaceCard)
+                )
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     // MARK: - Members
@@ -308,6 +401,30 @@ struct TeamDetailView: View {
             errorMessage = error.localizedDescription
         }
     }
+
+    /// 팀에서 사용할 내 이름 저장 → 로컬 반영 후 CloudKit에 push(다른 팀원에게 표시).
+    private func saveMyName() {
+        let trimmed = nameInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let me = myMembership else { showingNameEditor = false; return }
+        me.displayName = trimmed
+        try? modelContext.save()
+        UserDefaults.standard.set(true, forKey: nameSetKey)
+        showingNameEditor = false
+        loadMembers()
+        Task { await TeamSyncService.shared.sync(team: team, context: modelContext) }
+    }
+
+    /// 공유받은 팀에 처음 들어왔고 아직 이름을 정한 적 없으면 이름 설정 시트를 1회 자동 표시.
+    private func maybePromptForName() {
+        guard team.isSharedWithMe,
+              !UserDefaults.standard.bool(forKey: nameSetKey),
+              let me = myMembership else { return }
+        UserDefaults.standard.set(true, forKey: nameSetKey)  // 자동 표시는 한 번만
+        nameInput = me.displayName
+        showingNameEditor = true
+    }
+
+    private var nameSetKey: String { "teamMyNameSet.\(team.id.uuidString)" }
 
     private func syncThisTeam() async {
         await TeamSyncService.shared.sync(team: team, context: modelContext)

@@ -18,6 +18,7 @@ struct TeamSetlistDetailView: View {
     let membership: TeamMembership?
 
     @State private var previewSetlist: Setlist?
+    @State private var pdfVM = SetlistDetailViewModel()
     @State private var showingRequest = false
     @State private var showingReorder = false
     @State private var showingImportSuccess = false
@@ -53,6 +54,20 @@ struct TeamSetlistDetailView: View {
                         Button { showingRequest = true } label: {
                             Label("수정 요청", systemImage: "exclamationmark.bubble")
                         }
+                    }
+                    Menu {
+                        Button {
+                            if let s = previewSetlist { pdfVM.exportToPDF(setlist: s, layout: .landscape2Column) }
+                        } label: {
+                            Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
+                        }
+                        Button {
+                            if let s = previewSetlist { pdfVM.exportToPDF(setlist: s, layout: .portrait1Column) }
+                        } label: {
+                            Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
+                        }
+                    } label: {
+                        Label(LocalizedString.actionExportPDF.localized, systemImage: "doc")
                     }
                     Button {
                         importToMyLibrary()
@@ -103,6 +118,16 @@ struct TeamSetlistDetailView: View {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareError = nil }
         } message: {
             Text(shareError?.localizedDescription ?? "")
+        }
+        .sheet(isPresented: $pdfVM.showingShareSheet) {
+            if let pdfURL = pdfVM.pdfURL {
+                ShareSheet(items: [pdfURL])
+            }
+        }
+        .alert(LocalizedString.alertPDFExportErrorTitle.localized, isPresented: $pdfVM.showingExportError) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text(LocalizedString.alertPDFExportErrorMessage.localized)
         }
         .onAppear(perform: refresh)
     }
