@@ -265,6 +265,11 @@ struct TeamDetailView: View {
             } label: {
                 menuRow("person.2", "팀원 관리", "역할·권한 설정")
             }
+            NavigationLink {
+                TeamShareDiagnosticsView(team: team)
+            } label: {
+                menuRow("stethoscope", "공유 진단", "누가 수락했는지·동기화 상태 확인")
+            }
             if myMembership?.can(.approveRequests) ?? false {
                 NavigationLink {
                     TeamRequestInboxView(teamID: team.id)

@@ -147,4 +147,80 @@ extension TeamSyncService {
         try? context.save()
         print("[TeamSync] left shared team: \(team.name)")
     }
+
+    // MARK: - Diagnostics (공유 상태 진단)
+
+    /// 팀의 CKShare 참가자 목록과 각자의 수락 상태를 조회. 소유자(privateDB)·참가자(sharedDB) 모두 사용.
+    func fetchShareParticipants(for team: WorshipTeam) async
+        -> (hasShare: Bool, participants: [ShareParticipantInfo], error: String?) {
+        let zoneID = Self.zoneID(for: team)
+        let db = database(for: team)
+        let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
+        do {
+            let results = try await db.records(for: [shareID])
+            guard let result = results[shareID] else { return (false, [], nil) }
+            switch result {
+            case .success(let record):
+                guard let share = record as? CKShare else { return (false, [], nil) }
+                return (true, share.participants.map { ShareParticipantInfo(participant: $0) }, nil)
+            case .failure(let error):
+                if let ck = error as? CKError, ck.code == .unknownItem { return (false, [], nil) }
+                return (false, [], error.localizedDescription)
+            }
+        } catch {
+            if Self.isTransient(error) { return (false, [], nil) }
+            return (false, [], error.localizedDescription)
+        }
+    }
+}
+
+/// 진단 화면용 CKShare 참가자 정보(수락 상태 등).
+struct ShareParticipantInfo: Identifiable {
+    let id = UUID()
+    let name: String
+    let role: String
+    let acceptance: String
+    let isAccepted: Bool
+    let permission: String
+
+    init(participant p: CKShare.Participant) {
+        name = Self.nameText(p)
+        role = Self.roleText(p.role)
+        (acceptance, isAccepted) = Self.acceptanceText(p.acceptanceStatus)
+        permission = Self.permissionText(p.permission)
+    }
+
+    private static func nameText(_ p: CKShare.Participant) -> String {
+        if let comps = p.userIdentity.nameComponents {
+            let n = PersonNameComponentsFormatter().string(from: comps)
+            if !n.isEmpty { return n }
+        }
+        if let email = p.userIdentity.lookupInfo?.emailAddress, !email.isEmpty { return email }
+        if let phone = p.userIdentity.lookupInfo?.phoneNumber, !phone.isEmpty { return phone }
+        return "알 수 없음"
+    }
+    private static func roleText(_ r: CKShare.ParticipantRole) -> String {
+        switch r {
+        case .owner: return "소유자"
+        case .privateUser: return "참가자"
+        case .publicUser: return "공개 참가자"
+        default: return "알 수 없음"
+        }
+    }
+    private static func acceptanceText(_ s: CKShare.ParticipantAcceptanceStatus) -> (String, Bool) {
+        switch s {
+        case .accepted: return ("수락됨", true)
+        case .pending: return ("대기 중 (초대됨)", false)
+        case .removed: return ("제거됨", false)
+        default: return ("알 수 없음", false)
+        }
+    }
+    private static func permissionText(_ p: CKShare.ParticipantPermission) -> String {
+        switch p {
+        case .readWrite: return "읽기·쓰기"
+        case .readOnly: return "읽기 전용"
+        case .none: return "권한 없음"
+        default: return "알 수 없음"
+        }
+    }
 }

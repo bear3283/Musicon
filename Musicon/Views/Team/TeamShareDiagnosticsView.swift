@@ -1,0 +1,151 @@
+//
+//  TeamShareDiagnosticsView.swift
+//  Musicon
+//
+//  공유 진단 화면 — CKShare 참가자 수락 상태 + 로컬 팀원 + 동기화 상태를 한눈에.
+//  소유자·참가자 모두 열 수 있어 "누가 수락했고 누가 대기 중인지"를 앱 안에서 확인.
+//
+
+import SwiftUI
+import SwiftData
+import CloudKit
+
+struct TeamShareDiagnosticsView: View {
+    let team: WorshipTeam
+    @Environment(\.modelContext) private var modelContext
+    @StateObject private var sync = TeamSyncService.shared
+
+    @State private var participants: [ShareParticipantInfo] = []
+    @State private var hasShare = false
+    @State private var shareError: String?
+    @State private var isLoading = false
+
+    private var members: [TeamMembership] {
+        ((try? modelContext.fetch(FetchDescriptor<TeamMembership>())) ?? [])
+            .filter { $0.teamID == team.id }
+            .sorted { $0.joinedAt < $1.joinedAt }
+    }
+
+    var body: some View {
+        List {
+            teamInfoSection
+            participantsSection
+            membersSection
+            syncSection
+        }
+        .navigationTitle("공유 진단")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if isLoading {
+                    ProgressView()
+                } else {
+                    Button { Task { await load() } } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityLabel("새로고침")
+                }
+            }
+        }
+        .task { await load() }
+    }
+
+    // MARK: - Sections
+
+    private var teamInfoSection: some View {
+        Section("팀 정보") {
+            infoRow("이름", team.name)
+            infoRow("구분", team.isSharedWithMe ? "공유받은 팀" : "내가 만든 팀")
+            infoRow("공유 존 소유자", team.sharedZoneOwnerName ?? "나")
+            infoRow("팀 ID", team.id.uuidString)
+        }
+    }
+
+    private var participantsSection: some View {
+        Section {
+            if isLoading && participants.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("불러오는 중…").foregroundStyle(.secondary)
+                }
+            } else if let e = shareError {
+                Text("공유 조회 오류: \(e)")
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            } else if !hasShare {
+                Text("아직 공유가 없습니다 (팀원 초대 전).")
+                    .foregroundStyle(.secondary)
+            } else if participants.isEmpty {
+                Text("참가자 없음").foregroundStyle(.secondary)
+            } else {
+                ForEach(participants) { p in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(p.name).font(.headline)
+                            Spacer()
+                            Text(p.acceptance)
+                                .font(.caption).bold()
+                                .foregroundStyle(p.isAccepted ? Color.green : Color.orange)
+                        }
+                        Text("\(p.role) · \(p.permission)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+        } header: {
+            Text("공유 참가자 · 수락 상태")
+        } footer: {
+            Text("‘수락됨’이어야 상대 기기에서 팀이 보입니다. ‘대기 중(초대됨)’은 아직 수락 전이라 팀이 나타나지 않습니다.")
+        }
+    }
+
+    private var membersSection: some View {
+        Section("동기화된 팀원 (로컬 \(members.count)명)") {
+            if members.isEmpty {
+                Text("아직 없음").foregroundStyle(.secondary)
+            } else {
+                ForEach(members, id: \.id) { m in
+                    HStack {
+                        Text(m.displayName.isEmpty ? "(이름 없음)" : m.displayName)
+                        Spacer()
+                        Text(m.role.displayName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+
+    private var syncSection: some View {
+        Section("동기화 상태") {
+            infoRow("동기화 중", sync.isSyncing ? "예" : "아니오")
+            infoRow("마지막 오류", sync.lastSyncError?.localizedDescription ?? "없음")
+        }
+    }
+
+    private func infoRow(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(label).foregroundStyle(.secondary)
+            Spacer()
+            Text(value)
+                .multilineTextAlignment(.trailing)
+                .textSelection(.enabled)
+        }
+        .font(.callout)
+    }
+
+    // MARK: - Load
+
+    private func load() async {
+        isLoading = true
+        defer { isLoading = false }
+        await sync.pullAllTeams(context: modelContext)
+        let result = await sync.fetchShareParticipants(for: team)
+        hasShare = result.hasShare
+        participants = result.participants
+        shareError = result.error
+    }
+}
