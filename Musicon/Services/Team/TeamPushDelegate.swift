@@ -51,16 +51,62 @@ final class TeamPushDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         userDidAcceptCloudKitShareWith metadata: CKShare.Metadata
     ) {
+        // scene 기반이 아닌 경우의 폴백(SwiftUI 앱은 대부분 아래 Scene Delegate로 전달됨).
+        MusiconShareAcceptor.handle(metadata)
+    }
+
+    // MARK: - Scene 연결 (CKShare 수락 콜백 수신용 Scene Delegate 지정)
+
+    /// SwiftUI 앱은 scene 기반이라 application(_:userDidAcceptCloudKitShareWith:)가 호출되지 않는다.
+    /// 커스텀 Scene Delegate를 지정해 windowScene(_:userDidAcceptCloudKitShareWith:)로 수락을 받는다.
+    /// 이게 없으면 참가자가 '열기'를 눌러도 수락이 완료되지 않고 '초대됨'에 머무름(실측 원인).
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        config.delegateClass = MusiconSceneDelegate.self
+        return config
+    }
+}
+
+/// CKShare 수락 콜백 수신용 Scene Delegate.
+/// ⚠️ 윈도우는 SwiftUI(WindowGroup)가 관리 — 여기서 window를 생성/설정하지 않는다.
+final class MusiconSceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    /// 콜드 런치: 앱이 꺼진 상태에서 공유 링크로 실행될 때 메타데이터가 여기로 온다.
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        if let metadata = connectionOptions.cloudKitShareMetadata {
+            MusiconShareAcceptor.handle(metadata)
+        }
+    }
+
+    /// 웜 런치: 앱 실행 중 공유를 수락할 때.
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        userDidAcceptCloudKitShareWith cloudKitShareMetadata: CKShare.Metadata
+    ) {
+        MusiconShareAcceptor.handle(cloudKitShareMetadata)
+    }
+}
+
+/// 수락된 공유 메타데이터 라우팅(팀 공유 → 팀 수락 / 개인 곡·콘티 공유 → 수락 시트).
+enum MusiconShareAcceptor {
+    static func handle(_ metadata: CKShare.Metadata) {
         let isZoneWide = metadata.share.recordID.recordName == CKRecordNameZoneWideShare
         let isTeamZone = metadata.share.recordID.zoneID.zoneName.hasPrefix("team-")
-
         if isZoneWide && isTeamZone {
-            // 찬양팀 초대 수락 — 성공/실패 알림은 acceptShare 내부에서 발신(팀 이름·에러 포함)
+            // 찬양팀 초대 수락 — 성공/실패 알림은 acceptShare 내부에서 발신(팀 이름·에러 포함).
             Task { @MainActor in
                 await TeamSyncService.shared.acceptShare(metadata, context: TeamDataStore.container.mainContext)
             }
         } else {
-            // 개인 곡/콘티 공유 — MusiconApp의 수락 시트로 전달
+            // 개인 곡/콘티 공유 — MusiconApp의 수락 시트로 전달.
             NotificationCenter.default.post(name: .musiconCloudKitShareReceived, object: metadata)
         }
     }
