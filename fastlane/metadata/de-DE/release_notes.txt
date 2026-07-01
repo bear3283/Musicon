@@ -1,4 +1,4 @@
-v2.2.2 — Zusammenarbeit im Lobpreisteam
+v2.2.3 — Zusammenarbeit im Lobpreisteam
 
 • Erstellen Sie ein Team, um Songs und Setlists gemeinsam zu verwalten
 • Echtzeit-Synchronisierung der Teambibliothek über iCloud

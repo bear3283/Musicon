@@ -1,4 +1,4 @@
-v2.2.2 — Colaboração da equipe de louvor
+v2.2.3 — Colaboração da equipe de louvor
 
 • Crie uma equipe para gerenciar músicas e setlists juntos
 • Sincronização em tempo real da biblioteca da equipe via iCloud
