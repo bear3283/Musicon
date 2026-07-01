@@ -120,10 +120,13 @@ final class TeamSyncService: ObservableObject {
                 sharedZones += 1
             }
         } catch {
-            // sharedDB allRecordZones 실패 → 공유받은 팀을 못 받아옴. 이전엔 조용히 삼켜
-            // "수락했는데 목록이 빈" 증상의 원인이 안 보였음 → 배너로 노출(진단 가능하도록).
-            print("[TeamSync] ⚠️ shared pull failed: \(error.localizedDescription)")
-            lastSyncError = error
+            // sharedDB 조회 실패. 단, 참여 중인 공유 팀이 하나도 없는 소유자 전용 사용자에겐
+            // 이 에러가 아무 영향이 없으므로 "동기화 실패" 배너로 경보하지 않음(과잉 경보 제거).
+            // 공유받은 팀이 실제로 있을 때만 진짜 문제로 간주해 배너 노출.
+            print("[TeamSync] shared pull failed: \(error.localizedDescription)")
+            let hasSharedTeams = ((try? context.fetch(FetchDescriptor<WorshipTeam>())) ?? [])
+                .contains { $0.sharedZoneOwnerName != nil }
+            if hasSharedTeams { lastSyncError = error }
         }
 
         try? context.save()

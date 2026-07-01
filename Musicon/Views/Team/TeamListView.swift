@@ -77,8 +77,8 @@ struct TeamListView: View {
             .onChange(of: sync.isSyncing) { _, syncing in
                 if syncing { errorBannerDismissed = false }  // 새 동기화 시작 시 닫힘 해제
             }
-            .navigationTitle("찬양팀")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .tint(Color.brandAccent)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
