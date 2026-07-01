@@ -80,7 +80,7 @@ extension TeamSyncService {
                 print("[TeamSync] direct shared pull ok: \(sharedZoneID.zoneName)")
             } catch {
                 print("[TeamSync] ❌ direct shared pull failed: \(error.localizedDescription)")
-                lastSyncError = error
+                if !Self.isTransient(error) { lastSyncError = error }
             }
             await pullAllTeams(context: context)
             // C2: 수락한 본인의 멤버십 보장(없으면 팀원으로 생성·업로드) → "권한 없는 유령 상태" 방지

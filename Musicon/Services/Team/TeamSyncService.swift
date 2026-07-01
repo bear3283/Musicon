@@ -87,13 +87,23 @@ final class TeamSyncService: ObservableObject {
             print("[TeamSync] sync complete: \(team.name)\(team.isSharedWithMe ? " [shared]" : "")")
         } catch {
             print("[TeamSync] ❌ sync failed: \(error.localizedDescription)")
-            lastSyncError = error
+            if !Self.isTransient(error) { lastSyncError = error }
         }
+    }
+
+    /// 일시적/무해 에러는 '동기화 실패' 배너로 노출하지 않음(재시도로 해결되는 잡음).
+    /// operationCancelled: 겹치는 요청/화면 이탈로 진행 중 CloudKit 호출이 취소될 때 흔히 발생.
+    static func isTransient(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let ck = error as? CKError, ck.code == .operationCancelled { return true }
+        return false
     }
 
     /// 내 모든 팀 다운로드(앱 진입/새로고침 시).
     /// Private DB(내가 만든 팀) + Shared DB(공유받은 팀)의 team-* 존을 모두 발견·수신(P2b 다기기 + P2c 공유).
     func pullAllTeams(context: ModelContext) async {
+        // 중복 동시 실행 방지 — 겹치는 pull이 서로 취소(operationCancelled)되는 것을 예방.
+        guard !isSyncing else { return }
         isSyncing = true
         lastSyncError = nil   // 새 시도 시작 시 이전 에러 초기화(성공하면 배너 사라짐)
         defer { isSyncing = false }
@@ -108,7 +118,7 @@ final class TeamSyncService: ObservableObject {
             }
         } catch {
             print("[TeamSync] ⚠️ private pull failed: \(error.localizedDescription)")
-            lastSyncError = error
+            if !Self.isTransient(error) { lastSyncError = error }
         }
 
         // 2) 공유받은 팀(Shared DB) — 존의 ownerName이 소유자 것이므로 로컬 팀에 기록.
@@ -123,7 +133,7 @@ final class TeamSyncService: ObservableObject {
             // shared 분기 실패도 실제 에러를 그대로 노출(진단용). 참가자가 공유 팀을 못 받는
             // 원인을 숨기지 않도록 조건 없이 설정 — 배너에 실제 CKError가 표시됨.
             print("[TeamSync] ⚠️ shared pull failed: \(error.localizedDescription)")
-            lastSyncError = error
+            if !Self.isTransient(error) { lastSyncError = error }
         }
 
         try? context.save()
