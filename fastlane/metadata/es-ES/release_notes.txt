@@ -1,4 +1,4 @@
-v2.2.3 — Colaboración del equipo de alabanza
+v2.2.4 — Colaboración del equipo de alabanza
 
 • Crea un equipo para gestionar canciones y listas juntos
 • Sincronización en tiempo real de la biblioteca del equipo con iCloud

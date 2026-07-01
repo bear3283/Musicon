@@ -1,4 +1,4 @@
-v2.2.3 — Worship Team Collaboration
+v2.2.4 — Worship Team Collaboration
 
 • Create a team to manage songs and setlists together
 • Real-time team library sync via iCloud

@@ -1,4 +1,4 @@
-v2.2.3 — Collaborazione del team di lode
+v2.2.4 — Collaborazione del team di lode
 
 • Crea un team per gestire brani e scalette insieme
 • Sincronizzazione in tempo reale della libreria del team tramite iCloud
