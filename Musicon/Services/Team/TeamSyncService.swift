@@ -120,13 +120,10 @@ final class TeamSyncService: ObservableObject {
                 sharedZones += 1
             }
         } catch {
-            // sharedDB 조회 실패. 단, 참여 중인 공유 팀이 하나도 없는 소유자 전용 사용자에겐
-            // 이 에러가 아무 영향이 없으므로 "동기화 실패" 배너로 경보하지 않음(과잉 경보 제거).
-            // 공유받은 팀이 실제로 있을 때만 진짜 문제로 간주해 배너 노출.
-            print("[TeamSync] shared pull failed: \(error.localizedDescription)")
-            let hasSharedTeams = ((try? context.fetch(FetchDescriptor<WorshipTeam>())) ?? [])
-                .contains { $0.sharedZoneOwnerName != nil }
-            if hasSharedTeams { lastSyncError = error }
+            // shared 분기 실패도 실제 에러를 그대로 노출(진단용). 참가자가 공유 팀을 못 받는
+            // 원인을 숨기지 않도록 조건 없이 설정 — 배너에 실제 CKError가 표시됨.
+            print("[TeamSync] ⚠️ shared pull failed: \(error.localizedDescription)")
+            lastSyncError = error
         }
 
         try? context.save()

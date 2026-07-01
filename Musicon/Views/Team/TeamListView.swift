@@ -141,9 +141,12 @@ struct TeamListView: View {
                 Text("동기화에 실패했습니다")
                     .font(.labelLarge)
                     .foregroundStyle(Color.textPrimary)
-                Text("네트워크·iCloud 로그인을 확인해주세요")
+                // 실제 에러 사유를 그대로 노출 — 고정 문구는 원인 진단에 도움이 안 돼
+                // 실제 CKError 설명을 보여줌(네트워크/권한/스키마 등 구분 가능).
+                Text(sync.lastSyncError?.localizedDescription ?? "네트워크·iCloud 로그인을 확인해주세요")
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
+                    .lineLimit(4)
             }
             Spacer()
             Button("다시 시도") {
