@@ -40,7 +40,7 @@ enum MainTab: Int, CaseIterable {
         switch self {
         case .songs: return "music.note"
         case .setlists: return "music.note.list"
-        case .team: return "person.3.fill"
+        case .team: return "person.3"
         case .settings: return "gearshape"
         }
     }

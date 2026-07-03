@@ -324,57 +324,74 @@ struct CreateSongView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.lg)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Spacing.md) {
-                        ForEach(Array(sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                            if let uiImage = UIImage(data: imageData) {
-                                let pinCount = sectionPins.filter { $0.imageIndex == index }.count
-                                Image(uiImage: uiImage)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(height: DeviceType.isIPad ? 600 : 400)
-                                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                                    .overlay(alignment: .topTrailing) {
-                                        Button {
-                                            sheetMusicImages.remove(at: index)
-                                            sectionPins.removeAll { $0.imageIndex == index }
-                                            sectionPins = sectionPins.map { pin in
-                                                var p = pin
-                                                if p.imageIndex > index { p.imageIndex -= 1 }
-                                                return p
+                // 기존 곡 상세(SheetMusicSection)와 동일한 표시 방식 — 가로 스크롤 + 각 이미지를
+                // 너비에 꽉 채움(높이 400 고정 아님). 추가 중에도 저장 후와 같은 크기/비율(WYSIWYG).
+                // 컨테이너 높이는 첫 이미지 비율로 계산(상세와 동일 로직).
+                let calcHeight: CGFloat = {
+                    if let firstData = sheetMusicImages.first,
+                       let firstImage = UIImage(data: firstData) {
+                        let screenWidth = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
+                        let aspectRatio = firstImage.size.height / firstImage.size.width
+                        let estimatedWidth = screenWidth - 32
+                        return min(max(estimatedWidth * aspectRatio, 300), DeviceType.isIPad ? 600 : 560)
+                    }
+                    return DeviceType.isIPad ? 600 : 400
+                }()
+
+                GeometryReader { geometry in
+                    let imageWidth = geometry.size.width
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 16) {
+                            ForEach(Array(sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
+                                if let uiImage = UIImage(data: imageData) {
+                                    let pinCount = sectionPins.filter { $0.imageIndex == index }.count
+                                    Image(uiImage: uiImage)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: imageWidth)
+                                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                                        .overlay(alignment: .topTrailing) {
+                                            Button {
+                                                sheetMusicImages.remove(at: index)
+                                                sectionPins.removeAll { $0.imageIndex == index }
+                                                sectionPins = sectionPins.map { pin in
+                                                    var p = pin
+                                                    if p.imageIndex > index { p.imageIndex -= 1 }
+                                                    return p
+                                                }
+                                            } label: {
+                                                Image(systemName: "xmark.circle.fill")
+                                                    .font(.system(size: 20))
+                                                    .foregroundStyle(.white)
+                                                    .background(
+                                                        Circle()
+                                                            .fill(.red)
+                                                            .frame(width: 20, height: 20)
+                                                    )
                                             }
-                                        } label: {
-                                            Image(systemName: "xmark.circle.fill")
-                                                .font(.system(size: 20))
-                                                .foregroundStyle(.white)
-                                                .background(
-                                                    Circle()
-                                                        .fill(.red)
-                                                        .frame(width: 20, height: 20)
-                                                )
+                                            .padding(8)
                                         }
-                                        .padding(8)
-                                    }
-                                    .overlay(alignment: .bottomTrailing) {
-                                        if pinCount > 0 {
-                                            Label("\(pinCount)", systemImage: "pin.fill")
-                                                .font(.caption2.bold())
-                                                .foregroundStyle(.white)
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 4)
-                                                .background(Color.accentGold)
-                                                .clipShape(Capsule())
-                                                .padding(8)
+                                        .overlay(alignment: .bottomTrailing) {
+                                            if pinCount > 0 {
+                                                Label("\(pinCount)", systemImage: "pin.fill")
+                                                    .font(.caption2.bold())
+                                                    .foregroundStyle(.white)
+                                                    .padding(.horizontal, 8)
+                                                    .padding(.vertical, 4)
+                                                    .background(Color.accentGold)
+                                                    .clipShape(Capsule())
+                                                    .padding(8)
+                                            }
                                         }
-                                    }
-                                    .onTapGesture {
-                                        selectedImageIndex = index
-                                    }
+                                        .onTapGesture {
+                                            selectedImageIndex = index
+                                        }
+                                }
                             }
                         }
                     }
-                    .padding(.horizontal)
                 }
+                .frame(height: calcHeight)
             }
 
             // 악보 추가 버튼들
