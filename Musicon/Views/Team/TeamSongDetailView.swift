@@ -228,28 +228,7 @@ struct TeamSongDetailView: View {
     /// 팀 곡을 내 개인 곡 라이브러리(저장소 A)로 복제. 팀 곡과 독립.
     private func importToMyLibrary() {
         let ctx = MusiconApp.sharedModelContainer.mainContext
-        let newSong = Song(
-            title: song.title,
-            tempo: song.tempo,
-            key: song.key,
-            timeSignature: song.timeSignature,
-            youtubeLink: song.youtubeLink,
-            sheetMusicImages: song.sheetMusicImages
-        )
-        newSong.notes = song.notes
-        newSong.sectionPinsJSON = song.sectionPinsJSON
-        newSong.chordPinsJSON = song.chordPinsJSON
-        newSong.annotationDataPerImage = song.annotationDataPerImage
-        newSong.annotationCanvasSizesJSON = song.annotationCanvasSizesJSON
-        newSong.sections = TeamContentService.decodeSections(song.sectionsJSON).map { sv in
-            SongSection(
-                type: SectionType(rawValue: sv.typeRawValue) ?? .verse,
-                order: sv.order,
-                customLabel: sv.customLabel,
-                customName: sv.customName
-            )
-        }
-        ctx.insert(newSong)
+        TeamContentService.importSongToPersonal(song, into: ctx)
         try? ctx.save()
         showingImportSuccess = true
     }

@@ -67,6 +67,76 @@ struct TeamContentService {
         }.sorted { $0.order < $1.order }
     }
 
+    // MARK: - Import Team → Personal (팀 자료 → 개인 라이브러리 격리 복제)
+
+    /// 팀 곡 → 개인 곡(저장소 A)으로 값 복사 복제. 팀 곡과 독립.
+    /// `context.save()`는 호출자 책임(일괄 가져오기 시 마지막에 한 번만 저장하기 위함).
+    @discardableResult
+    static func importSongToPersonal(_ song: TeamSong, into context: ModelContext) -> Song {
+        let newSong = Song(
+            title: song.title,
+            tempo: song.tempo,
+            key: song.key,
+            timeSignature: song.timeSignature,
+            youtubeLink: song.youtubeLink,
+            sheetMusicImages: song.sheetMusicImages
+        )
+        newSong.notes = song.notes
+        newSong.sectionPinsJSON = song.sectionPinsJSON
+        newSong.chordPinsJSON = song.chordPinsJSON
+        newSong.annotationDataPerImage = song.annotationDataPerImage
+        newSong.annotationCanvasSizesJSON = song.annotationCanvasSizesJSON
+        newSong.sections = decodeSections(song.sectionsJSON).map { sv in
+            SongSection(
+                type: SectionType(rawValue: sv.typeRawValue) ?? .verse,
+                order: sv.order,
+                customLabel: sv.customLabel,
+                customName: sv.customName
+            )
+        }
+        context.insert(newSong)
+        return newSong
+    }
+
+    /// 팀 콘티 → 개인 콘티(저장소 A)으로 값 복사 복제(곡 포함). 팀 콘티와 독립.
+    /// `context.save()`는 호출자 책임.
+    @discardableResult
+    static func importSetlistToPersonal(_ setlist: TeamSetlist, into context: ModelContext) -> Setlist {
+        let newSetlist = Setlist(
+            title: setlist.title,
+            performanceDate: setlist.performanceDate,
+            notes: setlist.notes
+        )
+        let items = (setlist.items ?? []).sorted { $0.order < $1.order }.map { ti -> SetlistItem in
+            let item = SetlistItem(
+                order: ti.order,
+                title: ti.title,
+                key: ti.key,
+                tempo: ti.tempo,
+                timeSignature: ti.timeSignature,
+                notes: ti.notes,
+                youtubeLink: ti.youtubeLink,
+                sheetMusicImages: ti.sheetMusicImages,
+                sections: decodeSections(ti.sectionsJSON).map { sv in
+                    SetlistItemSection(
+                        type: SectionType(rawValue: sv.typeRawValue) ?? .verse,
+                        order: sv.order,
+                        customLabel: sv.customLabel,
+                        customName: sv.customName
+                    )
+                }
+            )
+            item.sectionPinsJSON = ti.sectionPinsJSON
+            item.chordPinsJSON = ti.chordPinsJSON
+            item.annotationDataPerImage = ti.annotationDataPerImage
+            item.annotationCanvasSizesJSON = ti.annotationCanvasSizesJSON
+            return item
+        }
+        newSetlist.items = items
+        context.insert(newSetlist)
+        return newSetlist
+    }
+
     // MARK: - Add Personal → Team (R3, R4 격리 복제)
 
     /// 개인 곡을 팀으로 복제 추가. 값 복사만 수행 → 원본 무영향.

@@ -4,6 +4,7 @@
 //
 //  팀 곡·콘티·폴더 통합 브라우저 (P3, R5) — 폴더로 진입하며 곡/콘티를 함께 표시.
 //  권한(editContent/manageFolders)에 따라 추가·삭제 노출. 변경 후 CloudKit 동기화.
+//  다중선택 모드로 곡/콘티를 내 개인 라이브러리(저장소 A)로 일괄 가져오기 지원.
 //
 
 import SwiftUI
@@ -30,12 +31,26 @@ struct TeamContentBrowserView: View {
     @State private var showingCreateFolder = false
     @State private var newFolderName = ""
 
+    // 다중선택(가져오기) — 곡/콘티는 별개 Set으로 추적해 탭을 넘나들며 선택 가능.
+    @State private var isSelecting = false
+    @State private var selectedSongIDs: Set<UUID> = []
+    @State private var selectedSetlistIDs: Set<UUID> = []
+    @State private var showingImportSuccess = false
+    @State private var importedSongCount = 0
+    @State private var importedSetlistCount = 0
+
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
     private var canManageFolders: Bool { membership?.can(.manageFolders) ?? false }
 
-    /// 현재 탭에 표시할 항목이 없는지(폴더 + 해당 타입 모두 비어있음)
+    /// 선택 가능한 항목(곡·콘티 중 하나라도) 존재 여부 — 선택 버튼 노출 조건.
+    private var hasSelectableItems: Bool { !songs.isEmpty || !setlists.isEmpty }
+    private var selectedCount: Int { selectedSongIDs.count + selectedSetlistIDs.count }
+
+    /// 현재 탭에 표시할 항목이 없는지. 선택 모드에서는 폴더를 숨기므로 항목만 판단.
     private var isCurrentTabEmpty: Bool {
-        folders.isEmpty && (contentTab == .songs ? songs.isEmpty : setlists.isEmpty)
+        let itemsEmpty = contentTab == .songs ? songs.isEmpty : setlists.isEmpty
+        if isSelecting { return itemsEmpty }
+        return folders.isEmpty && itemsEmpty
     }
 
     var body: some View {
@@ -63,23 +78,43 @@ struct TeamContentBrowserView: View {
         .navigationTitle(folder?.name ?? "팀 자료실")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if canEdit || canManageFolders {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if canEdit {
-                            Button { showingAddPicker = true } label: {
-                                Label("내 곡/콘티 추가", systemImage: "plus.rectangle.on.folder")
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: Spacing.sm) {
+                    if hasSelectableItems {
+                        Button {
+                            withAnimation(MusiconMotion.transition) {
+                                if isSelecting { exitSelection() } else { isSelecting = true }
                             }
+                        } label: {
+                            Image(systemName: isSelecting ? "xmark.circle.fill" : "checkmark.circle")
+                                .foregroundStyle(isSelecting ? Color.secondary : Color.brandAccent)
                         }
-                        if canManageFolders {
-                            Button { showingCreateFolder = true } label: {
-                                Label("폴더 만들기", systemImage: "folder.badge.plus")
+                        .accessibilityLabel(isSelecting ? "선택 취소" : "선택")
+                        .sensoryFeedback(MusiconHaptic.selection, trigger: isSelecting)
+                    }
+
+                    if !isSelecting && (canEdit || canManageFolders) {
+                        Menu {
+                            if canEdit {
+                                Button { showingAddPicker = true } label: {
+                                    Label("내 곡/콘티 추가", systemImage: "plus.rectangle.on.folder")
+                                }
                             }
+                            if canManageFolders {
+                                Button { showingCreateFolder = true } label: {
+                                    Label("폴더 만들기", systemImage: "folder.badge.plus")
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "plus")
                         }
-                    } label: {
-                        Image(systemName: "plus")
                     }
                 }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if isSelecting && selectedCount > 0 {
+                selectionActionBar
             }
         }
         .sheet(isPresented: $showingAddPicker, onDismiss: reload) {
@@ -96,6 +131,11 @@ struct TeamContentBrowserView: View {
             Button("취소", role: .cancel) { newFolderName = "" }
             Button("만들기") { createFolder() }
         }
+        .alert("내 라이브러리로 가져왔습니다", isPresented: $showingImportSuccess) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text(importSuccessMessage)
+        }
         .onAppear {
             if !didInitTab { contentTab = initialTab; didInitTab = true }
             reload()
@@ -105,9 +145,12 @@ struct TeamContentBrowserView: View {
     // MARK: - Content List
 
     /// 폴더(공통) + 현재 탭(곡/콘티) 항목. 개인 목록과 동일한 카드 스타일.
+    /// 선택 모드에서는 폴더를 숨기고, 곡/콘티 행을 탭으로 선택 가능하게 전환.
     private var contentList: some View {
-        List {
-            if !folders.isEmpty {
+        List(selection: isSelecting
+             ? (contentTab == .songs ? $selectedSongIDs : $selectedSetlistIDs)
+             : .constant(Set<UUID>())) {
+            if !isSelecting && !folders.isEmpty {
                 Section("폴더") {
                     ForEach(folders) { f in
                         NavigationLink {
@@ -131,15 +174,21 @@ struct TeamContentBrowserView: View {
                 if !songs.isEmpty {
                     Section("곡") {
                         ForEach(songs) { s in
-                            NavigationLink {
-                                TeamSongDetailView(song: s, membership: membership)
-                            } label: {
-                                TeamSongRowView(song: s)
-                            }
-                            .swipeActions {
-                                if membership?.can(.deleteContent) ?? false {
-                                    Button(role: .destructive) { deleteSong(s) } label: {
-                                        Label("삭제", systemImage: "trash")
+                            Group {
+                                if isSelecting {
+                                    TeamSongRowView(song: s).tag(s.id)
+                                } else {
+                                    NavigationLink {
+                                        TeamSongDetailView(song: s, membership: membership)
+                                    } label: {
+                                        TeamSongRowView(song: s)
+                                    }
+                                    .swipeActions {
+                                        if membership?.can(.deleteContent) ?? false {
+                                            Button(role: .destructive) { deleteSong(s) } label: {
+                                                Label("삭제", systemImage: "trash")
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -151,15 +200,21 @@ struct TeamContentBrowserView: View {
                 if !setlists.isEmpty {
                     Section("콘티") {
                         ForEach(setlists) { sl in
-                            NavigationLink {
-                                TeamSetlistDetailView(setlist: sl, membership: membership)
-                            } label: {
-                                TeamSetlistRowView(setlist: sl)
-                            }
-                            .swipeActions {
-                                if membership?.can(.deleteContent) ?? false {
-                                    Button(role: .destructive) { deleteSetlist(sl) } label: {
-                                        Label("삭제", systemImage: "trash")
+                            Group {
+                                if isSelecting {
+                                    TeamSetlistRowView(setlist: sl).tag(sl.id)
+                                } else {
+                                    NavigationLink {
+                                        TeamSetlistDetailView(setlist: sl, membership: membership)
+                                    } label: {
+                                        TeamSetlistRowView(setlist: sl)
+                                    }
+                                    .swipeActions {
+                                        if membership?.can(.deleteContent) ?? false {
+                                            Button(role: .destructive) { deleteSetlist(sl) } label: {
+                                                Label("삭제", systemImage: "trash")
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -171,6 +226,53 @@ struct TeamContentBrowserView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .environment(\.editMode, isSelecting ? .constant(.active) : .constant(.inactive))
+    }
+
+    // MARK: - Selection Action Bar (가져오기)
+
+    /// 개인 목록(SongListView)의 선택 액션 바와 동일한 형태 — 선택 개수 + 현재 탭 전체선택 + 가져오기.
+    private var selectionActionBar: some View {
+        HStack(spacing: 10) {
+            Text("\(selectedCount)개 선택됨")
+                .font(.cardSubtitle)
+                .foregroundStyle(Color.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            Spacer(minLength: 4)
+
+            Button {
+                toggleSelectAllCurrentTab()
+            } label: {
+                Text(isCurrentTabAllSelected ? "현재 탭 해제" : "현재 탭 전체")
+                    .font(.cardSubtitle)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .disabled(currentTabIDs.isEmpty)
+
+            Button {
+                importSelected()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "square.and.arrow.down")
+                    Text("가져오기 (\(selectedCount))")
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(LinearGradient.accentGlow)
+                .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 0.8)
+                .fixedSize()
+            }
+            .disabled(selectedCount == 0)
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.md)
+        .musicGlass(radius: 0)
     }
 
     // MARK: - Rows
@@ -193,7 +295,7 @@ struct TeamContentBrowserView: View {
             Text(canEdit ? "\(kind)을(를) 추가해보세요" : "아직 \(kind)이(가) 없습니다")
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
-            if canEdit {
+            if canEdit && !isSelecting {
                 Button {
                     showingAddPicker = true
                 } label: {
@@ -208,6 +310,61 @@ struct TeamContentBrowserView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - Selection Helpers
+
+    /// 현재 탭에 표시 중인 항목 ID 목록(전체선택 대상).
+    private var currentTabIDs: [UUID] {
+        contentTab == .songs ? songs.map(\.id) : setlists.map(\.id)
+    }
+
+    /// 현재 탭 항목이 모두 선택됐는지.
+    private var isCurrentTabAllSelected: Bool {
+        let ids = Set(currentTabIDs)
+        guard !ids.isEmpty else { return false }
+        let selected = contentTab == .songs ? selectedSongIDs : selectedSetlistIDs
+        return ids.isSubset(of: selected)
+    }
+
+    private func toggleSelectAllCurrentTab() {
+        let ids = Set(currentTabIDs)
+        if contentTab == .songs {
+            if ids.isSubset(of: selectedSongIDs) { selectedSongIDs.subtract(ids) }
+            else { selectedSongIDs.formUnion(ids) }
+        } else {
+            if ids.isSubset(of: selectedSetlistIDs) { selectedSetlistIDs.subtract(ids) }
+            else { selectedSetlistIDs.formUnion(ids) }
+        }
+    }
+
+    private func exitSelection() {
+        isSelecting = false
+        selectedSongIDs.removeAll()
+        selectedSetlistIDs.removeAll()
+    }
+
+    private var importSuccessMessage: String {
+        var parts: [String] = []
+        if importedSongCount > 0 { parts.append("곡 \(importedSongCount)개") }
+        if importedSetlistCount > 0 { parts.append("콘티 \(importedSetlistCount)개") }
+        let what = parts.joined(separator: ", ")
+        return "\(what)를 내 라이브러리로 가져왔습니다. 팀 자료와 별개로 자유롭게 수정할 수 있습니다."
+    }
+
+    /// 선택한 팀 곡/콘티를 내 개인 라이브러리(저장소 A)로 일괄 복제. 저장은 마지막에 한 번만.
+    private func importSelected() {
+        let ctx = MusiconApp.sharedModelContainer.mainContext
+        let songsToImport = songs.filter { selectedSongIDs.contains($0.id) }
+        let setlistsToImport = setlists.filter { selectedSetlistIDs.contains($0.id) }
+        for s in songsToImport { TeamContentService.importSongToPersonal(s, into: ctx) }
+        for sl in setlistsToImport { TeamContentService.importSetlistToPersonal(sl, into: ctx) }
+        try? ctx.save()
+
+        importedSongCount = songsToImport.count
+        importedSetlistCount = setlistsToImport.count
+        withAnimation(MusiconMotion.transition) { exitSelection() }
+        showingImportSuccess = true
     }
 
     // MARK: - Data

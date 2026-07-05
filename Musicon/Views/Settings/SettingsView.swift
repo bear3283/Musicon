@@ -35,7 +35,7 @@ struct SettingsView: View {
                 .scrollContentBackground(.hidden)
                 .contentMargins(.top, 0, for: .scrollContent)
             }
-            .navigationTitle(LocalizedString.tabSettings.localized)
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if DeviceType.isIPad {
