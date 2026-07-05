@@ -31,6 +31,9 @@ final class TeamSetlist {
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
 
+    /// 마지막으로 서버와 동기화된 CKRecord systemFields(아카이브) — 낙관적 동시성/3-way 병합용(로컬 전용, push 안 함).
+    var ckSystemFields: Data? = nil
+
     init(
         id: UUID = UUID(),
         teamID: UUID,
@@ -87,6 +90,12 @@ final class TeamSetlistItem {
     @Attribute(.externalStorage)
     var annotationDataPerImage: [Data] = []
     var annotationCanvasSizesJSON: String?
+
+    /// 마지막 로컬 변경 시각 — pull 충돌 가드(isLocalNewer)로 로컬 미푸시 편집(재정렬 등) 보호.
+    var updatedAt: Date = Date()
+
+    /// 마지막으로 서버와 동기화된 CKRecord systemFields(아카이브) — 낙관적 동시성/3-way 병합용(로컬 전용, push 안 함).
+    var ckSystemFields: Data? = nil
 
     init(
         id: UUID = UUID(),

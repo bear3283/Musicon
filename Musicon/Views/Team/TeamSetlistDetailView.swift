@@ -160,38 +160,7 @@ struct TeamSetlistDetailView: View {
     /// 팀 콘티를 내 개인 콘티 라이브러리(저장소 A)로 복제(곡 포함). 팀 콘티와 독립.
     private func importToMyLibrary() {
         let ctx = MusiconApp.sharedModelContainer.mainContext
-        let newSetlist = Setlist(
-            title: setlist.title,
-            performanceDate: setlist.performanceDate,
-            notes: setlist.notes
-        )
-        let items = (setlist.items ?? []).sorted { $0.order < $1.order }.map { ti -> SetlistItem in
-            let item = SetlistItem(
-                order: ti.order,
-                title: ti.title,
-                key: ti.key,
-                tempo: ti.tempo,
-                timeSignature: ti.timeSignature,
-                notes: ti.notes,
-                youtubeLink: ti.youtubeLink,
-                sheetMusicImages: ti.sheetMusicImages,
-                sections: TeamContentService.decodeSections(ti.sectionsJSON).map { sv in
-                    SetlistItemSection(
-                        type: SectionType(rawValue: sv.typeRawValue) ?? .verse,
-                        order: sv.order,
-                        customLabel: sv.customLabel,
-                        customName: sv.customName
-                    )
-                }
-            )
-            item.sectionPinsJSON = ti.sectionPinsJSON
-            item.chordPinsJSON = ti.chordPinsJSON
-            item.annotationDataPerImage = ti.annotationDataPerImage
-            item.annotationCanvasSizesJSON = ti.annotationCanvasSizesJSON
-            return item
-        }
-        newSetlist.items = items
-        ctx.insert(newSetlist)
+        TeamContentService.importSetlistToPersonal(setlist, into: ctx)
         try? ctx.save()
         showingImportSuccess = true
     }
@@ -242,7 +211,10 @@ private struct TeamSetlistReorderView: View {
 
     private func moveItems(from source: IndexSet, to destination: Int) {
         items.move(fromOffsets: source, toOffset: destination)
-        for (idx, item) in items.enumerated() { item.order = idx }
+        for (idx, item) in items.enumerated() where item.order != idx {
+            item.order = idx
+            item.updatedAt = Date()
+        }
     }
 
     private func commitReorder() {

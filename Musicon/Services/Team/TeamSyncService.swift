@@ -25,6 +25,12 @@ final class TeamSyncService: ObservableObject {
     @Published var isSyncing = false
     @Published var lastSyncError: Error?
 
+    /// C2: 동기화 진행 중 들어온 pullAll 요청을 버리지 않고 1회 합쳐 재실행하기 위한 플래그.
+    private var pendingPullAll = false
+
+    /// D1: 동기화 관측 지표(진단 화면 노출). 마지막 실행 결과 + 누적 카운터.
+    @Published var stats = TeamSyncStats()
+
     // lazy: 앱 시작/StateObject 생성 시점이 아니라 실제 동기화 호출 시에만 CKContainer 생성.
     // (init 부작용 제거 — entitlements 없는 환경에서의 조기 트랩도 회피)
     lazy var container = CKContainer(identifier: "iCloud.com.bear3745.Musicon.v2")
@@ -51,7 +57,9 @@ final class TeamSyncService: ObservableObject {
 
     func ensureZone(_ zoneID: CKRecordZone.ID) async throws {
         let zone = CKRecordZone(zoneID: zoneID)
-        _ = try await privateDB.modifyRecordZones(saving: [zone], deleting: [])
+        _ = try await withRetry("ensureZone \(zoneID.zoneName)") {
+            try await self.privateDB.modifyRecordZones(saving: [zone], deleting: [])
+        }
         print("[TeamSync] zone ready: \(zoneID.zoneName)")
     }
 
@@ -71,9 +79,10 @@ final class TeamSyncService: ObservableObject {
 
     /// 팀 단위 전체 동기화: 존 보장 → 업로드 → 다운로드.
     func sync(team: WorshipTeam, context: ModelContext) async {
+        guard await accountReady() else { return }   // C4: 계정 프리플라이트
         isSyncing = true
         lastSyncError = nil
-        defer { isSyncing = false }
+        beginRun()   // D1
         do {
             let zoneID = Self.zoneID(for: team)
             let db = database(for: team)
@@ -89,55 +98,142 @@ final class TeamSyncService: ObservableObject {
             print("[TeamSync] ❌ sync failed: \(error.localizedDescription)")
             if !Self.isTransient(error) { lastSyncError = error }
         }
+        endRun()   // D1
+        isSyncing = false
+        // C2: 이 동기화 중 들어온 pullAll 요청을 소진(유실 방지).
+        if pendingPullAll {
+            pendingPullAll = false
+            await pullAllTeams(context: context)
+        }
     }
 
-    /// 일시적/무해 에러는 '동기화 실패' 배너로 노출하지 않음(재시도로 해결되는 잡음).
+    /// 일시적/무해 에러는 '동기화 실패' 배너로 노출하지 않음(재시도/재연결로 해결되는 잡음).
     /// operationCancelled: 겹치는 요청/화면 이탈로 진행 중 CloudKit 호출이 취소될 때 흔히 발생.
     static func isTransient(_ error: Error) -> Bool {
         if error is CancellationError { return true }
-        if let ck = error as? CKError, ck.code == .operationCancelled { return true }
+        if let ck = error as? CKError {
+            switch ck.code {
+            case .operationCancelled, .networkUnavailable, .networkFailure,
+                 .serviceUnavailable, .requestRateLimited, .zoneBusy, .serverResponseLost:
+                return true
+            default:
+                return false
+            }
+        }
         return false
+    }
+
+    /// C1: 재시도해볼 가치가 있는 일시적 CloudKit 에러(네트워크/부하/레이트리밋).
+    static func isRetryable(_ error: CKError) -> Bool {
+        switch error.code {
+        case .networkUnavailable, .networkFailure, .serviceUnavailable,
+             .requestRateLimited, .zoneBusy, .serverResponseLost:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// C1: 일시적 에러에 지수 백오프로 재시도. `retryAfterSeconds`가 있으면 그 값을 우선 준수.
+    /// 재시도 불가 에러(zoneNotFound, changeTokenExpired, serverRecordChanged 등)는 즉시 던져 호출부가 처리.
+    func withRetry<T>(_ label: String, maxAttempts: Int = 4, _ op: () async throws -> T) async throws -> T {
+        var attempt = 0
+        while true {
+            do {
+                return try await op()
+            } catch let error as CKError {
+                attempt += 1
+                guard Self.isRetryable(error), attempt < maxAttempts else { throw error }
+                stats.lastRetries += 1
+                stats.totalRetries += 1
+                let delay = error.retryAfterSeconds ?? min(pow(2.0, Double(attempt)), 8.0)
+                print("[TeamSync] ⏳ retry \(label) in \(String(format: "%.1f", delay))s (\(attempt)/\(maxAttempts)) — code \(error.code.rawValue)")
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            }
+        }
+    }
+
+    /// C4: iCloud 계정 프리플라이트. 사용 가능일 때만 동기화 진행. 미로그인/제한은 조용히 건너뜀
+    /// (전역 CloudKitManager가 사용자 안내를 담당 — 중복 배너 방지). 확인 실패(오프라인 등)는 진행 허용.
+    private func accountReady() async -> Bool {
+        do {
+            let status = try await container.accountStatus()
+            // 확정적으로 동기화 불가한 경우만 건너뜀. couldNotDetermine/temporarilyUnavailable은
+            // 런치 직후 등 일시적일 수 있어 진행(실제 동작 + 재시도 로직에 맡김).
+            if status == .noAccount || status == .restricted {
+                print("[TeamSync] account not available: \(status.rawValue) — skip sync")
+                return false
+            }
+            return true
+        } catch {
+            return true   // 상태 확인 자체 실패 → 네트워크 재시도 로직에 맡기고 진행
+        }
+    }
+
+    // MARK: - Observability (D1)
+
+    /// 한 번의 동기화 실행 시작 — 마지막 실행 카운터 초기화(누적/날짜는 유지).
+    private func beginRun() {
+        stats.lastApplied = 0
+        stats.lastDeleted = 0
+        stats.lastPushed = 0
+        stats.lastMerged = 0
+        stats.lastPartialFailures = 0
+        stats.lastRetries = 0
+    }
+
+    /// 동기화 실행 종료 — 마지막 동기화 시각 기록.
+    private func endRun() {
+        stats.lastSyncDate = Date()
     }
 
     /// 내 모든 팀 다운로드(앱 진입/새로고침 시).
     /// Private DB(내가 만든 팀) + Shared DB(공유받은 팀)의 team-* 존을 모두 발견·수신(P2b 다기기 + P2c 공유).
     func pullAllTeams(context: ModelContext) async {
-        // 중복 동시 실행 방지 — 겹치는 pull이 서로 취소(operationCancelled)되는 것을 예방.
-        guard !isSyncing else { return }
+        // C2: 진행 중이면 요청을 버리지 않고 pending으로 표시 → 현재 작업 완료 후 1회 합쳐 재실행.
+        //     (기존엔 guard로 조용히 드롭 → 푸시 알림 동기화 유실 가능)
+        if isSyncing { pendingPullAll = true; return }
+        guard await accountReady() else { return }   // C4: 계정 프리플라이트
         isSyncing = true
-        lastSyncError = nil   // 새 시도 시작 시 이전 에러 초기화(성공하면 배너 사라짐)
         defer { isSyncing = false }
-        var ownZones = 0, sharedZones = 0
 
-        // 1) 내가 만든 팀(Private DB)
-        do {
-            let zones = try await privateDB.allRecordZones()
-            for zone in zones where zone.zoneID.zoneName.hasPrefix("team-") {
-                try await pull(zoneID: zone.zoneID, database: privateDB, context: context)
-                ownZones += 1
+        repeat {
+            pendingPullAll = false
+            lastSyncError = nil   // 새 시도 시작 시 이전 에러 초기화(성공하면 배너 사라짐)
+            beginRun()   // D1
+            var ownZones = 0, sharedZones = 0
+
+            // 1) 내가 만든 팀(Private DB)
+            do {
+                let zones = try await withRetry("private zones") { try await self.privateDB.allRecordZones() }
+                for zone in zones where zone.zoneID.zoneName.hasPrefix("team-") {
+                    try await pull(zoneID: zone.zoneID, database: privateDB, context: context)
+                    ownZones += 1
+                }
+            } catch {
+                print("[TeamSync] ⚠️ private pull failed: \(error.localizedDescription)")
+                if !Self.isTransient(error) { lastSyncError = error }
             }
-        } catch {
-            print("[TeamSync] ⚠️ private pull failed: \(error.localizedDescription)")
-            if !Self.isTransient(error) { lastSyncError = error }
-        }
 
-        // 2) 공유받은 팀(Shared DB) — 존의 ownerName이 소유자 것이므로 로컬 팀에 기록.
-        do {
-            let zones = try await sharedDB.allRecordZones()
-            for zone in zones where zone.zoneID.zoneName.hasPrefix("team-") {
-                try await pull(zoneID: zone.zoneID, database: sharedDB, context: context)
-                markSharedOwner(zone.zoneID, context: context)
-                sharedZones += 1
+            // 2) 공유받은 팀(Shared DB) — 존의 ownerName이 소유자 것이므로 로컬 팀에 기록.
+            do {
+                let zones = try await withRetry("shared zones") { try await self.sharedDB.allRecordZones() }
+                for zone in zones where zone.zoneID.zoneName.hasPrefix("team-") {
+                    try await pull(zoneID: zone.zoneID, database: sharedDB, context: context)
+                    markSharedOwner(zone.zoneID, context: context)
+                    sharedZones += 1
+                }
+            } catch {
+                // shared 분기 실패도 실제 에러를 그대로 노출(진단용). 참가자가 공유 팀을 못 받는
+                // 원인을 숨기지 않도록 조건 없이 설정 — 배너에 실제 CKError가 표시됨.
+                print("[TeamSync] ⚠️ shared pull failed: \(error.localizedDescription)")
+                if !Self.isTransient(error) { lastSyncError = error }
             }
-        } catch {
-            // shared 분기 실패도 실제 에러를 그대로 노출(진단용). 참가자가 공유 팀을 못 받는
-            // 원인을 숨기지 않도록 조건 없이 설정 — 배너에 실제 CKError가 표시됨.
-            print("[TeamSync] ⚠️ shared pull failed: \(error.localizedDescription)")
-            if !Self.isTransient(error) { lastSyncError = error }
-        }
 
-        try? context.save()
-        print("[TeamSync] pullAllTeams complete: own=\(ownZones), shared=\(sharedZones)")
+            try? context.save()
+            endRun()   // D1
+            print("[TeamSync] pullAllTeams complete: own=\(ownZones), shared=\(sharedZones)")
+        } while pendingPullAll   // C2: 진행 중 새 요청이 들어왔으면 1회 더 수행
     }
 
     /// 공유 존에서 받은 팀에 소유자 ownerName 기록(이후 동기화가 sharedDB로 라우팅되도록).
@@ -162,17 +258,54 @@ final class TeamSyncService: ObservableObject {
         let db = database(for: team)
         let records = recordsForTeam(team, context: context, zoneID: zoneID)
         guard !records.isEmpty else { return }
+        // 낙관적 동시성: 각 레코드는 보존된 변경 태그로 push(.ifServerRecordUnchanged).
+        // 서버가 그새 바뀌었으면 3-way 병합으로 무손실 재조정(B). 부분 성공 허용(atomically:false).
+        try await saveWithMerge(records, to: db, context: context, teamName: team.name, attempt: 0)
+    }
 
-        // last-writer-wins: 전체 스냅샷 강제 저장(.allKeys), 부분 성공 허용(atomically: false)
-        // 공유받은 팀(sharedDB)은 참가자 권한이 readWrite일 때만 저장 성공 — 권한 없으면 부분 실패 허용.
-        let result = try await db.modifyRecords(
-            saving: records,
-            deleting: [],
-            savePolicy: .allKeys,
-            atomically: false
-        )
-        let saved = result.saveResults.values.filter { if case .success = $0 { return true } else { return false } }.count
-        print("[TeamSync] push: \(saved)/\(records.count) records saved (\(team.name))")
+    /// `.ifServerRecordUnchanged` 저장 + `serverRecordChanged` 발생 시 3-way 필드 병합 후 재시도(무손실 B).
+    /// 병합 결과는 로컬에 반영하고 서버 태그로 재저장 — 라이브락 방지 위해 최대 2회 재시도.
+    private func saveWithMerge(_ records: [CKRecord], to db: CKDatabase, context: ModelContext, teamName: String, attempt: Int) async throws {
+        let result = try await withRetry("push (\(records.count) recs)") {
+            try await db.modifyRecords(
+                saving: records, deleting: [],
+                savePolicy: .ifServerRecordUnchanged, atomically: false
+            )
+        }
+        var savedCount = 0
+        var merged: [CKRecord] = []
+        for (recordID, res) in result.saveResults {
+            switch res {
+            case .success(let saved):
+                savedCount += 1
+                TeamRecordConverter.applySystemFields(from: saved, into: context)   // 최신 태그 write-back
+            case .failure(let error):
+                guard let ck = error as? CKError, ck.code == .serverRecordChanged, let server = ck.serverRecord else {
+                    stats.lastPartialFailures += 1   // D1: 충돌 아닌 저장 실패
+                    print("[TeamSync] ⚠️ push save failed (\(recordID.recordName)): \(error.localizedDescription)")
+                    continue
+                }
+                if let client = ck.clientRecord {
+                    let m = TeamRecordConverter.mergedRecord(client: client, server: server, ancestor: ck.ancestorRecord)
+                    TeamRecordConverter.upsert(from: m, into: context)   // 병합 결과 로컬 반영
+                    merged.append(m)
+                    print("[TeamSync] 🔀 conflict merged: \(recordID.recordName)")
+                } else {
+                    TeamRecordConverter.upsert(from: server, into: context)  // 클라이언트본 없음 → 서버 채택
+                    stats.lastMerged += 1; stats.totalMerged += 1   // D1: 서버 채택도 충돌 처리로 집계
+                    print("[TeamSync] conflict: server adopted (\(recordID.recordName))")
+                }
+            }
+        }
+        try? context.save()
+        stats.lastPushed += savedCount                       // D1
+        stats.lastMerged += merged.count                     // D1
+        stats.totalMerged += merged.count                    // D1
+        print("[TeamSync] push: \(savedCount)/\(records.count) saved, \(merged.count) merged (\(teamName), attempt \(attempt))")
+
+        if !merged.isEmpty && attempt < 2 {
+            try await saveWithMerge(merged, to: db, context: context, teamName: teamName, attempt: attempt + 1)
+        }
     }
 
     /// 팀에 속한 모든 로컬 레코드를 CKRecord 배열로 수집.
@@ -222,18 +355,31 @@ final class TeamSyncService: ObservableObject {
         while true {
             do {
                 // 반환은 명명된 튜플: (modificationResultsByID:, deletions:, changeToken:, moreComing:)
-                let changes = try await database.recordZoneChanges(inZoneWith: zoneID, since: token)
+                let currentToken = token
+                let changes = try await withRetry("pull \(zoneID.zoneName)") {
+                    try await database.recordZoneChanges(inZoneWith: zoneID, since: currentToken)
+                }
 
-                for (_, result) in changes.modificationResultsByID {
-                    if case .success(let modification) = result {
-                        TeamRecordConverter.upsert(from: modification.record, into: context)
-                        totalChanges += 1
-                    }
+                // 팀 레코드를 먼저 upsert — 멤버십 provenance 검증(보안 A1)이 팀 소유자
+                // (ownerUserID)를 필요로 하므로, 같은 배치에서 멤버십이 팀보다 먼저 처리돼
+                // 소유자 미상으로 검증을 건너뛰는 것을 예방.
+                let incomingRecords: [CKRecord] = changes.modificationResultsByID.values.compactMap {
+                    if case .success(let m) = $0 { return m.record } else { return nil }
+                }
+                let ordered = incomingRecords.sorted {
+                    ($0.recordType == TeamRecordType.team.rawValue ? 0 : 1) <
+                    ($1.recordType == TeamRecordType.team.rawValue ? 0 : 1)
+                }
+                for record in ordered {
+                    TeamRecordConverter.upsert(from: record, into: context)
+                    totalChanges += 1
+                    stats.lastApplied += 1   // D1
                 }
                 // 삭제 전파(C3): 서버에서 삭제된 레코드를 로컬에서도 제거.
                 for deletion in changes.deletions {
                     if deleteLocal(recordName: deletion.recordID.recordName, context: context) {
                         totalChanges += 1
+                        stats.lastDeleted += 1   // D1
                     }
                 }
 
@@ -303,7 +449,9 @@ final class TeamSyncService: ObservableObject {
         let db = database(for: team)
         let ckIDs = recordIDs.map { CKRecord.ID(recordName: $0.uuidString, zoneID: zoneID) }
         do {
-            _ = try await db.modifyRecords(saving: [], deleting: ckIDs, savePolicy: .changedKeys, atomically: false)
+            _ = try await withRetry("delete (\(ckIDs.count) recs)") {
+                try await db.modifyRecords(saving: [], deleting: ckIDs, savePolicy: .changedKeys, atomically: false)
+            }
             print("[TeamSync] deleted \(ckIDs.count) records from cloud (\(team.name))")
         } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
             // 아직 업로드 전이거나 이미 없음 — 무해
@@ -333,6 +481,29 @@ final class TeamSyncService: ObservableObject {
         if del(TeamEditRequest.self) { return true }
         return false
     }
+}
+
+// MARK: - Sync Observability (D1)
+
+/// 동기화 관측 지표 — 마지막 실행 결과 + 누적 카운터(진단 화면 노출).
+struct TeamSyncStats {
+    var lastSyncDate: Date?
+    /// 마지막 실행: 서버→로컬 반영 레코드 수
+    var lastApplied = 0
+    /// 마지막 실행: 서버 삭제 반영 수
+    var lastDeleted = 0
+    /// 마지막 실행: 로컬→서버 저장 성공 수
+    var lastPushed = 0
+    /// 마지막 실행: 충돌 병합(무손실) 수
+    var lastMerged = 0
+    /// 마지막 실행: 충돌 아닌 저장 실패 수
+    var lastPartialFailures = 0
+    /// 마지막 실행: 재시도 횟수
+    var lastRetries = 0
+    /// 누적 충돌 병합 수
+    var totalMerged = 0
+    /// 누적 재시도 수
+    var totalRetries = 0
 }
 
 // MARK: - Server Change Token Store

@@ -32,6 +32,7 @@ struct TeamShareDiagnosticsView: View {
             participantsSection
             membersSection
             syncSection
+            syncMetricsSection
         }
         .navigationTitle("공유 진단")
         .navigationBarTitleDisplayMode(.inline)
@@ -122,8 +123,34 @@ struct TeamShareDiagnosticsView: View {
     private var syncSection: some View {
         Section("동기화 상태") {
             infoRow("동기화 중", sync.isSyncing ? "예" : "아니오")
+            infoRow("마지막 동기화", Self.dateText(sync.stats.lastSyncDate))
             infoRow("마지막 오류", sync.lastSyncError?.localizedDescription ?? "없음")
         }
+    }
+
+    /// D1: 마지막 실행 지표 + 누적 카운터(관측성).
+    private var syncMetricsSection: some View {
+        let s = sync.stats
+        return Section {
+            infoRow("받음(반영)", "\(s.lastApplied)")
+            infoRow("보냄(저장)", "\(s.lastPushed)")
+            infoRow("충돌 병합", "\(s.lastMerged)")
+            infoRow("삭제 반영", "\(s.lastDeleted)")
+            infoRow("재시도", "\(s.lastRetries)")
+            infoRow("부분 실패", "\(s.lastPartialFailures)")
+            infoRow("누적 병합·재시도", "\(s.totalMerged) · \(s.totalRetries)")
+        } header: {
+            Text("동기화 지표 (마지막 실행)")
+        } footer: {
+            Text("‘충돌 병합’은 동시 편집을 무손실로 합친 횟수입니다. ‘부분 실패’가 계속 늘면 권한(읽기 전용) 또는 네트워크를 확인하세요.")
+        }
+    }
+
+    private static func dateText(_ date: Date?) -> String {
+        guard let date else { return "없음" }
+        let f = DateFormatter()
+        f.dateFormat = "M/d HH:mm:ss"
+        return f.string(from: date)
     }
 
     private func infoRow(_ label: String, _ value: String) -> some View {

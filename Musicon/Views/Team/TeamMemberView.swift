@@ -211,6 +211,7 @@ struct TeamMemberView: View {
                 // 위임 후엔 내가 더 이상 팀장이 아니므로 manageRoles 권한 가드를 피해 직접 강등
                 me.role = .coLeader
                 me.permissionOverride = nil
+                me.updatedAt = Date()
                 try? teamContext.save()
             }
             reload(); syncTeam()

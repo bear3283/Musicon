@@ -34,6 +34,9 @@ final class WorshipTeam {
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
 
+    /// 마지막으로 서버와 동기화된 CKRecord systemFields(아카이브) — 낙관적 동시성/3-way 병합용(로컬 전용, push 안 함).
+    var ckSystemFields: Data? = nil
+
     /// 공유받은 팀 여부(내가 만든 팀이 아님).
     var isSharedWithMe: Bool { sharedZoneOwnerName != nil }
 

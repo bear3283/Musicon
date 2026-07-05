@@ -111,6 +111,7 @@ struct TeamService {
         try requirePermission(.manageMembers, in: team)
         guard member.role != .leader else { throw TeamError.cannotRemoveLeader }
         member.status = .removed
+        member.updatedAt = Date()
         try context.save()
     }
 
@@ -120,6 +121,7 @@ struct TeamService {
         member.role = role
         // 역할 변경 시 개별 권한 오버라이드는 초기화(역할 기본값 사용)
         member.permissionOverride = nil
+        member.updatedAt = Date()
         try context.save()
     }
 
@@ -127,6 +129,7 @@ struct TeamService {
     func setPermissionOverride(_ member: TeamMembership, permissions: TeamPermission?, in team: WorshipTeam) throws {
         try requirePermission(.manageRoles, in: team)
         member.permissionOverride = permissions
+        member.updatedAt = Date()
         try context.save()
     }
 

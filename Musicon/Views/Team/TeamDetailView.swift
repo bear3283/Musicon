@@ -414,6 +414,7 @@ struct TeamDetailView: View {
         let trimmed = nameInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let me = myMembership else { showingNameEditor = false; return }
         me.displayName = trimmed
+        me.updatedAt = Date()
         try? modelContext.save()
         UserDefaults.standard.set(true, forKey: nameSetKey)
         showingNameEditor = false
