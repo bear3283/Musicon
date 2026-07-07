@@ -33,13 +33,6 @@ struct SheetMusicSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(LocalizedString.sheetMusicSectionTitle.localized)
-                .font(.headline)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    isNotesFocused = false
-                }
-
             if song.sheetMusicImages.isEmpty {
                 // 빈 상태
                 VStack(spacing: 12) {
@@ -64,8 +57,8 @@ struct SheetMusicSection: View {
                 }
             } else {
                 // 악보 이미지 ScrollView
-                // iPhone: 카드 안쪽 여백(16) 안에서 이미지를 꽉 채워 더 넓게 표시 (paddingOffset 0)
-                let paddingOffset: CGFloat = DeviceType.isIPad ? Spacing.xxl : 0
+                // iPhone·가로채움: 카드 폭을 꽉 채우도록 내부 여백 0. iPad 세로만 넉넉한 여백(xxl).
+                let paddingOffset: CGFloat = (DeviceType.isIPad && !landscapeFill) ? Spacing.xxl : 0
 
                 // 첫 번째 이미지의 aspect ratio를 기준으로 높이 계산
                 let screenWidth = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
@@ -90,6 +83,10 @@ struct SheetMusicSection: View {
                         LazyHStack(alignment: .top, spacing: 16) {
                             ForEach(Array(song.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
                                 if let uiImage = UIImage(data: imageData) {
+                                    // 가로채움: 실제 카드 박스(너비×높이) 안에 전체가 보이도록 맞춤(콘티와 동일). 그 외엔 너비 채움.
+                                    let fit: CGSize = landscapeFill
+                                        ? aspectFit(uiImage.size, in: CGSize(width: imageWidth, height: geometry.size.height))
+                                        : CGSize(width: imageWidth, height: imageWidth * (uiImage.size.height / max(uiImage.size.width, 1)))
                                     Button {
                                         isNotesFocused = false
                                         selectedImageIndex = index
@@ -97,7 +94,7 @@ struct SheetMusicSection: View {
                                         Image(uiImage: uiImage)
                                             .resizable()
                                             .scaledToFit()
-                                            .frame(width: imageWidth)
+                                            .frame(width: fit.width, height: fit.height)
                                             .overlay {
                                                 let imagePins = song.pins(forImageIndex: index)
                                                 let imageChordPins = song.chordPins(forImageIndex: index)
@@ -175,7 +172,9 @@ struct SheetMusicSection: View {
                 }
                 .scrollTargetBehavior(.viewAligned)
                 }
-                .frame(height: calculatedHeight)
+                // 가로채움: 카드 높이를 꽉 채움(그 안에서 악보 aspect-fit). 그 외: 계산된 높이.
+                .frame(height: landscapeFill ? nil : calculatedHeight)
+                .frame(maxHeight: landscapeFill ? .infinity : nil)
             }
 
             // 가로 채움 모드·읽기 전용에선 추가/메모 숨김 (악보·핀·필기 표시는 유지)
@@ -334,6 +333,14 @@ struct SheetMusicSection: View {
         } message: {
             Text(String(format: LocalizedString.sheetMusicImageLimitMessage.localized, song.sheetMusicImages.count))
         }
+    }
+
+    /// 이미지를 box 안에 가로·세로 모두 들어오게 맞춘 크기(aspect 유지) — 콘티 상세와 동일.
+    private func aspectFit(_ imageSize: CGSize, in box: CGSize) -> CGSize {
+        guard imageSize.width > 0, imageSize.height > 0,
+              box.width > 0, box.height > 0 else { return box }
+        let scale = min(box.width / imageSize.width, box.height / imageSize.height)
+        return CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
     }
 
     private func deleteImage(at index: Int) {

@@ -60,11 +60,8 @@ struct SongStructureSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // 헤더: 제목 + 빠른 추가 버튼
+            // 헤더: (제목 없이) 빠른 추가 버튼 — 왼쪽부터 시작
             HStack(spacing: 20) {
-                Text(LocalizedString.structureTitle.localized)
-                    .font(.headline)
-
                 if !isReadOnly || teamMode {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {

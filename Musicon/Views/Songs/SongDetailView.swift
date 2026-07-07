@@ -275,7 +275,8 @@ struct SongDetailView: View {
     @ViewBuilder
     private func landscapeLayout(screenWidth: CGFloat, screenHeight: CGFloat, isIPad: Bool) -> some View {
         let outerPadding: CGFloat = isIPad ? Spacing.xxl : Spacing.md
-        let rightWidth = (screenWidth - outerPadding * 2 - Spacing.lg) * (isIPad ? 0.5 : 0.52)
+        // 악보 강조: iPad 는 콘티 상세와 동일하게 58% 를 악보 열에 배분
+        let rightWidth = (screenWidth - outerPadding * 2 - Spacing.lg) * (isIPad ? 0.58 : 0.52)
         let sheetHeight = screenHeight - outerPadding * 2 - Spacing.md * 2
 
         HStack(alignment: .top, spacing: Spacing.lg) {
@@ -301,11 +302,11 @@ struct SongDetailView: View {
             .frame(maxWidth: .infinity)
             .scrollDismissesKeyboard(.interactively)
 
-            // 오른쪽 열: 악보 (콘티 가로처럼 악보만 크게 — 추가/메모 숨김)
+            // 오른쪽 열: 악보 (콘티 가로처럼 악보만 크게 — 추가/메모 숨김). 카드가 전체 높이를 채움.
             v2Card {
                 SheetMusicSection(song: song, availableHeight: sheetHeight, landscapeFill: true, isReadOnly: isReadOnly)
             }
-            .frame(width: rightWidth)
+            .frame(width: rightWidth, height: sheetHeight, alignment: .top)
         }
         .padding(outerPadding)
         .frame(maxHeight: .infinity, alignment: .top)

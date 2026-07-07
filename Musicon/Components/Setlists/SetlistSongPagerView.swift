@@ -3,7 +3,7 @@
 //  Musicon
 //
 //  iPhone: vertical scroll — header scrolls with content, cards at natural height.
-//  iPad:   horizontal pager — fixed-height pages with bottom-aligned cards.
+//  iPad:   horizontal pager — fixed-height pages with top-aligned cards.
 
 import SwiftUI
 
@@ -252,7 +252,6 @@ struct SetlistSongPagerView: View {
                         ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
                             ScrollView(.vertical, showsIndicators: false) {
                                 VStack(spacing: 0) {
-                                    Spacer(minLength: 0)
                                     SetlistSongDetailCard(
                                         index: index + 1,
                                         item: item,
@@ -262,7 +261,7 @@ struct SetlistSongPagerView: View {
                                     )
                                     .padding(.bottom, Spacing.lg)
                                 }
-                                .frame(minHeight: geo.size.height)
+                                .frame(minHeight: geo.size.height, alignment: .top)
                             }
                             .frame(width: geo.size.width, height: geo.size.height)
                             .id(index)

@@ -51,8 +51,6 @@ struct SetlistItemStructureSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 20) {
-                Text(LocalizedString.songStructure.localized)
-                    .font(.headline)
                 quickAddButtonsSection
 
                 // 순서 변경 토글 (곡 구조와 동일) — 칩 위 고정, 섹션 2개 이상일 때
