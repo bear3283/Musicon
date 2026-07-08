@@ -130,9 +130,8 @@ struct SongListContentView: View {
                 }
             }
         }
-        .sheet(isPresented: $vm.showingCreateSheet) {
+        .fullScreenCover(isPresented: $vm.showingCreateSheet) {
             CreateSongView()
-                .presentationDetents([.large])
         }
         .sheet(isPresented: $vm.showingFilterSheet) {
             SongFilterView(

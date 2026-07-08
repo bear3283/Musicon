@@ -10,6 +10,8 @@
 import SwiftUI
 import SwiftData
 import PencilKit
+import PhotosUI
+import PDFKit
 
 struct SetlistSongDetailCard: View {
     @Environment(\.modelContext) private var modelContext
@@ -28,6 +30,13 @@ struct SetlistSongDetailCard: View {
     // Phase 2: 정보 섹션 인라인 편집 상태 (구조는 SetlistItemStructureSection 자체 관리)
     @State private var editingInfo = false
 
+    // 콘티 항목에 악보 직접 추가 (사진/파일) — 원곡과 독립. sheetMusicImages 는 이미 존재하는 필드.
+    @State private var selectedPhotoItems: [PhotosPickerItem] = []
+    @State private var showFileImporter = false
+    @State private var showingImageLimitError = false
+    @State private var isLoadingImages = false
+    @State private var isLoadingFiles = false
+
     /// 콘티 내 전체 곡 수 (정보 편집기 order/total 용)
     private var itemTotal: Int { max((item.setlist?.items ?? []).count, index) }
     @State private var isLandscapeOrientation: Bool = {
@@ -36,19 +45,6 @@ struct SetlistSongDetailCard: View {
     }()
 
     @Query private var customSections: [CustomSectionType]
-
-    // 첫 번째 악보 이미지 비율로 높이 동적 계산 (세로/iPhone용)
-    private var sheetMusicDisplayHeight: CGFloat {
-        guard let firstData = item.sheetMusicImages.first,
-              let uiImage = UIImage(data: firstData) else { return 300 }
-        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        let screenWidth = scene?.screen.bounds.width ?? 390
-        let cardPadding: CGFloat = 32
-        let paddingOffset: CGFloat = isIPad ? Spacing.xxl : Spacing.lg
-        let imageWidth = screenWidth - cardPadding - (paddingOffset * 2)
-        let aspectRatio = uiImage.size.width / uiImage.size.height
-        return imageWidth / aspectRatio
-    }
 
     // MARK: - Body
 
@@ -63,8 +59,8 @@ struct SetlistSongDetailCard: View {
             }
         }
         // 섹션별 카드로 분리 — 단일 배경 제거 (각 v2Card 가 배경 담당)
-        // iPhone 은 페이저가 가로 패딩 담당(이중 패딩 방지), iPad 가로는 본문이 담당
-        .padding(.horizontal, isIPad ? Spacing.lg : 0)
+        // iPad 세로는 본문이 좌우 패딩(md), iPad 가로는 landscapeLayout 내부에서 패딩 처리(이중 패딩·넘침 방지)
+        .padding(.horizontal, (isIPad && !isLandscapeOrientation) ? Spacing.md : 0)
         .padding(.vertical, Spacing.sm)
         .background {
             if DeviceType.isIPad {
@@ -111,6 +107,23 @@ struct SetlistSongDetailCard: View {
         } message: {
             Text(LocalizedString.setlistCardDeleteMessage.localized)
         }
+        .onChange(of: selectedPhotoItems) { _, newItems in
+            if !newItems.isEmpty {
+                Task { await loadImagesFromPhotos(from: newItems) }
+            }
+        }
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: [.image, .pdf],
+            allowsMultipleSelection: true
+        ) { result in
+            Task { await loadImagesFromFiles(result: result) }
+        }
+        .alert(LocalizedString.sheetMusicImageLimitTitle.localized, isPresented: $showingImageLimitError) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text(String(format: LocalizedString.sheetMusicImageLimitMessage.localized, item.sheetMusicImages.count))
+        }
     }
 
     // MARK: - Portrait Layout (기존)
@@ -118,14 +131,13 @@ struct SetlistSongDetailCard: View {
     @ViewBuilder
     private var portraitLayout: some View {
         // 정보 / 구조 / 악보(메모) 를 각각 별도 카드로 (곡 상세와 동일 패턴, 섹션별 인라인 편집)
-        // iPhone 은 섹션 간 간격을 줄임 (md), iPad 세로는 lg 유지
-        VStack(alignment: .leading, spacing: isIPad ? Spacing.lg : Spacing.md) {
+        // 곡 상세와 동일하게 iPad 세로 섹션 간격 sm, iPhone 은 md
+        VStack(alignment: .leading, spacing: isIPad ? Spacing.sm : Spacing.md) {
             sectionCard { infoSectionView }
             // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능 (빠른추가 버튼)
             sectionCard { structureSectionView2 }
-            if !item.sheetMusicImages.isEmpty {
-                sectionCard { sheetMusicPortraitView }
-            }
+            // 악보가 비어 있어도 항상 표시 → 콘티에서 악보 직접 추가 가능 (구조와 동일 패턴)
+            sectionCard { sheetMusicPortraitView }
         }
     }
 
@@ -165,15 +177,39 @@ struct SetlistSongDetailCard: View {
 
     @ViewBuilder
     private var landscapeLayout: some View {
+        // 페이저가 넘겨준 실제 가용 높이 사용(뷰포트에 딱 맞아 세로 스크롤 없음). 없으면 화면×0.86 폴백.
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
         let screenHeight = scene?.screen.bounds.height ?? 768
+        let pageHeight = availableSize.height > 0 ? availableSize.height : screenHeight * 0.86
 
-        let pageHeight = screenHeight * 0.86
-        HStack(alignment: .top, spacing: Spacing.lg) {
+        // GeometryReader 로 사이드바(탭)를 제외한 실제 가용 폭을 측정 → 그 폭 기준으로 열 분배.
+        let hPad = Spacing.md  // 곡 상세와 동일: landscapeLayout 내부에서 좌우 패딩 처리(우측 여백 보장)
 
-            // ── 왼쪽 열: 정보 + 구조 — 편집 시 내부에서 아래로 스크롤 (악보 침범 안 함)
+        // 폭: 페이저가 강제로 넘긴 실제 페이지 폭(availableSize.width)만 사용 — 중첩 GeometryReader 제거.
+        // (중첩 geo 는 사이드바 토글 시 stale 되고, 두 열 모두 고정폭이면 합이 어긋나 겹침 발생했음)
+        let screenW = scene?.screen.bounds.width ?? 1024
+        let fullW = availableSize.width > 0 ? availableSize.width : screenW
+        let contentW = fullW - hPad * 2
+        // 악보 카드 폭: 첫 악보를 카드 높이에 맞췄을 때의 폭에 맞춰 hugging → 세로형 악보의 좌우 흰 여백 최소화.
+        let cardInset = (isIPad ? Spacing.lg : Spacing.md) * 2
+        let firstAspect: CGFloat = {
+            if let data = item.sheetMusicImages.first,
+               let img = UIImage(data: data), img.size.height > 0 {
+                return img.size.width / img.size.height
+            }
+            return 0.72  // A4 세로 근사
+        }()
+        let hugWidth = (pageHeight - cardInset) * firstAspect + cardInset
+        // 악보 카드 폭: 최소 50% 보장, 최대 64%. hugging 은 그 사이에서. (고정폭 — 곡 상세의 rightWidth 와 동일 역할)
+        let sheetWidth = item.sheetMusicImages.isEmpty
+            ? contentW * 0.50
+            : min(contentW * 0.64, max(contentW * 0.50, hugWidth))
+
+        // 곡 상세와 동일 구조: 왼쪽 열은 유연폭(maxWidth:.infinity)으로 남는 공간을 흡수 → 악보와 절대 겹치지 않음.
+        return HStack(alignment: .top, spacing: Spacing.sm) {
+            // ── 왼쪽 열: 정보 + 구조 (유연폭) — 편집 시 내부에서 아래로 스크롤
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: Spacing.lg) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
                     sectionCard { infoSectionView }
                     // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능
                     sectionCard { structureSectionView2 }
@@ -182,15 +218,15 @@ struct SetlistSongDetailCard: View {
             }
             .frame(maxWidth: .infinity)
 
-            // ── 오른쪽 열: 악보 카드 (고정 높이 — 왼쪽 편집과 무관)
-            if !item.sheetMusicImages.isEmpty {
-                sectionCard { sheetMusicLandscapeView }
-                    .frame(width: landscapeSheetMusicColumnWidth)
-            }
+            // ── 오른쪽 열: 악보 카드 (고정폭)
+            sectionCard { sheetMusicLandscapeView }
+                .frame(width: sheetWidth)
         }
+        // 곡 상세와 동일: HStack 에 명시적 width 프레임을 주지 않고 좌우 hPad 여백만 → 유연 열이 남는 폭을
+        // 그대로 채워 대칭 넘침 없음. (width 를 강제하면 유연 열이 못 줄어 내용이 프레임 밖으로 대칭 확장됨)
+        .padding(.horizontal, hPad)
         // 페이지 높이 고정 → 왼쪽 편집이 늘어나도 전체 높이/악보가 커지지 않음
-        .frame(maxWidth: .infinity, alignment: .top)
-        .frame(height: pageHeight)
+        .frame(height: pageHeight, alignment: .top)
     }
 
     // MARK: - iPhone 가로 2열 (곡 상세 가로와 동일 패턴 — 정보+구조 | 악보)
@@ -198,8 +234,8 @@ struct SetlistSongDetailCard: View {
     @ViewBuilder
     private var iPhoneLandscapeLayout: some View {
         let hasSheet = !item.sheetMusicImages.isEmpty
-        // 악보 열은 약 절반, 정보+구조 열이 나머지
-        let rightWidth = hasSheet ? availableSize.width * 0.5 : 0
+        // 악보 열은 약 절반, 정보+구조 열이 나머지. 비어 있어도 추가할 수 있게 열을 유지(다소 좁게).
+        let rightWidth = hasSheet ? availableSize.width * 0.5 : availableSize.width * 0.42
 
         HStack(alignment: .top, spacing: Spacing.md) {
             // 왼쪽 열: 정보 + 구조 (편집 시 내부 스크롤, 악보 침범 안 함)
@@ -213,11 +249,9 @@ struct SetlistSongDetailCard: View {
             }
             .frame(maxWidth: .infinity)
 
-            // 오른쪽 열: 악보 (헤더 좌측 + 이미지 전체 높이)
-            if hasSheet {
-                sectionCard { sheetMusicLandscapeSideHeaderView }
-                    .frame(width: rightWidth)
-            }
+            // 오른쪽 열: 악보 (헤더 좌측 + 이미지 전체 높이). 비어도 항상 표시 → 가로에서도 추가 가능.
+            sectionCard { sheetMusicLandscapeSideHeaderView }
+                .frame(width: rightWidth)
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .frame(height: availableSize.height)
@@ -239,10 +273,10 @@ struct SetlistSongDetailCard: View {
                     .font(isIPad ? .title3 : .titleSmall)
                     .lineLimit(1)
                     .multilineTextAlignment(.leading)
-                // 조표 / BPM / 박자 / YouTube 두 번째 줄
+                // 조표 / BPM / 박자 / YouTube 두 번째 줄 — FlowLayout 으로 좁을 때 줄바꿈(가로 열이 좁아도 최소너비 강제 안 함)
                 let hasYouTube = item.youtubeLink.map { !$0.isEmpty } ?? false
                 if item.key != nil || item.tempo != nil || item.timeSignature != nil || hasYouTube {
-                    HStack(spacing: 6) {
+                    FlowLayout(spacing: 6, lineSpacing: 6) {
                         if let key = item.key { Badge(key, style: .code, isLarge: isIPad) }
                         if let tempo = item.tempo { Badge("\(tempo) BPM", style: .tempo, isLarge: isIPad) }
                         if let ts = item.timeSignature { Badge(ts, style: .signature, isLarge: isIPad) }
@@ -363,42 +397,20 @@ struct SetlistSongDetailCard: View {
     @ViewBuilder
     private var sheetMusicPortraitView: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizedString.sheetMusicSectionTitle.localized)
-                .font(.headline)
-                .fontWeight(.semibold)
-                .foregroundStyle(Color.textPrimary)
-
-            if isIPad {
-                // iPad: 가로 스크롤 (기존 유지)
-                let paddingOffset: CGFloat = Spacing.xxl
-                GeometryReader { geometry in
-                    let imageWidth = geometry.size.width - (paddingOffset * 2)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(alignment: .top, spacing: 16) {
-                            ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
-                                if let uiImage = UIImage(data: imageData) {
-                                    let displaySize = calculateDisplaySize(imageSize: uiImage.size, imageWidth: imageWidth)
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: displaySize.width, height: displaySize.height)
-                                        .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                                        .onTapGesture { selectedSheetImageIndex = index }
-                                        .scrollTransition { content, phase in
-                                            content.scaleEffect(phase.isIdentity ? 1 : 0.95)
-                                        }
-                                }
-                            }
-                        }
-                        .padding(.horizontal, paddingOffset)
-                        .scrollTargetLayout()
-                    }
-                    .scrollTargetBehavior(.viewAligned)
+            if item.sheetMusicImages.isEmpty {
+                // 빈 상태 — 원곡과 별개로 이 콘티 항목에 악보를 직접 추가
+                VStack(spacing: 8) {
+                    Image(systemName: "music.note.list")
+                        .font(.largeTitle)
+                        .foregroundStyle(.secondary)
+                    Text(LocalizedString.sheetMusicEmpty.localized)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
-                .frame(height: sheetMusicDisplayHeight)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 20)
             } else {
-                // iPhone: 세로 쌓기 — 이미지가 가로 너비를 꽉 채우고 아래로 이어짐
+                // iPad·iPhone 공용: 세로로 쌓아 카드 너비를 꽉 채움 (가로 넘침 없음, 여러 장은 아래로 이어짐)
                 LazyVStack(spacing: 12) {
                     ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
                         if let uiImage = UIImage(data: imageData) {
@@ -414,6 +426,9 @@ struct SetlistSongDetailCard: View {
                 }
             }
 
+            // 악보 추가 버튼 (사진 / 파일) — 세로 편집 컨텍스트에서 이 콘티 항목에 직접 추가
+            sheetMusicAddButtons
+
             // 메모 (악보 바로 아래)
             if let notes = item.notes, !notes.isEmpty {
                 notesView(notes: notes)
@@ -421,77 +436,151 @@ struct SetlistSongDetailCard: View {
         }
     }
 
+    /// 콘티 항목 악보 추가 버튼 (원곡 SheetMusicSection 과 동일 패턴 — 사진 라이브러리 + 파일/PDF)
+    @ViewBuilder
+    private var sheetMusicAddButtons: some View {
+        HStack(spacing: 12) {
+            // 사진 라이브러리
+            PhotosPicker(
+                selection: $selectedPhotoItems,
+                maxSelectionCount: 10,
+                matching: .images
+            ) {
+                HStack(spacing: 6) {
+                    if isLoadingImages {
+                        ProgressView().progressViewStyle(.circular).controlSize(.small)
+                        Text(LocalizedString.sheetMusicAddFromSource.localized)
+                    } else {
+                        Image(systemName: "photo").font(.system(size: 13, weight: .semibold))
+                        Text(LocalizedString.sheetMusicPhotoButton.localized)
+                    }
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Color.brandAccent.opacity(0.12))
+                .foregroundStyle(Color.brandAccent)
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+            }
+            .disabled(isLoadingImages)
+            .buttonStyle(.plain)
+            .accessibilityLabel(LocalizedString.sheetMusicPhotoButton.localized)
+            .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
+
+            // 파일 (이미지 + PDF)
+            Button {
+                showFileImporter = true
+            } label: {
+                HStack(spacing: 6) {
+                    if isLoadingFiles {
+                        ProgressView().progressViewStyle(.circular).controlSize(.small)
+                        Text(LocalizedString.sheetMusicAddFromSource.localized)
+                    } else {
+                        Image(systemName: "doc").font(.system(size: 13, weight: .semibold))
+                        Text(LocalizedString.sheetMusicFileButton.localized)
+                    }
+                }
+                .font(.cardSubtitle.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Color.brandAccent.opacity(0.12))
+                .foregroundStyle(Color.brandAccent)
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+            }
+            .disabled(isLoadingFiles)
+            .accessibilityLabel(LocalizedString.sheetMusicFileButton.localized)
+            .accessibilityHint(LocalizedString.sheetMusicAddFromSourceHint.localized)
+        }
+    }
+
     // MARK: - Sheet Music: Landscape (오른쪽 열 전체 높이 채움)
 
     @ViewBuilder
     private var sheetMusicLandscapeView: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizedString.sheetMusicSectionTitle.localized)
-                .font(.headline)
-                .fontWeight(.semibold)
-                .foregroundStyle(Color.textPrimary)
-
-            // GeometryReader로 실제 가용 높이 측정 → 카드 하단까지 이미지 채움
-            GeometryReader { geo in
-                sheetImagesContent(imageHeight: geo.size.height)
+        VStack(alignment: .leading, spacing: 12) {
+            if item.sheetMusicImages.isEmpty {
+                // 비어 있으면 자연 높이(칸이 길게 늘어나지 않음) + 세로와 동일한 큰 라벨 버튼
+                VStack(spacing: 8) {
+                    Image(systemName: "music.note.list")
+                        .font(.largeTitle)
+                        .foregroundStyle(.secondary)
+                    Text(LocalizedString.sheetMusicEmpty.localized)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                sheetMusicAddButtons
+            } else {
+                // 이미지가 있으면 헤더 없이 남은 높이 전부 이미지 (크게, 연주 집중)
+                GeometryReader { geo in
+                    sheetImagesContent(available: geo.size)
+                }
             }
         }
     }
 
     /// iPhone 가로: 헤더를 왼쪽에 두고 악보를 그 오른쪽에 전체 높이로 길게 배치
+    @ViewBuilder
     private var sheetMusicLandscapeSideHeaderView: some View {
-        HStack(alignment: .top, spacing: 8) {
-            // 헤더 — 왼쪽 (이미지가 헤더 하단이 아닌 헤더 높이부터 시작)
-            Text(LocalizedString.sheetMusicSectionTitle.localized)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundStyle(Color.textPrimary)
-                .fixedSize()
-
-            // 악보 이미지 — 오른쪽, 전체 높이
+        if item.sheetMusicImages.isEmpty {
+            // 비어 있으면 세로 배치 + 큰 라벨 버튼(자연 높이 → 칸이 늘어나지 않음)
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(spacing: 6) {
+                    Image(systemName: "music.note.list")
+                        .font(.title)
+                        .foregroundStyle(.secondary)
+                    Text(LocalizedString.sheetMusicEmpty.localized)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                sheetMusicAddButtons
+            }
+        } else {
+            // 헤더 없이 악보 이미지를 전체 높이로 크게 표시
             GeometryReader { geo in
-                sheetImagesContent(imageHeight: geo.size.height)
+                sheetImagesContent(available: geo.size)
             }
         }
     }
 
-    /// 악보 이미지 렌더링 (가로 공용 — 단일/다중)
+    /// 악보 이미지 렌더링 (가로 공용). 열 박스(가로×세로) 안에 전체가 보이도록 맞추고 상단 정렬 → 스크롤 최소화.
     @ViewBuilder
-    private func sheetImagesContent(imageHeight: CGFloat) -> some View {
+    private func sheetImagesContent(available: CGSize) -> some View {
         if item.sheetMusicImages.count == 1,
            let imageData = item.sheetMusicImages.first,
            let uiImage = UIImage(data: imageData) {
-            let ar = uiImage.size.width / uiImage.size.height
-            let displayWidth = imageHeight * ar
-            ZStack(alignment: .topLeading) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: displayWidth, height: imageHeight)
-                    .overlay { pinAnnotationOverlay(uiImage: uiImage, index: 0) }
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .onTapGesture { selectedSheetImageIndex = 0 }
-            }
+            // 단일 악보: 열 안에 전체가 들어오게 맞춘 뒤 상단 정렬 (세로 스크롤 불필요)
+            let fit = aspectFit(uiImage.size, in: available)
+            Image(uiImage: uiImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: fit.width, height: fit.height)
+                .overlay { pinAnnotationOverlay(uiImage: uiImage, index: 0) }
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .onTapGesture { selectedSheetImageIndex = 0 }
+                .frame(width: available.width, height: available.height, alignment: .center)
         } else {
+            // 여러 장: 가로로 넘겨보기(각 장이 박스에 맞춰 상단 정렬) → 세로 스크롤 없음
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 16) {
+                LazyHStack(spacing: 16) {
                     ForEach(Array(item.sheetMusicImages.enumerated()), id: \.offset) { index, imageData in
                         if let uiImage = UIImage(data: imageData) {
-                            let ar = uiImage.size.width / uiImage.size.height
-                            let displayWidth = imageHeight * ar
-                            ZStack(alignment: .topLeading) {
-                                Image(uiImage: uiImage)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: displayWidth, height: imageHeight)
-                                    .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .onTapGesture { selectedSheetImageIndex = index }
-                            }
-                            .frame(width: displayWidth, height: imageHeight)
-                            .scrollTransition { content, phase in
-                                content.scaleEffect(phase.isIdentity ? 1 : 0.95)
-                            }
+                            let fit = aspectFit(uiImage.size, in: available)
+                            Image(uiImage: uiImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: fit.width, height: fit.height)
+                                .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .onTapGesture { selectedSheetImageIndex = index }
+                                .frame(width: available.width, height: available.height, alignment: .center)
+                                .scrollTransition { content, phase in
+                                    content.scaleEffect(phase.isIdentity ? 1 : 0.95)
+                                }
                         }
                     }
                 }
@@ -501,21 +590,12 @@ struct SetlistSongDetailCard: View {
         }
     }
 
-    // MARK: - Landscape Sheet Music Column Width
-
-    private var landscapeSheetMusicColumnWidth: CGFloat {
-        guard let firstData = item.sheetMusicImages.first,
-              let uiImage = UIImage(data: firstData) else { return 400 }
-        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        let screenWidth = scene?.screen.bounds.width ?? 1024
-        let screenHeight = scene?.screen.bounds.height ?? 768
-        // maxHeight(0.85) 기준으로 이미지 높이 계산 → 열 너비 = 이미지 자연 너비
-        let imageHeight = screenHeight * 0.85 - 32
-        let aspectRatio = uiImage.size.width / uiImage.size.height
-        let naturalWidth = imageHeight * aspectRatio + Spacing.sm
-        // 악보 열이 화면의 65% 초과 시 곡정보 열이 너무 좁아짐 → 상한 제한
-        let maxWidth = screenWidth * 0.65
-        return min(naturalWidth, maxWidth)
+    /// 이미지를 box 안에 가로·세로 모두 들어오게 맞춘 크기(aspect 유지).
+    private func aspectFit(_ imageSize: CGSize, in box: CGSize) -> CGSize {
+        guard imageSize.width > 0, imageSize.height > 0,
+              box.width > 0, box.height > 0 else { return box }
+        let scale = min(box.width / imageSize.width, box.height / imageSize.height)
+        return CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
     }
 
     // MARK: - Pin + Annotation Overlay
@@ -558,11 +638,87 @@ struct SetlistSongDetailCard: View {
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - 악보 추가 (사진 / 파일) — 이 콘티 항목에만 적용 (원곡과 독립)
 
-    private func calculateDisplaySize(imageSize: CGSize, imageWidth: CGFloat) -> CGSize {
-        let aspectRatio = imageSize.width / imageSize.height
-        return CGSize(width: imageWidth, height: imageWidth / aspectRatio)
+    private func loadImagesFromPhotos(from items: [PhotosPickerItem]) async {
+        await MainActor.run { isLoadingImages = true }
+        var limitExceeded = false
+        var firstNewIndex: Int? = nil
+
+        for photoItem in items {
+            let currentCount = await MainActor.run { item.sheetMusicImages.count }
+            if currentCount >= 10 { limitExceeded = true; break }
+            if let data = try? await photoItem.loadTransferable(type: Data.self) {
+                await MainActor.run {
+                    if firstNewIndex == nil { firstNewIndex = item.sheetMusicImages.count }
+                    item.sheetMusicImages.append(data)
+                }
+            }
+        }
+
+        await MainActor.run {
+            if limitExceeded { showingImageLimitError = true }
+            item.setlist?.updatedAt = Date()
+            try? modelContext.save()
+            selectedPhotoItems = []
+            isLoadingImages = false
+            if let index = firstNewIndex { selectedSheetImageIndex = index }
+        }
+    }
+
+    private func loadImagesFromFiles(result: Result<[URL], Error>) async {
+        guard let urls = try? result.get() else { return }
+        await MainActor.run { isLoadingFiles = true }
+        var limitExceeded = false
+
+        for url in urls {
+            let currentCount = await MainActor.run { item.sheetMusicImages.count }
+            if currentCount >= 10 { limitExceeded = true; break }
+
+            let needsScope = url.startAccessingSecurityScopedResource()
+            if url.pathExtension.lowercased() == "pdf" {
+                let pdfImages = convertPDFToImages(url: url)
+                for imageData in pdfImages {
+                    let count = await MainActor.run { item.sheetMusicImages.count }
+                    if count >= 10 { limitExceeded = true; break }
+                    await MainActor.run { item.sheetMusicImages.append(imageData) }
+                }
+            } else if let data = try? Data(contentsOf: url) {
+                await MainActor.run { item.sheetMusicImages.append(data) }
+            }
+            if needsScope { url.stopAccessingSecurityScopedResource() }
+        }
+
+        await MainActor.run {
+            if limitExceeded { showingImageLimitError = true }
+            item.setlist?.updatedAt = Date()
+            try? modelContext.save()
+            isLoadingFiles = false
+        }
+    }
+
+    /// PDF 파일을 고해상도 이미지로 변환 (원곡 SheetMusicSection 과 동일 로직)
+    private func convertPDFToImages(url: URL) -> [Data] {
+        guard let document = PDFDocument(url: url) else { return [] }
+        var images: [Data] = []
+        let scale: CGFloat = 2.0
+        for i in 0..<document.pageCount {
+            guard let page = document.page(at: i) else { continue }
+            let pageRect = page.bounds(for: .mediaBox)
+            let scaledSize = CGSize(width: pageRect.width * scale, height: pageRect.height * scale)
+            let renderer = UIGraphicsImageRenderer(size: scaledSize)
+            let image = renderer.image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: scaledSize))
+                ctx.cgContext.translateBy(x: 0, y: scaledSize.height)
+                ctx.cgContext.scaleBy(x: scale, y: -scale)
+                page.draw(with: .mediaBox, to: ctx.cgContext)
+            }
+            if let jpegData = image.jpegData(compressionQuality: 0.85) {
+                images.append(jpegData)
+            }
+        }
+        return images
     }
 
     private func getSectionColor(for section: SetlistItemSection) -> Color {

@@ -43,26 +43,27 @@ struct SongDetailView: View {
     @State private var showingDuplicateSuccess = false
 
     var body: some View {
-        ZStack {
-            Color.brandSurface.ignoresSafeArea()
-
-            GeometryReader { outerGeometry in
-                let isLandscape = outerGeometry.size.width > outerGeometry.size.height
-                if isLandscape {
-                    // 가로(iPad·iPhone): 콘티 상세처럼 2열 [정보+구조] | 악보
-                    landscapeLayout(
-                        screenWidth: outerGeometry.size.width,
-                        screenHeight: outerGeometry.size.height,
-                        isIPad: DeviceType.isIPad
-                    )
-                } else {
-                    ScrollView {
-                        detailLayout(screenHeight: outerGeometry.size.height, isIPad: DeviceType.isIPad)
-                    }
-                    .scrollDismissesKeyboard(.interactively)
+        // ZStack+ignoresSafeArea 로 감싸면 내용(GeometryReader)이 '전체 화면 폭'으로 측정돼,
+        // 사이드바를 열어 detail 열이 좁아질 때 landscape 2열이 우측으로 넘침. (SetlistDetailView 와 동일 이슈)
+        // → 내용은 detail 열 폭을 지키고 배경만 전체로 깔리도록 .background 패턴 사용.
+        GeometryReader { outerGeometry in
+            let isLandscape = outerGeometry.size.width > outerGeometry.size.height
+            if isLandscape {
+                // 가로(iPad·iPhone): 콘티 상세처럼 2열 [정보+구조] | 악보
+                landscapeLayout(
+                    screenWidth: outerGeometry.size.width,
+                    screenHeight: outerGeometry.size.height,
+                    isIPad: DeviceType.isIPad
+                )
+            } else {
+                ScrollView {
+                    detailLayout(screenHeight: outerGeometry.size.height, isIPad: DeviceType.isIPad)
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.brandSurface.ignoresSafeArea())
         .overlay(alignment: .center) {
             if showChordPreview {
                 FloatingChordPreviewView(
@@ -244,10 +245,12 @@ struct SongDetailView: View {
     @ViewBuilder
     private func detailLayout(screenHeight: CGFloat, isIPad: Bool) -> some View {
         let outerPadding: CGFloat = isIPad ? Spacing.xxl : Spacing.md
+        // 좌우는 iPad에서 최대폭으로 — 상하 여백은 유지하되 좌우만 md로 줄여 섹션 카드 폭을 넓힌다
+        let horizontalPadding: CGFloat = isIPad ? Spacing.md : outerPadding
         // 세로: 악보를 이미지 비율(자연 크기)대로 크게 — 상한을 넉넉히 (콘티 세로 악보처럼)
         let sheetHeight: CGFloat = isIPad ? 1200 : 900
 
-        VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.lg : Spacing.md) {
+        VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.sm : Spacing.md) {
             v2Card {
                 SongInfoSection(song: song, isEditing: $isEditingInfo, isReadOnly: isReadOnly,
                                 teamMode: infoEditableInReadOnly, onSaved: onInfoSaved)
@@ -268,20 +271,27 @@ struct SongDetailView: View {
                 SheetMusicSection(song: song, availableHeight: sheetHeight, isReadOnly: isReadOnly)
             }
         }
-        .padding(outerPadding)
+        .padding(.horizontal, horizontalPadding)
+        .padding(.vertical, outerPadding)
     }
 
     /// 가로 레이아웃 — 콘티 상세처럼 왼쪽 [정보+구조](내부 스크롤) | 오른쪽 악보
     @ViewBuilder
     private func landscapeLayout(screenWidth: CGFloat, screenHeight: CGFloat, isIPad: Bool) -> some View {
         let outerPadding: CGFloat = isIPad ? Spacing.xxl : Spacing.md
-        let rightWidth = (screenWidth - outerPadding * 2 - Spacing.lg) * (isIPad ? 0.5 : 0.52)
-        let sheetHeight = screenHeight - outerPadding * 2 - Spacing.md * 2
+        // 좌우는 iPad에서 최대폭으로 — 좌우만 md로 줄여 두 열을 넓힌다
+        let horizontalPadding: CGFloat = isIPad ? Spacing.md : outerPadding
+        // 상하도 iPad에서 md로 줄여 악보 카드가 하단까지 차게 (xxl이면 카드 아래 큰 여백이 남음)
+        let verticalPadding: CGFloat = isIPad ? Spacing.md : outerPadding
+        // 악보 강조: iPad 는 악보 열을 64% 로 넓혀 세로형 악보가 박스 높이를 꽉 채우도록(가로에서 크게 보이게)
+        let rightWidth = (screenWidth - horizontalPadding * 2 - Spacing.md) * (isIPad ? 0.64 : 0.52)
+        // 세로 패딩을 뺀 가용 높이 전체 — 악보 카드가 열 아래까지 꽉 차도록(정의된 높이라야 내부 GeometryReader까지 전달됨)
+        let sheetHeight = screenHeight - verticalPadding * 2
 
-        HStack(alignment: .top, spacing: Spacing.lg) {
+        HStack(alignment: .top, spacing: Spacing.md) {
             // 왼쪽 열: 정보 + 구조 (편집 시 아래로 스크롤, 악보 침범 안 함)
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.lg : Spacing.md) {
+                VStack(alignment: .leading, spacing: DeviceType.isIPad ? Spacing.sm : Spacing.md) {
                     v2Card {
                         SongInfoSection(song: song, isEditing: $isEditingInfo, isReadOnly: isReadOnly,
                                         teamMode: infoEditableInReadOnly, onSaved: onInfoSaved)
@@ -301,13 +311,17 @@ struct SongDetailView: View {
             .frame(maxWidth: .infinity)
             .scrollDismissesKeyboard(.interactively)
 
-            // 오른쪽 열: 악보 (콘티 가로처럼 악보만 크게 — 추가/메모 숨김)
-            v2Card {
-                SheetMusicSection(song: song, availableHeight: sheetHeight, landscapeFill: true, isReadOnly: isReadOnly)
-            }
-            .frame(width: rightWidth)
+            // 오른쪽 열: 악보 (콘티 가로처럼 악보만 크게 — 추가/메모 숨김).
+            // v2Card 대신 인라인: .frame(height:)를 .background 보다 먼저 적용해야 흰 카드 배경이 열 아래까지 꽉 참
+            SheetMusicSection(song: song, availableHeight: sheetHeight, landscapeFill: true, isReadOnly: isReadOnly)
+                .padding(DeviceType.isIPad ? Spacing.lg : Spacing.md)
+                .frame(width: rightWidth, height: sheetHeight, alignment: .top)
+                .background(Color.surfaceCard)
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
+                .ambientShadow(intensity: 0.5)
         }
-        .padding(outerPadding)
+        .padding(.horizontal, horizontalPadding)
+        .padding(.vertical, verticalPadding)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 

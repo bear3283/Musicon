@@ -169,6 +169,8 @@ struct RootView: View {
                 navigationPath = NavigationPath()
             }
         }
+        // 사이드바를 detail 위에 겹치지 않고 나란히 배치 → 상세 콘텐츠가 사이드바 밑으로 들어가지 않음
+        .navigationSplitViewStyle(.balanced)
     }
 }
 
