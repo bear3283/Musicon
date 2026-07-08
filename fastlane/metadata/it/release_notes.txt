@@ -1,7 +1,7 @@
-v2.2.4 — Collaborazione del team di lode
+v2.4.0 — Rinnovo iPad e stabilità
 
-• Crea un team per gestire brani e scalette insieme
-• Sincronizzazione in tempo reale della libreria del team tramite iCloud
-• Ruoli, autorizzazioni e delega del leader
-• Notifiche di modifica e richieste di modifica
-• Migliorata l'accettazione degli inviti del team e la stabilità della condivisione
+• Schermate di dettaglio di brani e scalette rinnovate su iPad: spartiti più grandi con informazioni e struttura in un'unica schermata
+• Correzioni di layout per evitare che i contenuti vengano tagliati o fuoriescano quando la barra laterale è aperta
+• Aggiungi spartiti direttamente in modalità orizzontale
+• Maggiore sicurezza, resilienza e unione dati senza perdite nella sincronizzazione del team
+• Varie correzioni di bug

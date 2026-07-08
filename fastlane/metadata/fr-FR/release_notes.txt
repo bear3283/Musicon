@@ -1,7 +1,7 @@
-v2.2.4 — Collaboration d'équipe de louange
+v2.4.0 — Refonte iPad et stabilité
 
-• Créez une équipe pour gérer chants et setlists ensemble
-• Synchronisation en temps réel de la bibliothèque d'équipe via iCloud
-• Rôles, autorisations et délégation du responsable
-• Notifications de modification et demandes de modification
-• Acceptation des invitations d'équipe et stabilité du partage améliorées
+• Écrans de détail des chants et setlists repensés sur iPad : partitions plus grandes, informations et structure sur un seul écran
+• Corrections de mise en page pour que le contenu ne soit plus tronqué ni débordant lorsque la barre latérale est ouverte
+• Ajoutez des partitions directement en mode paysage
+• Sécurité, résilience et fusion de données sans perte renforcées pour la synchronisation d'équipe
+• Diverses corrections de bugs

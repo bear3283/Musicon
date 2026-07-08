@@ -1,7 +1,7 @@
-v2.2.4 — Worship Team Collaboration
+v2.4.0 — iPad Redesign & Stability
 
-• Create a team to manage songs and setlists together
-• Real-time team library sync via iCloud
-• Roles, permissions, and leader delegation
-• Change notifications and edit requests
-• Improved team invite acceptance and sharing stability
+• Refreshed iPad song & setlist detail screens: larger sheet music with info and structure on one screen
+• Layout fixes so content is no longer clipped or overflowing when the sidebar is open
+• Add sheet music directly in landscape mode
+• Stronger team sync security, resilience, and lossless data merging
+• Various bug fixes

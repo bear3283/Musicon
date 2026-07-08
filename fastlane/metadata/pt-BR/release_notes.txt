@@ -1,7 +1,7 @@
-v2.2.4 — Colaboração da equipe de louvor
+v2.4.0 — Redesenho do iPad e estabilidade
 
-• Crie uma equipe para gerenciar músicas e setlists juntos
-• Sincronização em tempo real da biblioteca da equipe via iCloud
-• Funções, permissões e delegação de líder
-• Notificações de alterações e solicitações de edição
-• Aceitação de convites de equipe e estabilidade de compartilhamento aprimoradas
+• Telas de detalhes de músicas e setlists renovadas no iPad: partituras maiores com informações e estrutura em uma só tela
+• Correções de layout para que o conteúdo não seja mais cortado ou transborde com a barra lateral aberta
+• Adicione partituras diretamente no modo paisagem
+• Maior segurança, resiliência e mesclagem de dados sem perdas na sincronização da equipe
+• Diversas correções de bugs

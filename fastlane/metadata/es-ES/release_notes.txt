@@ -1,7 +1,7 @@
-v2.2.4 — Colaboración del equipo de alabanza
+v2.4.0 — Rediseño de iPad y estabilidad
 
-• Crea un equipo para gestionar canciones y listas juntos
-• Sincronización en tiempo real de la biblioteca del equipo con iCloud
-• Roles, permisos y delegación de líder
-• Notificaciones de cambios y solicitudes de edición
-• Mejora en la aceptación de invitaciones de equipo y estabilidad de uso compartido
+• Pantallas de detalle de canciones y listas renovadas en iPad: partituras más grandes con la información y la estructura en una sola pantalla
+• Correcciones de diseño para que el contenido ya no se recorte ni se desborde al abrir la barra lateral
+• Añade partituras directamente en modo horizontal
+• Mayor seguridad, resiliencia y fusión de datos sin pérdidas en la sincronización del equipo
+• Varias correcciones de errores

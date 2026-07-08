@@ -1,7 +1,7 @@
-v2.2.4 — Zusammenarbeit im Lobpreisteam
+v2.4.0 — iPad-Überarbeitung & Stabilität
 
-• Erstellen Sie ein Team, um Songs und Setlists gemeinsam zu verwalten
-• Echtzeit-Synchronisierung der Teambibliothek über iCloud
-• Rollen, Berechtigungen und Leiterübergabe
-• Änderungsbenachrichtigungen und Bearbeitungsanfragen
-• Verbesserte Annahme von Teameinladungen und Freigabestabilität
+• Überarbeitete iPad-Detailansichten für Songs und Setlists: größere Noten, Infos und Struktur auf einem Bildschirm
+• Layout-Korrekturen, damit Inhalte bei geöffneter Seitenleiste nicht mehr abgeschnitten werden oder überlaufen
+• Noten auch im Querformat direkt hinzufügen
+• Verbesserte Sicherheit, Robustheit und verlustfreie Datenzusammenführung der Team-Synchronisierung
+• Verschiedene Fehlerbehebungen
