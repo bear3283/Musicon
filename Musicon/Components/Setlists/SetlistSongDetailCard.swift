@@ -59,8 +59,8 @@ struct SetlistSongDetailCard: View {
             }
         }
         // 섹션별 카드로 분리 — 단일 배경 제거 (각 v2Card 가 배경 담당)
-        // iPhone 은 페이저가 가로 패딩 담당(이중 패딩 방지), iPad 가로는 본문이 담당
-        .padding(.horizontal, isIPad ? Spacing.lg : 0)
+        // iPad 세로는 본문이 좌우 패딩(md), iPad 가로는 landscapeLayout 내부에서 패딩 처리(이중 패딩·넘침 방지)
+        .padding(.horizontal, (isIPad && !isLandscapeOrientation) ? Spacing.md : 0)
         .padding(.vertical, Spacing.sm)
         .background {
             if DeviceType.isIPad {
@@ -131,8 +131,8 @@ struct SetlistSongDetailCard: View {
     @ViewBuilder
     private var portraitLayout: some View {
         // 정보 / 구조 / 악보(메모) 를 각각 별도 카드로 (곡 상세와 동일 패턴, 섹션별 인라인 편집)
-        // iPhone 은 섹션 간 간격을 줄임 (md), iPad 세로는 lg 유지
-        VStack(alignment: .leading, spacing: isIPad ? Spacing.lg : Spacing.md) {
+        // 곡 상세와 동일하게 iPad 세로 섹션 간격 sm, iPhone 은 md
+        VStack(alignment: .leading, spacing: isIPad ? Spacing.sm : Spacing.md) {
             sectionCard { infoSectionView }
             // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능 (빠른추가 버튼)
             sectionCard { structureSectionView2 }
@@ -177,35 +177,56 @@ struct SetlistSongDetailCard: View {
 
     @ViewBuilder
     private var landscapeLayout: some View {
+        // 페이저가 넘겨준 실제 가용 높이 사용(뷰포트에 딱 맞아 세로 스크롤 없음). 없으면 화면×0.86 폴백.
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
         let screenHeight = scene?.screen.bounds.height ?? 768
-        let pageHeight = screenHeight * 0.86
+        let pageHeight = availableSize.height > 0 ? availableSize.height : screenHeight * 0.86
 
         // GeometryReader 로 사이드바(탭)를 제외한 실제 가용 폭을 측정 → 그 폭 기준으로 열 분배.
-        GeometryReader { geo in
-            // 악보 강조: 실제 가용 폭의 58% 를 악보, 42% 를 곡정보·구조에 배분.
-            let sheetWidth = geo.size.width * 0.58
+        let hPad = Spacing.md  // 곡 상세와 동일: landscapeLayout 내부에서 좌우 패딩 처리(우측 여백 보장)
 
-            HStack(alignment: .top, spacing: Spacing.lg) {
-                // ── 왼쪽 열: 정보 + 구조 — 편집 시 내부에서 아래로 스크롤 (악보 침범 안 함)
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: Spacing.lg) {
-                        sectionCard { infoSectionView }
-                        // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능
-                        sectionCard { structureSectionView2 }
-                    }
-                    .padding(.bottom, Spacing.lg)
-                }
-                .frame(maxWidth: .infinity)
-
-                // ── 오른쪽 열: 악보 카드 (비어도 항상 표시 → 가로에서도 악보 추가 가능)
-                sectionCard { sheetMusicLandscapeView }
-                    .frame(width: sheetWidth)
+        // 폭: 페이저가 강제로 넘긴 실제 페이지 폭(availableSize.width)만 사용 — 중첩 GeometryReader 제거.
+        // (중첩 geo 는 사이드바 토글 시 stale 되고, 두 열 모두 고정폭이면 합이 어긋나 겹침 발생했음)
+        let screenW = scene?.screen.bounds.width ?? 1024
+        let fullW = availableSize.width > 0 ? availableSize.width : screenW
+        let contentW = fullW - hPad * 2
+        // 악보 카드 폭: 첫 악보를 카드 높이에 맞췄을 때의 폭에 맞춰 hugging → 세로형 악보의 좌우 흰 여백 최소화.
+        let cardInset = (isIPad ? Spacing.lg : Spacing.md) * 2
+        let firstAspect: CGFloat = {
+            if let data = item.sheetMusicImages.first,
+               let img = UIImage(data: data), img.size.height > 0 {
+                return img.size.width / img.size.height
             }
-            .frame(width: geo.size.width, height: pageHeight, alignment: .top)
+            return 0.72  // A4 세로 근사
+        }()
+        let hugWidth = (pageHeight - cardInset) * firstAspect + cardInset
+        // 악보 카드 폭: 최소 50% 보장, 최대 64%. hugging 은 그 사이에서. (고정폭 — 곡 상세의 rightWidth 와 동일 역할)
+        let sheetWidth = item.sheetMusicImages.isEmpty
+            ? contentW * 0.50
+            : min(contentW * 0.64, max(contentW * 0.50, hugWidth))
+
+        // 곡 상세와 동일 구조: 왼쪽 열은 유연폭(maxWidth:.infinity)으로 남는 공간을 흡수 → 악보와 절대 겹치지 않음.
+        return HStack(alignment: .top, spacing: Spacing.sm) {
+            // ── 왼쪽 열: 정보 + 구조 (유연폭) — 편집 시 내부에서 아래로 스크롤
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    sectionCard { infoSectionView }
+                    // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능
+                    sectionCard { structureSectionView2 }
+                }
+                .padding(.bottom, Spacing.lg)
+            }
+            .frame(maxWidth: .infinity)
+
+            // ── 오른쪽 열: 악보 카드 (고정폭)
+            sectionCard { sheetMusicLandscapeView }
+                .frame(width: sheetWidth)
         }
+        // 곡 상세와 동일: HStack 에 명시적 width 프레임을 주지 않고 좌우 hPad 여백만 → 유연 열이 남는 폭을
+        // 그대로 채워 대칭 넘침 없음. (width 를 강제하면 유연 열이 못 줄어 내용이 프레임 밖으로 대칭 확장됨)
+        .padding(.horizontal, hPad)
         // 페이지 높이 고정 → 왼쪽 편집이 늘어나도 전체 높이/악보가 커지지 않음
-        .frame(height: pageHeight)
+        .frame(height: pageHeight, alignment: .top)
     }
 
     // MARK: - iPhone 가로 2열 (곡 상세 가로와 동일 패턴 — 정보+구조 | 악보)
@@ -252,10 +273,10 @@ struct SetlistSongDetailCard: View {
                     .font(isIPad ? .title3 : .titleSmall)
                     .lineLimit(1)
                     .multilineTextAlignment(.leading)
-                // 조표 / BPM / 박자 / YouTube 두 번째 줄
+                // 조표 / BPM / 박자 / YouTube 두 번째 줄 — FlowLayout 으로 좁을 때 줄바꿈(가로 열이 좁아도 최소너비 강제 안 함)
                 let hasYouTube = item.youtubeLink.map { !$0.isEmpty } ?? false
                 if item.key != nil || item.tempo != nil || item.timeSignature != nil || hasYouTube {
-                    HStack(spacing: 6) {
+                    FlowLayout(spacing: 6, lineSpacing: 6) {
                         if let key = item.key { Badge(key, style: .code, isLarge: isIPad) }
                         if let tempo = item.tempo { Badge("\(tempo) BPM", style: .tempo, isLarge: isIPad) }
                         if let ts = item.timeSignature { Badge(ts, style: .signature, isLarge: isIPad) }
@@ -541,7 +562,7 @@ struct SetlistSongDetailCard: View {
                 .overlay { pinAnnotationOverlay(uiImage: uiImage, index: 0) }
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .onTapGesture { selectedSheetImageIndex = 0 }
-                .frame(width: available.width, height: available.height, alignment: .top)
+                .frame(width: available.width, height: available.height, alignment: .center)
         } else {
             // 여러 장: 가로로 넘겨보기(각 장이 박스에 맞춰 상단 정렬) → 세로 스크롤 없음
             ScrollView(.horizontal, showsIndicators: false) {
@@ -556,7 +577,7 @@ struct SetlistSongDetailCard: View {
                                 .overlay { pinAnnotationOverlay(uiImage: uiImage, index: index) }
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                 .onTapGesture { selectedSheetImageIndex = index }
-                                .frame(width: available.width, height: available.height, alignment: .top)
+                                .frame(width: available.width, height: available.height, alignment: .center)
                                 .scrollTransition { content, phase in
                                     content.scaleEffect(phase.isIdentity ? 1 : 0.95)
                                 }

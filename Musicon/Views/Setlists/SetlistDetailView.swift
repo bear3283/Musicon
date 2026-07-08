@@ -29,6 +29,11 @@ struct SetlistDetailView: View {
     @AppStorage("shareIncludeAnnotations") private var shareIncludeAnnotations: Bool = true
     @AppStorage("shareIncludePins") private var shareIncludePins: Bool = true
 
+    // iPad: 사이드바 토글로 detail 열 폭이 바뀌면 페이저 내부 GeometryReader가 stale 되어 우측 넘침.
+    // onGeometryChange 로 detail 열의 실제 폭을 측정해 페이저에 직접 전달 → 페이지 폭을 이 값으로 강제.
+    // (재생성 없이 값만 갱신되므로 스크롤 위치 유지)
+    @State private var detailWidth: CGFloat = 0
+
     var sortedItems: [SetlistItem] {
         (setlist.items ?? []).sorted { $0.order < $1.order }
     }
@@ -145,18 +150,23 @@ struct SetlistDetailView: View {
     var body: some View {
         @Bindable var vm = vm
 
-        ZStack {
-            Color.brandSurface.ignoresSafeArea()
-
-            Group {
-                if vm.isEditing {
-                    editingListView
-                } else if sortedItems.isEmpty {
-                    emptyContentView
-                } else {
-                    songPagerView
-                }
+        // ZStack+ignoresSafeArea 로 감싸면 내용이 '전체 화면 폭'으로 측정돼, 사이드바를 열어 detail 열이
+        // 좁아질 때 페이저가 우측으로 넘침. → 내용은 detail 열 폭을 지키고 배경만 전체로 깔리도록 .background 패턴 사용.
+        Group {
+            if vm.isEditing {
+                editingListView
+            } else if sortedItems.isEmpty {
+                emptyContentView
+            } else {
+                songPagerView
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.brandSurface.ignoresSafeArea())
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { newWidth in
+            if abs(newWidth - detailWidth) > 0.5 { detailWidth = newWidth }
         }
         .navigationTitle(!vm.isEditing ? setlist.title : "")
         .navigationBarTitleDisplayMode(.inline)
@@ -525,6 +535,7 @@ struct SetlistDetailView: View {
             setlist: setlist,
             sortedItems: sortedItems,
             isEditing: $vm.isEditing,
+            containerWidth: detailWidth,
             onDeleteItem: { vm.deleteItem($0, sortedItems: sortedItems, setlist: setlist, modelContext: modelContext) }
         )
     }

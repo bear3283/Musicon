@@ -11,6 +11,9 @@ struct SetlistSongPagerView: View {
     let setlist: Setlist
     let sortedItems: [SetlistItem]
     @Binding var isEditing: Bool
+    /// iPad: 상위(SetlistDetailView)에서 onGeometryChange 로 측정한 detail 열 실제 폭.
+    /// 페이저 내부 GeometryReader 가 사이드바 토글 시 stale 되므로 이 값으로 페이지 폭을 강제. 0이면 geo 폴백.
+    var containerWidth: CGFloat = 0
     let onDeleteItem: (SetlistItem) -> Void
 
     // 레이아웃 설정 (iPhone 전용, "scroll" | "pager")
@@ -247,23 +250,48 @@ struct SetlistSongPagerView: View {
 
             // 곡 카드 페이저 — 남은 공간 전부 사용
             GeometryReader { geo in
+                // 페이지 폭: 상위에서 넘긴 detail 실제 폭(containerWidth) 우선. geo 는 사이드바 토글 시
+                // stale/scene 폭이 될 수 있어 신뢰 불가 → containerWidth 로 강제(0이면 geo 폴백).
+                let pageWidth = containerWidth > 0 ? containerWidth : geo.size.width
+                let isLandscapePage = pageWidth > geo.size.height
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 0) {
                         ForEach(Array(sortedItems.enumerated()), id: \.element.id) { index, item in
-                            ScrollView(.vertical, showsIndicators: false) {
-                                VStack(spacing: 0) {
+                            Group {
+                                if isLandscapePage {
+                                    // 가로: 뷰포트에 딱 맞춤 → 세로 스크롤 없음(곡 상세처럼 2열이 화면 안에 들어옴)
                                     SetlistSongDetailCard(
                                         index: index + 1,
                                         item: item,
                                         isEditing: isEditing,
                                         onDelete: { onDeleteItem(item) },
-                                        isIPad: true
+                                        isIPad: true,
+                                        availableSize: CGSize(
+                                            width: pageWidth,
+                                            // 카드 body 의 .padding(.vertical, Spacing.sm) 만큼 빼 페이지 높이 초과 방지
+                                            height: geo.size.height - Spacing.sm * 2
+                                        )
                                     )
-                                    .padding(.bottom, Spacing.lg)
+                                } else {
+                                    // 세로: 긴 카드 → 세로 스크롤 유지
+                                    ScrollView(.vertical, showsIndicators: false) {
+                                        VStack(spacing: 0) {
+                                            SetlistSongDetailCard(
+                                                index: index + 1,
+                                                item: item,
+                                                isEditing: isEditing,
+                                                onDelete: { onDeleteItem(item) },
+                                                isIPad: true
+                                            )
+                                            .padding(.bottom, Spacing.lg)
+                                        }
+                                        .frame(minHeight: geo.size.height, alignment: .top)
+                                    }
                                 }
-                                .frame(minHeight: geo.size.height, alignment: .top)
                             }
-                            .frame(width: geo.size.width, height: geo.size.height)
+                            // 페이지 폭을 detail 실제 폭으로 고정 → 사이드바 열려 detail 이 좁아져도 넘치지 않음
+                            .frame(width: pageWidth, height: geo.size.height)
+                            .clipped()  // 페이지 밖(옆 페이지·detail 영역 밖)으로 안 그려지게
                             .id(index)
                         }
                     }
@@ -271,7 +299,8 @@ struct SetlistSongPagerView: View {
                 }
                 .scrollTargetBehavior(.paging)
                 .scrollPosition(id: $scrollPosition)
-                .frame(height: geo.size.height)
+                // ScrollView 자체도 detail 폭으로 제한(leading 정렬) → geo 가 넓어도 우측으로 안 번짐
+                .frame(width: pageWidth, height: geo.size.height, alignment: .leading)
                 .onAppear { showIndicatorTemporarily() }
                 .onChange(of: scrollPosition) { _, newIndex in
                     if let idx = newIndex {

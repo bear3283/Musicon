@@ -30,6 +30,8 @@ struct SheetMusicSection: View {
     @State private var showingImageLimitError = false
     @State private var isLoadingImages = false
     @State private var isLoadingFiles = false
+    /// 세로 악보 컨테이너의 실제 렌더 폭(카드 내부) — 높이 계산에 사용해 아래 빈 공간 방지
+    @State private var portraitContentWidth: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -57,10 +59,11 @@ struct SheetMusicSection: View {
                 }
             } else {
                 // 악보 이미지 ScrollView
-                // iPhone·가로채움: 카드 폭을 꽉 채우도록 내부 여백 0. iPad 세로만 넉넉한 여백(xxl).
-                let paddingOffset: CGFloat = (DeviceType.isIPad && !landscapeFill) ? Spacing.xxl : 0
+                // 카드(v2Card)가 이미 내부 패딩을 주므로 여기선 추가 인셋 0 — 악보가 카드 폭을 꽉 채우도록(최대폭)
+                let paddingOffset: CGFloat = 0
 
-                // 첫 번째 이미지의 aspect ratio를 기준으로 높이 계산
+                // 첫 번째 이미지의 aspect ratio를 기준으로 높이 계산 — 실제 측정 폭(portraitContentWidth) 사용해 아래 빈 공간 방지.
+                // 측정 전 첫 프레임은 화면 폭으로 근사(fallback).
                 let screenWidth = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
                 let calculatedHeight: CGFloat = {
                     // 가로 채움: 헤더 공간만 빼고 악보가 카드 높이를 채우도록 크게
@@ -68,8 +71,11 @@ struct SheetMusicSection: View {
                     if let firstImageData = song.sheetMusicImages.first,
                        let firstImage = UIImage(data: firstImageData) {
                         let aspectRatio = firstImage.size.height / firstImage.size.width
-                        let estimatedWidth = screenWidth - (paddingOffset * 2) - 32
-                        let calculatedImageHeight = estimatedWidth * aspectRatio
+                        // 측정된 실제 폭이 있으면 그대로, 없으면 화면 폭 근사
+                        let baseWidth = portraitContentWidth > 0
+                            ? portraitContentWidth - (paddingOffset * 2)
+                            : screenWidth - (paddingOffset * 2) - 32
+                        let calculatedImageHeight = baseWidth * aspectRatio
                         return min(max(calculatedImageHeight, 300), availableHeight ?? 600)
                     }
                     return availableHeight ?? 600
@@ -164,11 +170,17 @@ struct SheetMusicSection: View {
                                     content
                                         .scaleEffect(phase.isIdentity ? 1 : 0.95)
                                 }
+                                // 가로채움: 아이템을 박스 폭에 맞춰 중앙 정렬(세로형 악보가 높이에 맞춰지면 좌우 여백을 균등 분배)
+                                .frame(width: landscapeFill ? imageWidth : nil, alignment: .center)
                             }
                         }
                     }
                     .padding(.horizontal, paddingOffset)
                     .scrollTargetLayout()
+                    .onChange(of: geometry.size.width, initial: true) { _, newWidth in
+                        // 세로: 실제 폭을 반영해 컨테이너 높이를 정확히 맞춤(아래 빈 공간 제거)
+                        if !landscapeFill { portraitContentWidth = newWidth }
+                    }
                 }
                 .scrollTargetBehavior(.viewAligned)
                 }
@@ -178,7 +190,8 @@ struct SheetMusicSection: View {
             }
 
             // 가로 채움 모드·읽기 전용에선 추가/메모 숨김 (악보·핀·필기 표시는 유지)
-            if !landscapeFill && !isReadOnly {
+            // 단, 가로여도 악보가 없으면 추가 버튼을 노출 — 가로에서도 악보를 추가할 수 있게(세로 회전 불필요)
+            if (!landscapeFill || song.sheetMusicImages.isEmpty) && !isReadOnly {
             // 악보 추가 버튼들
             HStack(spacing: 12) {
                 // 사진 라이브러리 버튼
