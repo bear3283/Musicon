@@ -73,6 +73,7 @@ extension TeamSyncService {
             // sharedDB.allRecordZones()는 수락 직후 서버 전파 지연으로 빈 배열을 반환할 수 있어
             // 새로 합류한 팀이 목록에 안 들어오던 원인(런타임 미검증 경로). 존을 직접 지정해 우회.
             let sharedZoneID = metadata.share.recordID.zoneID
+            TeamLeftZoneStore.remove(sharedZoneID.zoneName)   // 전에 나갔던 팀에 재초대·수락 → 톰스톤 해제(재수신 허용)
             do {
                 try await pull(zoneID: sharedZoneID, database: sharedDB, context: context)
                 markSharedOwner(sharedZoneID, context: context)
@@ -137,15 +138,47 @@ extension TeamSyncService {
 
     // MARK: - Leave / Stop Sharing
 
-    /// 참가자가 공유 나가기(로컬 팀 제거 + sharedDB 토큰 정리).
+    /// 참가자가 공유 나가기 — **서버 공유 탈퇴 + 로컬 정리 + 재유입 방지**.
+    /// 존 단위(zone-wide) 공유에서 참가자가 빠지는 정식 방법은 "자신의 sharedDB에서 그 공유 존을 삭제"하는 것.
+    /// (소유자 데이터는 영향 없음.) 로컬만 지우면 sharedDB에 존이 남아 다음 pullAllTeams가 팀을 재생성하던 버그를 해소.
     func leaveSharedTeam(_ team: WorshipTeam, context: ModelContext) async {
         guard team.isSharedWithMe else { return }
         let zoneID = Self.zoneID(for: team)
+
+        // 1) 톰스톤 먼저 기록 — 서버 탈퇴가 전파되기 전(레이스)에 pullAllTeams가 이 존을 재수신하지 않도록 차단.
+        TeamLeftZoneStore.add(zoneID)
+
+        // 2) 서버: 참가자가 공유에서 빠지려면 자신의 sharedDB에서 해당 공유 존을 삭제.
+        do {
+            _ = try await sharedDB.modifyRecordZones(saving: [], deleting: [zoneID])
+            print("[TeamSync] left shared zone on server: \(zoneID.zoneName)")
+        } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
+            print("[TeamSync] shared zone already gone: \(zoneID.zoneName)")   // 이미 없음 — 무해
+        } catch {
+            // 서버 삭제가 실패해도 로컬 톰스톤이 재유입을 막음(다음 동기화 reconcile에서 자가 치유).
+            print("[TeamSync] ⚠️ leave shared zone failed: \(error.localizedDescription)")
+        }
+
+        // 3) 로컬 정리: 토큰 + 팀 스코프 레코드 + 팀 자체.
         TeamSyncTokenStore.clear(for: zoneID)
-        // 로컬 제거(팀 스코프 레코드 정리는 TeamService.deleteTeam 권한 가드 우회 — 여기선 로컬만)
+        deleteLocalTeamRecords(teamID: team.id, context: context)
         context.delete(team)
         try? context.save()
         print("[TeamSync] left shared team: \(team.name)")
+    }
+
+    /// 나가기/삭제 시 팀에 속한 로컬 팀 레코드 일괄 제거(고아 레코드 방지). recordsForTeam 수집 범위와 대칭.
+    private func deleteLocalTeamRecords(teamID: UUID, context: ModelContext) {
+        for m in ((try? context.fetch(FetchDescriptor<TeamMembership>())) ?? []).filter({ $0.teamID == teamID }) { context.delete(m) }
+        for f in ((try? context.fetch(FetchDescriptor<TeamFolder>())) ?? []).filter({ $0.teamID == teamID }) { context.delete(f) }
+        for s in ((try? context.fetch(FetchDescriptor<TeamSong>())) ?? []).filter({ $0.teamID == teamID }) { context.delete(s) }
+        let setlists = ((try? context.fetch(FetchDescriptor<TeamSetlist>())) ?? []).filter { $0.teamID == teamID }
+        for sl in setlists {
+            for item in (sl.items ?? []) { context.delete(item) }   // 아이템은 콘티 관계로 정리(teamID 미보유 가능)
+            context.delete(sl)
+        }
+        for l in ((try? context.fetch(FetchDescriptor<TeamChangeLogEntry>())) ?? []).filter({ $0.teamID == teamID }) { context.delete(l) }
+        for r in ((try? context.fetch(FetchDescriptor<TeamEditRequest>())) ?? []).filter({ $0.teamID == teamID }) { context.delete(r) }
     }
 
     // MARK: - Diagnostics (공유 상태 진단)

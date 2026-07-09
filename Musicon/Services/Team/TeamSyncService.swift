@@ -63,6 +63,39 @@ final class TeamSyncService: ObservableObject {
         print("[TeamSync] zone ready: \(zoneID.zoneName)")
     }
 
+    #if DEBUG
+    /// 디버그 전용: `TeamMembership`·`TeamSetlistItem` 레코드 타입에 `updatedAt` 필드가
+    /// CloudKit **Development** 스키마에 자동 생성되도록, 임시 존에 해당 필드만 담은 최소 레코드를 저장한다.
+    /// (개발 빌드 = Development 환경 → 필드 자동 생성 → 이후 대시보드에서 Deploy Schema Changes 로 Production 반영)
+    /// 스키마 필드는 레코드/존을 지워도 유지되므로 저장 직후 임시 존을 정리한다.
+    func seedUpdatedAtSchemaFields() async throws -> String {
+        let zoneID = CKRecordZone.ID(zoneName: "SchemaSeedZone", ownerName: CKCurrentUserDefaultName)
+        _ = try await privateDB.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
+
+        let now = Date()
+        let membership = CKRecord(
+            recordType: TeamRecordType.membership.rawValue,
+            recordID: CKRecord.ID(recordName: "seed-membership-updatedAt", zoneID: zoneID))
+        membership["updatedAt"] = now as CKRecordValue
+        let setlistItem = CKRecord(
+            recordType: TeamRecordType.setlistItem.rawValue,
+            recordID: CKRecord.ID(recordName: "seed-setlistItem-updatedAt", zoneID: zoneID))
+        setlistItem["updatedAt"] = now as CKRecordValue
+
+        // .allKeys: 재실행 시 기존 seed 레코드가 남아 있어도 변경 태그 충돌 없이 덮어씀.
+        let result = try await privateDB.modifyRecords(
+            saving: [membership, setlistItem], deleting: [], savePolicy: .allKeys)
+        for (_, r) in result.saveResults {
+            if case .failure(let err) = r { throw err }
+        }
+
+        // 스키마 필드는 남고 임시 데이터만 정리(실패해도 필드 생성은 유효 → 무시).
+        _ = try? await privateDB.modifyRecordZones(saving: [], deleting: [zoneID])
+
+        return "TeamMembership.updatedAt · TeamSetlistItem.updatedAt 시딩 완료 (Development). 대시보드에서 확인 후 Deploy Schema Changes 하세요."
+    }
+    #endif
+
     /// 팀 삭제 시 CloudKit 존 전체 삭제(존 안 모든 레코드 일괄 제거). 로컬 삭제 후 호출.
     func deleteZone(forTeam teamID: UUID) async {
         let zoneID = Self.zoneID(forTeam: teamID)
@@ -218,7 +251,14 @@ final class TeamSyncService: ObservableObject {
             // 2) 공유받은 팀(Shared DB) — 존의 ownerName이 소유자 것이므로 로컬 팀에 기록.
             do {
                 let zones = try await withRetry("shared zones") { try await self.sharedDB.allRecordZones() }
+                // 자가 치유: 서버 sharedDB에서 이미 사라진(탈퇴 전파 완료) 톰스톤은 제거 → 이후 재초대 시 정상 수신.
+                TeamLeftZoneStore.reconcile(present: Set(zones.map { $0.zoneID.zoneName }))
                 for zone in zones where zone.zoneID.zoneName.hasPrefix("team-") {
+                    // 나간 공유 존은 서버 탈퇴 전파 지연 동안 재수신 금지 → "나간 팀이 다시 뜨는" 재유입 차단.
+                    if TeamLeftZoneStore.contains(zone.zoneID) {
+                        print("[TeamSync] skip left shared zone: \(zone.zoneID.zoneName)")
+                        continue
+                    }
                     try await pull(zoneID: zone.zoneID, database: sharedDB, context: context)
                     markSharedOwner(zone.zoneID, context: context)
                     sharedZones += 1
@@ -528,5 +568,41 @@ enum TeamSyncTokenStore {
 
     static func clear(for zoneID: CKRecordZone.ID) {
         UserDefaults.standard.removeObject(forKey: key(for: zoneID))
+    }
+}
+
+// MARK: - Left Shared Zone Tombstones
+
+/// 참가자가 '나간' 공유 존 톰스톤 — 서버 탈퇴가 전파되기 전 pullAllTeams가 그 존을 재수신해
+/// 팀을 되살리는 것을 막는다. 서버 sharedDB에서 존이 사라지면 reconcile로 자동 제거되어, 이후 재초대 시 정상 수신.
+enum TeamLeftZoneStore {
+    private static let key = "teamSync.leftZoneNames"
+
+    static func names() -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    static func contains(_ zoneID: CKRecordZone.ID) -> Bool {
+        names().contains(zoneID.zoneName)
+    }
+
+    static func add(_ zoneID: CKRecordZone.ID) {
+        var s = names()
+        s.insert(zoneID.zoneName)
+        UserDefaults.standard.set(Array(s), forKey: key)
+    }
+
+    static func remove(_ zoneName: String) {
+        var s = names()
+        guard s.remove(zoneName) != nil else { return }
+        UserDefaults.standard.set(Array(s), forKey: key)
+    }
+
+    /// 서버 sharedDB에 더는 존재하지 않는(탈퇴 전파 완료) 톰스톤 제거 → 재초대 수락 시 정상 수신 복구.
+    static func reconcile(present zoneNames: Set<String>) {
+        let current = names()
+        let remaining = current.intersection(zoneNames)   // 아직 서버에 남은 존만 톰스톤 유지
+        guard remaining != current else { return }
+        UserDefaults.standard.set(Array(remaining), forKey: key)
     }
 }

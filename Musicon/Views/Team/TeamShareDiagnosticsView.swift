@@ -20,6 +20,11 @@ struct TeamShareDiagnosticsView: View {
     @State private var shareError: String?
     @State private var isLoading = false
 
+    #if DEBUG
+    @State private var isSeeding = false
+    @State private var seedResult: String?
+    #endif
+
     private var members: [TeamMembership] {
         ((try? modelContext.fetch(FetchDescriptor<TeamMembership>())) ?? [])
             .filter { $0.teamID == team.id }
@@ -33,6 +38,9 @@ struct TeamShareDiagnosticsView: View {
             membersSection
             syncSection
             syncMetricsSection
+            #if DEBUG
+            debugSeedSection
+            #endif
         }
         .navigationTitle("공유 진단")
         .navigationBarTitleDisplayMode(.inline)
@@ -50,6 +58,46 @@ struct TeamShareDiagnosticsView: View {
         }
         .task { await load() }
     }
+
+    // MARK: - Debug (스키마 시딩)
+
+    #if DEBUG
+    private var debugSeedSection: some View {
+        Section("디버그 — CloudKit 스키마 시딩") {
+            Button {
+                Task { await seedSchema() }
+            } label: {
+                HStack {
+                    Label("updatedAt 필드 시딩", systemImage: "square.and.arrow.up.on.square")
+                    Spacer()
+                    if isSeeding { ProgressView() }
+                }
+            }
+            .disabled(isSeeding)
+
+            if let seedResult {
+                Text(seedResult)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Text("개발 빌드(Development 환경)에서 TeamMembership·TeamSetlistItem 에 updatedAt 필드를 생성합니다. 이후 대시보드에서 Deploy Schema Changes 로 Production 반영하세요.")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+    }
+
+    private func seedSchema() async {
+        isSeeding = true
+        defer { isSeeding = false }
+        do {
+            let msg = try await sync.seedUpdatedAtSchemaFields()
+            seedResult = "✅ " + msg
+        } catch {
+            seedResult = "❌ 시딩 실패: \(error.localizedDescription)"
+        }
+    }
+    #endif
 
     // MARK: - Sections
 

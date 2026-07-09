@@ -305,6 +305,13 @@ struct SongDetailView: View {
                             isReadOnly: isReadOnly
                         )
                     }
+                    // 구조 하단 메모 카드 — 가로에선 악보 열의 SheetMusicSection 메모가 숨겨지므로 여기서 편집.
+                    // (읽기 전용 팀 곡에선 기존 동작대로 메모 편집 숨김)
+                    if !isReadOnly {
+                        v2Card {
+                            SongNotesSection(song: song)
+                        }
+                    }
                 }
                 .padding(.bottom, Spacing.md)
             }

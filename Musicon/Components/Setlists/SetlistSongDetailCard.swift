@@ -213,6 +213,8 @@ struct SetlistSongDetailCard: View {
                     sectionCard { infoSectionView }
                     // 구조가 비어 있어도 항상 표시 → 콘티에서 구조 추가 가능
                     sectionCard { structureSectionView2 }
+                    // 구조 하단 메모 카드 — 가로에선 정보 편집 토글 없이도 곡별 메모를 바로 적을 수 있게 상시 노출
+                    sectionCard { SetlistItemNotesSection(item: item) }
                 }
                 .padding(.bottom, Spacing.lg)
             }
