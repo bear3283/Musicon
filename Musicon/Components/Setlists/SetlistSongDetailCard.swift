@@ -26,6 +26,9 @@ struct SetlistSongDetailCard: View {
 
     @State private var showingItemDetail = false
     @State private var showingDeleteAlert = false
+    // 콘티에서 다듬은 곡을 개인 라이브러리의 새 곡으로 저장(승격)
+    @State private var showingSavedAsSongAlert = false
+    @State private var savedSongTitle = ""
     @State private var selectedSheetImageIndex: Int? = nil   // 악보 탭 → 바로 핀·필기 편집
     // Phase 2: 정보 섹션 인라인 편집 상태 (구조는 SetlistItemStructureSection 자체 관리)
     @State private var editingInfo = false
@@ -124,6 +127,18 @@ struct SetlistSongDetailCard: View {
         } message: {
             Text(String(format: LocalizedString.sheetMusicImageLimitMessage.localized, item.sheetMusicImages.count))
         }
+        .alert(LocalizedString.setlistSaveAsSong.localized, isPresented: $showingSavedAsSongAlert) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text(LocalizedString.setlistSaveAsSongSuccess.localized(savedSongTitle))
+        }
+    }
+
+    /// 콘티에서 다듬은 이 곡을 개인 라이브러리의 새 곡으로 저장(원곡·콘티와 독립).
+    private func saveAsNewSong() {
+        let song = SetlistItemToSongService.saveAsNewSong(item, into: modelContext)
+        savedSongTitle = song.title
+        showingSavedAsSongAlert = true
     }
 
     // MARK: - Portrait Layout (기존)
@@ -299,6 +314,17 @@ struct SetlistSongDetailCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                saveAsNewSong()
+            } label: {
+                Image(systemName: "square.and.arrow.down")
+                    .font(isIPad ? .title2 : .body)
+                    .foregroundStyle(Color.accentGold)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(LocalizedString.setlistSaveAsSong.localized)
+            .accessibilityHint(LocalizedString.setlistSaveAsSongHint.localized)
 
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { editingInfo.toggle() }

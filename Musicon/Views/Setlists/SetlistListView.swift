@@ -39,9 +39,9 @@ struct SetlistListView: View {
     @State private var selectedTagIds: Set<UUID> = []
     @State private var tagFilterMode: TagFilterMode = .any
 
-    // 정렬 및 즐겨찾기 상태 (Phase 3)
-    @State private var sortOption: SetlistSortOption = .createdAtDesc
-    @State private var showFavoritesOnly: Bool = false
+    // 정렬 및 즐겨찾기 상태 (Phase 3) — UserDefaults 영속(재시작·업데이트 후 유지, iPhone/iPad 공용 키)
+    @AppStorage("setlistListSortOption") private var sortOption: SetlistSortOption = .createdAtDesc
+    @AppStorage("setlistListShowFavoritesOnly") private var showFavoritesOnly: Bool = false
 
     // 다중 선택 공유
     @State private var isSelectionMode = false

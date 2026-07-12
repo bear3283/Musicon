@@ -782,3 +782,8 @@
 "a11y.songCard.key" = "調 %@";
 "a11y.songCard.tempo" = "速度 %d BPM";
 "a11y.songCard.timeSignature" = "拍號 %@";
+
+"setlist.saveAsSong" = "另存為新歌曲";
+"setlist.saveAsSong.hint" = "將此歌單中的歌曲另存為曲庫中的新歌曲";
+"setlist.saveAsSong.success" = "已將「%@」儲存到曲庫";
+"setlist.saveAsSong.titleFormat" = "%@（修改版）";

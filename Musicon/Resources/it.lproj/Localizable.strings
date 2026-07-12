@@ -782,3 +782,8 @@
 "a11y.songCard.key" = "Tonalità %@";
 "a11y.songCard.tempo" = "Tempo %d BPM";
 "a11y.songCard.timeSignature" = "Tempo musicale %@";
+
+"setlist.saveAsSong" = "Salva come nuovo brano";
+"setlist.saveAsSong.hint" = "Salva questo brano della scaletta nella libreria come nuovo brano";
+"setlist.saveAsSong.success" = "'%@' salvato nella libreria";
+"setlist.saveAsSong.titleFormat" = "%@ (rivisto)";

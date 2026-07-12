@@ -782,3 +782,8 @@
 "a11y.songCard.key" = "キー %@";
 "a11y.songCard.tempo" = "テンポ %d BPM";
 "a11y.songCard.timeSignature" = "拍子 %@";
+
+"setlist.saveAsSong" = "新しい曲として保存";
+"setlist.saveAsSong.hint" = "このコンテの曲をライブラリに新しい曲として保存します";
+"setlist.saveAsSong.success" = "「%@」をライブラリに保存しました";
+"setlist.saveAsSong.titleFormat" = "%@（修正版）";

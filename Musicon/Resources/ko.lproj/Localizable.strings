@@ -782,3 +782,8 @@
 "a11y.songCard.key" = "코드 %@";
 "a11y.songCard.tempo" = "템포 %d BPM";
 "a11y.songCard.timeSignature" = "박자 %@";
+
+"setlist.saveAsSong" = "새 곡으로 저장";
+"setlist.saveAsSong.hint" = "이 콘티 곡을 개인 라이브러리에 새 곡으로 저장합니다";
+"setlist.saveAsSong.success" = "'%@' 곡을 라이브러리에 저장했습니다";
+"setlist.saveAsSong.titleFormat" = "%@ 수정본";
