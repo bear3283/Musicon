@@ -780,3 +780,8 @@
 "a11y.songCard.key" = "Tom %@";
 "a11y.songCard.tempo" = "Tempo %d BPM";
 "a11y.songCard.timeSignature" = "Compasso %@";
+
+"setlist.saveAsSong" = "Salvar como nova música";
+"setlist.saveAsSong.hint" = "Salva esta música do setlist na sua biblioteca como uma nova música";
+"setlist.saveAsSong.success" = "'%@' salvo na sua biblioteca";
+"setlist.saveAsSong.titleFormat" = "%@ (revisado)";

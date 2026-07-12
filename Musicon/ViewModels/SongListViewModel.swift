@@ -40,10 +40,28 @@ final class SongListViewModel {
     var selectedTagIds: Set<UUID> = []
     var tagFilterMode: TagFilterMode = .any
 
-    // MARK: - Sort & Favorites State
+    // MARK: - Sort & Favorites State (UserDefaults 영속 — 앱 재시작·업데이트 후에도 유지)
 
-    var sortOption: SongSortOption = .createdAtDesc
-    var showFavoritesOnly: Bool = false
+    private enum PrefKey {
+        static let songSort = "songListSortOption"
+        static let songFavorites = "songListShowFavoritesOnly"
+    }
+
+    var sortOption: SongSortOption = .createdAtDesc {
+        didSet { UserDefaults.standard.set(sortOption.rawValue, forKey: PrefKey.songSort) }
+    }
+    var showFavoritesOnly: Bool = false {
+        didSet { UserDefaults.standard.set(showFavoritesOnly, forKey: PrefKey.songFavorites) }
+    }
+
+    init() {
+        // 마지막으로 사용한 정렬·즐겨찾기 상태 복원(없으면 기본값 유지).
+        if let raw = UserDefaults.standard.string(forKey: PrefKey.songSort),
+           let saved = SongSortOption(rawValue: raw) {
+            sortOption = saved
+        }
+        showFavoritesOnly = UserDefaults.standard.bool(forKey: PrefKey.songFavorites)
+    }
 
     // MARK: - Selection & Share State
 

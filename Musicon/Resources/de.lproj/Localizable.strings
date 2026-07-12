@@ -782,3 +782,8 @@
 "a11y.songCard.key" = "Tonart %@";
 "a11y.songCard.tempo" = "Tempo %d BPM";
 "a11y.songCard.timeSignature" = "Taktart %@";
+
+"setlist.saveAsSong" = "Als neuen Song speichern";
+"setlist.saveAsSong.hint" = "Speichert diesen Setlist-Song als neuen Song in deiner Bibliothek";
+"setlist.saveAsSong.success" = "'%@' in deiner Bibliothek gespeichert";
+"setlist.saveAsSong.titleFormat" = "%@ (überarbeitet)";

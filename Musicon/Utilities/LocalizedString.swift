@@ -704,6 +704,11 @@ enum LocalizedString {
     static let setlistSongEditHint = "setlist.song.editHint"
     static let setlistSongDeleteLabel = "setlist.song.deleteLabel"
     static let setlistSongDeleteConfirmMessage = "setlist.song.deleteConfirmMessage"
+    // 콘티 곡 → 새 곡으로 저장(승격)
+    static let setlistSaveAsSong = "setlist.saveAsSong"
+    static let setlistSaveAsSongHint = "setlist.saveAsSong.hint"
+    static let setlistSaveAsSongSuccess = "setlist.saveAsSong.success"
+    static let setlistSaveAsSongTitleFormat = "setlist.saveAsSong.titleFormat"
 
     // MARK: - Setlist Item Detail
     static let setlistItemOriginalSongView = "setlistItem.originalSong.view"
