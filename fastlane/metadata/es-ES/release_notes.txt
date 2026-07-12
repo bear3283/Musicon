@@ -1,7 +1,7 @@
-v2.4.0 — Rediseño de iPad y estabilidad
+v2.5.0 — Guarda canciones del setlist y conserva tus ajustes
 
-• Pantallas de detalle de canciones y listas renovadas en iPad: partituras más grandes con la información y la estructura en una sola pantalla
-• Correcciones de diseño para que el contenido ya no se recorte ni se desborde al abrir la barra lateral
-• Añade partituras directamente en modo horizontal
-• Mayor seguridad, resiliencia y fusión de datos sin pérdidas en la sincronización del equipo
+• Guarda una canción que ajustaste en un setlist como Nueva canción en tu biblioteca (marcada como «revisada»)
+• Tu último orden, favoritos y otras preferencias ahora se mantienen al reiniciar
+• Pantallas de detalle de iPad más ordenadas: partitura más grande con información y estructura juntas
+• Uso compartido de equipos más fiable (corregido un equipo compartido que reaparecía tras salir)
 • Varias correcciones de errores

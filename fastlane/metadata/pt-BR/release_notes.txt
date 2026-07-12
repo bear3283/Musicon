@@ -1,7 +1,7 @@
-v2.4.0 — Redesenho do iPad e estabilidade
+v2.5.0 — Salve músicas do setlist e mantenha seus ajustes
 
-• Telas de detalhes de músicas e setlists renovadas no iPad: partituras maiores com informações e estrutura em uma só tela
-• Correções de layout para que o conteúdo não seja mais cortado ou transborde com a barra lateral aberta
-• Adicione partituras diretamente no modo paisagem
-• Maior segurança, resiliência e mesclagem de dados sem perdas na sincronização da equipe
-• Diversas correções de bugs
+• Salve uma música ajustada em um setlist como Nova música na sua biblioteca (marcada como "revisada")
+• Sua última ordenação, favoritos e outras preferências agora permanecem após reiniciar
+• Telas de detalhes do iPad mais organizadas: partitura maior com informações e estrutura juntas
+• Compartilhamento de equipe mais confiável (corrigido um time compartilhado que reaparecia após sair)
+• Várias correções de bugs

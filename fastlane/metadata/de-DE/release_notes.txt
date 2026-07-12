@@ -1,7 +1,7 @@
-v2.4.0 — iPad-Überarbeitung & Stabilität
+v2.5.0 — Setlist-Songs speichern & Einstellungen behalten
 
-• Überarbeitete iPad-Detailansichten für Songs und Setlists: größere Noten, Infos und Struktur auf einem Bildschirm
-• Layout-Korrekturen, damit Inhalte bei geöffneter Seitenleiste nicht mehr abgeschnitten werden oder überlaufen
-• Noten auch im Querformat direkt hinzufügen
-• Verbesserte Sicherheit, Robustheit und verlustfreie Datenzusammenführung der Team-Synchronisierung
+• Speichere einen in einer Setlist angepassten Song als neuen Song in deiner Bibliothek (als „überarbeitet" markiert)
+• Zuletzt gewählte Sortierung, Favoriten und weitere Einstellungen bleiben nach dem Neustart erhalten
+• Aufgeräumte iPad-Detailansichten: größere Noten, Infos und Struktur auf einem Bildschirm
+• Zuverlässigeres Team-Teilen (Fehler behoben, bei dem ein geteiltes Team nach dem Verlassen wieder erschien)
 • Verschiedene Fehlerbehebungen

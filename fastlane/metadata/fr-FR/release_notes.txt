@@ -1,7 +1,7 @@
-v2.4.0 — Refonte iPad et stabilité
+v2.5.0 — Enregistrer les morceaux & conserver vos réglages
 
-• Écrans de détail des chants et setlists repensés sur iPad : partitions plus grandes, informations et structure sur un seul écran
-• Corrections de mise en page pour que le contenu ne soit plus tronqué ni débordant lorsque la barre latérale est ouverte
-• Ajoutez des partitions directement en mode paysage
-• Sécurité, résilience et fusion de données sans perte renforcées pour la synchronisation d'équipe
-• Diverses corrections de bugs
+• Enregistrez un morceau modifié dans une setlist comme Nouveau morceau dans votre bibliothèque (marqué « révisé »)
+• Votre dernier tri, vos favoris et autres préférences sont désormais conservés après redémarrage
+• Écrans de détail iPad plus soignés : partition plus grande, infos et structure réunies
+• Partage d'équipe plus fiable (correction d'une équipe partagée qui réapparaissait après l'avoir quittée)
+• Corrections de bugs diverses

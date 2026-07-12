@@ -1,7 +1,7 @@
-v2.4.0 — Rinnovo iPad e stabilità
+v2.5.0 — Salva i brani della scaletta e mantieni le impostazioni
 
-• Schermate di dettaglio di brani e scalette rinnovate su iPad: spartiti più grandi con informazioni e struttura in un'unica schermata
-• Correzioni di layout per evitare che i contenuti vengano tagliati o fuoriescano quando la barra laterale è aperta
-• Aggiungi spartiti direttamente in modalità orizzontale
-• Maggiore sicurezza, resilienza e unione dati senza perdite nella sincronizzazione del team
+• Salva un brano modificato in una scaletta come Nuovo brano nella libreria (contrassegnato come «rivisto»)
+• L'ultimo ordinamento, i preferiti e altre preferenze ora restano dopo il riavvio
+• Schermate di dettaglio iPad più ordinate: spartito più grande con informazioni e struttura insieme
+• Condivisione del team più affidabile (risolto un team condiviso che riappariva dopo averlo lasciato)
 • Varie correzioni di bug
