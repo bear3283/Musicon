@@ -12,6 +12,9 @@ Escreva, destaque e desenhe diretamente nas partituras com Apple Pencil ou dedo.
 CONSTRUTOR DE SETLISTS
 Crie setlists em segundos selecionando músicas da sua biblioteca. Cada música em um setlist é um instantâneo independente — altere o tom ou andamento para uma apresentação específica sem afetar o original. Adicione notas por música para toda a equipe.
 
+COLABORAÇÃO EM EQUIPE
+Crie uma equipe para gerenciar músicas, setlists e partituras juntos. Convide membros com um link e defina permissões por função para controlar quem edita o quê. Mesmo quando várias pessoas editam ao mesmo tempo, as alterações se combinam sem perdas, para que toda a equipe veja sempre o mesmo setlist. E quando você ajustar uma música de um setlist e gostar, salve-a como uma música totalmente nova na sua biblioteca.
+
 MODO PERFORMANCE
 Deslize pelas partituras em tela cheia durante uma apresentação. A estrutura da música permanece sempre visível (barra superior para partituras horizontais, painel lateral para verticais). A tela nunca apaga enquanto você está no palco.
 

@@ -12,6 +12,9 @@ Write, highlight, and draw directly on your scores using Apple Pencil or your fi
 SETLIST BUILDER
 Build setlists in seconds by selecting songs from your library. Each song in a setlist is an independent snapshot — change the key or tempo for a specific performance without affecting the original. Add per-song notes for the whole team.
 
+WORSHIP TEAM COLLABORATION
+Create a team to manage songs, setlists, and sheet music together. Invite members with a link and set role-based permissions to control who can edit what. Even when several people edit at once, changes merge losslessly so your whole team always sees the same setlist. And when you rework a setlist song you love, save it as a brand-new song in your library.
+
 PERFORMANCE MODE
 Swipe through sheet music full-screen during a performance. Section structure stays permanently visible — top bar for landscape scores, side panel for portrait scores — so you always know where you are. The screen never sleeps while you're on stage.
 

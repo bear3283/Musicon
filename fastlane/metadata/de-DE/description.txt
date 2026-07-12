@@ -12,6 +12,9 @@ Schreibe, markiere und zeichne direkt auf deine Partituren mit dem Apple Pencil 
 SETLIST-BUILDER
 Erstelle Setlists in Sekunden, indem du Songs aus deiner Bibliothek auswählst. Jeder Song in einer Setlist ist ein unabhängiger Snapshot – ändere Tonart oder Tempo für eine bestimmte Performance, ohne das Original zu beeinflussen. Füge songspezifische Notizen für das gesamte Team hinzu.
 
+TEAM-ZUSAMMENARBEIT
+Erstelle ein Team, um Songs, Setlists und Noten gemeinsam zu verwalten. Lade Mitglieder per Link ein und lege rollenbasierte Rechte fest, um zu steuern, wer was bearbeiten darf. Selbst wenn mehrere gleichzeitig bearbeiten, werden Änderungen verlustfrei zusammengeführt, sodass dein ganzes Team immer dieselbe Setlist sieht. Und einen überarbeiteten Setlist-Song, der dir gefällt, kannst du als ganz neuen Song in deiner Bibliothek speichern.
+
 PERFORMANCE-MODUS
 Wische während des Auftritts durch Noten im Vollbildmodus. Die Sektionsstruktur bleibt dauerhaft sichtbar – obere Leiste für Querformat-Noten, Seitenpanel für Hochformat-Noten – damit du immer weißt, wo du bist. Der Bildschirm schläft nie, während du auf der Bühne bist.
 

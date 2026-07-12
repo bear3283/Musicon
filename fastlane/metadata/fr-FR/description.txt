@@ -12,6 +12,9 @@ Explorez les diagrammes d'accords de guitare et de piano, parcourez les accords 
 CONSTRUCTEUR DE SETLIST
 Créez des setlists en quelques secondes en sélectionnant des chansons de votre bibliothèque. Chaque chanson est un instantané indépendant — changez la tonalité ou le tempo pour une performance sans affecter l'original. Ajoutez des notes par chanson pour toute l'équipe.
 
+COLLABORATION D'ÉQUIPE
+Créez une équipe pour gérer morceaux, setlists et partitions ensemble. Invitez des membres par lien et définissez des rôles pour contrôler qui peut modifier quoi. Même lorsque plusieurs personnes modifient en même temps, les changements fusionnent sans perte pour que toute l'équipe voie toujours la même setlist. Et lorsqu'un morceau retravaillé dans une setlist vous plaît, enregistrez-le comme un tout nouveau morceau dans votre bibliothèque.
+
 MODE PERFORMANCE
 Faites défiler les partitions en plein écran pendant une performance. La structure des sections reste visible en permanence — barre supérieure pour les partitions en paysage, panneau latéral pour le portrait — pour que vous sachiez toujours où vous en êtes. L'écran ne s'éteint jamais pendant que vous êtes sur scène.
 

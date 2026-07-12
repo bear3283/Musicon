@@ -12,6 +12,9 @@ Escribe, resalta y dibuja directamente en tus partituras con Apple Pencil o el d
 CONSTRUCTOR DE SETLISTS
 Crea setlists en segundos seleccionando canciones de tu biblioteca. Cada canción en un setlist es una instantánea independiente — cambia la tonalidad o el tempo para una actuación específica sin afectar el original. Agrega notas por canción para todo el equipo.
 
+COLABORACIÓN EN EQUIPO
+Crea un equipo para gestionar canciones, setlists y partituras juntos. Invita a miembros con un enlace y define permisos por rol para controlar quién edita qué. Aunque varias personas editen a la vez, los cambios se combinan sin pérdidas para que todo el equipo vea siempre el mismo setlist. Y cuando ajustes una canción en un setlist y te encante, guárdala como una canción totalmente nueva en tu biblioteca.
+
 MODO ACTUACIÓN
 Desliza las partituras a pantalla completa durante una actuación. La estructura de la canción permanece siempre visible (barra superior para partituras horizontales, panel lateral para verticales). La pantalla nunca se apaga mientras estás en el escenario.
 

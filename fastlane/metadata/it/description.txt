@@ -12,6 +12,9 @@ Scrivi, evidenzia e disegna direttamente sui tuoi spartiti con Apple Pencil o il
 COSTRUTTORE DI SETLIST
 Crea setlist in pochi secondi selezionando brani dalla tua libreria. Ogni brano è uno snapshot indipendente — cambia tonalità o tempo per una performance senza influenzare l'originale. Aggiungi note per brano per tutto il team.
 
+COLLABORAZIONE IN TEAM
+Crea un team per gestire brani, scalette e spartiti insieme. Invita i membri con un link e imposta permessi per ruolo per controllare chi può modificare cosa. Anche quando più persone modificano contemporaneamente, le modifiche si uniscono senza perdite, così tutto il team vede sempre la stessa scaletta. E quando rielabori un brano di una scaletta che ti piace, salvalo come brano completamente nuovo nella tua libreria.
+
 MODALITÀ PERFORMANCE
 Scorri gli spartiti a schermo intero durante una performance. La struttura delle sezioni rimane sempre visibile — barra superiore per gli spartiti in orizzontale, pannello laterale per quelli in verticale — così sai sempre dove sei. Lo schermo non si spegne mai mentre sei sul palco.
 
