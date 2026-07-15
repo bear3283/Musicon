@@ -18,7 +18,7 @@ final class WorshipTeam {
     var name: String = ""
 
     /// 생성자(초기 팀장)의 사용자 ID.
-    /// P1: 로컬 UUID(TeamCurrentUser). P4: CKUserRecordID로 교체.
+    /// CloudKit 사용자 ID(CKUserRecordID) 기반. 미로그인/오프라인 시 로컬 UUID 폴백(TeamCurrentUser).
     var ownerUserID: String = ""
 
     var iconName: String = "person.3.fill"

@@ -34,7 +34,17 @@ struct TeamDetailView: View {
     @State private var showingDiagnostics = false
 
     private var myMembership: TeamMembership? {
-        members.first { $0.userID == TeamCurrentUser.id }
+        if let direct = members.first(where: { $0.userID == TeamCurrentUser.id }) {
+            return direct
+        }
+        // 견고성: 내가 소유(비공유)한 팀에서 신원 드리프트(iCloud 재로그인·계정 재인증·계정 전환)로
+        // userID 매칭이 깨져도 자기 팀에서 락아웃되지 않도록 리더 멤버십을 내 것으로 간주(읽기 전용).
+        // 공유받은 팀(isSharedWithMe)에서는 폴백하지 않음 — 참가자의 자기 팀장 승격 방지.
+        // 실제 userID 치유는 확정된 cloudID를 가진 bootstrap의 migrateUserID가 담당(오염 전파 방지).
+        if !team.isSharedWithMe {
+            return members.first { $0.role == .leader }
+        }
+        return nil
     }
 
     private var isLeader: Bool {

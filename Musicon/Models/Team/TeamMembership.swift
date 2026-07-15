@@ -77,7 +77,7 @@ final class TeamMembership {
     var id: UUID = UUID()
     var teamID: UUID = UUID()
 
-    /// P1: 로컬 UUID. P4: CKUserRecordID.
+    /// CloudKit 사용자 ID(CKUserRecordID). 미로그인/오프라인 시 로컬 UUID 폴백(TeamCurrentUser).
     var userID: String = ""
     var displayName: String = ""
 
