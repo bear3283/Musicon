@@ -47,7 +47,7 @@ final class TeamSong {
     var annotationDataPerImage: [Data] = []
     var annotationCanvasSizesJSON: String?
 
-    /// 마지막 수정자 (변경 알림용). P1: 로컬 UUID. P4: CKUserRecordID.
+    /// 마지막 수정자 (변경 알림용). CloudKit 사용자 ID(CKUserRecordID), 폴백 로컬 UUID.
     var lastEditedByUserID: String = ""
 
     var createdAt: Date = Date()

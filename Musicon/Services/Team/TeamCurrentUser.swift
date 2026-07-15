@@ -73,18 +73,20 @@ enum TeamCurrentUser {
     @MainActor
     private static func migrateUserID(from old: String, to new: String) {
         let ctx = TeamDataStore.container.mainContext
+        let now = Date()
+        // updatedAt도 함께 올려, push 실패 시 pull이 옛 ID 서버본으로 되돌리지 못하게(isLocalNewer 가드 통과).
 
         if let teams = try? ctx.fetch(FetchDescriptor<WorshipTeam>()) {
-            for t in teams where t.ownerUserID == old { t.ownerUserID = new }
+            for t in teams where t.ownerUserID == old { t.ownerUserID = new; t.updatedAt = now }
         }
         if let members = try? ctx.fetch(FetchDescriptor<TeamMembership>()) {
-            for m in members where m.userID == old { m.userID = new }
+            for m in members where m.userID == old { m.userID = new; m.updatedAt = now }
         }
         if let songs = try? ctx.fetch(FetchDescriptor<TeamSong>()) {
-            for s in songs where s.lastEditedByUserID == old { s.lastEditedByUserID = new }
+            for s in songs where s.lastEditedByUserID == old { s.lastEditedByUserID = new; s.updatedAt = now }
         }
         if let setlists = try? ctx.fetch(FetchDescriptor<TeamSetlist>()) {
-            for sl in setlists where sl.lastEditedByUserID == old { sl.lastEditedByUserID = new }
+            for sl in setlists where sl.lastEditedByUserID == old { sl.lastEditedByUserID = new; sl.updatedAt = now }
         }
         if let logs = try? ctx.fetch(FetchDescriptor<TeamChangeLogEntry>()) {
             for l in logs where l.authorUserID == old { l.authorUserID = new }
