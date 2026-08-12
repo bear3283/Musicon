@@ -27,6 +27,7 @@ struct TeamSongDetailView: View {
     @State private var isSharing = false
     @State private var shareURL: URL?
     @State private var shareImage: UIImage?
+    @State private var shareDetailImage: UIImage?
     @State private var showingShare = false
     @State private var shareError: Error?
 
@@ -105,6 +106,7 @@ struct TeamSongDetailView: View {
                     title: song.title,
                     subtitle: "Musicon에서 공유됨",
                     previewImage: shareImage,
+                    detailImage: shareDetailImage,
                     youtubeLinks: (song.youtubeLink.map { [$0] }) ?? [],
                     onComplete: { _ in
                         showingShare = false
@@ -156,9 +158,9 @@ struct TeamSongDetailView: View {
                 song: previewSong,
                 modelContext: TeamModelAdapter.previewContainer.mainContext
             )
-            let renderer = ImageRenderer(content: SongShareCardView(song: previewSong))
-            renderer.scale = 2.0
-            shareImage = renderer.uiImage
+            let images = SongShareImages.make(for: previewSong)
+            shareImage = images.preview
+            shareDetailImage = images.detail
             shareURL = url
             showingShare = true
         } catch {

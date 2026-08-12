@@ -219,9 +219,13 @@ struct SongListView: View {
                         url: shareURL,
                         title: LocalizedString.songListShareCountTitle.localized(selectedSongs.count),
                         subtitle: titles,
+                        previewImage: vm.bundleShareCardImage,
+                        detailImage: vm.bundleShareDetailImage,
                         onComplete: { completed in
                             vm.showingShareActivity = false
                             vm.bundleShareURL = nil
+                            vm.bundleShareCardImage = nil
+                            vm.bundleShareDetailImage = nil
                             if completed {
                                 withAnimation { vm.exitSelectionMode() }
                             }
