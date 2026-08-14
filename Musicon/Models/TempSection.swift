@@ -16,19 +16,22 @@ struct TempSection: Identifiable {
     var customName: String?
     var customColor: String?  // 커스텀 섹션의 색상
 
+    /// 표시 라벨.
+    /// customName은 타입과 무관하게 우선한다 — SongSection·SetlistItemSection과 동일한 규칙.
+    /// 기본 섹션도 빠른 추가 시 커스터마이즈된 텍스트가 customName에 담기므로
+    /// (CreateSongStructureSection.addQuickSection), .custom일 때만 쓰면
+    /// 수정 전 rawValue("V", "C"…)가 표시된다.
     var displayLabel: String {
-        let baseName = (type == .custom && !(customName ?? "").isEmpty) ? (customName ?? type.rawValue) : type.rawValue
+        let baseName: String
+        if let customName = customName, !customName.isEmpty {
+            baseName = customName
+        } else {
+            baseName = type.rawValue
+        }
 
         if let customLabel = customLabel, !customLabel.isEmpty {
             return "\(baseName)\(customLabel)"
         }
         return baseName
-    }
-
-    var displayColor: Color {
-        if type == .custom, let colorHex = customColor {
-            return Color(hex: colorHex)
-        }
-        return type.color
     }
 }
