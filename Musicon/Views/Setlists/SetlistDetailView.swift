@@ -296,12 +296,12 @@ struct SetlistDetailView: View {
 
                             Menu {
                                 Button {
-                                    vm.exportToPDF(setlist: setlist, layout: .landscape2Column)
+                                    vm.exportToPDF(setlist: setlist, layout: .landscape2Column, modelContext: modelContext)
                                 } label: {
                                     Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
                                 }
                                 Button {
-                                    vm.exportToPDF(setlist: setlist, layout: .portrait1Column)
+                                    vm.exportToPDF(setlist: setlist, layout: .portrait1Column, modelContext: modelContext)
                                 } label: {
                                     Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
                                 }
@@ -442,12 +442,12 @@ struct SetlistDetailView: View {
     private var pdfMenu: some View {
         Menu {
             Button {
-                vm.exportToPDF(setlist: setlist, layout: .landscape2Column)
+                vm.exportToPDF(setlist: setlist, layout: .landscape2Column, modelContext: modelContext)
             } label: {
                 Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
             }
             Button {
-                vm.exportToPDF(setlist: setlist, layout: .portrait1Column)
+                vm.exportToPDF(setlist: setlist, layout: .portrait1Column, modelContext: modelContext)
             } label: {
                 Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
             }

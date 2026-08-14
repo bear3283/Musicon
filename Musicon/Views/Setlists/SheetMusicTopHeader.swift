@@ -15,6 +15,8 @@ struct SheetMusicTopHeader: View {
                           chipSpacing: CGFloat, chipLineSpacing: CGFloat)
     }
 
+    @Environment(\.modelContext) private var modelContext
+
     let item: SetlistItem
     let sections: [SetlistItemSection]   // 이미 정렬된 상태로 전달
     let songOrder: Int
@@ -69,7 +71,7 @@ struct SheetMusicTopHeader: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
-                            .background((section.type ?? .verse).color)
+                            .background(section.color(context: modelContext))
                             .clipShape(RoundedRectangle(cornerRadius: 6))
 
                         if idx < sectionRuns.count - 1 {
@@ -140,7 +142,7 @@ struct SheetMusicTopHeader: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, chipPadH)
                             .padding(.vertical, chipPadV)
-                            .background((section.type ?? .verse).color)
+                            .background(section.color(context: modelContext))
                             .clipShape(RoundedRectangle(cornerRadius: 8))
 
                         if idx < sectionRuns.count - 1 {

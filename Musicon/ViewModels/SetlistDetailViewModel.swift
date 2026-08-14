@@ -72,11 +72,11 @@ final class SetlistDetailViewModel {
     // MARK: - PDF Export
 
     /// PDF 내보내기
-    func exportToPDF(setlist: Setlist, layout: PDFLayout) {
+    func exportToPDF(setlist: Setlist, layout: PDFLayout, modelContext: ModelContext) {
         isExportingPDF = true
 
         Task { @MainActor in
-            let pdfRenderer = SetlistPDFRenderer(setlist: setlist)
+            let pdfRenderer = SetlistPDFRenderer(setlist: setlist, modelContext: modelContext)
             let url = pdfRenderer.generatePDF(layout: layout)
 
             isExportingPDF = false
@@ -166,14 +166,19 @@ final class SetlistDetailViewModel {
     // MARK: - Sharing
 
     /// 공유 카드 이미지 생성 (미리보기 + 상세)
-    func generateShareImages(setlist: Setlist, sortedItems: [SetlistItem]) -> (preview: UIImage?, detail: UIImage?) {
+    func generateShareImages(
+        setlist: Setlist,
+        sortedItems: [SetlistItem],
+        modelContext: ModelContext
+    ) -> (preview: UIImage?, detail: UIImage?) {
         let previewRenderer = ImageRenderer(content:
             SetlistShareCardView(setlist: setlist, sortedItems: sortedItems)
         )
         previewRenderer.scale = 2.0
 
+        // ImageRenderer는 환경을 상속하지 않으므로 커스텀 섹션 색상 조회용 context를 직접 전달
         let detailRenderer = ImageRenderer(content:
-            SetlistShareDetailView(setlist: setlist, sortedItems: sortedItems)
+            SetlistShareDetailView(setlist: setlist, sortedItems: sortedItems, modelContext: modelContext)
         )
         detailRenderer.scale = 2.0
 
@@ -191,7 +196,7 @@ final class SetlistDetailViewModel {
         isCreatingShare = true
         defer { isCreatingShare = false }
 
-        let images = generateShareImages(setlist: setlist, sortedItems: sortedItems)
+        let images = generateShareImages(setlist: setlist, sortedItems: sortedItems, modelContext: modelContext)
 
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(

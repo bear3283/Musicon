@@ -7,6 +7,7 @@
 //  Includes: song number, title, key/tempo/time, structure (colored chips), sheet music, notes.
 
 import SwiftUI
+import SwiftData
 import PencilKit
 
 // MARK: - Flow Layout
@@ -69,6 +70,10 @@ private struct SectionChipFlowLayout: Layout {
 struct SetlistShareDetailView: View {
     let setlist: Setlist
     let sortedItems: [SetlistItem]
+    /// 커스텀 섹션 색상 조회용.
+    /// 이 뷰는 ImageRenderer로 렌더되어 @Environment(\.modelContext)를 상속받지 못하므로
+    /// 반드시 호출부에서 명시적으로 넘겨야 한다.
+    var modelContext: ModelContext? = nil
 
     private let cardWidth: CGFloat = 600
     private let hPad: CGFloat = 28
@@ -296,8 +301,7 @@ struct SetlistShareDetailView: View {
     // MARK: - Section Chip
 
     private func sectionChip(_ section: SetlistItemSection, count: Int = 1) -> some View {
-        let sectionType = section.type ?? .custom
-        let color = sectionType.color
+        let color = section.color(context: modelContext)
 
         return Text(count > 1 ? "\(section.displayLabel) ×\(count)" : section.displayLabel)
             .font(.system(size: 14, weight: .semibold))
