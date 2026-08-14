@@ -384,6 +384,7 @@
 "section.createdTextDescription" = "ボタンを押したときに実際に作成されるセクションテキスト";
 "section.nameLabel" = "セクション名";
 "section.customSectionType" = "カスタムセクションタイプ";
+"section.typeFixedCustomHint" = "カスタムセクションのタイプは「カスタム」で固定です。基本タイプはセクション管理の基本セクションで編集してください。";
 "section.buttonPreview" = "ボタン:";
 "section.createdPreview" = "作成:";
 "section.buttonFallback" = "ボタン";

@@ -382,6 +382,7 @@
 "section.createdTextDescription" = "Texto de sección que se creará al presionar el botón";
 "section.nameLabel" = "Nombre de sección";
 "section.customSectionType" = "Tipo de sección personalizada";
+"section.typeFixedCustomHint" = "Las secciones personalizadas siempre usan el tipo Personalizado. Para editar los tipos básicos, ve a Secciones básicas.";
 "section.buttonPreview" = "Botón:";
 "section.createdPreview" = "Crea:";
 "section.buttonFallback" = "Botón";

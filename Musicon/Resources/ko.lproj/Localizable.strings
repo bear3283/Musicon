@@ -384,6 +384,7 @@
 "section.createdTextDescription" = "버튼을 눌렀을 때 실제로 생성될 섹션 텍스트";
 "section.nameLabel" = "섹션명";
 "section.customSectionType" = "커스텀 섹션 타입";
+"section.typeFixedCustomHint" = "커스텀 섹션의 타입은 '커스텀'으로 고정됩니다. 기본 섹션 타입은 섹션 관리의 기본 섹션에서 수정하세요.";
 "section.buttonPreview" = "버튼:";
 "section.createdPreview" = "생성:";
 "section.buttonFallback" = "버튼";

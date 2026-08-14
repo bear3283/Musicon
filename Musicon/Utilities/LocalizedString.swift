@@ -410,6 +410,7 @@ enum LocalizedString {
     static let sectionCreatedTextDescription = "section.createdTextDescription"
     static let sectionNameLabel = "section.nameLabel"
     static let sectionCustomSectionType = "section.customSectionType"
+    static let sectionTypeFixedCustomHint = "section.typeFixedCustomHint"
     static let sectionButtonPreview = "section.buttonPreview"
     static let sectionCreatedPreview = "section.createdPreview"
     static let sectionButtonFallback = "section.buttonFallback"

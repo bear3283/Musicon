@@ -384,6 +384,7 @@
 "section.createdTextDescription" = "Section text that will be created when the button is pressed";
 "section.nameLabel" = "Section Name";
 "section.customSectionType" = "Custom Section Type";
+"section.typeFixedCustomHint" = "Custom sections always use the Custom type. To edit built-in types, use Basic Sections in section management.";
 "section.buttonPreview" = "Button:";
 "section.createdPreview" = "Creates:";
 "section.buttonFallback" = "Button";
