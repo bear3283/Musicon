@@ -40,14 +40,22 @@ class CustomSectionType {
 
 extension Color {
     /// Color를 Hex 문자열로 변환
+    ///
+    /// ⚠️ 반드시 0...1로 클램프할 것.
+    /// iOS ColorPicker는 Display P3 색상을 반환하고, 이를 extended sRGB로 옮기면
+    /// sRGB 색역을 벗어난 채널이 음수거나 1을 넘는다.
+    /// 클램프 없이 Int(-0.2267 * 255) = -57 을 "%02X"에 넘기면 32비트 2의 보수
+    /// "FFFFFFC7"(8자)가 찍혀 "#116FFFFFFC7FFFFFFDA" 같은 깨진 문자열이 되고,
+    /// Color(hex:)가 이를 파싱하지 못해 검은색으로 되돌린다.
     var hexString: String {
-        guard let components = UIColor(self).cgColor.components,
-              components.count >= 3 else {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        // getRed(...)는 그레이스케일 색도 RGB로 변환해 준다 (cgColor.components 직접 접근과 달리)
+        guard UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a) else {
             return "#808080"
         }
-        let r = Int(components[0] * 255.0)
-        let g = Int(components[1] * 255.0)
-        let b = Int(components[2] * 255.0)
-        return String(format: "#%02X%02X%02X", r, g, b)
+        func channel(_ value: CGFloat) -> Int {
+            Int((min(max(value, 0), 1) * 255).rounded())
+        }
+        return String(format: "#%02X%02X%02X", channel(r), channel(g), channel(b))
     }
 }
