@@ -181,7 +181,7 @@ final class SongListViewModel {
         defer { isExportingBundle = false }
 
         // 공유 카드 이미지 — 업로드 전에 미리 렌더 (곡 상세 공유와 동일한 결과물)
-        let images = SongShareImages.make(for: selectedSongs)
+        let images = SongShareImages.make(for: selectedSongs, modelContext: modelContext)
 
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSongBundleToPublic(

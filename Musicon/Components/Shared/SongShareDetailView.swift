@@ -10,6 +10,7 @@
 //
 
 import SwiftUI
+import SwiftData
 import PencilKit
 
 // MARK: - Flow Layout
@@ -71,14 +72,20 @@ private struct SongChipFlowLayout: Layout {
 
 struct SongShareDetailView: View {
     let songs: [Song]
+    /// 커스텀 섹션 색상 조회용.
+    /// 이 뷰는 ImageRenderer로 렌더되어 @Environment(\.modelContext)를 상속받지 못하므로
+    /// 반드시 호출부에서 명시적으로 넘겨야 한다.
+    let modelContext: ModelContext?
 
     /// 단일 곡 공유용 편의 이니셜라이저
-    init(song: Song) {
+    init(song: Song, modelContext: ModelContext? = nil) {
         self.songs = [song]
+        self.modelContext = modelContext
     }
 
-    init(songs: [Song]) {
+    init(songs: [Song], modelContext: ModelContext? = nil) {
         self.songs = songs
+        self.modelContext = modelContext
     }
 
     private let cardWidth: CGFloat = 600
@@ -334,8 +341,7 @@ struct SongShareDetailView: View {
     // MARK: - Section Chip
 
     private func sectionChip(_ section: SongSection, count: Int = 1) -> some View {
-        let sectionType = section.type ?? .custom
-        let color = sectionType.color
+        let color = section.color(context: modelContext)
 
         return Text(count > 1 ? "\(section.displayLabel) ×\(count)" : section.displayLabel)
             .font(.system(size: 14, weight: .semibold))

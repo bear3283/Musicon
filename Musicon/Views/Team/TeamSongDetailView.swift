@@ -158,7 +158,7 @@ struct TeamSongDetailView: View {
                 song: previewSong,
                 modelContext: TeamModelAdapter.previewContainer.mainContext
             )
-            let images = SongShareImages.make(for: previewSong)
+            let images = SongShareImages.make(for: previewSong, modelContext: TeamModelAdapter.previewContainer.mainContext)
             shareImage = images.preview
             shareDetailImage = images.detail
             shareURL = url

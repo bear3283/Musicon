@@ -232,7 +232,7 @@ struct SongDetailView: View {
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSongToPublic(song: song, modelContext: modelContext)
             // 공유 카드 이미지 생성 (콘티와 동일 방식 — 미리보기 + 악보 포함 상세)
-            let images = SongShareImages.make(for: song)
+            let images = SongShareImages.make(for: song, modelContext: modelContext)
             songShareImage = images.preview
             songShareDetailImage = images.detail
             shareURLToPresent = shareURL
