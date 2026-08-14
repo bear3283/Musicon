@@ -175,7 +175,10 @@ struct SetlistShareDetailView: View {
                 guard let img = UIImage(data: data) else { return nil }
                 return (idx, img)
             }
-        let imgContentWidth = cardWidth - hPad * 2 - indent
+        // 콘텐츠는 번호 컬럼(indent + 10)만큼 들여쓰이므로 그만큼 빼야 좌우 여백 안에 들어온다.
+        // indent만 빼면 악보가 우측 여백을 10pt 넘어간다.
+        let contentLeading = indent + 10
+        let imgContentWidth = cardWidth - hPad * 2 - contentLeading
 
         return VStack(alignment: .leading, spacing: 12) {
 
@@ -206,7 +209,7 @@ struct SetlistShareDetailView: View {
                             .overlay(Capsule().stroke(cardGold.opacity(0.35), lineWidth: 1))
                     }
                 }
-                .padding(.leading, indent + 10)
+                .padding(.leading, contentLeading)
             }
 
             // ③ 구조 — 컬러 칩 + 화살표 + FlowLayout 줄바꿈 (연속 동일 섹션은 ×N 표기)
@@ -226,8 +229,8 @@ struct SetlistShareDetailView: View {
                         }
                     }
                 }
-                .frame(width: cardWidth - hPad * 2 - indent - 10)
-                .padding(.leading, indent + 10)
+                .frame(width: imgContentWidth)
+                .padding(.leading, contentLeading)
             }
 
             // ④ 악보 이미지
@@ -276,7 +279,7 @@ struct SetlistShareDetailView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
                 }
-                .padding(.leading, indent + 10)
+                .padding(.leading, contentLeading)
             }
 
             // ⑤ 메모
@@ -291,7 +294,7 @@ struct SetlistShareDetailView: View {
                         .lineLimit(5)
                         .multilineTextAlignment(.leading)
                 }
-                .padding(.leading, indent + 10)
+                .padding(.leading, contentLeading)
             }
         }
         .padding(.horizontal, hPad)
