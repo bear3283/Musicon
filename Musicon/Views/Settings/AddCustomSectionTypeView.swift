@@ -216,6 +216,25 @@ struct EditCustomSectionTypeView: View {
                     Text(LocalizedString.sectionColorTapHint.localized)
                 }
 
+                // 섹션 타입 (읽기 전용 — 커스텀 섹션은 항상 .custom)
+                Section {
+                    HStack(spacing: Spacing.sm) {
+                        Image(systemName: SectionType.custom.icon)
+                            .foregroundStyle(Color.textSecondary)
+                        Text(SectionType.custom.displayName)
+                            .foregroundStyle(Color.textSecondary)
+                        Spacer()
+                        Image(systemName: "lock.fill")
+                            .font(.caption)
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    .padding(.vertical, Spacing.xs)
+                } header: {
+                    Text(LocalizedString.sectionType.localized)
+                } footer: {
+                    Text(LocalizedString.sectionTypeFixedCustomHint.localized)
+                }
+
                 // 섹션 이름 설정
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.sm) {

@@ -384,6 +384,7 @@
 "section.createdTextDescription" = "Abschnittstext, der beim Drücken der Schaltfläche erstellt wird";
 "section.nameLabel" = "Abschnittsname";
 "section.customSectionType" = "Benutzerdefinierter Abschnittstyp";
+"section.typeFixedCustomHint" = "Benutzerdefinierte Abschnitte haben immer den Typ „Benutzerdefiniert“. Standardtypen bearbeitest du unter „Standardabschnitte“.";
 "section.buttonPreview" = "Schaltfläche:";
 "section.createdPreview" = "Erstellt:";
 "section.buttonFallback" = "Schaltfläche";

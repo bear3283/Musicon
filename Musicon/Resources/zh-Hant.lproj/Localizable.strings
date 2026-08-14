@@ -384,6 +384,7 @@
 "section.createdTextDescription" = "按下按鈕時實際建立的段落文字";
 "section.nameLabel" = "段落名稱";
 "section.customSectionType" = "自訂段落類型";
+"section.typeFixedCustomHint" = "自訂段落的類型固定為「自訂」。如需修改基本類型，請在段落管理的基本段落中編輯。";
 "section.buttonPreview" = "按鈕：";
 "section.createdPreview" = "建立：";
 "section.buttonFallback" = "按鈕";

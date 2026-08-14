@@ -10,6 +10,8 @@ import SwiftUI
 import PencilKit
 
 struct SheetMusicPageView: View {
+    @Environment(\.modelContext) private var modelContext
+
     let item: SetlistItem
     let songOrder: Int
     let imageIndex: Int
@@ -462,6 +464,6 @@ struct SheetMusicPageView: View {
     }
 
     private func getSectionColor(for section: SetlistItemSection) -> Color {
-        (section.type ?? .verse).color
+        section.color(context: modelContext)
     }
 }

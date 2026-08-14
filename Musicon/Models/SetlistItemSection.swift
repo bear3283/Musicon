@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import SwiftUI
 
 @Model
 final class SetlistItemSection {
@@ -52,6 +53,27 @@ final class SetlistItemSection {
             return "\(baseName)\(customLabel)"
         }
         return baseName
+    }
+
+    /// 섹션 색상 반환 (커스텀 섹션의 색상 포함).
+    /// SongSection.color(context:)와 동일한 규칙 — 렌더러마다 중복 구현하지 말고 이걸 쓸 것.
+    func color(context: ModelContext?) -> Color {
+        let actualType = type ?? .verse
+
+        // 커스텀 섹션은 이름으로 CustomSectionType을 찾아 사용자가 지정한 색상 사용
+        if actualType == .custom, let customName = customName, let context = context {
+            let descriptor = FetchDescriptor<CustomSectionType>(
+                predicate: #Predicate<CustomSectionType> { section in
+                    section.name == customName
+                }
+            )
+            if let customSection = try? context.fetch(descriptor).first {
+                return customSection.color
+            }
+        }
+
+        // 기본 섹션 색상 (SectionDefault의 커스텀 색상 포함)
+        return actualType.color(context: context)
     }
 
     // SongSection으로부터 복제하는 편의 생성자

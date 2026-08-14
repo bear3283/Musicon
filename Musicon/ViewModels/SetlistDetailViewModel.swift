@@ -72,11 +72,11 @@ final class SetlistDetailViewModel {
     // MARK: - PDF Export
 
     /// PDF 내보내기
-    func exportToPDF(setlist: Setlist, layout: PDFLayout) {
+    func exportToPDF(setlist: Setlist, layout: PDFLayout, modelContext: ModelContext) {
         isExportingPDF = true
 
         Task { @MainActor in
-            let pdfRenderer = SetlistPDFRenderer(setlist: setlist)
+            let pdfRenderer = SetlistPDFRenderer(setlist: setlist, modelContext: modelContext)
             let url = pdfRenderer.generatePDF(layout: layout)
 
             isExportingPDF = false
@@ -166,18 +166,39 @@ final class SetlistDetailViewModel {
     // MARK: - Sharing
 
     /// 공유 카드 이미지 생성 (미리보기 + 상세)
-    func generateShareImages(setlist: Setlist, sortedItems: [SetlistItem]) -> (preview: UIImage?, detail: UIImage?) {
+    func generateShareImages(
+        setlist: Setlist,
+        sortedItems: [SetlistItem],
+        modelContext: ModelContext
+    ) -> (preview: UIImage?, detail: UIImage?) {
         let previewRenderer = ImageRenderer(content:
             SetlistShareCardView(setlist: setlist, sortedItems: sortedItems)
         )
         previewRenderer.scale = 2.0
 
-        let detailRenderer = ImageRenderer(content:
-            SetlistShareDetailView(setlist: setlist, sortedItems: sortedItems)
-        )
-        detailRenderer.scale = 2.0
+        return (previewRenderer.uiImage, renderDetail(setlist: setlist, sortedItems: sortedItems, modelContext: modelContext))
+    }
 
-        return (previewRenderer.uiImage, detailRenderer.uiImage)
+    /// 상세 카드 렌더링.
+    /// 곡·악보가 많으면 2배 스케일 캔버스가 CGContext 높이 한계(약 32,767px)를 넘어
+    /// uiImage가 nil이 될 수 있으므로, 실패하면 1배로 한 번 더 시도한다.
+    /// (그냥 nil을 넘기면 조용히 이미지 없이 공유된다)
+    private func renderDetail(
+        setlist: Setlist,
+        sortedItems: [SetlistItem],
+        modelContext: ModelContext
+    ) -> UIImage? {
+        for scale in [2.0, 1.0] as [CGFloat] {
+            // ImageRenderer는 환경을 상속하지 않으므로 커스텀 섹션 색상 조회용 context를 직접 전달
+            let renderer = ImageRenderer(content:
+                SetlistShareDetailView(setlist: setlist, sortedItems: sortedItems, modelContext: modelContext)
+            )
+            renderer.scale = scale
+            if let image = renderer.uiImage {
+                return image
+            }
+        }
+        return nil
     }
 
     /// CloudKit Public DB에 콘티 내보내기 후 공유 시트 표시
@@ -191,7 +212,7 @@ final class SetlistDetailViewModel {
         isCreatingShare = true
         defer { isCreatingShare = false }
 
-        let images = generateShareImages(setlist: setlist, sortedItems: sortedItems)
+        let images = generateShareImages(setlist: setlist, sortedItems: sortedItems, modelContext: modelContext)
 
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSetlistToPublic(

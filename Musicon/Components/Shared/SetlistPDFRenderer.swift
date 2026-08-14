@@ -8,14 +8,18 @@
 
 import UIKit
 import SwiftUI
+import SwiftData
 import PencilKit
 
 class SetlistPDFRenderer {
     let setlist: Setlist
     private let settings = PDFExportSettings.shared
+    /// 커스텀 섹션 색상 조회용 (nil이면 기본 타입 색상으로 폴백)
+    private let modelContext: ModelContext?
 
-    init(setlist: Setlist) {
+    init(setlist: Setlist, modelContext: ModelContext? = nil) {
         self.setlist = setlist
+        self.modelContext = modelContext
     }
 
     @MainActor
@@ -534,18 +538,10 @@ class SetlistPDFRenderer {
     }
 
     /// 섹션의 UIColor 가져오기 (SwiftUI Color 변환 없이 직접 UIColor 사용)
+    /// 섹션 색상. 색상표를 여기에 복제하지 말 것 —
+    /// SetlistItemSection.color(context:)가 커스텀 섹션(CustomSectionType)과
+    /// 기본 섹션의 사용자 지정 색상(SectionDefault)을 모두 반영한다.
     private func getSectionUIColor(for section: SetlistItemSection) -> UIColor {
-        let sectionType = section.type ?? .verse
-
-        switch sectionType {
-        case .verse:        return UIColor(red: 0.2, green: 0.6, blue: 0.8, alpha: 1.0)
-        case .chorus:       return UIColor(red: 0.9, green: 0.7, blue: 0.2, alpha: 1.0)
-        case .preChorus:    return UIColor(red: 0.9, green: 0.3, blue: 0.5, alpha: 1.0)
-        case .bridge:       return UIColor(red: 0.9, green: 0.5, blue: 0.2, alpha: 1.0)
-        case .intro:        return UIColor(red: 0.2, green: 0.4, blue: 0.9, alpha: 1.0)
-        case .outro:        return UIColor(red: 0.2, green: 0.7, blue: 0.4, alpha: 1.0)
-        case .instrumental: return UIColor(red: 0.6, green: 0.2, blue: 0.8, alpha: 1.0)
-        case .custom:       return UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0)
-        }
+        UIColor(section.color(context: modelContext))
     }
 }

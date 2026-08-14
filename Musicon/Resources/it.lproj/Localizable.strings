@@ -384,6 +384,7 @@
 "section.createdTextDescription" = "Testo della sezione creata quando si preme il pulsante";
 "section.nameLabel" = "Nome sezione";
 "section.customSectionType" = "Tipo sezione personalizzato";
+"section.typeFixedCustomHint" = "Le sezioni personalizzate usano sempre il tipo Personalizzato. Per modificare i tipi di base, vai su Sezioni di base.";
 "section.buttonPreview" = "Pulsante:";
 "section.createdPreview" = "Crea:";
 "section.buttonFallback" = "Pulsante";

@@ -96,7 +96,9 @@ extension Color {
         switch hex.count {
         case 6: (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
         case 8: (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
-        default: (a, r, g, b) = (255, 0, 0, 0)
+        // 파싱 실패 폴백은 회색. 검은색으로 두면 저장된 색상이 깨졌을 때
+        // "의도한 검은색"과 구분되지 않아 원인을 알 수 없다.
+        default: (a, r, g, b) = (255, 128, 128, 128)
         }
         self.init(
             .sRGB,

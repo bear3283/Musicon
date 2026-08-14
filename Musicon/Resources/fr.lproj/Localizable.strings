@@ -384,6 +384,7 @@
 "section.createdTextDescription" = "Texte de section créé lors de l'appui sur le bouton";
 "section.nameLabel" = "Nom de la section";
 "section.customSectionType" = "Type de section personnalisé";
+"section.typeFixedCustomHint" = "Les sections personnalisées utilisent toujours le type Personnalisé. Pour modifier les types de base, allez dans Sections de base.";
 "section.buttonPreview" = "Bouton :";
 "section.createdPreview" = "Crée :";
 "section.buttonFallback" = "Bouton";

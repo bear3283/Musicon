@@ -57,12 +57,12 @@ struct TeamSetlistDetailView: View {
                     }
                     Menu {
                         Button {
-                            if let s = previewSetlist { pdfVM.exportToPDF(setlist: s, layout: .landscape2Column) }
+                            if let s = previewSetlist { pdfVM.exportToPDF(setlist: s, layout: .landscape2Column, modelContext: teamContext) }
                         } label: {
                             Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
                         }
                         Button {
-                            if let s = previewSetlist { pdfVM.exportToPDF(setlist: s, layout: .portrait1Column) }
+                            if let s = previewSetlist { pdfVM.exportToPDF(setlist: s, layout: .portrait1Column, modelContext: teamContext) }
                         } label: {
                             Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
                         }
