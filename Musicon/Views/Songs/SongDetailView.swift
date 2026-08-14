@@ -34,6 +34,7 @@ struct SongDetailView: View {
     @State private var sharingError: Error?
     @State private var showChordPreview = false
     @State private var songShareImage: UIImage?
+    @State private var songShareDetailImage: UIImage?
     @State private var showShareSuccess = false
     // 곡 복제
     @State private var showingDuplicateOptions = false
@@ -189,6 +190,7 @@ struct SongDetailView: View {
                     title: song.title,
                     subtitle: "Musicon에서 공유됨",
                     previewImage: songShareImage,
+                    detailImage: songShareDetailImage,
                     youtubeLinks: (song.youtubeLink.map { [$0] }) ?? [],
                     onComplete: { completed in
                         showingShareActivity = false
@@ -229,10 +231,10 @@ struct SongDetailView: View {
 
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSongToPublic(song: song, modelContext: modelContext)
-            // OG 카드 이미지 생성 (콘티와 동일 방식)
-            let renderer = ImageRenderer(content: SongShareCardView(song: song))
-            renderer.scale = 2.0
-            songShareImage = renderer.uiImage
+            // 공유 카드 이미지 생성 (콘티와 동일 방식 — 미리보기 + 악보 포함 상세)
+            let images = SongShareImages.make(for: song)
+            songShareImage = images.preview
+            songShareDetailImage = images.detail
             shareURLToPresent = shareURL
             showingShareActivity = true
         } catch {

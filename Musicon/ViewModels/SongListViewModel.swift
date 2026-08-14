@@ -71,6 +71,9 @@ final class SongListViewModel {
     var showingShareActivity: Bool = false
     var bundleShareURL: URL?
     var showingBulkDeleteAlert: Bool = false
+    /// 번들 공유 시트에 넘길 OG 카드 / 상세 카드 이미지
+    var bundleShareCardImage: UIImage?
+    var bundleShareDetailImage: UIImage?
 
     // MARK: - Filter Logic
 
@@ -177,12 +180,17 @@ final class SongListViewModel {
         isExportingBundle = true
         defer { isExportingBundle = false }
 
+        // 공유 카드 이미지 — 업로드 전에 미리 렌더 (곡 상세 공유와 동일한 결과물)
+        let images = SongShareImages.make(for: selectedSongs)
+
         do {
             let shareURL = try await CloudKitSharingService.shared.exportSongBundleToPublic(
                 songs: selectedSongs,
                 modelContext: modelContext
             )
             bundleShareURL = shareURL
+            bundleShareCardImage = images.preview
+            bundleShareDetailImage = images.detail
             showingShareActivity = true
         } catch {
             // 공유 실패 — 조용히 처리
