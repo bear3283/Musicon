@@ -24,12 +24,41 @@ struct AddToTeamPicker: View {
     @State private var didInitMode = false
     @State private var selectedSongIDs: Set<UUID> = []
     @State private var selectedSetlistIDs: Set<UUID> = []
+    @State private var searchText = ""
+
+    // 정렬은 팀 자료실과 키를 공유 → 여기서 고른 순서 그대로 자료실에 보인다
+    @AppStorage(TeamLibraryPrefKey.songSort) private var songSort: SongSortOption = .titleAsc
+    @AppStorage(TeamLibraryPrefKey.setlistSort) private var setlistSort: SetlistSortOption = .createdAtDesc
 
     // 개인 데이터(저장소 A)에서 직접 로드
     @State private var personalSongs: [Song] = []
     @State private var personalSetlists: [Setlist] = []
 
     enum PickMode { case song, setlist }
+
+    // MARK: - 검색 + 정렬 적용
+
+    private var visibleSongs: [Song] {
+        var result = personalSongs
+        if !searchText.isEmpty {
+            result = result.filter {
+                $0.title.localizedStandardContains(searchText) ||
+                ($0.key?.localizedStandardContains(searchText) ?? false)
+            }
+        }
+        return result.sorted(using: songSort)
+    }
+
+    private var visibleSetlists: [Setlist] {
+        var result = personalSetlists
+        if !searchText.isEmpty {
+            result = result.filter { setlist in
+                setlist.title.localizedStandardContains(searchText) ||
+                (setlist.items ?? []).contains { $0.title.localizedStandardContains(searchText) }
+            }
+        }
+        return result.sorted(using: setlistSort)
+    }
 
     var body: some View {
         NavigationStack {
@@ -42,14 +71,22 @@ struct AddToTeamPicker: View {
             }
             .navigationTitle("팀에 추가")
             .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $searchText,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: mode == .song
+                            ? LocalizedString.songsSearch.localized
+                            : LocalizedString.setlistsSearch.localized)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("취소") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("추가") { addSelected() }
-                        .fontWeight(.semibold)
-                        .disabled(selectedSongIDs.isEmpty && selectedSetlistIDs.isEmpty)
+                    HStack(spacing: 12) {
+                        sortMenu
+                        Button("추가") { addSelected() }
+                            .fontWeight(.semibold)
+                            .disabled(selectedSongIDs.isEmpty && selectedSetlistIDs.isEmpty)
+                    }
                 }
             }
             .onAppear {
@@ -60,6 +97,34 @@ struct AddToTeamPicker: View {
     }
 
     // MARK: - Mode Picker
+
+    /// 곡/콘티 목록과 동일한 정렬 메뉴 패턴
+    @ViewBuilder
+    private var sortMenu: some View {
+        Menu {
+            if mode == .song {
+                ForEach(SongSortOption.allCases) { option in
+                    Button {
+                        songSort = option
+                    } label: {
+                        Label(option.localizedName,
+                              systemImage: songSort == option ? "checkmark" : option.iconName)
+                    }
+                }
+            } else {
+                ForEach(SetlistSortOption.allCases) { option in
+                    Button {
+                        setlistSort = option
+                    } label: {
+                        Label(option.localizedName,
+                              systemImage: setlistSort == option ? "checkmark" : option.iconName)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down.circle")
+        }
+    }
 
     private var modePicker: some View {
         Picker("", selection: $mode) {
@@ -74,11 +139,11 @@ struct AddToTeamPicker: View {
 
     private var songList: some View {
         Group {
-            if personalSongs.isEmpty {
-                emptyHint("추가할 곡이 없습니다")
+            if visibleSongs.isEmpty {
+                emptyHint(personalSongs.isEmpty ? "추가할 곡이 없습니다" : "검색 결과가 없습니다")
             } else {
                 List {
-                    ForEach(personalSongs) { song in
+                    ForEach(visibleSongs) { song in
                         selectableRow(
                             title: song.title,
                             subtitle: songSubtitle(song),
@@ -96,11 +161,11 @@ struct AddToTeamPicker: View {
 
     private var setlistList: some View {
         Group {
-            if personalSetlists.isEmpty {
-                emptyHint("추가할 콘티가 없습니다")
+            if visibleSetlists.isEmpty {
+                emptyHint(personalSetlists.isEmpty ? "추가할 콘티가 없습니다" : "검색 결과가 없습니다")
             } else {
                 List {
-                    ForEach(personalSetlists) { setlist in
+                    ForEach(visibleSetlists) { setlist in
                         selectableRow(
                             title: setlist.title,
                             subtitle: setlistSongNames(setlist),

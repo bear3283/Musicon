@@ -39,8 +39,44 @@ struct TeamContentBrowserView: View {
     @State private var importedSongCount = 0
     @State private var importedSetlistCount = 0
 
+    @State private var searchText = ""
+
+    // 정렬은 '팀에 추가' 피커와 키를 공유 → 고른 순서 그대로 양쪽에 보인다
+    @AppStorage(TeamLibraryPrefKey.songSort) private var songSort: SongSortOption = .titleAsc
+    @AppStorage(TeamLibraryPrefKey.setlistSort) private var setlistSort: SetlistSortOption = .createdAtDesc
+
     private var canEdit: Bool { membership?.can(.editContent) ?? false }
     private var canManageFolders: Bool { membership?.can(.manageFolders) ?? false }
+
+    // MARK: - 검색 + 정렬 적용
+
+    private var visibleSongs: [TeamSong] {
+        var result = songs
+        if !searchText.isEmpty {
+            result = result.filter {
+                $0.title.localizedStandardContains(searchText) ||
+                ($0.key?.localizedStandardContains(searchText) ?? false) ||
+                ($0.notes?.localizedStandardContains(searchText) ?? false)
+            }
+        }
+        return result.sorted(using: songSort)
+    }
+
+    private var visibleSetlists: [TeamSetlist] {
+        var result = setlists
+        if !searchText.isEmpty {
+            result = result.filter { setlist in
+                setlist.title.localizedStandardContains(searchText) ||
+                (setlist.items ?? []).contains { $0.title.localizedStandardContains(searchText) }
+            }
+        }
+        return result.sorted(using: setlistSort)
+    }
+
+    /// 검색 중에는 폴더를 숨긴다 — 검색은 현재 폴더의 항목을 좁히는 용도
+    private var visibleFolders: [TeamFolder] {
+        searchText.isEmpty ? folders : []
+    }
 
     /// 선택 가능한 항목(곡·콘티 중 하나라도) 존재 여부 — 선택 버튼 노출 조건.
     private var hasSelectableItems: Bool { !songs.isEmpty || !setlists.isEmpty }
@@ -48,9 +84,9 @@ struct TeamContentBrowserView: View {
 
     /// 현재 탭에 표시할 항목이 없는지. 선택 모드에서는 폴더를 숨기므로 항목만 판단.
     private var isCurrentTabEmpty: Bool {
-        let itemsEmpty = contentTab == .songs ? songs.isEmpty : setlists.isEmpty
+        let itemsEmpty = contentTab == .songs ? visibleSongs.isEmpty : visibleSetlists.isEmpty
         if isSelecting { return itemsEmpty }
-        return folders.isEmpty && itemsEmpty
+        return visibleFolders.isEmpty && itemsEmpty
     }
 
     var body: some View {
@@ -77,9 +113,18 @@ struct TeamContentBrowserView: View {
         }
         .navigationTitle(folder?.name ?? "팀 자료실")
         .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $searchText,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: contentTab == .songs
+                        ? LocalizedString.songsSearch.localized
+                        : LocalizedString.setlistsSearch.localized)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: Spacing.sm) {
+                    if !isSelecting && hasSelectableItems {
+                        sortMenu
+                    }
+
                     if hasSelectableItems {
                         Button {
                             withAnimation(MusiconMotion.transition) {
@@ -142,6 +187,35 @@ struct TeamContentBrowserView: View {
         }
     }
 
+    /// 곡/콘티 목록과 동일한 정렬 메뉴 패턴. 현재 탭에 맞는 옵션만 노출.
+    @ViewBuilder
+    private var sortMenu: some View {
+        Menu {
+            if contentTab == .songs {
+                ForEach(SongSortOption.allCases) { option in
+                    Button {
+                        songSort = option
+                    } label: {
+                        Label(option.localizedName,
+                              systemImage: songSort == option ? "checkmark" : option.iconName)
+                    }
+                }
+            } else {
+                ForEach(SetlistSortOption.allCases) { option in
+                    Button {
+                        setlistSort = option
+                    } label: {
+                        Label(option.localizedName,
+                              systemImage: setlistSort == option ? "checkmark" : option.iconName)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down.circle")
+                .foregroundStyle(Color.brandAccent)
+        }
+    }
+
     // MARK: - Content List
 
     /// 폴더(공통) + 현재 탭(곡/콘티) 항목. 개인 목록과 동일한 카드 스타일.
@@ -150,9 +224,9 @@ struct TeamContentBrowserView: View {
         List(selection: isSelecting
              ? (contentTab == .songs ? $selectedSongIDs : $selectedSetlistIDs)
              : .constant(Set<UUID>())) {
-            if !isSelecting && !folders.isEmpty {
+            if !isSelecting && !visibleFolders.isEmpty {
                 Section("폴더") {
-                    ForEach(folders) { f in
+                    ForEach(visibleFolders) { f in
                         NavigationLink {
                             TeamContentBrowserView(teamID: teamID, membership: membership, folder: f, initialTab: contentTab)
                         } label: {
@@ -171,9 +245,9 @@ struct TeamContentBrowserView: View {
             }
 
             if contentTab == .songs {
-                if !songs.isEmpty {
+                if !visibleSongs.isEmpty {
                     Section("곡") {
-                        ForEach(songs) { s in
+                        ForEach(visibleSongs) { s in
                             Group {
                                 if isSelecting {
                                     TeamSongRowView(song: s).tag(s.id)
@@ -197,9 +271,9 @@ struct TeamContentBrowserView: View {
                     }
                 }
             } else {
-                if !setlists.isEmpty {
+                if !visibleSetlists.isEmpty {
                     Section("콘티") {
-                        ForEach(setlists) { sl in
+                        ForEach(visibleSetlists) { sl in
                             Group {
                                 if isSelecting {
                                     TeamSetlistRowView(setlist: sl).tag(sl.id)
@@ -287,15 +361,21 @@ struct TeamContentBrowserView: View {
 
     private var emptyState: some View {
         let kind = contentTab == .songs ? "곡" : "콘티"
+        // 검색 중이면 "없다"가 아니라 "검색 결과가 없다" — 추가 버튼도 숨긴다
+        let isSearching = !searchText.isEmpty
         return VStack(spacing: Spacing.md) {
             Spacer()
-            Image(systemName: contentTab == .songs ? "music.note" : "music.note.list")
+            Image(systemName: isSearching
+                  ? "magnifyingglass"
+                  : (contentTab == .songs ? "music.note" : "music.note.list"))
                 .font(.system(size: 48, weight: .light))
                 .foregroundStyle(Color.brandAccent)
-            Text(canEdit ? "\(kind)을(를) 추가해보세요" : "아직 \(kind)이(가) 없습니다")
+            Text(isSearching
+                 ? "검색 결과가 없습니다"
+                 : (canEdit ? "\(kind)을(를) 추가해보세요" : "아직 \(kind)이(가) 없습니다"))
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
-            if canEdit && !isSelecting {
+            if canEdit && !isSelecting && !isSearching {
                 Button {
                     showingAddPicker = true
                 } label: {
