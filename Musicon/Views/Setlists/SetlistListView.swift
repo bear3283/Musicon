@@ -203,7 +203,9 @@ struct SetlistListView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .tint(Color.brandAccent)
-            .searchable(text: $searchText, prompt: LocalizedString.setlistsSearch.localized)
+            .searchable(text: $searchText,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: LocalizedString.setlistsSearch.localized)
             .navigationDestination(for: Setlist.self) { setlist in
                 SetlistDetailView(setlist: setlist)
             }
