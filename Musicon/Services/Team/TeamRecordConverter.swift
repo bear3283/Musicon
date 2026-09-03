@@ -117,8 +117,8 @@ struct TeamRecordConverter {
         r["annotationCanvasSizesJSON"] = s.annotationCanvasSizesJSON as? CKRecordValue
         r["createdAt"] = s.createdAt as CKRecordValue
         r["updatedAt"] = s.updatedAt as CKRecordValue
-        attachAssets(s.sheetMusicImages, prefix: "sheetMusicImage", ext: "jpg", to: r)
-        attachAssets(s.annotationDataPerImage, prefix: "annotation", ext: "dat", to: r, skipEmpty: true)
+        attachAssetList(s.sheetMusicImages, field: "sheetMusicAssets", legacyPrefix: "sheetMusicImage", ext: "jpg", to: r)
+        attachAssetList(s.annotationDataPerImage, field: "annotationAssets", legacyPrefix: "annotation", ext: "dat", to: r)
         return r
     }
 
@@ -153,8 +153,8 @@ struct TeamRecordConverter {
         r["chordPinsJSON"] = it.chordPinsJSON as? CKRecordValue
         r["annotationCanvasSizesJSON"] = it.annotationCanvasSizesJSON as? CKRecordValue
         r["updatedAt"] = it.updatedAt as CKRecordValue
-        attachAssets(it.sheetMusicImages, prefix: "sheetMusicImage", ext: "jpg", to: r)
-        attachAssets(it.annotationDataPerImage, prefix: "annotation", ext: "dat", to: r, skipEmpty: true)
+        attachAssetList(it.sheetMusicImages, field: "sheetMusicAssets", legacyPrefix: "sheetMusicImage", ext: "jpg", to: r)
+        attachAssetList(it.annotationDataPerImage, field: "annotationAssets", legacyPrefix: "annotation", ext: "dat", to: r)
         return r
     }
 
@@ -323,8 +323,8 @@ struct TeamRecordConverter {
         s.annotationCanvasSizesJSON = r["annotationCanvasSizesJSON"] as? String
         s.createdAt = r["createdAt"] as? Date ?? s.createdAt
         s.updatedAt = r["updatedAt"] as? Date ?? s.updatedAt
-        s.sheetMusicImages = loadAssets(r, prefix: "sheetMusicImage")
-        s.annotationDataPerImage = loadAssets(r, prefix: "annotation")
+        s.sheetMusicImages = loadAssetList(r, field: "sheetMusicAssets", legacyPrefix: "sheetMusicImage")
+        s.annotationDataPerImage = loadAssetList(r, field: "annotationAssets", legacyPrefix: "annotation")
         s.ckSystemFields = systemFieldsData(r)   // 서버 변경 태그 보존(B)
         if existing == nil { ctx.insert(s) }
     }
@@ -367,8 +367,8 @@ struct TeamRecordConverter {
         it.sectionPinsJSON = r["sectionPinsJSON"] as? String
         it.chordPinsJSON = r["chordPinsJSON"] as? String
         it.annotationCanvasSizesJSON = r["annotationCanvasSizesJSON"] as? String
-        it.sheetMusicImages = loadAssets(r, prefix: "sheetMusicImage")
-        it.annotationDataPerImage = loadAssets(r, prefix: "annotation")
+        it.sheetMusicImages = loadAssetList(r, field: "sheetMusicAssets", legacyPrefix: "sheetMusicImage")
+        it.annotationDataPerImage = loadAssetList(r, field: "annotationAssets", legacyPrefix: "annotation")
         // 부모 콘티 연결 (이미 동기화돼 있으면)
         if it.setlist == nil, let parent = fetchByID(TeamSetlist.self, id: setlistID, ctx) {
             it.setlist = parent
@@ -486,31 +486,57 @@ struct TeamRecordConverter {
 
     // MARK: - Asset Helpers
 
-    private static func attachAssets(_ datas: [Data], prefix: String, ext: String, to r: CKRecord, skipEmpty: Bool = false) {
-        var count = 0
-        for (i, data) in datas.enumerated() {
-            if skipEmpty && data.isEmpty { continue }
-            guard let asset = makeAsset(data, ext: ext) else { continue }
-            r["\(prefix)_\(i)"] = asset
-            count = i + 1
+    // 이미지/필기는 **CKAsset 배열 필드 하나**에 담는다(`sheetMusicAssets`, `annotationAssets`).
+    // CKRecord 는 [CKAsset] 을 네이티브로 지원하므로 장수 제한도, 스키마 필드 증식도 없다.
+    // 곡 공유 기록(`CloudKitSharingService`)이 원래 쓰던 방식과 같다.
+    //
+    // 구방식(번호 필드 `sheetMusicImage_0`, `_1`, …)은 장수만큼 스키마 필드가 늘어나서
+    // Production 에 미리 파둔 슬롯 수가 곧 상한이 됐고, 초과분은 조용히 저장 실패했다.
+    // 여기서 배열 필드로 넘어가되, **이미 출시된 앱(구방식만 읽음)을 위해 번호 필드도 함께 쓴다.**
+    // 구버전 팀원은 앞 \(TeamSyncService.deployedImageSlots)장까지 보이고, 신버전은 전부 본다.
+    // 구버전 사용률이 충분히 낮아지면 legacy 쓰기만 제거하면 된다.
+
+    /// 빈 항목(필기 없는 페이지) 표식. CKAsset 배열은 항목을 건너뛰면 인덱스가 밀리므로
+    /// 자리를 비워둘 수 없다. PKDrawing 데이터가 1바이트일 수는 없으니 안전한 sentinel.
+    private static let emptyAssetSentinel = Data([0x00])
+
+    private static func attachAssetList(_ datas: [Data], field: String, legacyPrefix: String, ext: String, to r: CKRecord) {
+        guard !datas.isEmpty else {
+            r[field] = nil
+            r["\(legacyPrefix)Count"] = 0 as CKRecordValue
+            return
         }
-        r["\(prefix)Count"] = count as CKRecordValue
+
+        // 신방식: 배열 필드 하나. 빈 항목은 sentinel 로 자리를 지켜 인덱스 정합을 유지.
+        let assets = datas.compactMap { makeAsset($0.isEmpty ? emptyAssetSentinel : $0, ext: ext) }
+        r[field] = assets.count == datas.count ? (assets as CKRecordValue) : nil
+
+        // 구방식(하위 호환): 배포된 슬롯 수까지만. 초과분을 쓰면 Production 에 없는 필드가 되어
+        // 레코드 저장 자체가 거부된다 — 신버전 팀원에게도 안 가게 되므로 반드시 잘라야 한다.
+        let legacyCount = min(datas.count, TeamSyncService.deployedImageSlots)
+        for i in 0..<legacyCount where !datas[i].isEmpty {
+            r["\(legacyPrefix)_\(i)"] = makeAsset(datas[i], ext: ext)
+        }
+        r["\(legacyPrefix)Count"] = legacyCount as CKRecordValue
     }
 
-    private static func loadAssets(_ r: CKRecord, prefix: String) -> [Data] {
-        let count = r["\(prefix)Count"] as? Int ?? 0
-        guard count > 0 else { return [] }
-        var result: [Data] = []
-        for i in 0..<count {
-            if let asset = r["\(prefix)_\(i)"] as? CKAsset,
-               let url = asset.fileURL,
-               let data = try? Data(contentsOf: url) {
-                result.append(data)
-            } else {
-                result.append(Data())  // 인덱스 정합 유지
+    private static func loadAssetList(_ r: CKRecord, field: String, legacyPrefix: String) -> [Data] {
+        // 신방식 우선. 있으면 이게 완전한 목록이다.
+        if let assets = r[field] as? [CKAsset] {
+            return assets.map { asset in
+                guard let url = asset.fileURL, let data = try? Data(contentsOf: url) else { return Data() }
+                return data == emptyAssetSentinel ? Data() : data
             }
         }
-        return result
+        // 구방식 폴백: 구버전 앱이 올린 레코드, 또는 아직 신방식으로 재업로드되기 전 레코드.
+        let count = r["\(legacyPrefix)Count"] as? Int ?? 0
+        guard count > 0 else { return [] }
+        return (0..<count).map { i in
+            guard let asset = r["\(legacyPrefix)_\(i)"] as? CKAsset,
+                  let url = asset.fileURL,
+                  let data = try? Data(contentsOf: url) else { return Data() }  // 인덱스 정합 유지
+            return data
+        }
     }
 
     private static func makeAsset(_ data: Data, ext: String) -> CKAsset? {
