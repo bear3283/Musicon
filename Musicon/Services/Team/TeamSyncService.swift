@@ -64,35 +64,136 @@ final class TeamSyncService: ObservableObject {
     }
 
     #if DEBUG
-    /// 디버그 전용: `TeamMembership`·`TeamSetlistItem` 레코드 타입에 `updatedAt` 필드가
-    /// CloudKit **Development** 스키마에 자동 생성되도록, 임시 존에 해당 필드만 담은 최소 레코드를 저장한다.
-    /// (개발 빌드 = Development 환경 → 필드 자동 생성 → 이후 대시보드에서 Deploy Schema Changes 로 Production 반영)
+    /// 디버그 전용: 팀 레코드 타입 8종의 **모든 필드**를 CloudKit **Development** 스키마에 생성한다.
+    ///
+    /// ⚠️ 이게 왜 필요한가 — Production 스키마는 잠겨 있어서 **없는 필드로 저장하면 레코드가 거부**된다.
+    /// Development는 자동 생성해 주므로, 시딩 당시 nil이었던 옵셔널 필드는 Production에 영영 없는 채로
+    /// 남고, 사용자가 그 값을 처음 채우는 순간 push가 실패한다. `atomically: false` + 부분 실패라
+    /// **배너도 안 뜨고 조용히 누락**된다. 실제로 2026-09-03 점검에서 이렇게 빠져 있었다:
+    ///   · TeamSong.folderID           → 폴더에 넣은 팀 곡이 동기화 안 됨
+    ///   · TeamSong.sheetMusicImage_2+ → 악보 3장부터 실패 (Production에 _0, _1 뿐)
+    ///   · TeamSong.annotation_1+      → 두 번째 이미지 필기부터 실패
+    ///   · TeamSetlistItem.notes / chordPinsJSON / annotationCanvasSizesJSON / annotation_0 → 전부 없음
+    ///
+    /// 필드 목록을 손으로 나열하지 않고 **실제 컨버터**(`TeamRecordConverter.record(from:)`)에
+    /// 통과시킨다 — 손으로 복제하면 컨버터가 바뀔 때 조용히 어긋나서 같은 사고가 반복된다.
+    /// 모든 옵셔널을 채운 인스턴스를 만들어 넣으므로, 컨버터가 쓸 수 있는 필드는 전부 생성된다.
+    ///
     /// 스키마 필드는 레코드/존을 지워도 유지되므로 저장 직후 임시 존을 정리한다.
-    func seedUpdatedAtSchemaFields() async throws -> String {
+    /// 실행 후 대시보드 Development에서 확인 → **Deploy Schema Changes** 로 Production 반영.
+    ///
+    /// - Parameter imageSlots: 생성할 번호형 에셋 슬롯 수(`sheetMusicImage_0...`, `annotation_0...`).
+    ///   곡 하나가 가질 수 있는 최대 악보 장수를 정하는 값이다. 이 한계 자체를 없애려면
+    ///   번호 필드를 단일 묶음 에셋으로 바꿔야 한다(구조 개선 별건).
+    func seedTeamSchemaFields(imageSlots: Int = 30) async throws -> String {
         let zoneID = CKRecordZone.ID(zoneName: "SchemaSeedZone", ownerName: CKCurrentUserDefaultName)
         _ = try await privateDB.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
 
-        let now = Date()
-        let membership = CKRecord(
-            recordType: TeamRecordType.membership.rawValue,
-            recordID: CKRecord.ID(recordName: "seed-membership-updatedAt", zoneID: zoneID))
-        membership["updatedAt"] = now as CKRecordValue
-        let setlistItem = CKRecord(
-            recordType: TeamRecordType.setlistItem.rawValue,
-            recordID: CKRecord.ID(recordName: "seed-setlistItem-updatedAt", zoneID: zoneID))
-        setlistItem["updatedAt"] = now as CKRecordValue
+        let records = Self.schemaSeedRecords(in: zoneID, imageSlots: imageSlots)
 
         // .allKeys: 재실행 시 기존 seed 레코드가 남아 있어도 변경 태그 충돌 없이 덮어씀.
         let result = try await privateDB.modifyRecords(
-            saving: [membership, setlistItem], deleting: [], savePolicy: .allKeys)
-        for (_, r) in result.saveResults {
-            if case .failure(let err) = r { throw err }
+            saving: records, deleting: [], savePolicy: .allKeys)
+        for (id, r) in result.saveResults {
+            // 하나라도 실패하면 그 타입은 필드가 안 생긴 것 → 조용히 넘기지 않고 던진다.
+            if case .failure(let err) = r {
+                throw NSError(domain: "TeamSchemaSeed", code: 1, userInfo: [
+                    NSLocalizedDescriptionKey: "\(id.recordName): \(err.localizedDescription)"
+                ])
+            }
         }
 
         // 스키마 필드는 남고 임시 데이터만 정리(실패해도 필드 생성은 유효 → 무시).
         _ = try? await privateDB.modifyRecordZones(saving: [], deleting: [zoneID])
 
-        return "TeamMembership.updatedAt · TeamSetlistItem.updatedAt 시딩 완료 (Development). 대시보드에서 확인 후 Deploy Schema Changes 하세요."
+        let summary = records
+            .map { "\($0.recordType)(\($0.allKeys().count))" }
+            .joined(separator: ", ")
+        return "시딩 완료 — \(summary). 에셋 슬롯 \(imageSlots)개. 대시보드 Development에서 확인 후 Deploy Schema Changes 하세요."
+    }
+
+    /// 모든 옵셔널 필드가 채워진 시딩용 레코드 8종. 컨버터를 그대로 통과시켜 필드 이름·타입을 보장한다.
+    private static func schemaSeedRecords(in zoneID: CKRecordZone.ID, imageSlots: Int) -> [CKRecord] {
+        let now = Date()
+        let teamID = UUID()
+        // 빈 Data는 CKAsset 업로드가 불안정하므로 1바이트를 채운다.
+        let blobs = Array(repeating: Data([0x00]), count: max(0, imageSlots))
+
+        let team = WorshipTeam(name: "SchemaSeed", ownerUserID: "seed", inviteCode: "SEEDSEED")
+
+        let membership = TeamMembership(
+            teamID: teamID, userID: "seed", displayName: "SchemaSeed",
+            role: .leader,
+            permissionOverride: .all,   // 옵셔널 permissionOverrideRaw 채우기
+            status: .active)
+        membership.updatedAt = now
+
+        let folder = TeamFolder(
+            teamID: teamID, name: "SchemaSeed", sortOrder: 0,
+            parentID: UUID())           // 옵셔널 parentID 채우기
+
+        let song = TeamSong(
+            teamID: teamID,
+            folderID: UUID(),           // ← Production에 없던 필드
+            originPersonalSongID: UUID(),
+            title: "SchemaSeed",
+            key: "C", tempo: 120, timeSignature: "4/4",
+            notes: "seed", youtubeLink: "seed",
+            sheetMusicImages: blobs,
+            sectionsJSON: "[]",
+            lastEditedByUserID: "seed")
+        song.sectionPinsJSON = "[]"
+        song.chordPinsJSON = "[]"
+        song.annotationDataPerImage = blobs
+        song.annotationCanvasSizesJSON = "[]"
+
+        let setlist = TeamSetlist(
+            teamID: teamID,
+            folderID: UUID(),
+            originPersonalSetlistID: UUID(),
+            title: "SchemaSeed",
+            performanceDate: now,
+            notes: "seed",
+            lastEditedByUserID: "seed")
+
+        let item = TeamSetlistItem(
+            order: 0, title: "SchemaSeed",
+            key: "C", tempo: 120, timeSignature: "4/4",
+            notes: "seed",              // ← Production에 없던 필드
+            youtubeLink: "seed",
+            sheetMusicImages: blobs,
+            sectionsJSON: "[]")
+        item.sectionPinsJSON = "[]"
+        item.chordPinsJSON = "[]"       // ← Production에 없던 필드
+        item.annotationDataPerImage = blobs
+        item.annotationCanvasSizesJSON = "[]"   // ← Production에 없던 필드
+        item.updatedAt = now
+
+        let log = TeamChangeLogEntry(
+            teamID: teamID, targetType: .song, targetID: UUID(),
+            changeType: .comment, authorUserID: "seed", authorName: "SchemaSeed",
+            summaryText: "seed",
+            diffJSON: "{}")             // 옵셔널 diffJSON 채우기
+
+        let request = TeamEditRequest(
+            teamID: teamID, targetType: .song, targetID: UUID(),
+            requesterUserID: "seed", requesterName: "SchemaSeed",
+            message: "seed",
+            proposedDiffJSON: "{}",     // 옵셔널
+            status: .approved)
+        request.reviewedByUserID = "seed"   // 옵셔널
+        request.reviewedAt = now            // 옵셔널
+
+        return [
+            TeamRecordConverter.record(from: team, in: zoneID),
+            TeamRecordConverter.record(from: membership, in: zoneID),
+            TeamRecordConverter.record(from: folder, in: zoneID),
+            TeamRecordConverter.record(from: song, in: zoneID),
+            TeamRecordConverter.record(from: setlist, in: zoneID),
+            TeamRecordConverter.record(from: item, setlistID: setlist.id, in: zoneID),
+            TeamRecordConverter.record(from: log, in: zoneID),
+            TeamRecordConverter.record(from: request, in: zoneID)
+        ]
     }
     #endif
 
@@ -323,6 +424,10 @@ final class TeamSyncService: ObservableObject {
                 guard let ck = error as? CKError, ck.code == .serverRecordChanged, let server = ck.serverRecord else {
                     stats.lastPartialFailures += 1   // D1: 충돌 아닌 저장 실패
                     print("[TeamSync] ⚠️ push save failed (\(recordID.recordName)): \(error.localizedDescription)")
+                    // 부분 실패를 조용히 삼키지 않는다. Production 스키마에 없는 필드로 저장하면
+                    // 이 경로로 영구 실패하는데, 예전엔 로그만 남아 "동기화된 줄 알았는데 팀원에게
+                    // 안 간" 상태를 아무도 몰랐다. 일시적 에러(네트워크 등)만 계속 무시한다.
+                    if !Self.isTransient(error) { lastSyncError = error }
                     continue
                 }
                 if let client = ck.clientRecord {

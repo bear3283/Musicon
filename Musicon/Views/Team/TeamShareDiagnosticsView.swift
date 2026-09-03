@@ -68,7 +68,7 @@ struct TeamShareDiagnosticsView: View {
                 Task { await seedSchema() }
             } label: {
                 HStack {
-                    Label("updatedAt 필드 시딩", systemImage: "square.and.arrow.up.on.square")
+                    Label("팀 스키마 전체 필드 시딩", systemImage: "square.and.arrow.up.on.square")
                     Spacer()
                     if isSeeding { ProgressView() }
                 }
@@ -81,7 +81,7 @@ struct TeamShareDiagnosticsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text("개발 빌드(Development 환경)에서 TeamMembership·TeamSetlistItem 에 updatedAt 필드를 생성합니다. 이후 대시보드에서 Deploy Schema Changes 로 Production 반영하세요.")
+            Text("개발 빌드(Development 환경)에서 팀 레코드 8종의 모든 필드(옵셔널·악보/필기 에셋 슬롯 30개 포함)를 생성합니다. Production은 필드를 자동 생성하지 않아, 없는 필드로 저장하면 그 레코드만 조용히 실패합니다. 실행 후 대시보드에서 Deploy Schema Changes 로 Production 반영하세요.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
@@ -91,7 +91,7 @@ struct TeamShareDiagnosticsView: View {
         isSeeding = true
         defer { isSeeding = false }
         do {
-            let msg = try await sync.seedUpdatedAtSchemaFields()
+            let msg = try await sync.seedTeamSchemaFields()
             seedResult = "✅ " + msg
         } catch {
             seedResult = "❌ 시딩 실패: \(error.localizedDescription)"
