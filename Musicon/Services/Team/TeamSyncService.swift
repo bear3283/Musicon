@@ -63,6 +63,13 @@ final class TeamSyncService: ObservableObject {
         print("[TeamSync] zone ready: \(zoneID.zoneName)")
     }
 
+    /// Production에 배포된 번호형 에셋 슬롯 수 = 팀 곡/콘티항목 하나가 가질 수 있는 최대 악보 장수.
+    ///
+    /// 2026-09-03 배포. Production 스키마 필드는 **삭제가 불가능**하므로 이 값은 줄일 수 없고,
+    /// 늘리려면 더 큰 값으로 재시딩 후 재배포해야 한다. 이 상한 자체를 없애려면 번호 필드를
+    /// 단일 묶음 에셋으로 바꿔야 한다(구조 개선 별건).
+    static let deployedImageSlots = 30
+
     #if DEBUG
     /// 디버그 전용: 팀 레코드 타입 8종의 **모든 필드**를 CloudKit **Development** 스키마에 생성한다.
     ///
@@ -88,7 +95,9 @@ final class TeamSyncService: ObservableObject {
     ///
     ///   ⚠️ 시딩은 **추가만** 한다. 이미 만들어진 슬롯은 이 값을 낮춰도 사라지지 않는다
     ///   (CloudKit에 스키마 필드 삭제 API가 없음 — 대시보드에서 수동 삭제해야 함).
-    func seedTeamSchemaFields(imageSlots: Int = 10) async throws -> String {
+    ///   그래서 기본값은 **Production에 실제 배포된 슬롯 수와 일치시킨다**(2026-09-03 기준 30).
+    ///   더 작게 두면 환경 초기화 후 재시딩했을 때 Dev가 Prod보다 좁아져 혼란만 생긴다.
+    func seedTeamSchemaFields(imageSlots: Int = TeamSyncService.deployedImageSlots) async throws -> String {
         let zoneID = CKRecordZone.ID(zoneName: "SchemaSeedZone", ownerName: CKCurrentUserDefaultName)
         _ = try await privateDB.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
 

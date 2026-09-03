@@ -25,7 +25,8 @@ struct TeamSchemaSeedView: View {
 
     /// 만들 번호형 에셋 슬롯 수 = 팀 곡 하나가 가질 수 있는 최대 악보 장수.
     /// 시딩은 추가만 하므로, 이 값을 낮춰도 이미 만들어진 슬롯은 대시보드에서 지워야 사라진다.
-    @State private var imageSlots: Int = 10
+    /// 기본값은 실제 배포된 수와 일치시킨다.
+    @State private var imageSlots: Int = TeamSyncService.deployedImageSlots
     @State private var isSeeding = false
     @State private var result: String?
     @State private var isFailure = false
