@@ -85,7 +85,10 @@ final class TeamSyncService: ObservableObject {
     /// - Parameter imageSlots: 생성할 번호형 에셋 슬롯 수(`sheetMusicImage_0...`, `annotation_0...`).
     ///   곡 하나가 가질 수 있는 최대 악보 장수를 정하는 값이다. 이 한계 자체를 없애려면
     ///   번호 필드를 단일 묶음 에셋으로 바꿔야 한다(구조 개선 별건).
-    func seedTeamSchemaFields(imageSlots: Int = 30) async throws -> String {
+    ///
+    ///   ⚠️ 시딩은 **추가만** 한다. 이미 만들어진 슬롯은 이 값을 낮춰도 사라지지 않는다
+    ///   (CloudKit에 스키마 필드 삭제 API가 없음 — 대시보드에서 수동 삭제해야 함).
+    func seedTeamSchemaFields(imageSlots: Int = 10) async throws -> String {
         let zoneID = CKRecordZone.ID(zoneName: "SchemaSeedZone", ownerName: CKCurrentUserDefaultName)
         _ = try await privateDB.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
 

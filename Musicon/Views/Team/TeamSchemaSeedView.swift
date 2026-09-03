@@ -24,7 +24,8 @@ struct TeamSchemaSeedView: View {
     @StateObject private var cloudKit = CloudKitManager.shared
 
     /// 만들 번호형 에셋 슬롯 수 = 팀 곡 하나가 가질 수 있는 최대 악보 장수.
-    @State private var imageSlots: Int = 30
+    /// 시딩은 추가만 하므로, 이 값을 낮춰도 이미 만들어진 슬롯은 대시보드에서 지워야 사라진다.
+    @State private var imageSlots: Int = 10
     @State private var isSeeding = false
     @State private var result: String?
     @State private var isFailure = false
@@ -94,7 +95,7 @@ struct TeamSchemaSeedView: View {
                 LabeledContent("에셋 슬롯", value: "\(imageSlots)개")
             }
         } footer: {
-            Text("sheetMusicImage_0 … _\(imageSlots - 1), annotation_0 … _\(imageSlots - 1) 을 만듭니다. 이 값이 팀 곡 하나가 가질 수 있는 최대 악보 장수가 됩니다. 나중에 늘리려면 더 큰 값으로 다시 시딩 후 재배포해야 합니다.")
+            Text("sheetMusicImage_0 … _\(imageSlots - 1), annotation_0 … _\(imageSlots - 1) 을 만듭니다. 이 값이 팀 곡 하나가 가질 수 있는 최대 악보 장수가 됩니다.\n\n시딩은 추가만 합니다 — 값을 낮춰도 이미 만들어진 슬롯은 사라지지 않습니다(대시보드에서 수동 삭제 필요). 늘리는 건 재시딩 후 재배포만 하면 됩니다.")
         }
     }
 
