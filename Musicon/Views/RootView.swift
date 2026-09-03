@@ -57,6 +57,13 @@ struct RootView: View {
     @State private var acceptedTeamName: String?
     @State private var shareFailedMessage: String?
 
+    #if DEBUG
+    /// `-TeamSchemaSeed` 실행 인자로 시딩 화면을 바로 띄운다.
+    /// 탭 이동 없이 한 줄로 실행할 수 있어야 스키마 배포가 반복 가능한 작업이 된다:
+    /// `xcrun simctl launch <udid> com.bear3745.Musicon -TeamSchemaSeed`
+    @State private var showingSchemaSeed = ProcessInfo.processInfo.arguments.contains("-TeamSchemaSeed")
+    #endif
+
     var body: some View {
         Group {
             if DeviceType.isIPad {
@@ -104,6 +111,11 @@ struct RootView: View {
         } message: {
             Text(shareFailedMessage ?? "")
         }
+        #if DEBUG
+        .sheet(isPresented: $showingSchemaSeed) {
+            TeamSchemaSeedView()
+        }
+        #endif
     }
 
     @ViewBuilder

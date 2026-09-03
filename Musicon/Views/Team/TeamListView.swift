@@ -17,6 +17,9 @@ struct TeamListView: View {
 
     @State private var showingCreateSheet = false
     @State private var errorBannerDismissed = false
+    #if DEBUG
+    @State private var showingSchemaSeed = false
+    #endif
     @StateObject private var sync = TeamSyncService.shared
     @StateObject private var cloudKit = CloudKitManager.shared
 
@@ -93,6 +96,18 @@ struct TeamListView: View {
                         .accessibilityLabel("새로고침")
                     }
                 }
+                #if DEBUG
+                // 팀이 하나도 없어도 닿아야 한다 — 깨끗한 시뮬레이터에서 스키마부터
+                // 만드는 상황이 바로 그 경우라, 팀 상세 안의 진단 화면으로는 못 들어간다.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingSchemaSeed = true
+                    } label: {
+                        Image(systemName: "wrench.and.screwdriver")
+                    }
+                    .accessibilityLabel("팀 스키마 시딩 (디버그)")
+                }
+                #endif
             }
             .navigationDestination(for: WorshipTeam.self) { team in
                 TeamDetailView(team: team)
@@ -100,6 +115,11 @@ struct TeamListView: View {
             .sheet(isPresented: $showingCreateSheet) {
                 CreateTeamView()
             }
+            #if DEBUG
+            .sheet(isPresented: $showingSchemaSeed) {
+                TeamSchemaSeedView()
+            }
+            #endif
             .task {
                 // 탭 진입 시 1회 자동 동기화(다기기 팀 발견 포함). P2d에서 푸시 기반 실시간으로 확장.
                 await sync.pullAllTeams(context: modelContext)
