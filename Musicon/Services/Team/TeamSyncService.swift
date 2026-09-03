@@ -129,7 +129,9 @@ final class TeamSyncService: ObservableObject {
         let now = Date()
         let teamID = UUID()
         // 빈 Data는 CKAsset 업로드가 불안정하므로 1바이트를 채운다.
-        let blobs = Array(repeating: Data([0x00]), count: max(0, imageSlots))
+        // **슬롯 수 + 1** 장을 넣는다 — 컨버터는 슬롯을 넘길 때만 배열 필드(sheetMusicAssets 등)를
+        // 쓰므로, 딱 슬롯 수만 넣으면 그 필드가 스키마에 안 생긴다. 두 경로를 모두 태워야 한다.
+        let blobs = Array(repeating: Data([0x00]), count: max(0, imageSlots) + 1)
 
         let team = WorshipTeam(name: "SchemaSeed", ownerUserID: "seed", inviteCode: "SEEDSEED")
 

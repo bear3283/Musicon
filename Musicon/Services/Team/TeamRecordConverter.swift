@@ -501,37 +501,49 @@ struct TeamRecordConverter {
     private static let emptyAssetSentinel = Data([0x00])
 
     private static func attachAssetList(_ datas: [Data], field: String, legacyPrefix: String, ext: String, to r: CKRecord) {
+        let slots = TeamSyncService.deployedImageSlots
+
         guard !datas.isEmpty else {
             r[field] = nil
             r["\(legacyPrefix)Count"] = 0 as CKRecordValue
             return
         }
 
-        // 신방식: 배열 필드 하나. 빈 항목은 sentinel 로 자리를 지켜 인덱스 정합을 유지.
-        let assets = datas.compactMap { makeAsset($0.isEmpty ? emptyAssetSentinel : $0, ext: ext) }
-        r[field] = assets.count == datas.count ? (assets as CKRecordValue) : nil
-
         // 구방식(하위 호환): 배포된 슬롯 수까지만. 초과분을 쓰면 Production 에 없는 필드가 되어
         // 레코드 저장 자체가 거부된다 — 신버전 팀원에게도 안 가게 되므로 반드시 잘라야 한다.
-        let legacyCount = min(datas.count, TeamSyncService.deployedImageSlots)
+        let legacyCount = min(datas.count, slots)
         for i in 0..<legacyCount where !datas[i].isEmpty {
             r["\(legacyPrefix)_\(i)"] = makeAsset(datas[i], ext: ext)
         }
         r["\(legacyPrefix)Count"] = legacyCount as CKRecordValue
+
+        // 신방식은 **번호 슬롯으로 부족할 때만** 쓴다. 슬롯 안에 들어가면 번호 필드가 이미
+        // 완전한 목록이라, 배열까지 쓰면 같은 이미지를 두 번 올려 업로드가 2배가 될 뿐 얻는 게 없다.
+        // (실사용 악보는 대부분 슬롯 안에 들어간다 → 사실상 전원이 비용만 지불하게 됨)
+        guard datas.count > slots else {
+            r[field] = nil   // 예전에 초과분이었다가 줄어든 경우 stale 값 제거(베스트 에포트)
+            return
+        }
+        // 빈 항목은 sentinel 로 자리를 지켜 인덱스 정합을 유지(배열은 건너뛰면 밀린다).
+        let assets = datas.compactMap { makeAsset($0.isEmpty ? emptyAssetSentinel : $0, ext: ext) }
+        r[field] = assets.count == datas.count ? (assets as CKRecordValue) : nil
     }
 
     private static func loadAssetList(_ r: CKRecord, field: String, legacyPrefix: String) -> [Data] {
-        // 신방식 우선. 있으면 이게 완전한 목록이다.
-        if let assets = r[field] as? [CKAsset] {
+        let legacyCount = r["\(legacyPrefix)Count"] as? Int ?? 0
+
+        // 번호 필드가 **포화**(= 배포된 슬롯 수)일 때만 배열 필드가 더 완전할 수 있다.
+        // 포화가 아니면 번호 필드가 완전한 목록이므로, 초과분이었다가 줄어든 레코드에 남아 있을
+        // stale 배열을 무시한다 — 지우기(nil 대입)가 전파되지 않아도 잘못 읽지 않는다.
+        if legacyCount >= TeamSyncService.deployedImageSlots, let assets = r[field] as? [CKAsset] {
             return assets.map { asset in
                 guard let url = asset.fileURL, let data = try? Data(contentsOf: url) else { return Data() }
                 return data == emptyAssetSentinel ? Data() : data
             }
         }
-        // 구방식 폴백: 구버전 앱이 올린 레코드, 또는 아직 신방식으로 재업로드되기 전 레코드.
-        let count = r["\(legacyPrefix)Count"] as? Int ?? 0
-        guard count > 0 else { return [] }
-        return (0..<count).map { i in
+
+        guard legacyCount > 0 else { return [] }
+        return (0..<legacyCount).map { i in
             guard let asset = r["\(legacyPrefix)_\(i)"] as? CKAsset,
                   let url = asset.fileURL,
                   let data = try? Data(contentsOf: url) else { return Data() }  // 인덱스 정합 유지
