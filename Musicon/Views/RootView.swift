@@ -62,6 +62,7 @@ struct RootView: View {
     /// 탭 이동 없이 한 줄로 실행할 수 있어야 스키마 배포가 반복 가능한 작업이 된다:
     /// `xcrun simctl launch <udid> com.bear3745.Musicon -TeamSchemaSeed`
     @State private var showingSchemaSeed = ProcessInfo.processInfo.arguments.contains("-TeamSchemaSeed")
+        || ProcessInfo.processInfo.arguments.contains("-TeamSchemaSeedRun")
     #endif
 
     var body: some View {

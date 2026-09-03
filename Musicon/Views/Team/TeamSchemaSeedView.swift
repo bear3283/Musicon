@@ -47,7 +47,15 @@ struct TeamSchemaSeedView: View {
                     Button("닫기") { dismiss() }
                 }
             }
-            .task { await cloudKit.checkAccountStatus() }
+            .task {
+                await cloudKit.checkAccountStatus()
+                // `-TeamSchemaSeedRun` 이면 탭 없이 바로 실행 — 시뮬레이터는 앱 내부 접근성
+                // 트리를 macOS에 노출하지 않아 스크립트로 버튼을 누를 방법이 없다.
+                // 이 경로 덕분에 스키마 시딩이 한 줄로 반복 가능해진다.
+                if ProcessInfo.processInfo.arguments.contains("-TeamSchemaSeedRun"), !isSeeding, result == nil {
+                    await run()
+                }
+            }
         }
     }
 
