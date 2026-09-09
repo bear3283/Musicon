@@ -20,9 +20,9 @@ enum TeamRole: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .leader:   return "팀장"
-        case .coLeader: return "부팀장"
-        case .member:   return "팀원"
+        case .leader:   return LocalizedString.teamRoleLeader.localized
+        case .coLeader: return LocalizedString.teamRoleCoLeader.localized
+        case .member:   return LocalizedString.teamRoleMember.localized
         }
     }
 

@@ -79,7 +79,7 @@ struct TeamDetailView: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .accessibilityLabel("동기화")
+                .accessibilityLabel(LocalizedString.teamSync.localized)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -87,7 +87,7 @@ struct TeamDetailView: View {
                     Button {
                         showingDiagnostics = true
                     } label: {
-                        Label("공유 진단", systemImage: "stethoscope")
+                        Label(LocalizedString.teamDiagnostics.localized, systemImage: "stethoscope")
                     }
                     if team.isSharedWithMe {
                         Divider()
@@ -95,7 +95,7 @@ struct TeamDetailView: View {
                         Button(role: .destructive) {
                             showingLeaveConfirm = true
                         } label: {
-                            Label("팀 나가기", systemImage: "rectangle.portrait.and.arrow.right")
+                            Label(LocalizedString.teamLeave.localized, systemImage: "rectangle.portrait.and.arrow.right")
                         }
                     } else if isLeader {
                         Divider()
@@ -103,7 +103,7 @@ struct TeamDetailView: View {
                         Button(role: .destructive) {
                             showingDeleteConfirm = true
                         } label: {
-                            Label("팀 삭제", systemImage: "trash")
+                            Label(LocalizedString.teamDelete.localized, systemImage: "trash")
                         }
                     }
                     #if DEBUG
@@ -125,20 +125,20 @@ struct TeamDetailView: View {
             loadMembers()
             maybePromptForName()
         }
-        .confirmationDialog("이 찬양팀을 삭제할까요?", isPresented: $showingDeleteConfirm, titleVisibility: .visible) {
-            Button("삭제", role: .destructive) { deleteTeam() }
-            Button("취소", role: .cancel) {}
+        .confirmationDialog(LocalizedString.teamDeleteConfirmTitle.localized, isPresented: $showingDeleteConfirm, titleVisibility: .visible) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) { deleteTeam() }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
         } message: {
-            Text("팀의 모든 곡·콘티·폴더·기록이 함께 삭제됩니다. 원본 개인 곡/콘티에는 영향이 없습니다.")
+            Text(LocalizedString.teamDeleteConfirmMessage.localized)
         }
-        .confirmationDialog("이 찬양팀에서 나갈까요?", isPresented: $showingLeaveConfirm, titleVisibility: .visible) {
-            Button("나가기", role: .destructive) { leaveTeam() }
-            Button("취소", role: .cancel) {}
+        .confirmationDialog(LocalizedString.teamLeaveConfirmTitle.localized, isPresented: $showingLeaveConfirm, titleVisibility: .visible) {
+            Button(LocalizedString.teamLeaveAction.localized, role: .destructive) { leaveTeam() }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {}
         } message: {
-            Text("내 기기에서 이 팀이 사라집니다. 팀 자체와 다른 팀원에게는 영향이 없으며, 다시 초대받으면 재참여할 수 있습니다.")
+            Text(LocalizedString.teamLeaveConfirmMessage.localized)
         }
-        .alert("오류", isPresented: .constant(errorMessage != nil)) {
-            Button("확인", role: .cancel) { errorMessage = nil }
+        .alert(LocalizedString.errorTitle.localized, isPresented: .constant(errorMessage != nil)) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
         }
@@ -161,22 +161,22 @@ struct TeamDetailView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("이름", text: $nameInput)
+                    TextField(LocalizedString.teamMyNameField.localized, text: $nameInput)
                         .textInputAutocapitalization(.never)
                 } header: {
-                    Text("팀에서 사용할 이름")
+                    Text(LocalizedString.teamMyNameHeader.localized)
                 } footer: {
-                    Text("다른 팀원에게 이 이름으로 표시됩니다. 언제든 변경할 수 있습니다.")
+                    Text(LocalizedString.teamMyNameFooter.localized)
                 }
             }
-            .navigationTitle("내 이름")
+            .navigationTitle(LocalizedString.teamMyNameTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") { showingNameEditor = false }
+                    Button(LocalizedString.actionCancel.localized) { showingNameEditor = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") { saveMyName() }
+                    Button(LocalizedString.teamMyNameSave.localized) { saveMyName() }
                         .disabled(nameInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -194,7 +194,7 @@ struct TeamDetailView: View {
             activeShare = share
             showingShareSheet = true
         } catch {
-            errorMessage = "초대 준비 실패: \(error.localizedDescription)"
+            errorMessage = LocalizedString.teamInvitePrepareFailed.localized(error.localizedDescription)
         }
     }
 
@@ -218,7 +218,7 @@ struct TeamDetailView: View {
                         .foregroundStyle(Color.textPrimary)
                         .lineLimit(1)
                     if let role = myMembership?.role {
-                        Text("내 역할 · \(role.displayName)")
+                        Text(LocalizedString.teamMyRole.localized(role.displayName))
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -243,11 +243,11 @@ struct TeamDetailView: View {
                 Image(systemName: "person.2.fill")
                     .font(.system(size: 20))
                     .foregroundStyle(Color.brandAccent)
-                Text("공유받음")
+                Text(LocalizedString.teamSharedWithMe.localized)
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
                 if let owner = ownerName {
-                    Text("\(owner)님")
+                    Text(LocalizedString.teamOwnerName.localized(owner))
                         .font(.labelMedium)
                         .foregroundStyle(Color.textPrimary)
                         .lineLimit(1)
@@ -265,7 +265,7 @@ struct TeamDetailView: View {
                         Image(systemName: "person.crop.circle.badge.plus")
                             .font(.system(size: 20))
                     }
-                    Text(isPreparingShare ? "준비 중" : "팀원 초대")
+                    Text((isPreparingShare ? LocalizedString.teamPreparing : LocalizedString.teamInvite).localized)
                         .font(.labelMedium)
                 }
                 .foregroundStyle(.white)
@@ -274,13 +274,13 @@ struct TeamDetailView: View {
                 .background(RoundedRectangle(cornerRadius: CornerRadius.medium).fill(Color.brandAccent))
             }
             .disabled(isPreparingShare)
-            .accessibilityLabel("팀원 초대하기")
+            .accessibilityLabel(LocalizedString.teamInviteA11y.localized)
         } else {
             VStack(spacing: 4) {
                 Image(systemName: "person.2")
                     .font(.system(size: 20))
                     .foregroundStyle(Color.textSecondary)
-                Text("팀원")
+                Text(LocalizedString.teamMembers.localized)
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
             }
@@ -303,10 +303,10 @@ struct TeamDetailView: View {
                         .foregroundStyle(Color.brandAccent)
                         .frame(width: 32)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("팀에서 내 이름")
+                        Text(LocalizedString.teamMyNameLabel.localized)
                             .font(.labelMedium)
                             .foregroundStyle(Color.textSecondary)
-                        Text(me.displayName.isEmpty ? "이름 설정하기" : me.displayName)
+                        Text(me.displayName.isEmpty ? LocalizedString.teamMyNameSet.localized : me.displayName)
                             .font(.cardTitle)
                             .foregroundStyle(Color.textPrimary)
                     }
@@ -330,7 +330,7 @@ struct TeamDetailView: View {
 
     private var membersSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("팀원 (\(members.count))")
+            Text(LocalizedString.teamMembersCount.localized(members.count))
                 .font(.cardTitle)
                 .foregroundStyle(Color.textPrimary)
 
@@ -368,23 +368,23 @@ struct TeamDetailView: View {
             NavigationLink {
                 TeamContentBrowserView(teamID: team.id, membership: myMembership)
             } label: {
-                menuRow("tray.full", "팀 자료실", "곡·콘티·폴더 관리")
+                menuRow("tray.full", LocalizedString.teamMenuLibrary.localized, LocalizedString.teamMenuLibrarySubtitle.localized)
             }
             NavigationLink {
                 TeamActivityFeedView(teamID: team.id)
             } label: {
-                menuRow("bell.badge", "활동", "변경 내역·알림")
+                menuRow("bell.badge", LocalizedString.teamMenuActivity.localized, LocalizedString.teamMenuActivitySubtitle.localized)
             }
             NavigationLink {
                 TeamMemberView(team: team)
             } label: {
-                menuRow("person.2", "팀원 관리", "역할·권한 설정")
+                menuRow("person.2", LocalizedString.teamMenuMembers.localized, LocalizedString.teamMenuMembersSubtitle.localized)
             }
             if myMembership?.can(.approveRequests) ?? false {
                 NavigationLink {
                     TeamRequestInboxView(teamID: team.id)
                 } label: {
-                    menuRow("exclamationmark.bubble", "수정 요청", "팀원 요청 승인/반려")
+                    menuRow("exclamationmark.bubble", LocalizedString.teamMenuRequests.localized, LocalizedString.teamMenuRequestsSubtitle.localized)
                 }
             }
         }
