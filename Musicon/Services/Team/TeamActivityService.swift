@@ -79,30 +79,34 @@ struct TeamActivityService {
     /// 곡 정보 변경 요약 — 변경된 필드만 "이전→이후"로 나열(R10).
     static func songInfoSummary(title: String, changes: [(field: String, old: String, new: String)]) -> String {
         let author = TeamCurrentUser.displayName
-        guard !changes.isEmpty else { return "\(author)님이 '\(title)' 정보를 수정했습니다" }
+        guard !changes.isEmpty else {
+            return LocalizedString.teamActivityInfoChangedGeneric.localized(author, title)
+        }
         let detail = changes.map { "\($0.field) \($0.old)→\($0.new)" }.joined(separator: ", ")
-        return "\(author)님이 '\(title)'의 \(detail)"
+        return LocalizedString.teamActivityInfoChangedDetail.localized(author, title, detail)
     }
 
     /// 곡 구조 수정 요약(R10).
     static func songStructureSummary(title: String) -> String {
-        "\(TeamCurrentUser.displayName)님이 '\(title)'의 곡 구조를 수정했습니다"
+        LocalizedString.teamActivityStructureEdited.localized(TeamCurrentUser.displayName, title)
     }
 
     /// 콘티 순서 수정 요약(R10).
     static func setlistReorderSummary(title: String) -> String {
-        "\(TeamCurrentUser.displayName)님이 '\(title)' 콘티의 곡 순서를 변경했습니다"
+        LocalizedString.teamActivitySetlistReordered.localized(TeamCurrentUser.displayName, title)
     }
 
     /// 곡 삭제 요약(R10).
     static func songRemovedSummary(title: String) -> String {
-        "\(TeamCurrentUser.displayName)님이 '\(title)' 곡을 삭제했습니다"
+        LocalizedString.teamActivitySongRemoved.localized(TeamCurrentUser.displayName, title)
     }
 
     /// 곡/콘티 추가 요약.
+    /// 종류 단어를 문장에 끼워 넣지 않고 완성 문장 두 개를 둔다 — 한국어 조사('을/를')는
+    /// 다른 언어에 없고, 어순도 달라 조각을 조립하면 문장이 무너진다.
     static func addedSummary(title: String, isSetlist: Bool) -> String {
-        let kind = isSetlist ? "콘티" : "곡"
-        return "\(TeamCurrentUser.displayName)님이 '\(title)' \(kind)을(를) 추가했습니다"
+        let key = isSetlist ? LocalizedString.teamActivityAddedSetlist : LocalizedString.teamActivityAddedSong
+        return key.localized(TeamCurrentUser.displayName, title)
     }
 
     // MARK: - Edit Request (R7)

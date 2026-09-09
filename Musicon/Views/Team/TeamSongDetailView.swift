@@ -63,7 +63,7 @@ struct TeamSongDetailView: View {
                     // 편집권자는 곡 정보 행의 연필로 인라인 편집(개인 곡과 동일). 비편집권자는 수정 요청.
                     if !canEdit && canRequest {
                         Button { showingRequest = true } label: {
-                            Label("수정 요청", systemImage: "exclamationmark.bubble")
+                            Label(LocalizedString.teamRequestAction.localized, systemImage: "exclamationmark.bubble")
                         }
                     }
                     Button {
@@ -74,7 +74,7 @@ struct TeamSongDetailView: View {
                     Button {
                         importToMyLibrary()
                     } label: {
-                        Label("내 곡으로 가져오기", systemImage: "square.and.arrow.down")
+                        Label(LocalizedString.teamImportSong.localized, systemImage: "square.and.arrow.down")
                     }
                     Button {
                         Task { await shareSong() }
@@ -94,17 +94,17 @@ struct TeamSongDetailView: View {
         .sheet(isPresented: $showingRequest) {
             TeamEditRequestView(teamID: song.teamID, targetType: .song, targetID: song.id, targetTitle: song.title)
         }
-        .alert("내 곡으로 가져왔습니다", isPresented: $showingImportSuccess) {
+        .alert(LocalizedString.teamImportSongSuccessTitle.localized, isPresented: $showingImportSuccess) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("'\(song.title)'이(가) 내 곡 목록에 복사되었습니다. 팀 곡과 별개로 자유롭게 수정할 수 있습니다.")
+            Text(LocalizedString.teamImportSongSuccessMessage.localized(song.title))
         }
         .sheet(isPresented: $showingShare) {
             if let shareURL {
                 ShareActivityView(
                     url: shareURL,
                     title: song.title,
-                    subtitle: "Musicon에서 공유됨",
+                    subtitle: LocalizedString.teamShareSubtitle.localized,
                     previewImage: shareImage,
                     detailImage: shareDetailImage,
                     youtubeLinks: (song.youtubeLink.map { [$0] }) ?? [],
@@ -115,7 +115,7 @@ struct TeamSongDetailView: View {
                 )
             }
         }
-        .alert("공유 오류", isPresented: .constant(shareError != nil)) {
+        .alert(LocalizedString.teamShareError.localized, isPresented: .constant(shareError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareError = nil }
         } message: {
             Text(shareError?.localizedDescription ?? "")
@@ -190,15 +190,18 @@ struct TeamSongDetailView: View {
         var changes: [(field: String, old: String, new: String)] = []
         func track(_ field: String, _ old: String?, _ new: String?) {
             let o = old ?? "", n = new ?? ""
-            if o != n { changes.append((field, o.isEmpty ? "없음" : o, n.isEmpty ? "없음" : n)) }
+            let none = LocalizedString.teamFieldNone.localized
+            if o != n { changes.append((field, o.isEmpty ? none : o, n.isEmpty ? none : n)) }
         }
-        if song.title != p.title { changes.append(("제목", song.title, p.title)) }
-        track("키", song.key, p.key)
+        if song.title != p.title { changes.append((LocalizedString.teamFieldTitle.localized, song.title, p.title)) }
+        track(LocalizedString.teamFieldKey.localized, song.key, p.key)
         if song.tempo != p.tempo {
-            changes.append(("템포", song.tempo.map { "\($0)" } ?? "없음", p.tempo.map { "\($0)" } ?? "없음"))
+            changes.append((LocalizedString.teamFieldTempo.localized,
+                            song.tempo.map { "\($0)" } ?? LocalizedString.teamFieldNone.localized,
+                            p.tempo.map { "\($0)" } ?? LocalizedString.teamFieldNone.localized))
         }
-        track("박자", song.timeSignature, p.timeSignature)
-        track("유튜브", song.youtubeLink, p.youtubeLink)
+        track(LocalizedString.teamFieldTimeSignature.localized, song.timeSignature, p.timeSignature)
+        track(LocalizedString.teamFieldYoutube.localized, song.youtubeLink, p.youtubeLink)
 
         guard !changes.isEmpty else { return }   // 실제 변경 없으면 종료
 

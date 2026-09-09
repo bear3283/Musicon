@@ -38,7 +38,7 @@ enum TeamCurrentUser {
 
     /// 표시 이름. 미설정 시 기본값.
     static var displayName: String {
-        get { UserDefaults.standard.string(forKey: nameKey) ?? "나" }
+        get { UserDefaults.standard.string(forKey: nameKey) ?? LocalizedString.teamMe.localized }
         set { UserDefaults.standard.set(newValue, forKey: nameKey) }
     }
 

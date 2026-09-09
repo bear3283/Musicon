@@ -24,7 +24,7 @@ struct TeamActivityFeedView: View {
                     Image(systemName: "bell.slash")
                         .font(.system(size: 44, weight: .light))
                         .foregroundStyle(Color.textSecondary)
-                    Text("아직 활동 기록이 없습니다")
+                    Text(LocalizedString.teamActivityEmpty.localized)
                         .font(.bodyMedium)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -55,7 +55,7 @@ struct TeamActivityFeedView: View {
                 .scrollContentBackground(.hidden)
             }
         }
-        .navigationTitle("활동")
+        .navigationTitle(LocalizedString.teamMenuActivity.localized)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
     }

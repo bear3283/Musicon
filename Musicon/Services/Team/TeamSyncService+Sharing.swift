@@ -65,7 +65,7 @@ extension TeamSyncService {
     /// 초대 URL의 메타데이터를 수락 → sharedDatabase 접근 권한 획득.
     /// 수락 후 pullAllTeams로 공유받은 팀이 로컬에 들어옴.
     func acceptShare(_ metadata: CKShare.Metadata, context: ModelContext) async {
-        let teamName = metadata.share[CKShare.SystemFieldKey.title] as? String ?? "찬양팀"
+        let teamName = metadata.share[CKShare.SystemFieldKey.title] as? String ?? LocalizedString.teamNameFallback.localized
         do {
             _ = try await container.accept([metadata])
             print("[TeamSync] share accepted: \(teamName)")
@@ -230,30 +230,30 @@ struct ShareParticipantInfo: Identifiable {
         }
         if let email = p.userIdentity.lookupInfo?.emailAddress, !email.isEmpty { return email }
         if let phone = p.userIdentity.lookupInfo?.phoneNumber, !phone.isEmpty { return phone }
-        return "알 수 없음"
+        return LocalizedString.teamUnknown.localized
     }
     private static func roleText(_ r: CKShare.ParticipantRole) -> String {
         switch r {
-        case .owner: return "소유자"
-        case .privateUser: return "참가자"
-        case .publicUser: return "공개 참가자"
-        default: return "알 수 없음"
+        case .owner: return LocalizedString.teamParticipantOwner.localized
+        case .privateUser: return LocalizedString.teamParticipantPrivate.localized
+        case .publicUser: return LocalizedString.teamParticipantPublic.localized
+        default: return LocalizedString.teamUnknown.localized
         }
     }
     private static func acceptanceText(_ s: CKShare.ParticipantAcceptanceStatus) -> (String, Bool) {
         switch s {
-        case .accepted: return ("수락됨", true)
-        case .pending: return ("대기 중 (초대됨)", false)
-        case .removed: return ("제거됨", false)
-        default: return ("알 수 없음", false)
+        case .accepted: return (LocalizedString.teamParticipantStatusAccepted.localized, true)
+        case .pending: return (LocalizedString.teamParticipantStatusPending.localized, false)
+        case .removed: return (LocalizedString.teamParticipantStatusRemoved.localized, false)
+        default: return (LocalizedString.teamUnknown.localized, false)
         }
     }
     private static func permissionText(_ p: CKShare.ParticipantPermission) -> String {
         switch p {
-        case .readWrite: return "읽기·쓰기"
-        case .readOnly: return "읽기 전용"
-        case .none: return "권한 없음"
-        default: return "알 수 없음"
+        case .readWrite: return LocalizedString.teamSharePermissionReadWrite.localized
+        case .readOnly: return LocalizedString.teamSharePermissionReadOnly.localized
+        case .none: return LocalizedString.teamSharePermissionNone.localized
+        default: return LocalizedString.teamUnknown.localized
         }
     }
 }

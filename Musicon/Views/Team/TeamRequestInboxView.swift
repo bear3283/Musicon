@@ -24,7 +24,7 @@ struct TeamRequestInboxView: View {
                     Image(systemName: "tray")
                         .font(.system(size: 44, weight: .light))
                         .foregroundStyle(Color.textSecondary)
-                    Text("대기 중인 요청이 없습니다")
+                    Text(LocalizedString.teamRequestEmpty.localized)
                         .font(.bodyMedium)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -42,7 +42,7 @@ struct TeamRequestInboxView: View {
                                 Button {
                                     resolve(req, approved: true)
                                 } label: {
-                                    Label("승인", systemImage: "checkmark.circle")
+                                    Label(LocalizedString.teamRequestApprove.localized, systemImage: "checkmark.circle")
                                         .font(.labelLarge)
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, Spacing.md)
@@ -52,7 +52,7 @@ struct TeamRequestInboxView: View {
                                 Button {
                                     resolve(req, approved: false)
                                 } label: {
-                                    Label("반려", systemImage: "xmark.circle")
+                                    Label(LocalizedString.teamRequestReject.localized, systemImage: "xmark.circle")
                                         .font(.labelLarge)
                                         .foregroundStyle(Color.textSecondary)
                                         .padding(.horizontal, Spacing.md)
@@ -70,7 +70,7 @@ struct TeamRequestInboxView: View {
                 .scrollContentBackground(.hidden)
             }
         }
-        .navigationTitle("수정 요청")
+        .navigationTitle(LocalizedString.teamMenuRequests.localized)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
     }
@@ -82,11 +82,13 @@ struct TeamRequestInboxView: View {
     private func resolve(_ req: TeamEditRequest, approved: Bool) {
         let activity = TeamActivityService(context: teamContext)
         activity.resolveRequest(req, approved: approved)
-        // 처리 결과 로그
-        let verb = approved ? "승인" : "반려"
+        // 처리 결과 로그 — 승인/반려로 동사만 갈아끼우지 않고 완성 문장을 고른다
+        let key = approved
+            ? LocalizedString.teamActivityRequestApproved
+            : LocalizedString.teamActivityRequestRejected
         activity.log(teamID: teamID, targetType: req.targetType, targetID: req.targetID,
                      changeType: .comment,
-                     summary: "\(TeamCurrentUser.displayName)님이 \(req.requesterName)님의 수정 요청을 \(verb)했습니다")
+                     summary: key.localized(TeamCurrentUser.displayName, req.requesterName))
         try? activity.save()
         reload()
         let all = (try? teamContext.fetch(FetchDescriptor<WorshipTeam>())) ?? []

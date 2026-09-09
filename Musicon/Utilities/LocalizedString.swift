@@ -941,4 +941,61 @@ enum LocalizedString {
     static let teamPickerNoSetlists = "team.picker.noSetlists"
     static let teamInfoNone = "team.info.none"
     static let teamSongsNone = "team.songs.none"
+
+    // MARK: - Worship Team (Activity Log)
+    // 요약문은 작성 시점에 만들어져 저장·동기화된다 — 즉 읽는 사람이 아니라
+    // 쓴 사람의 언어로 남는다. 읽는 시점 렌더링은 대상 제목 필드가 필요해
+    // 스키마 변경(Production 배포)을 수반하므로 별도 결정 사항이다.
+    static let teamActivityInfoChangedGeneric = "team.activity.infoChanged.generic"
+    static let teamActivityInfoChangedDetail = "team.activity.infoChanged.detail"
+    static let teamActivityStructureEdited = "team.activity.structureEdited"
+    static let teamActivitySetlistReordered = "team.activity.setlistReordered"
+    static let teamActivitySongRemoved = "team.activity.songRemoved"
+    static let teamActivityAddedSong = "team.activity.added.song"
+    static let teamActivityAddedSetlist = "team.activity.added.setlist"
+    static let teamActivityRequestApproved = "team.activity.request.approved"
+    static let teamActivityRequestRejected = "team.activity.request.rejected"
+    static let teamActivityEmpty = "team.activity.empty"
+
+    // MARK: - Worship Team (Song Fields)
+    static let teamFieldTitle = "team.field.title"
+    static let teamFieldKey = "team.field.key"
+    static let teamFieldTempo = "team.field.tempo"
+    static let teamFieldTimeSignature = "team.field.timeSignature"
+    static let teamFieldYoutube = "team.field.youtube"
+    static let teamFieldNone = "team.field.none"
+
+    // MARK: - Worship Team (Edit Requests)
+    static let teamRequestAction = "team.request.action"
+    static let teamRequestEmpty = "team.request.empty"
+    static let teamRequestApprove = "team.request.approve"
+    static let teamRequestReject = "team.request.reject"
+    static let teamRequestTarget = "team.request.target"
+    static let teamRequestContent = "team.request.content"
+    static let teamRequestPlaceholder = "team.request.placeholder"
+    static let teamRequestFooter = "team.request.footer"
+    static let teamRequestSend = "team.request.send"
+
+    // MARK: - Worship Team (Import to Personal)
+    static let teamImportSong = "team.import.song"
+    static let teamImportSongSuccessTitle = "team.import.song.success.title"
+    static let teamImportSongSuccessMessage = "team.import.song.success.message"
+    static let teamImportSetlist = "team.import.setlist"
+    static let teamImportSetlistSuccessTitle = "team.import.setlist.success.title"
+    static let teamImportSetlistSuccessMessage = "team.import.setlist.success.message"
+    static let teamShareSubtitle = "team.share.subtitle"
+    static let teamShareError = "team.share.error"
+    static let teamSetlistReorder = "team.setlist.reorder"
+
+    // MARK: - Worship Team (CloudKit Share Diagnostics)
+    static let teamUnknown = "team.unknown"
+    static let teamParticipantOwner = "team.participant.owner"
+    static let teamParticipantPrivate = "team.participant.private"
+    static let teamParticipantPublic = "team.participant.public"
+    static let teamParticipantStatusAccepted = "team.participantStatus.accepted"
+    static let teamParticipantStatusPending = "team.participantStatus.pending"
+    static let teamParticipantStatusRemoved = "team.participantStatus.removed"
+    static let teamSharePermissionReadWrite = "team.sharePermission.readWrite"
+    static let teamSharePermissionReadOnly = "team.sharePermission.readOnly"
+    static let teamSharePermissionNone = "team.sharePermission.none"
 }
