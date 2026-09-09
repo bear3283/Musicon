@@ -836,7 +836,7 @@
 "team.myName.footer" = "Gli altri membri ti vedranno con questo nome. Puoi cambiarlo quando vuoi.";
 "team.myName.label" = "Il mio nome nel team";
 "team.myName.set" = "Imposta nome";
-"team.myName.save" = "Salva";
+"action.save" = "Salva";
 "team.invite.prepareFailed" = "Impossibile preparare l'invito: %@";
 "team.myRole" = "Il mio ruolo · %@";
 "team.sharedWithMe" = "Condiviso";
@@ -857,3 +857,31 @@
 "team.role.leader" = "Responsabile";
 "team.role.coLeader" = "Vice responsabile";
 "team.role.member" = "Membro";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "Gestisci condivisione · Invita membri";
+"team.member.shareManage.footer" = "I membri si invitano e si rimuovono in Gestisci condivisione. Rimuovere qualcuno da questo elenco non revoca l'accesso su iCloud: rimuovi anche il partecipante in Gestisci condivisione.";
+"team.transfer" = "Trasferisci la guida";
+"team.transfer.confirm.title" = "Trasferire la guida del team?";
+"team.transfer.confirm.action" = "Trasferisci a %@";
+"team.transfer.confirm.message" = "%@ diventerà responsabile e tu diventerai vice responsabile. I permessi di responsabile (gestione di ruoli e autorizzazioni) vengono trasferiti.";
+"team.remove" = "Rimuovi dal team";
+"team.remove.confirm.title" = "Rimuovere questo membro?";
+"team.remove.confirm.action" = "Rimuovi %@";
+"team.remove.confirm.message" = "%@ verrà rimosso dall'elenco dei membri. Per revocare completamente l'accesso su iCloud, rimuovi anche il partecipante in Gestisci condivisione.";
+"team.me" = "Io";
+"team.role.section" = "Ruolo";
+"team.permission.custom" = "Autorizzazioni personalizzate";
+"team.permission.section" = "Autorizzazioni";
+"team.permission.title" = "Autorizzazioni di %@";
+"team.permission.useOverride" = "Usa autorizzazioni personalizzate";
+"team.permission.override.on" = "Verranno usate le impostazioni qui sotto invece delle autorizzazioni predefinite del ruolo.";
+"team.permission.override.off" = "Usa le autorizzazioni predefinite del ruolo (%@).";
+"team.permission.viewContent" = "Vedere le setlist";
+"team.permission.requestEdit" = "Richiedere modifiche";
+"team.permission.comment" = "Commentare";
+"team.permission.editContent" = "Modificare brani e setlist";
+"team.permission.deleteContent" = "Eliminare brani e setlist";
+"team.permission.manageFolders" = "Gestire le cartelle";
+"team.permission.approveRequests" = "Approvare le richieste di modifica";
+"team.permission.manageMembers" = "Aggiungere e rimuovere membri";

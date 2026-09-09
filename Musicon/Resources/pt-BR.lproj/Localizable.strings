@@ -834,7 +834,7 @@
 "team.myName.footer" = "Os outros membros verão você por este nome. Você pode alterá-lo quando quiser.";
 "team.myName.label" = "Meu nome na equipe";
 "team.myName.set" = "Definir nome";
-"team.myName.save" = "Salvar";
+"action.save" = "Salvar";
 "team.invite.prepareFailed" = "Não foi possível preparar o convite: %@";
 "team.myRole" = "Meu papel · %@";
 "team.sharedWithMe" = "Compartilhada";
@@ -855,3 +855,31 @@
 "team.role.leader" = "Líder";
 "team.role.coLeader" = "Vice-líder";
 "team.role.member" = "Membro";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "Gerenciar compartilhamento · Convidar membros";
+"team.member.shareManage.footer" = "Os membros são convidados e removidos em Gerenciar compartilhamento. Remover alguém desta lista não revoga o acesso na nuvem — remova também o participante em Gerenciar compartilhamento.";
+"team.transfer" = "Transferir liderança";
+"team.transfer.confirm.title" = "Transferir a liderança?";
+"team.transfer.confirm.action" = "Transferir para %@";
+"team.transfer.confirm.message" = "%@ se tornará líder e você será vice-líder. As permissões de líder (gerenciar funções e permissões) são transferidas.";
+"team.remove" = "Remover da equipe";
+"team.remove.confirm.title" = "Remover este membro?";
+"team.remove.confirm.action" = "Remover %@";
+"team.remove.confirm.message" = "%@ será removido da lista de membros. Para revogar totalmente o acesso na nuvem, remova também o participante em Gerenciar compartilhamento.";
+"team.me" = "Eu";
+"team.role.section" = "Função";
+"team.permission.custom" = "Permissões personalizadas";
+"team.permission.section" = "Permissões";
+"team.permission.title" = "Permissões de %@";
+"team.permission.useOverride" = "Usar permissões personalizadas";
+"team.permission.override.on" = "As configurações abaixo serão usadas no lugar das permissões padrão da função.";
+"team.permission.override.off" = "Usa as permissões padrão da função (%@).";
+"team.permission.viewContent" = "Ver setlists";
+"team.permission.requestEdit" = "Solicitar edições";
+"team.permission.comment" = "Comentar";
+"team.permission.editContent" = "Editar músicas e setlists";
+"team.permission.deleteContent" = "Excluir músicas e setlists";
+"team.permission.manageFolders" = "Gerenciar pastas";
+"team.permission.approveRequests" = "Aprovar solicitações de edição";
+"team.permission.manageMembers" = "Adicionar e remover membros";

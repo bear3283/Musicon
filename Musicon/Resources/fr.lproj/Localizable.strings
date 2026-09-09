@@ -836,7 +836,7 @@
 "team.myName.footer" = "Les autres membres vous verront sous ce nom. Vous pouvez le changer à tout moment.";
 "team.myName.label" = "Mon nom dans l'équipe";
 "team.myName.set" = "Définir mon nom";
-"team.myName.save" = "Enregistrer";
+"action.save" = "Enregistrer";
 "team.invite.prepareFailed" = "Impossible de préparer l'invitation : %@";
 "team.myRole" = "Mon rôle · %@";
 "team.sharedWithMe" = "Partagée";
@@ -857,3 +857,31 @@
 "team.role.leader" = "Responsable";
 "team.role.coLeader" = "Coresponsable";
 "team.role.member" = "Membre";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "Gérer le partage · Inviter des membres";
+"team.member.shareManage.footer" = "Les membres sont invités et retirés dans Gérer le partage. Retirer quelqu'un de cette liste ne révoque pas l'accès iCloud : retirez aussi le participant dans Gérer le partage.";
+"team.transfer" = "Transférer la responsabilité";
+"team.transfer.confirm.title" = "Transférer la responsabilité ?";
+"team.transfer.confirm.action" = "Transférer à %@";
+"team.transfer.confirm.message" = "%@ deviendra responsable et vous deviendrez coresponsable. Les droits de responsable (gestion des rôles et autorisations) sont transférés.";
+"team.remove" = "Retirer de l'équipe";
+"team.remove.confirm.title" = "Retirer ce membre ?";
+"team.remove.confirm.action" = "Retirer %@";
+"team.remove.confirm.message" = "%@ sera retiré de la liste des membres. Pour révoquer complètement l'accès iCloud, retirez aussi le participant dans Gérer le partage.";
+"team.me" = "Moi";
+"team.role.section" = "Rôle";
+"team.permission.custom" = "Autorisations personnalisées";
+"team.permission.section" = "Autorisations";
+"team.permission.title" = "Autorisations de %@";
+"team.permission.useOverride" = "Utiliser des autorisations personnalisées";
+"team.permission.override.on" = "Les réglages ci-dessous remplacent les autorisations par défaut du rôle.";
+"team.permission.override.off" = "Utilise les autorisations par défaut du rôle (%@).";
+"team.permission.viewContent" = "Voir les setlists";
+"team.permission.requestEdit" = "Demander des modifications";
+"team.permission.comment" = "Commenter";
+"team.permission.editContent" = "Modifier chansons et setlists";
+"team.permission.deleteContent" = "Supprimer chansons et setlists";
+"team.permission.manageFolders" = "Gérer les dossiers";
+"team.permission.approveRequests" = "Approuver les demandes de modification";
+"team.permission.manageMembers" = "Ajouter et retirer des membres";

@@ -176,7 +176,7 @@ struct TeamDetailView: View {
                     Button(LocalizedString.actionCancel.localized) { showingNameEditor = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(LocalizedString.teamMyNameSave.localized) { saveMyName() }
+                    Button(LocalizedString.actionSave.localized) { saveMyName() }
                         .disabled(nameInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }

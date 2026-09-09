@@ -834,7 +834,7 @@
 "team.myName.footer" = "Los demás miembros te verán con este nombre. Puedes cambiarlo cuando quieras.";
 "team.myName.label" = "Mi nombre en el equipo";
 "team.myName.set" = "Configurar nombre";
-"team.myName.save" = "Guardar";
+"action.save" = "Guardar";
 "team.invite.prepareFailed" = "No se pudo preparar la invitación: %@";
 "team.myRole" = "Mi rol · %@";
 "team.sharedWithMe" = "Compartido";
@@ -855,3 +855,31 @@
 "team.role.leader" = "Líder";
 "team.role.coLeader" = "Colíder";
 "team.role.member" = "Miembro";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "Gestionar uso compartido · Invitar miembros";
+"team.member.shareManage.footer" = "Los miembros se invitan y se quitan en Gestionar uso compartido. Quitar a alguien de esta lista no revoca el acceso en la nube: quita también al participante en Gestionar uso compartido.";
+"team.transfer" = "Transferir liderazgo";
+"team.transfer.confirm.title" = "¿Transferir el liderazgo?";
+"team.transfer.confirm.action" = "Transferir a %@";
+"team.transfer.confirm.message" = "%@ pasará a ser líder y tú serás colíder. Los permisos de líder (gestión de roles y permisos) se transfieren.";
+"team.remove" = "Quitar del equipo";
+"team.remove.confirm.title" = "¿Quitar a este miembro?";
+"team.remove.confirm.action" = "Quitar a %@";
+"team.remove.confirm.message" = "%@ se quitará de la lista de miembros. Para revocar por completo el acceso en la nube, quita también al participante en Gestionar uso compartido.";
+"team.me" = "Yo";
+"team.role.section" = "Rol";
+"team.permission.custom" = "Permisos personalizados";
+"team.permission.section" = "Permisos";
+"team.permission.title" = "Permisos de %@";
+"team.permission.useOverride" = "Usar permisos personalizados";
+"team.permission.override.on" = "Se usarán los ajustes de abajo en lugar de los permisos por defecto del rol.";
+"team.permission.override.off" = "Usa los permisos por defecto del rol (%@).";
+"team.permission.viewContent" = "Ver listas";
+"team.permission.requestEdit" = "Solicitar ediciones";
+"team.permission.comment" = "Comentar";
+"team.permission.editContent" = "Editar canciones y listas";
+"team.permission.deleteContent" = "Eliminar canciones y listas";
+"team.permission.manageFolders" = "Gestionar carpetas";
+"team.permission.approveRequests" = "Aprobar solicitudes de edición";
+"team.permission.manageMembers" = "Añadir y quitar miembros";

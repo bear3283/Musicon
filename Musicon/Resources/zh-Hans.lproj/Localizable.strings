@@ -836,7 +836,7 @@
 "team.myName.footer" = "其他成员会看到这个名字。你可以随时更改。";
 "team.myName.label" = "我在团队中的名字";
 "team.myName.set" = "设置名字";
-"team.myName.save" = "保存";
+"action.save" = "保存";
 "team.invite.prepareFailed" = "准备邀请失败：%@";
 "team.myRole" = "我的角色 · %@";
 "team.sharedWithMe" = "共享给我";
@@ -857,3 +857,31 @@
 "team.role.leader" = "队长";
 "team.role.coLeader" = "副队长";
 "team.role.member" = "成员";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "共享管理 · 邀请成员";
+"team.member.shareManage.footer" = "成员的邀请和移除在“共享管理”中进行。从列表中移除并不会解除云端访问权限，还需在共享管理中移除该参与者。";
+"team.transfer" = "转让队长";
+"team.transfer.confirm.title" = "要转让队长吗？";
+"team.transfer.confirm.action" = "转让给 %@";
+"team.transfer.confirm.message" = "%@ 将成为队长，你将成为副队长。队长权限（角色与权限管理）随之转移。";
+"team.remove" = "移出团队";
+"team.remove.confirm.title" = "要移除该成员吗？";
+"team.remove.confirm.action" = "移除 %@";
+"team.remove.confirm.message" = "%@ 将从成员列表中移除。若要完全解除云端访问权限，请同时在“共享管理”中移除该参与者。";
+"team.me" = "我";
+"team.role.section" = "角色";
+"team.permission.custom" = "单独设置权限";
+"team.permission.section" = "权限";
+"team.permission.title" = "%@ 的权限";
+"team.permission.useOverride" = "使用单独权限";
+"team.permission.override.on" = "使用下面的设置，而不是角色的默认权限。";
+"team.permission.override.off" = "使用角色（%@）的默认权限。";
+"team.permission.viewContent" = "查看曲目单";
+"team.permission.requestEdit" = "修改请求";
+"team.permission.comment" = "评论";
+"team.permission.editContent" = "编辑曲目和曲目单";
+"team.permission.deleteContent" = "删除曲目和曲目单";
+"team.permission.manageFolders" = "管理文件夹";
+"team.permission.approveRequests" = "批准修改请求";
+"team.permission.manageMembers" = "添加和移除成员";

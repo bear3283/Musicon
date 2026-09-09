@@ -836,7 +836,7 @@
 "team.myName.footer" = "其他成員會看到這個名字。你可以隨時更改。";
 "team.myName.label" = "我在團隊中的名字";
 "team.myName.set" = "設定名字";
-"team.myName.save" = "儲存";
+"action.save" = "儲存";
 "team.invite.prepareFailed" = "準備邀請失敗：%@";
 "team.myRole" = "我的角色 · %@";
 "team.sharedWithMe" = "分享給我";
@@ -857,3 +857,31 @@
 "team.role.leader" = "隊長";
 "team.role.coLeader" = "副隊長";
 "team.role.member" = "成員";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "共享管理 · 邀請成員";
+"team.member.shareManage.footer" = "成員的邀請和移除在「共享管理」中進行。從列表中移除並不會解除雲端存取權限，還需在共享管理中移除該參與者。";
+"team.transfer" = "轉讓隊長";
+"team.transfer.confirm.title" = "要轉讓隊長嗎？";
+"team.transfer.confirm.action" = "轉讓給 %@";
+"team.transfer.confirm.message" = "%@ 將成為隊長，你將成為副隊長。隊長權限（角色與權限管理）隨之轉移。";
+"team.remove" = "移出團隊";
+"team.remove.confirm.title" = "要移除該成員嗎？";
+"team.remove.confirm.action" = "移除 %@";
+"team.remove.confirm.message" = "%@ 將從成員列表中移除。若要完全解除雲端存取權限，請同時在「共享管理」中移除該參與者。";
+"team.me" = "我";
+"team.role.section" = "角色";
+"team.permission.custom" = "單獨設定權限";
+"team.permission.section" = "權限";
+"team.permission.title" = "%@ 的權限";
+"team.permission.useOverride" = "使用單獨權限";
+"team.permission.override.on" = "使用下面的設定，而不是角色的預設權限。";
+"team.permission.override.off" = "使用角色（%@）的預設權限。";
+"team.permission.viewContent" = "檢視曲目單";
+"team.permission.requestEdit" = "修改請求";
+"team.permission.comment" = "留言";
+"team.permission.editContent" = "編輯曲目和曲目單";
+"team.permission.deleteContent" = "刪除曲目和曲目單";
+"team.permission.manageFolders" = "管理資料夾";
+"team.permission.approveRequests" = "批准修改請求";
+"team.permission.manageMembers" = "新增和移除成員";

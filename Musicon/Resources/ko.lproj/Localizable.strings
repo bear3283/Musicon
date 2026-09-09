@@ -836,7 +836,7 @@
 "team.myName.footer" = "다른 팀원에게 이 이름으로 표시됩니다. 언제든 변경할 수 있습니다.";
 "team.myName.label" = "팀에서 내 이름";
 "team.myName.set" = "이름 설정하기";
-"team.myName.save" = "저장";
+"action.save" = "저장";
 "team.invite.prepareFailed" = "초대 준비 실패: %@";
 "team.myRole" = "내 역할 · %@";
 "team.sharedWithMe" = "공유받음";
@@ -857,3 +857,31 @@
 "team.role.leader" = "팀장";
 "team.role.coLeader" = "부팀장";
 "team.role.member" = "팀원";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "공유 관리 · 팀원 초대";
+"team.member.shareManage.footer" = "팀원 초대와 제거는 '공유 관리'에서 합니다. 목록에서 제거해도 클라우드 접근은 공유 관리에서 참가자를 빼야 완전히 해제됩니다.";
+"team.transfer" = "팀장 위임";
+"team.transfer.confirm.title" = "팀장을 위임할까요?";
+"team.transfer.confirm.action" = "%@님에게 위임";
+"team.transfer.confirm.message" = "%@님이 팀장이 되고, 나는 부팀장이 됩니다. 팀장 권한(역할·권한 관리)이 넘어갑니다.";
+"team.remove" = "팀에서 제거";
+"team.remove.confirm.title" = "팀원을 제거할까요?";
+"team.remove.confirm.action" = "%@님 제거";
+"team.remove.confirm.message" = "%@님이 팀원 목록에서 제거됩니다. 클라우드 접근을 완전히 해제하려면 '공유 관리'에서 참가자도 빼주세요.";
+"team.me" = "나";
+"team.role.section" = "역할";
+"team.permission.custom" = "개별 권한 설정";
+"team.permission.section" = "권한";
+"team.permission.title" = "%@ 권한";
+"team.permission.useOverride" = "개별 권한 사용";
+"team.permission.override.on" = "역할 기본 권한 대신 아래 설정을 사용합니다.";
+"team.permission.override.off" = "역할(%@) 기본 권한을 사용합니다.";
+"team.permission.viewContent" = "콘티 보기";
+"team.permission.requestEdit" = "수정 요청";
+"team.permission.comment" = "코멘트";
+"team.permission.editContent" = "곡/콘티 수정";
+"team.permission.deleteContent" = "곡/콘티 삭제";
+"team.permission.manageFolders" = "폴더 관리";
+"team.permission.approveRequests" = "수정요청 승인";
+"team.permission.manageMembers" = "팀원 추가/삭제";

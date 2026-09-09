@@ -836,7 +836,7 @@
 "team.myName.footer" = "他のメンバーにはこの名前で表示されます。いつでも変更できます。";
 "team.myName.label" = "チームでの自分の名前";
 "team.myName.set" = "名前を設定";
-"team.myName.save" = "保存";
+"action.save" = "保存";
 "team.invite.prepareFailed" = "招待の準備に失敗しました: %@";
 "team.myRole" = "自分の役割 · %@";
 "team.sharedWithMe" = "共有された";
@@ -857,3 +857,31 @@
 "team.role.leader" = "リーダー";
 "team.role.coLeader" = "サブリーダー";
 "team.role.member" = "メンバー";
+
+/* Worship Team — Members & Permissions */
+"team.member.shareManage" = "共有管理 · メンバー招待";
+"team.member.shareManage.footer" = "メンバーの招待と削除は「共有管理」で行います。一覧から削除してもクラウドのアクセスは解除されません。共有管理で参加者も削除してください。";
+"team.transfer" = "リーダーを委譲";
+"team.transfer.confirm.title" = "リーダーを委譲しますか？";
+"team.transfer.confirm.action" = "%@さんに委譲";
+"team.transfer.confirm.message" = "%@さんがリーダーになり、自分はサブリーダーになります。リーダー権限（役割・権限の管理）が移ります。";
+"team.remove" = "チームから削除";
+"team.remove.confirm.title" = "メンバーを削除しますか？";
+"team.remove.confirm.action" = "%@さんを削除";
+"team.remove.confirm.message" = "%@さんがメンバー一覧から削除されます。クラウドのアクセスを完全に解除するには、「共有管理」で参加者も削除してください。";
+"team.me" = "自分";
+"team.role.section" = "役割";
+"team.permission.custom" = "個別に権限を設定";
+"team.permission.section" = "権限";
+"team.permission.title" = "%@ の権限";
+"team.permission.useOverride" = "個別の権限を使う";
+"team.permission.override.on" = "役割の既定の権限ではなく、以下の設定を使います。";
+"team.permission.override.off" = "役割（%@）の既定の権限を使います。";
+"team.permission.viewContent" = "セットリストの閲覧";
+"team.permission.requestEdit" = "修正リクエスト";
+"team.permission.comment" = "コメント";
+"team.permission.editContent" = "曲・セットリストの編集";
+"team.permission.deleteContent" = "曲・セットリストの削除";
+"team.permission.manageFolders" = "フォルダの管理";
+"team.permission.approveRequests" = "修正リクエストの承認";
+"team.permission.manageMembers" = "メンバーの追加・削除";
