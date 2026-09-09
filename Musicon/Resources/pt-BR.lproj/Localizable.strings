@@ -883,3 +883,31 @@
 "team.permission.manageFolders" = "Gerenciar pastas";
 "team.permission.approveRequests" = "Aprovar solicitações de edição";
 "team.permission.manageMembers" = "Adicionar e remover membros";
+
+/* Worship Team — Library Browser & Picker */
+"team.tab.songs" = "Músicas";
+"team.tab.setlists" = "Setlists";
+"team.selection.start" = "Selecionar";
+"team.selection.cancel" = "Cancelar seleção";
+"team.selection.count" = "%d selecionados";
+"team.selection.selectTab" = "Selecionar toda a aba";
+"team.selection.deselectTab" = "Desmarcar aba";
+"team.library.addMine" = "Adicionar minhas músicas/setlists";
+"team.folder.create" = "Nova pasta";
+"team.folder.name" = "Nome da pasta";
+"team.section.folders" = "Pastas";
+"team.import.success.title" = "Importado para sua biblioteca";
+"team.import.success.message" = "%@ importado para sua biblioteca. Você pode editar livremente, separado dos arquivos da equipe.";
+"team.import.count.songs" = "%d músicas";
+"team.import.count.setlists" = "%d setlists";
+"team.import.action" = "Importar (%d)";
+"team.search.noResult" = "Sem resultados";
+"team.library.empty.songs" = "Nenhuma música ainda";
+"team.library.empty.setlists" = "Nenhum setlist ainda";
+"team.library.empty.songs.canEdit" = "Adicione algumas músicas";
+"team.library.empty.setlists.canEdit" = "Adicione alguns setlists";
+"team.addToTeam.title" = "Adicionar à equipe";
+"team.picker.noSongs" = "Nenhuma música para adicionar";
+"team.picker.noSetlists" = "Nenhum setlist para adicionar";
+"team.info.none" = "Sem informações";
+"team.songs.none" = "Sem músicas";

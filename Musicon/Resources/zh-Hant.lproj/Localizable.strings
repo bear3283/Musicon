@@ -885,3 +885,31 @@
 "team.permission.manageFolders" = "管理資料夾";
 "team.permission.approveRequests" = "批准修改請求";
 "team.permission.manageMembers" = "新增和移除成員";
+
+/* Worship Team — Library Browser & Picker */
+"team.tab.songs" = "曲目";
+"team.tab.setlists" = "曲目單";
+"team.selection.start" = "選擇";
+"team.selection.cancel" = "取消選擇";
+"team.selection.count" = "已選擇 %d 項";
+"team.selection.selectTab" = "全選目前標籤";
+"team.selection.deselectTab" = "取消目前標籤選擇";
+"team.library.addMine" = "加入我的曲目/曲目單";
+"team.folder.create" = "新增資料夾";
+"team.folder.name" = "資料夾名稱";
+"team.section.folders" = "資料夾";
+"team.import.success.title" = "已匯入我的曲庫";
+"team.import.success.message" = "已將%@匯入我的曲庫。可以與團隊資料分開自由編輯。";
+"team.import.count.songs" = "%d 首曲目";
+"team.import.count.setlists" = "%d 個曲目單";
+"team.import.action" = "匯入 (%d)";
+"team.search.noResult" = "沒有搜尋結果";
+"team.library.empty.songs" = "還沒有曲目";
+"team.library.empty.setlists" = "還沒有曲目單";
+"team.library.empty.songs.canEdit" = "加入一些曲目吧";
+"team.library.empty.setlists.canEdit" = "加入一些曲目單吧";
+"team.addToTeam.title" = "加入團隊";
+"team.picker.noSongs" = "沒有可加入的曲目";
+"team.picker.noSetlists" = "沒有可加入的曲目單";
+"team.info.none" = "無資訊";
+"team.songs.none" = "無曲目";

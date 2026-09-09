@@ -96,8 +96,8 @@ struct TeamContentBrowserView: View {
             VStack(spacing: 0) {
                 // 곡 / 콘티 탭 (메인 앱과 동일하게 분리해 관리)
                 Picker("", selection: $contentTab) {
-                    Text("곡").tag(TeamContentTab.songs)
-                    Text("콘티").tag(TeamContentTab.setlists)
+                    Text(LocalizedString.teamTabSongs.localized).tag(TeamContentTab.songs)
+                    Text(LocalizedString.teamTabSetlists.localized).tag(TeamContentTab.setlists)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, Spacing.md)
@@ -111,7 +111,7 @@ struct TeamContentBrowserView: View {
                 }
             }
         }
-        .navigationTitle(folder?.name ?? "팀 자료실")
+        .navigationTitle(folder?.name ?? LocalizedString.teamMenuLibrary.localized)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText,
                     placement: .navigationBarDrawer(displayMode: .always),
@@ -134,7 +134,7 @@ struct TeamContentBrowserView: View {
                             Image(systemName: isSelecting ? "xmark.circle.fill" : "checkmark.circle")
                                 .foregroundStyle(isSelecting ? Color.secondary : Color.brandAccent)
                         }
-                        .accessibilityLabel(isSelecting ? "선택 취소" : "선택")
+                        .accessibilityLabel((isSelecting ? LocalizedString.teamSelectionCancel : LocalizedString.teamSelectionStart).localized)
                         .sensoryFeedback(MusiconHaptic.selection, trigger: isSelecting)
                     }
 
@@ -142,12 +142,12 @@ struct TeamContentBrowserView: View {
                         Menu {
                             if canEdit {
                                 Button { showingAddPicker = true } label: {
-                                    Label("내 곡/콘티 추가", systemImage: "plus.rectangle.on.folder")
+                                    Label(LocalizedString.teamLibraryAddMine.localized, systemImage: "plus.rectangle.on.folder")
                                 }
                             }
                             if canManageFolders {
                                 Button { showingCreateFolder = true } label: {
-                                    Label("폴더 만들기", systemImage: "folder.badge.plus")
+                                    Label(LocalizedString.teamFolderCreate.localized, systemImage: "folder.badge.plus")
                                 }
                             }
                         } label: {
@@ -171,13 +171,13 @@ struct TeamContentBrowserView: View {
                 Task { await syncAfterChange() }
             }
         }
-        .alert("폴더 만들기", isPresented: $showingCreateFolder) {
-            TextField("폴더 이름", text: $newFolderName)
-            Button("취소", role: .cancel) { newFolderName = "" }
-            Button("만들기") { createFolder() }
+        .alert(LocalizedString.teamFolderCreate.localized, isPresented: $showingCreateFolder) {
+            TextField(LocalizedString.teamFolderName.localized, text: $newFolderName)
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { newFolderName = "" }
+            Button(LocalizedString.teamCreateAction.localized) { createFolder() }
         }
-        .alert("내 라이브러리로 가져왔습니다", isPresented: $showingImportSuccess) {
-            Button("확인", role: .cancel) {}
+        .alert(LocalizedString.teamImportSuccessTitle.localized, isPresented: $showingImportSuccess) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
             Text(importSuccessMessage)
         }
@@ -225,7 +225,7 @@ struct TeamContentBrowserView: View {
              ? (contentTab == .songs ? $selectedSongIDs : $selectedSetlistIDs)
              : .constant(Set<UUID>())) {
             if !isSelecting && !visibleFolders.isEmpty {
-                Section("폴더") {
+                Section(LocalizedString.teamSectionFolders.localized) {
                     ForEach(visibleFolders) { f in
                         NavigationLink {
                             TeamContentBrowserView(teamID: teamID, membership: membership, folder: f, initialTab: contentTab)
@@ -235,7 +235,7 @@ struct TeamContentBrowserView: View {
                         .swipeActions {
                             if canManageFolders {
                                 Button(role: .destructive) { deleteFolder(f) } label: {
-                                    Label("삭제", systemImage: "trash")
+                                    Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                 }
                             }
                         }
@@ -246,7 +246,7 @@ struct TeamContentBrowserView: View {
 
             if contentTab == .songs {
                 if !visibleSongs.isEmpty {
-                    Section("곡") {
+                    Section(LocalizedString.teamTabSongs.localized) {
                         ForEach(visibleSongs) { s in
                             Group {
                                 if isSelecting {
@@ -260,7 +260,7 @@ struct TeamContentBrowserView: View {
                                     .swipeActions {
                                         if membership?.can(.deleteContent) ?? false {
                                             Button(role: .destructive) { deleteSong(s) } label: {
-                                                Label("삭제", systemImage: "trash")
+                                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                             }
                                         }
                                     }
@@ -272,7 +272,7 @@ struct TeamContentBrowserView: View {
                 }
             } else {
                 if !visibleSetlists.isEmpty {
-                    Section("콘티") {
+                    Section(LocalizedString.teamTabSetlists.localized) {
                         ForEach(visibleSetlists) { sl in
                             Group {
                                 if isSelecting {
@@ -286,7 +286,7 @@ struct TeamContentBrowserView: View {
                                     .swipeActions {
                                         if membership?.can(.deleteContent) ?? false {
                                             Button(role: .destructive) { deleteSetlist(sl) } label: {
-                                                Label("삭제", systemImage: "trash")
+                                                Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                             }
                                         }
                                     }
@@ -308,7 +308,7 @@ struct TeamContentBrowserView: View {
     /// 개인 목록(SongListView)의 선택 액션 바와 동일한 형태 — 선택 개수 + 현재 탭 전체선택 + 가져오기.
     private var selectionActionBar: some View {
         HStack(spacing: 10) {
-            Text("\(selectedCount)개 선택됨")
+            Text(LocalizedString.teamSelectionCount.localized(selectedCount))
                 .font(.cardSubtitle)
                 .foregroundStyle(Color.textSecondary)
                 .lineLimit(1)
@@ -319,7 +319,7 @@ struct TeamContentBrowserView: View {
             Button {
                 toggleSelectAllCurrentTab()
             } label: {
-                Text(isCurrentTabAllSelected ? "현재 탭 해제" : "현재 탭 전체")
+                Text((isCurrentTabAllSelected ? LocalizedString.teamSelectionDeselectTab : LocalizedString.teamSelectionSelectTab).localized)
                     .font(.cardSubtitle)
                     .lineLimit(1)
                     .fixedSize()
@@ -331,7 +331,7 @@ struct TeamContentBrowserView: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "square.and.arrow.down")
-                    Text("가져오기 (\(selectedCount))")
+                    Text(LocalizedString.teamImportAction.localized(selectedCount))
                 }
                 .font(.cardSubtitle.weight(.semibold))
                 .foregroundStyle(.white)
@@ -360,9 +360,19 @@ struct TeamContentBrowserView: View {
     }
 
     private var emptyState: some View {
-        let kind = contentTab == .songs ? "곡" : "콘티"
         // 검색 중이면 "없다"가 아니라 "검색 결과가 없다" — 추가 버튼도 숨긴다
         let isSearching = !searchText.isEmpty
+        // 탭·권한별로 완성된 문장을 고른다. "\(종류)을(를) 추가"처럼 조각을 잇지 않는 이유는
+        // 조사가 한국어에만 있고, 어순이 다른 언어에서 자연스러운 문장이 안 나오기 때문.
+        let emptyMessage: String = {
+            if isSearching { return LocalizedString.teamSearchNoResult.localized }
+            switch (contentTab, canEdit) {
+            case (.songs, true):     return LocalizedString.teamLibraryEmptySongsCanEdit.localized
+            case (.songs, false):    return LocalizedString.teamLibraryEmptySongs.localized
+            case (.setlists, true):  return LocalizedString.teamLibraryEmptySetlistsCanEdit.localized
+            case (.setlists, false): return LocalizedString.teamLibraryEmptySetlists.localized
+            }
+        }()
         return VStack(spacing: Spacing.md) {
             Spacer()
             Image(systemName: isSearching
@@ -370,16 +380,14 @@ struct TeamContentBrowserView: View {
                   : (contentTab == .songs ? "music.note" : "music.note.list"))
                 .font(.system(size: 48, weight: .light))
                 .foregroundStyle(Color.brandAccent)
-            Text(isSearching
-                 ? "검색 결과가 없습니다"
-                 : (canEdit ? "\(kind)을(를) 추가해보세요" : "아직 \(kind)이(가) 없습니다"))
+            Text(emptyMessage)
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
             if canEdit && !isSelecting && !isSearching {
                 Button {
                     showingAddPicker = true
                 } label: {
-                    Label("내 곡/콘티 추가", systemImage: "plus")
+                    Label(LocalizedString.teamLibraryAddMine.localized, systemImage: "plus")
                         .font(.cardTitle)
                         .padding(.horizontal, Spacing.lg)
                         .padding(.vertical, Spacing.md)
@@ -426,10 +434,14 @@ struct TeamContentBrowserView: View {
 
     private var importSuccessMessage: String {
         var parts: [String] = []
-        if importedSongCount > 0 { parts.append("곡 \(importedSongCount)개") }
-        if importedSetlistCount > 0 { parts.append("콘티 \(importedSetlistCount)개") }
+        if importedSongCount > 0 {
+            parts.append(LocalizedString.teamImportCountSongs.localized(importedSongCount))
+        }
+        if importedSetlistCount > 0 {
+            parts.append(LocalizedString.teamImportCountSetlists.localized(importedSetlistCount))
+        }
         let what = parts.joined(separator: ", ")
-        return "\(what)를 내 라이브러리로 가져왔습니다. 팀 자료와 별개로 자유롭게 수정할 수 있습니다."
+        return LocalizedString.teamImportSuccessMessage.localized(what)
     }
 
     /// 선택한 팀 곡/콘티를 내 개인 라이브러리(저장소 A)로 일괄 복제. 저장은 마지막에 한 번만.

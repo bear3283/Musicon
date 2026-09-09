@@ -885,3 +885,31 @@
 "team.permission.manageFolders" = "フォルダの管理";
 "team.permission.approveRequests" = "修正リクエストの承認";
 "team.permission.manageMembers" = "メンバーの追加・削除";
+
+/* Worship Team — Library Browser & Picker */
+"team.tab.songs" = "曲";
+"team.tab.setlists" = "セットリスト";
+"team.selection.start" = "選択";
+"team.selection.cancel" = "選択を解除";
+"team.selection.count" = "%d件選択中";
+"team.selection.selectTab" = "このタブをすべて選択";
+"team.selection.deselectTab" = "このタブの選択を解除";
+"team.library.addMine" = "自分の曲・セットリストを追加";
+"team.folder.create" = "フォルダを作成";
+"team.folder.name" = "フォルダ名";
+"team.section.folders" = "フォルダ";
+"team.import.success.title" = "自分のライブラリに取り込みました";
+"team.import.success.message" = "%@を自分のライブラリに取り込みました。チームの資料とは別に自由に編集できます。";
+"team.import.count.songs" = "曲 %d件";
+"team.import.count.setlists" = "セットリスト %d件";
+"team.import.action" = "取り込む (%d)";
+"team.search.noResult" = "検索結果がありません";
+"team.library.empty.songs" = "まだ曲がありません";
+"team.library.empty.setlists" = "まだセットリストがありません";
+"team.library.empty.songs.canEdit" = "曲を追加してみましょう";
+"team.library.empty.setlists.canEdit" = "セットリストを追加してみましょう";
+"team.addToTeam.title" = "チームに追加";
+"team.picker.noSongs" = "追加できる曲がありません";
+"team.picker.noSetlists" = "追加できるセットリストがありません";
+"team.info.none" = "情報なし";
+"team.songs.none" = "曲なし";

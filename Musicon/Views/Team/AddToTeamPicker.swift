@@ -69,7 +69,7 @@ struct AddToTeamPicker: View {
                     if mode == .song { songList } else { setlistList }
                 }
             }
-            .navigationTitle("팀에 추가")
+            .navigationTitle(LocalizedString.teamAddToTeamTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText,
                         placement: .navigationBarDrawer(displayMode: .always),
@@ -78,12 +78,12 @@ struct AddToTeamPicker: View {
                             : LocalizedString.setlistsSearch.localized)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("취소") { dismiss() }
+                    Button(LocalizedString.actionCancel.localized) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 12) {
                         sortMenu
-                        Button("추가") { addSelected() }
+                        Button(LocalizedString.actionAdd.localized) { addSelected() }
                             .fontWeight(.semibold)
                             .disabled(selectedSongIDs.isEmpty && selectedSetlistIDs.isEmpty)
                     }
@@ -128,8 +128,8 @@ struct AddToTeamPicker: View {
 
     private var modePicker: some View {
         Picker("", selection: $mode) {
-            Text("곡").tag(PickMode.song)
-            Text("콘티").tag(PickMode.setlist)
+            Text(LocalizedString.teamTabSongs.localized).tag(PickMode.song)
+            Text(LocalizedString.teamTabSetlists.localized).tag(PickMode.setlist)
         }
         .pickerStyle(.segmented)
         .padding(Spacing.md)
@@ -140,7 +140,7 @@ struct AddToTeamPicker: View {
     private var songList: some View {
         Group {
             if visibleSongs.isEmpty {
-                emptyHint(personalSongs.isEmpty ? "추가할 곡이 없습니다" : "검색 결과가 없습니다")
+                emptyHint((personalSongs.isEmpty ? LocalizedString.teamPickerNoSongs : LocalizedString.teamSearchNoResult).localized)
             } else {
                 List {
                     ForEach(visibleSongs) { song in
@@ -162,7 +162,7 @@ struct AddToTeamPicker: View {
     private var setlistList: some View {
         Group {
             if visibleSetlists.isEmpty {
-                emptyHint(personalSetlists.isEmpty ? "추가할 콘티가 없습니다" : "검색 결과가 없습니다")
+                emptyHint((personalSetlists.isEmpty ? LocalizedString.teamPickerNoSetlists : LocalizedString.teamSearchNoResult).localized)
             } else {
                 List {
                     ForEach(visibleSetlists) { setlist in
@@ -215,7 +215,7 @@ struct AddToTeamPicker: View {
         var parts: [String] = []
         if let key = song.key { parts.append(key) }
         if let tempo = song.tempo { parts.append("\(tempo) BPM") }
-        return parts.isEmpty ? "정보 없음" : parts.joined(separator: " · ")
+        return parts.isEmpty ? LocalizedString.teamInfoNone.localized : parts.joined(separator: " · ")
     }
 
     /// 콘티에 포함된 곡 이름 목록(순서대로). 빈 콘티는 안내 문구.
@@ -224,7 +224,7 @@ struct AddToTeamPicker: View {
             .sorted { $0.order < $1.order }
             .map { $0.title.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-        guard !names.isEmpty else { return "곡 없음" }
+        guard !names.isEmpty else { return LocalizedString.teamSongsNone.localized }
         return names.joined(separator: ", ")
     }
 
