@@ -788,3 +788,34 @@
 "setlist.saveAsSong.hint" = "Enregistre ce morceau de la setlist comme nouveau morceau dans votre bibliothèque";
 "setlist.saveAsSong.success" = "« %@ » enregistré dans votre bibliothèque";
 "setlist.saveAsSong.titleFormat" = "%@ (révisé)";
+
+/* Worship Team — List & Create */
+"team.refresh" = "Actualiser";
+"team.name.fallback" = "Équipe";
+"team.icloudRequired.title" = "Connexion à iCloud requise";
+"team.icloudRequired.message" = "Connectez-vous à iCloud pour partager et synchroniser avec votre équipe";
+"team.syncFailed.title" = "Échec de la synchronisation";
+"team.syncFailed.fallback" = "Vérifiez votre réseau et votre connexion iCloud";
+"team.retry" = "Réessayer";
+"team.empty.title" = "Aucune équipe de louange";
+"team.empty.description" = "Créez une équipe de louange pour gérer\nles chansons et les setlists ensemble";
+"team.badge.shared" = "Partagée avec moi";
+"team.badge.owned" = "Créée par moi";
+"team.create.title" = "Créer une équipe de louange";
+"team.create.action" = "Créer";
+"team.name.label" = "Nom de l'équipe";
+"team.name.placeholder" = "Ex. : Équipe de louange du matin";
+"team.icon.label" = "Icône";
+"team.color.label" = "Couleur";
+
+/* Worship Team — Add to Team Library */
+"team.addToLibrary" = "Ajouter à la bibliothèque de l'équipe";
+"team.addToLibrary.success.title" = "Ajouté à la bibliothèque de l'équipe";
+"team.addToLibrary.success.message" = "« %1$@ » a été ajoutée à la bibliothèque de %2$@. L'original de votre setlist reste inchangé.";
+"team.target.songHeader" = "Chanson à ajouter";
+"team.target.teamHeader" = "Équipe";
+"team.target.libraryRoot" = "Racine de la bibliothèque";
+"team.target.folderHeader" = "Dossier";
+"team.target.noFolders" = "Cette équipe n'a aucun dossier. L'ajout se fera à la racine de la bibliothèque.";
+"team.target.noEditableTeams.title" = "Aucune équipe disponible";
+"team.target.noEditableTeams.message" = "Vous devez avoir le droit de modification dans une équipe pour ajouter à sa bibliothèque.";

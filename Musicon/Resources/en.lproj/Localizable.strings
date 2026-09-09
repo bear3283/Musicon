@@ -788,3 +788,34 @@
 "setlist.saveAsSong.hint" = "Saves this setlist song to your library as a new song";
 "setlist.saveAsSong.success" = "Saved '%@' to your library";
 "setlist.saveAsSong.titleFormat" = "%@ (Revised)";
+
+/* Worship Team — List & Create */
+"team.refresh" = "Refresh";
+"team.name.fallback" = "Team";
+"team.icloudRequired.title" = "iCloud sign-in required";
+"team.icloudRequired.message" = "Sign in to iCloud to share and sync with your team";
+"team.syncFailed.title" = "Sync failed";
+"team.syncFailed.fallback" = "Check your network and iCloud sign-in";
+"team.retry" = "Try Again";
+"team.empty.title" = "No worship teams yet";
+"team.empty.description" = "Create a worship team to manage songs\nand setlists together";
+"team.badge.shared" = "Shared with me";
+"team.badge.owned" = "Created by me";
+"team.create.title" = "Create Worship Team";
+"team.create.action" = "Create";
+"team.name.label" = "Team Name";
+"team.name.placeholder" = "e.g. Sunrise Worship Team";
+"team.icon.label" = "Icon";
+"team.color.label" = "Color";
+
+/* Worship Team — Add to Team Library */
+"team.addToLibrary" = "Add to Team Library";
+"team.addToLibrary.success.title" = "Added to team library";
+"team.addToLibrary.success.message" = "'%1$@' was added to the %2$@ library. The original in your setlist is unchanged.";
+"team.target.songHeader" = "Song to add";
+"team.target.teamHeader" = "Team";
+"team.target.libraryRoot" = "Library root";
+"team.target.folderHeader" = "Folder";
+"team.target.noFolders" = "This team has no folders. It will be added to the library root.";
+"team.target.noEditableTeams.title" = "No teams available";
+"team.target.noEditableTeams.message" = "You need edit permission in a team to add to its library.";

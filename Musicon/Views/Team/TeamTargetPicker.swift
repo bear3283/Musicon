@@ -41,10 +41,10 @@ struct TeamTargetPicker: View {
                                 .foregroundStyle(Color.textPrimary)
                                 .lineLimit(2)
                         } header: {
-                            Text("추가할 곡")
+                            Text(LocalizedString.teamTargetSongHeader.localized)
                         }
 
-                        Section("팀") {
+                        Section(LocalizedString.teamTargetTeamHeader.localized) {
                             ForEach(editableTeams) { team in
                                 row(title: team.name,
                                     icon: team.iconName,
@@ -55,7 +55,7 @@ struct TeamTargetPicker: View {
                         }
 
                         Section {
-                            row(title: "자료실 최상위",
+                            row(title: LocalizedString.teamTargetLibraryRoot.localized,
                                 icon: "tray",
                                 isSelected: selectedFolderID == nil) {
                                 selectedFolderID = nil
@@ -68,10 +68,10 @@ struct TeamTargetPicker: View {
                                 }
                             }
                         } header: {
-                            Text("폴더")
+                            Text(LocalizedString.teamTargetFolderHeader.localized)
                         } footer: {
                             if folders.isEmpty {
-                                Text("이 팀에는 폴더가 없습니다. 자료실 최상위에 추가됩니다.")
+                                Text(LocalizedString.teamTargetNoFolders.localized)
                             }
                         }
                     }
@@ -79,7 +79,7 @@ struct TeamTargetPicker: View {
                     .scrollContentBackground(.hidden)
                 }
             }
-            .navigationTitle("팀 자료실에 추가")
+            .navigationTitle(LocalizedString.teamAddToLibrary.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -132,10 +132,10 @@ struct TeamTargetPicker: View {
             Image(systemName: "person.3")
                 .font(.system(size: 48, weight: .light))
                 .foregroundStyle(Color.brandAccent)
-            Text("자료를 추가할 수 있는 팀이 없습니다")
+            Text(LocalizedString.teamTargetNoEditableTeamsTitle.localized)
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
-            Text("팀에 편집 권한이 있어야 자료실에 추가할 수 있습니다.")
+            Text(LocalizedString.teamTargetNoEditableTeamsMessage.localized)
                 .font(.cardCaption)
                 .foregroundStyle(Color.textTertiary)
                 .multilineTextAlignment(.center)

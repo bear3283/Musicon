@@ -788,3 +788,34 @@
 "setlist.saveAsSong.hint" = "このコンテの曲をライブラリに新しい曲として保存します";
 "setlist.saveAsSong.success" = "「%@」をライブラリに保存しました";
 "setlist.saveAsSong.titleFormat" = "%@（修正版）";
+
+/* Worship Team — List & Create */
+"team.refresh" = "更新";
+"team.name.fallback" = "チーム";
+"team.icloudRequired.title" = "iCloudへのサインインが必要です";
+"team.icloudRequired.message" = "チームの共有・同期はiCloudにサインインすると使えます";
+"team.syncFailed.title" = "同期に失敗しました";
+"team.syncFailed.fallback" = "ネットワークとiCloudのサインインを確認してください";
+"team.retry" = "再試行";
+"team.empty.title" = "まだ賛美チームがありません";
+"team.empty.description" = "賛美チームを作って曲とセットリストを\nメンバーと一緒に管理しましょう";
+"team.badge.shared" = "共有されたチーム";
+"team.badge.owned" = "自分が作ったチーム";
+"team.create.title" = "賛美チームを作成";
+"team.create.action" = "作成";
+"team.name.label" = "チーム名";
+"team.name.placeholder" = "例: 早朝礼拝 賛美チーム";
+"team.icon.label" = "アイコン";
+"team.color.label" = "カラー";
+
+/* Worship Team — Add to Team Library */
+"team.addToLibrary" = "チームライブラリに追加";
+"team.addToLibrary.success.title" = "チームライブラリに追加しました";
+"team.addToLibrary.success.message" = "「%1$@」を%2$@のライブラリに追加しました。セットリストの元の曲はそのままです。";
+"team.target.songHeader" = "追加する曲";
+"team.target.teamHeader" = "チーム";
+"team.target.libraryRoot" = "ライブラリのトップ";
+"team.target.folderHeader" = "フォルダ";
+"team.target.noFolders" = "このチームにはフォルダがありません。ライブラリのトップに追加されます。";
+"team.target.noEditableTeams.title" = "追加できるチームがありません";
+"team.target.noEditableTeams.message" = "チームの編集権限がないとライブラリに追加できません。";

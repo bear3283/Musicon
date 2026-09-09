@@ -788,3 +788,34 @@
 "setlist.saveAsSong.hint" = "Salva questo brano della scaletta nella libreria come nuovo brano";
 "setlist.saveAsSong.success" = "'%@' salvato nella libreria";
 "setlist.saveAsSong.titleFormat" = "%@ (rivisto)";
+
+/* Worship Team — List & Create */
+"team.refresh" = "Aggiorna";
+"team.name.fallback" = "Team";
+"team.icloudRequired.title" = "Accesso a iCloud necessario";
+"team.icloudRequired.message" = "Accedi a iCloud per condividere e sincronizzare con il tuo team";
+"team.syncFailed.title" = "Sincronizzazione non riuscita";
+"team.syncFailed.fallback" = "Controlla la rete e l'accesso a iCloud";
+"team.retry" = "Riprova";
+"team.empty.title" = "Nessun team di lode";
+"team.empty.description" = "Crea un team di lode per gestire brani\ne setlist insieme";
+"team.badge.shared" = "Condiviso con me";
+"team.badge.owned" = "Creato da me";
+"team.create.title" = "Crea team di lode";
+"team.create.action" = "Crea";
+"team.name.label" = "Nome del team";
+"team.name.placeholder" = "Es.: Team di lode del mattino";
+"team.icon.label" = "Icona";
+"team.color.label" = "Colore";
+
+/* Worship Team — Add to Team Library */
+"team.addToLibrary" = "Aggiungi alla libreria del team";
+"team.addToLibrary.success.title" = "Aggiunto alla libreria del team";
+"team.addToLibrary.success.message" = "«%1$@» è stato aggiunto alla libreria di %2$@. L'originale nella tua setlist resta invariato.";
+"team.target.songHeader" = "Brano da aggiungere";
+"team.target.teamHeader" = "Team";
+"team.target.libraryRoot" = "Livello principale della libreria";
+"team.target.folderHeader" = "Cartella";
+"team.target.noFolders" = "Questo team non ha cartelle. Verrà aggiunto al livello principale della libreria.";
+"team.target.noEditableTeams.title" = "Nessun team disponibile";
+"team.target.noEditableTeams.message" = "Serve l'autorizzazione di modifica in un team per aggiungere alla sua libreria.";

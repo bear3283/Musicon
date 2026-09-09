@@ -145,10 +145,10 @@ struct SetlistSongDetailCard: View {
                 addToTeamLibrary(teamID: teamID, folderID: folderID)
             }
         }
-        .alert("팀 자료실에 추가했습니다", isPresented: $showingAddedToTeamAlert) {
+        .alert(LocalizedString.teamAddToLibrarySuccessTitle.localized, isPresented: $showingAddedToTeamAlert) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("'\(item.title)'을(를) \(addedTeamName) 자료실에 추가했습니다. 콘티의 원본은 그대로입니다.")
+            Text(LocalizedString.teamAddToLibrarySuccessMessage.localized(item.title, addedTeamName))
         }
         .onAppear { refreshEditableTeamFlag() }
     }
@@ -188,7 +188,7 @@ struct SetlistSongDetailCard: View {
 
         let teams = (try? ctx.fetch(FetchDescriptor<WorshipTeam>())) ?? []
         let team = teams.first { $0.id == teamID }
-        addedTeamName = team?.name ?? "팀"
+        addedTeamName = team?.name ?? LocalizedString.teamNameFallback.localized
         showingAddedToTeamAlert = true
 
         if let team {
@@ -383,7 +383,7 @@ struct SetlistSongDetailCard: View {
                     Button {
                         showingTeamPicker = true
                     } label: {
-                        Label("팀 자료실에 추가", systemImage: "person.3")
+                        Label(LocalizedString.teamAddToLibrary.localized, systemImage: "person.3")
                     }
                 } label: {
                     Image(systemName: "square.and.arrow.up")

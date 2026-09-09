@@ -788,3 +788,34 @@
 "setlist.saveAsSong.hint" = "Speichert diesen Setlist-Song als neuen Song in deiner Bibliothek";
 "setlist.saveAsSong.success" = "'%@' in deiner Bibliothek gespeichert";
 "setlist.saveAsSong.titleFormat" = "%@ (überarbeitet)";
+
+/* Worship Team — List & Create */
+"team.refresh" = "Aktualisieren";
+"team.name.fallback" = "Team";
+"team.icloudRequired.title" = "iCloud-Anmeldung erforderlich";
+"team.icloudRequired.message" = "Melde dich bei iCloud an, um mit deinem Team zu teilen und zu synchronisieren";
+"team.syncFailed.title" = "Synchronisierung fehlgeschlagen";
+"team.syncFailed.fallback" = "Prüfe deine Netzwerkverbindung und iCloud-Anmeldung";
+"team.retry" = "Erneut versuchen";
+"team.empty.title" = "Noch keine Lobpreisteams";
+"team.empty.description" = "Erstelle ein Lobpreisteam, um Stücke und\nSetlists gemeinsam zu verwalten";
+"team.badge.shared" = "Mit mir geteilt";
+"team.badge.owned" = "Von mir erstellt";
+"team.create.title" = "Lobpreisteam erstellen";
+"team.create.action" = "Erstellen";
+"team.name.label" = "Teamname";
+"team.name.placeholder" = "z. B. Lobpreisteam Frühgottesdienst";
+"team.icon.label" = "Symbol";
+"team.color.label" = "Farbe";
+
+/* Worship Team — Add to Team Library */
+"team.addToLibrary" = "Zur Team-Bibliothek hinzufügen";
+"team.addToLibrary.success.title" = "Zur Team-Bibliothek hinzugefügt";
+"team.addToLibrary.success.message" = "„%1$@“ wurde zur Bibliothek von %2$@ hinzugefügt. Das Original in deiner Setlist bleibt unverändert.";
+"team.target.songHeader" = "Hinzuzufügendes Stück";
+"team.target.teamHeader" = "Team";
+"team.target.libraryRoot" = "Bibliothek-Hauptebene";
+"team.target.folderHeader" = "Ordner";
+"team.target.noFolders" = "Dieses Team hat keine Ordner. Es wird auf der Hauptebene der Bibliothek hinzugefügt.";
+"team.target.noEditableTeams.title" = "Keine Teams verfügbar";
+"team.target.noEditableTeams.message" = "Du benötigst Bearbeitungsrechte in einem Team, um zu dessen Bibliothek hinzuzufügen.";

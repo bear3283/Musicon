@@ -788,3 +788,34 @@
 "setlist.saveAsSong.hint" = "將此歌單中的歌曲另存為曲庫中的新歌曲";
 "setlist.saveAsSong.success" = "已將「%@」儲存到曲庫";
 "setlist.saveAsSong.titleFormat" = "%@（修改版）";
+
+/* Worship Team — List & Create */
+"team.refresh" = "重新整理";
+"team.name.fallback" = "團隊";
+"team.icloudRequired.title" = "需要登入 iCloud";
+"team.icloudRequired.message" = "登入 iCloud 後即可使用團隊共享與同步";
+"team.syncFailed.title" = "同步失敗";
+"team.syncFailed.fallback" = "請檢查網路和 iCloud 登入狀態";
+"team.retry" = "重試";
+"team.empty.title" = "還沒有敬拜團隊";
+"team.empty.description" = "建立敬拜團隊，與成員一起\n管理曲目和曲目單";
+"team.badge.shared" = "分享給我的團隊";
+"team.badge.owned" = "我建立的團隊";
+"team.create.title" = "建立敬拜團隊";
+"team.create.action" = "建立";
+"team.name.label" = "團隊名稱";
+"team.name.placeholder" = "例如：晨禱敬拜團隊";
+"team.icon.label" = "圖示";
+"team.color.label" = "顏色";
+
+/* Worship Team — Add to Team Library */
+"team.addToLibrary" = "加入團隊曲庫";
+"team.addToLibrary.success.title" = "已加入團隊曲庫";
+"team.addToLibrary.success.message" = "已將「%1$@」加入%2$@的曲庫。曲目單中的原曲保持不變。";
+"team.target.songHeader" = "要加入的曲目";
+"team.target.teamHeader" = "團隊";
+"team.target.libraryRoot" = "曲庫根目錄";
+"team.target.folderHeader" = "資料夾";
+"team.target.noFolders" = "此團隊沒有資料夾，將加入曲庫根目錄。";
+"team.target.noEditableTeams.title" = "沒有可加入的團隊";
+"team.target.noEditableTeams.message" = "需要團隊的編輯權限才能加入曲庫。";

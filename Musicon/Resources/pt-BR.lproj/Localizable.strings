@@ -786,3 +786,34 @@
 "setlist.saveAsSong.hint" = "Salva esta música do setlist na sua biblioteca como uma nova música";
 "setlist.saveAsSong.success" = "'%@' salvo na sua biblioteca";
 "setlist.saveAsSong.titleFormat" = "%@ (revisado)";
+
+/* Worship Team — List & Create */
+"team.refresh" = "Atualizar";
+"team.name.fallback" = "Equipe";
+"team.icloudRequired.title" = "É necessário entrar no iCloud";
+"team.icloudRequired.message" = "Entre no iCloud para compartilhar e sincronizar com sua equipe";
+"team.syncFailed.title" = "Falha na sincronização";
+"team.syncFailed.fallback" = "Verifique sua rede e o login do iCloud";
+"team.retry" = "Tentar novamente";
+"team.empty.title" = "Nenhuma equipe de louvor ainda";
+"team.empty.description" = "Crie uma equipe de louvor para gerenciar\nmúsicas e setlists em conjunto";
+"team.badge.shared" = "Compartilhada comigo";
+"team.badge.owned" = "Criada por mim";
+"team.create.title" = "Criar equipe de louvor";
+"team.create.action" = "Criar";
+"team.name.label" = "Nome da equipe";
+"team.name.placeholder" = "Ex.: Equipe de louvor da manhã";
+"team.icon.label" = "Ícone";
+"team.color.label" = "Cor";
+
+/* Worship Team — Add to Team Library */
+"team.addToLibrary" = "Adicionar à biblioteca da equipe";
+"team.addToLibrary.success.title" = "Adicionado à biblioteca da equipe";
+"team.addToLibrary.success.message" = "“%1$@” foi adicionada à biblioteca de %2$@. O original do seu setlist não muda.";
+"team.target.songHeader" = "Música a adicionar";
+"team.target.teamHeader" = "Equipe";
+"team.target.libraryRoot" = "Raiz da biblioteca";
+"team.target.folderHeader" = "Pasta";
+"team.target.noFolders" = "Esta equipe não tem pastas. Será adicionada à raiz da biblioteca.";
+"team.target.noEditableTeams.title" = "Nenhuma equipe disponível";
+"team.target.noEditableTeams.message" = "Você precisa de permissão de edição em uma equipe para adicionar à biblioteca dela.";
