@@ -959,3 +959,45 @@
 "team.sharePermission.readWrite" = "讀寫";
 "team.sharePermission.readOnly" = "唯讀";
 "team.sharePermission.none" = "無權限";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "請輸入團隊名稱";
+"team.error.teamNameTooLong" = "團隊名稱請控制在 30 個字元以內";
+"team.error.emptyFolderName" = "請輸入資料夾名稱";
+"team.error.folderNameTooLong" = "資料夾名稱請控制在 30 個字元以內";
+"team.error.notAuthorized" = "你沒有執行此操作的權限";
+"team.error.teamNotFound" = "找不到該敬拜團隊";
+"team.error.memberNotFound" = "找不到該成員";
+"team.error.cannotRemoveLeader" = "無法移除隊長。請先把隊長轉讓給其他成員。";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "團隊資訊";
+"team.diag.name" = "名稱";
+"team.diag.kind" = "類型";
+"team.diag.zoneOwner" = "共享區域擁有者";
+"team.diag.teamID" = "團隊 ID";
+"team.diag.loading" = "載入中…";
+"team.diag.shareError" = "共享查詢錯誤：%@";
+"team.diag.noShare" = "還沒有共享（尚未邀請成員）。";
+"team.diag.noParticipants" = "沒有參與者";
+"team.diag.section.participants" = "共享參與者 · 接受狀態";
+"team.diag.participants.footer" = "只有「已接受」的參與者才能在其裝置上看到團隊。「待接受（已邀請）」表示對方還沒有接受，團隊不會顯示。";
+"team.diag.section.members" = "已同步成員（本機 %d 人）";
+"team.diag.members.empty" = "暫無";
+"team.diag.noName" = "(無名稱)";
+"team.diag.section.sync" = "同步狀態";
+"team.diag.syncing" = "正在同步";
+"team.diag.lastSync" = "上次同步";
+"team.diag.lastError" = "上次錯誤";
+"team.diag.none" = "無";
+"team.diag.applied" = "接收（已套用）";
+"team.diag.pushed" = "傳送（已儲存）";
+"team.diag.merged" = "衝突合併";
+"team.diag.deleted" = "刪除已套用";
+"team.diag.retries" = "重試";
+"team.diag.partialFailures" = "部分失敗";
+"team.diag.totalMergedRetries" = "累計 合併 · 重試";
+"team.diag.section.metrics" = "同步指標（最近一次）";
+"team.diag.metrics.footer" = "「衝突合併」表示無損合併同時編輯的次數。如果「部分失敗」持續增加，請檢查權限（唯讀）或網路。";
+"team.yes" = "是";
+"team.no" = "否";

@@ -959,3 +959,45 @@
 "team.sharePermission.readWrite" = "Lecture et écriture";
 "team.sharePermission.readOnly" = "Lecture seule";
 "team.sharePermission.none" = "Aucun accès";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "Saisissez un nom d'équipe";
+"team.error.teamNameTooLong" = "Le nom de l'équipe ne doit pas dépasser 30 caractères";
+"team.error.emptyFolderName" = "Saisissez un nom de dossier";
+"team.error.folderNameTooLong" = "Le nom du dossier ne doit pas dépasser 30 caractères";
+"team.error.notAuthorized" = "Vous n'avez pas l'autorisation de faire cela";
+"team.error.teamNotFound" = "Équipe de louange introuvable";
+"team.error.memberNotFound" = "Membre introuvable";
+"team.error.cannotRemoveLeader" = "Le responsable ne peut pas être retiré. Transférez d'abord la responsabilité à un autre membre.";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "Informations sur l'équipe";
+"team.diag.name" = "Nom";
+"team.diag.kind" = "Type";
+"team.diag.zoneOwner" = "Propriétaire de la zone partagée";
+"team.diag.teamID" = "Identifiant de l'équipe";
+"team.diag.loading" = "Chargement…";
+"team.diag.shareError" = "Erreur de consultation du partage : %@";
+"team.diag.noShare" = "Pas encore de partage (aucun membre invité).";
+"team.diag.noParticipants" = "Aucun participant";
+"team.diag.section.participants" = "Participants · Acceptation";
+"team.diag.participants.footer" = "Seuls les participants « Accepté » voient l'équipe sur leur appareil. « En attente (invité) » signifie qu'ils n'ont pas encore accepté, l'équipe ne s'affiche donc pas chez eux.";
+"team.diag.section.members" = "Membres synchronisés (%d en local)";
+"team.diag.members.empty" = "Aucun pour l'instant";
+"team.diag.noName" = "(sans nom)";
+"team.diag.section.sync" = "État de la synchronisation";
+"team.diag.syncing" = "Synchronisation";
+"team.diag.lastSync" = "Dernière synchronisation";
+"team.diag.lastError" = "Dernière erreur";
+"team.diag.none" = "Aucune";
+"team.diag.applied" = "Reçu (appliqué)";
+"team.diag.pushed" = "Envoyé (enregistré)";
+"team.diag.merged" = "Conflits fusionnés";
+"team.diag.deleted" = "Suppressions appliquées";
+"team.diag.retries" = "Nouvelles tentatives";
+"team.diag.partialFailures" = "Échecs partiels";
+"team.diag.totalMergedRetries" = "Total fusions · tentatives";
+"team.diag.section.metrics" = "Statistiques de synchronisation (dernière exécution)";
+"team.diag.metrics.footer" = "« Conflits fusionnés » compte les modifications simultanées combinées sans perte. Si « Échecs partiels » augmente sans cesse, vérifiez les autorisations (lecture seule) ou votre réseau.";
+"team.yes" = "Oui";
+"team.no" = "Non";

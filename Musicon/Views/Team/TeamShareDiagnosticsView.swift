@@ -42,7 +42,7 @@ struct TeamShareDiagnosticsView: View {
             debugSeedSection
             #endif
         }
-        .navigationTitle("공유 진단")
+        .navigationTitle(LocalizedString.teamDiagnostics.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -52,7 +52,7 @@ struct TeamShareDiagnosticsView: View {
                     Button { Task { await load() } } label: {
                         Image(systemName: "arrow.clockwise")
                     }
-                    .accessibilityLabel("새로고침")
+                    .accessibilityLabel(LocalizedString.teamRefresh.localized)
                 }
             }
         }
@@ -102,11 +102,12 @@ struct TeamShareDiagnosticsView: View {
     // MARK: - Sections
 
     private var teamInfoSection: some View {
-        Section("팀 정보") {
-            infoRow("이름", team.name)
-            infoRow("구분", team.isSharedWithMe ? "공유받은 팀" : "내가 만든 팀")
-            infoRow("공유 존 소유자", team.sharedZoneOwnerName ?? "나")
-            infoRow("팀 ID", team.id.uuidString)
+        Section(LocalizedString.teamDiagSectionInfo.localized) {
+            infoRow(LocalizedString.teamDiagName.localized, team.name)
+            infoRow(LocalizedString.teamDiagKind.localized,
+                    (team.isSharedWithMe ? LocalizedString.teamBadgeShared : LocalizedString.teamBadgeOwned).localized)
+            infoRow(LocalizedString.teamDiagZoneOwner.localized, team.sharedZoneOwnerName ?? LocalizedString.teamMe.localized)
+            infoRow(LocalizedString.teamDiagTeamID.localized, team.id.uuidString)
         }
     }
 
@@ -115,17 +116,17 @@ struct TeamShareDiagnosticsView: View {
             if isLoading && participants.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("불러오는 중…").foregroundStyle(.secondary)
+                    Text(LocalizedString.teamDiagLoading.localized).foregroundStyle(.secondary)
                 }
             } else if let e = shareError {
-                Text("공유 조회 오류: \(e)")
+                Text(LocalizedString.teamDiagShareError.localized(e))
                     .font(.footnote)
                     .foregroundStyle(.red)
             } else if !hasShare {
-                Text("아직 공유가 없습니다 (팀원 초대 전).")
+                Text(LocalizedString.teamDiagNoShare.localized)
                     .foregroundStyle(.secondary)
             } else if participants.isEmpty {
-                Text("참가자 없음").foregroundStyle(.secondary)
+                Text(LocalizedString.teamDiagNoParticipants.localized).foregroundStyle(.secondary)
             } else {
                 ForEach(participants) { p in
                     VStack(alignment: .leading, spacing: 4) {
@@ -144,20 +145,20 @@ struct TeamShareDiagnosticsView: View {
                 }
             }
         } header: {
-            Text("공유 참가자 · 수락 상태")
+            Text(LocalizedString.teamDiagSectionParticipants.localized)
         } footer: {
-            Text("‘수락됨’이어야 상대 기기에서 팀이 보입니다. ‘대기 중(초대됨)’은 아직 수락 전이라 팀이 나타나지 않습니다.")
+            Text(LocalizedString.teamDiagParticipantsFooter.localized)
         }
     }
 
     private var membersSection: some View {
-        Section("동기화된 팀원 (로컬 \(members.count)명)") {
+        Section(LocalizedString.teamDiagSectionMembers.localized(members.count)) {
             if members.isEmpty {
-                Text("아직 없음").foregroundStyle(.secondary)
+                Text(LocalizedString.teamDiagMembersEmpty.localized).foregroundStyle(.secondary)
             } else {
                 ForEach(members, id: \.id) { m in
                     HStack {
-                        Text(m.displayName.isEmpty ? "(이름 없음)" : m.displayName)
+                        Text(m.displayName.isEmpty ? LocalizedString.teamDiagNoName.localized : m.displayName)
                         Spacer()
                         Text(m.role.displayName)
                             .font(.caption)
@@ -169,10 +170,12 @@ struct TeamShareDiagnosticsView: View {
     }
 
     private var syncSection: some View {
-        Section("동기화 상태") {
-            infoRow("동기화 중", sync.isSyncing ? "예" : "아니오")
-            infoRow("마지막 동기화", Self.dateText(sync.stats.lastSyncDate))
-            infoRow("마지막 오류", sync.lastSyncError?.localizedDescription ?? "없음")
+        Section(LocalizedString.teamDiagSectionSync.localized) {
+            infoRow(LocalizedString.teamDiagSyncing.localized,
+                    (sync.isSyncing ? LocalizedString.teamYes : LocalizedString.teamNo).localized)
+            infoRow(LocalizedString.teamDiagLastSync.localized, Self.dateText(sync.stats.lastSyncDate))
+            infoRow(LocalizedString.teamDiagLastError.localized,
+                    sync.lastSyncError?.localizedDescription ?? LocalizedString.teamDiagNone.localized)
         }
     }
 
@@ -180,22 +183,22 @@ struct TeamShareDiagnosticsView: View {
     private var syncMetricsSection: some View {
         let s = sync.stats
         return Section {
-            infoRow("받음(반영)", "\(s.lastApplied)")
-            infoRow("보냄(저장)", "\(s.lastPushed)")
-            infoRow("충돌 병합", "\(s.lastMerged)")
-            infoRow("삭제 반영", "\(s.lastDeleted)")
-            infoRow("재시도", "\(s.lastRetries)")
-            infoRow("부분 실패", "\(s.lastPartialFailures)")
-            infoRow("누적 병합·재시도", "\(s.totalMerged) · \(s.totalRetries)")
+            infoRow(LocalizedString.teamDiagApplied.localized, "\(s.lastApplied)")
+            infoRow(LocalizedString.teamDiagPushed.localized, "\(s.lastPushed)")
+            infoRow(LocalizedString.teamDiagMerged.localized, "\(s.lastMerged)")
+            infoRow(LocalizedString.teamDiagDeleted.localized, "\(s.lastDeleted)")
+            infoRow(LocalizedString.teamDiagRetries.localized, "\(s.lastRetries)")
+            infoRow(LocalizedString.teamDiagPartialFailures.localized, "\(s.lastPartialFailures)")
+            infoRow(LocalizedString.teamDiagTotalMergedRetries.localized, "\(s.totalMerged) · \(s.totalRetries)")
         } header: {
-            Text("동기화 지표 (마지막 실행)")
+            Text(LocalizedString.teamDiagSectionMetrics.localized)
         } footer: {
-            Text("‘충돌 병합’은 동시 편집을 무손실로 합친 횟수입니다. ‘부분 실패’가 계속 늘면 권한(읽기 전용) 또는 네트워크를 확인하세요.")
+            Text(LocalizedString.teamDiagMetricsFooter.localized)
         }
     }
 
     private static func dateText(_ date: Date?) -> String {
-        guard let date else { return "없음" }
+        guard let date else { return LocalizedString.teamDiagNone.localized }
         let f = DateFormatter()
         f.dateFormat = "M/d HH:mm:ss"
         return f.string(from: date)

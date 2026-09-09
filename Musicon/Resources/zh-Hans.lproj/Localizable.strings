@@ -959,3 +959,45 @@
 "team.sharePermission.readWrite" = "读写";
 "team.sharePermission.readOnly" = "只读";
 "team.sharePermission.none" = "无权限";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "请输入团队名称";
+"team.error.teamNameTooLong" = "团队名称请控制在 30 个字符以内";
+"team.error.emptyFolderName" = "请输入文件夹名称";
+"team.error.folderNameTooLong" = "文件夹名称请控制在 30 个字符以内";
+"team.error.notAuthorized" = "你没有执行此操作的权限";
+"team.error.teamNotFound" = "找不到该敬拜团队";
+"team.error.memberNotFound" = "找不到该成员";
+"team.error.cannotRemoveLeader" = "无法移除队长。请先把队长转让给其他成员。";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "团队信息";
+"team.diag.name" = "名称";
+"team.diag.kind" = "类型";
+"team.diag.zoneOwner" = "共享区域拥有者";
+"team.diag.teamID" = "团队 ID";
+"team.diag.loading" = "加载中…";
+"team.diag.shareError" = "共享查询错误：%@";
+"team.diag.noShare" = "还没有共享（尚未邀请成员）。";
+"team.diag.noParticipants" = "没有参与者";
+"team.diag.section.participants" = "共享参与者 · 接受状态";
+"team.diag.participants.footer" = "只有“已接受”的参与者才能在其设备上看到团队。“待接受（已邀请）”表示对方还没有接受，团队不会显示。";
+"team.diag.section.members" = "已同步成员（本地 %d 人）";
+"team.diag.members.empty" = "暂无";
+"team.diag.noName" = "(无名称)";
+"team.diag.section.sync" = "同步状态";
+"team.diag.syncing" = "正在同步";
+"team.diag.lastSync" = "上次同步";
+"team.diag.lastError" = "上次错误";
+"team.diag.none" = "无";
+"team.diag.applied" = "接收（已应用）";
+"team.diag.pushed" = "发送（已保存）";
+"team.diag.merged" = "冲突合并";
+"team.diag.deleted" = "删除已应用";
+"team.diag.retries" = "重试";
+"team.diag.partialFailures" = "部分失败";
+"team.diag.totalMergedRetries" = "累计 合并 · 重试";
+"team.diag.section.metrics" = "同步指标（最近一次）";
+"team.diag.metrics.footer" = "“冲突合并”表示无损合并同时编辑的次数。如果“部分失败”持续增加，请检查权限（只读）或网络。";
+"team.yes" = "是";
+"team.no" = "否";

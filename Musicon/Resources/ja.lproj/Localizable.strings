@@ -959,3 +959,45 @@
 "team.sharePermission.readWrite" = "読み書き";
 "team.sharePermission.readOnly" = "読み取り専用";
 "team.sharePermission.none" = "権限なし";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "チーム名を入力してください";
+"team.error.teamNameTooLong" = "チーム名は30文字以内で入力してください";
+"team.error.emptyFolderName" = "フォルダ名を入力してください";
+"team.error.folderNameTooLong" = "フォルダ名は30文字以内で入力してください";
+"team.error.notAuthorized" = "この操作を行う権限がありません";
+"team.error.teamNotFound" = "賛美チームが見つかりません";
+"team.error.memberNotFound" = "メンバーが見つかりません";
+"team.error.cannotRemoveLeader" = "リーダーは削除できません。先に他のメンバーにリーダーを委譲してください";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "チーム情報";
+"team.diag.name" = "名前";
+"team.diag.kind" = "種別";
+"team.diag.zoneOwner" = "共有ゾーンの所有者";
+"team.diag.teamID" = "チームID";
+"team.diag.loading" = "読み込み中…";
+"team.diag.shareError" = "共有の取得エラー: %@";
+"team.diag.noShare" = "まだ共有がありません（メンバー招待前）。";
+"team.diag.noParticipants" = "参加者なし";
+"team.diag.section.participants" = "共有の参加者 · 承諾状況";
+"team.diag.participants.footer" = "「承諾済み」でないと相手の端末にチームが表示されません。「保留中（招待済み）」はまだ承諾前なので表示されません。";
+"team.diag.section.members" = "同期済みメンバー（ローカル %d 名）";
+"team.diag.members.empty" = "まだありません";
+"team.diag.noName" = "(名前なし)";
+"team.diag.section.sync" = "同期の状態";
+"team.diag.syncing" = "同期中";
+"team.diag.lastSync" = "最終同期";
+"team.diag.lastError" = "最後のエラー";
+"team.diag.none" = "なし";
+"team.diag.applied" = "受信（反映）";
+"team.diag.pushed" = "送信（保存）";
+"team.diag.merged" = "競合の統合";
+"team.diag.deleted" = "削除の反映";
+"team.diag.retries" = "再試行";
+"team.diag.partialFailures" = "部分的な失敗";
+"team.diag.totalMergedRetries" = "累計 統合 · 再試行";
+"team.diag.section.metrics" = "同期の指標（前回の実行）";
+"team.diag.metrics.footer" = "「競合の統合」は同時編集を失わずに合わせた回数です。「部分的な失敗」が増え続ける場合は権限（読み取り専用）かネットワークを確認してください。";
+"team.yes" = "はい";
+"team.no" = "いいえ";

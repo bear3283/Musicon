@@ -959,3 +959,45 @@
 "team.sharePermission.readWrite" = "Lesen und Schreiben";
 "team.sharePermission.readOnly" = "Nur Lesen";
 "team.sharePermission.none" = "Kein Zugriff";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "Gib einen Teamnamen ein";
+"team.error.teamNameTooLong" = "Der Teamname darf höchstens 30 Zeichen haben";
+"team.error.emptyFolderName" = "Gib einen Ordnernamen ein";
+"team.error.folderNameTooLong" = "Der Ordnername darf höchstens 30 Zeichen haben";
+"team.error.notAuthorized" = "Du hast keine Berechtigung dafür";
+"team.error.teamNotFound" = "Lobpreisteam nicht gefunden";
+"team.error.memberNotFound" = "Mitglied nicht gefunden";
+"team.error.cannotRemoveLeader" = "Die Leitung kann nicht entfernt werden. Übertrage die Leitung zuerst an ein anderes Mitglied.";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "Team-Informationen";
+"team.diag.name" = "Name";
+"team.diag.kind" = "Typ";
+"team.diag.zoneOwner" = "Eigentümer der geteilten Zone";
+"team.diag.teamID" = "Team-ID";
+"team.diag.loading" = "Wird geladen…";
+"team.diag.shareError" = "Fehler beim Abrufen der Freigabe: %@";
+"team.diag.noShare" = "Noch keine Freigabe (keine Mitglieder eingeladen).";
+"team.diag.noParticipants" = "Keine Teilnehmer";
+"team.diag.section.participants" = "Freigabe-Teilnehmer · Annahme";
+"team.diag.participants.footer" = "Nur Teilnehmer mit „Angenommen“ sehen das Team auf ihrem Gerät. „Ausstehend (eingeladen)“ heißt, sie haben noch nicht angenommen — das Team erscheint bei ihnen nicht.";
+"team.diag.section.members" = "Synchronisierte Mitglieder (%d lokal)";
+"team.diag.members.empty" = "Noch keine";
+"team.diag.noName" = "(kein Name)";
+"team.diag.section.sync" = "Synchronisierungsstatus";
+"team.diag.syncing" = "Synchronisiert";
+"team.diag.lastSync" = "Letzte Synchronisierung";
+"team.diag.lastError" = "Letzter Fehler";
+"team.diag.none" = "Keiner";
+"team.diag.applied" = "Empfangen (übernommen)";
+"team.diag.pushed" = "Gesendet (gesichert)";
+"team.diag.merged" = "Konflikte zusammengeführt";
+"team.diag.deleted" = "Löschungen übernommen";
+"team.diag.retries" = "Wiederholungen";
+"team.diag.partialFailures" = "Teilweise Fehler";
+"team.diag.totalMergedRetries" = "Gesamt Zusammenführungen · Wiederholungen";
+"team.diag.section.metrics" = "Sync-Kennzahlen (letzter Lauf)";
+"team.diag.metrics.footer" = "„Konflikte zusammengeführt“ zählt gleichzeitige Bearbeitungen, die verlustfrei kombiniert wurden. Steigen die „Teilweisen Fehler“ weiter, prüfe die Berechtigungen (nur Lesen) oder dein Netzwerk.";
+"team.yes" = "Ja";
+"team.no" = "Nein";

@@ -957,3 +957,45 @@
 "team.sharePermission.readWrite" = "Leitura e escrita";
 "team.sharePermission.readOnly" = "Somente leitura";
 "team.sharePermission.none" = "Sem acesso";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "Digite um nome para a equipe";
+"team.error.teamNameTooLong" = "O nome da equipe deve ter no máximo 30 caracteres";
+"team.error.emptyFolderName" = "Digite um nome para a pasta";
+"team.error.folderNameTooLong" = "O nome da pasta deve ter no máximo 30 caracteres";
+"team.error.notAuthorized" = "Você não tem permissão para fazer isso";
+"team.error.teamNotFound" = "Equipe de louvor não encontrada";
+"team.error.memberNotFound" = "Membro não encontrado";
+"team.error.cannotRemoveLeader" = "O líder não pode ser removido. Transfira a liderança para outro membro primeiro.";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "Informações da equipe";
+"team.diag.name" = "Nome";
+"team.diag.kind" = "Tipo";
+"team.diag.zoneOwner" = "Proprietário da zona compartilhada";
+"team.diag.teamID" = "ID da equipe";
+"team.diag.loading" = "Carregando…";
+"team.diag.shareError" = "Erro ao consultar o compartilhamento: %@";
+"team.diag.noShare" = "Ainda não há compartilhamento (nenhum membro convidado).";
+"team.diag.noParticipants" = "Sem participantes";
+"team.diag.section.participants" = "Participantes · Aceitação";
+"team.diag.participants.footer" = "Somente participantes “Aceito” veem a equipe no aparelho deles. “Pendente (convidado)” significa que ainda não aceitaram, então a equipe não aparece.";
+"team.diag.section.members" = "Membros sincronizados (%d locais)";
+"team.diag.members.empty" = "Nenhum ainda";
+"team.diag.noName" = "(sem nome)";
+"team.diag.section.sync" = "Status da sincronização";
+"team.diag.syncing" = "Sincronizando";
+"team.diag.lastSync" = "Última sincronização";
+"team.diag.lastError" = "Último erro";
+"team.diag.none" = "Nenhum";
+"team.diag.applied" = "Recebido (aplicado)";
+"team.diag.pushed" = "Enviado (salvo)";
+"team.diag.merged" = "Conflitos mesclados";
+"team.diag.deleted" = "Exclusões aplicadas";
+"team.diag.retries" = "Tentativas";
+"team.diag.partialFailures" = "Falhas parciais";
+"team.diag.totalMergedRetries" = "Total mesclagens · tentativas";
+"team.diag.section.metrics" = "Métricas de sincronização (última execução)";
+"team.diag.metrics.footer" = "“Conflitos mesclados” conta edições simultâneas combinadas sem perda. Se “Falhas parciais” continuar subindo, verifique as permissões (somente leitura) ou sua rede.";
+"team.yes" = "Sim";
+"team.no" = "Não";

@@ -957,3 +957,45 @@
 "team.sharePermission.readWrite" = "Lectura y escritura";
 "team.sharePermission.readOnly" = "Solo lectura";
 "team.sharePermission.none" = "Sin acceso";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "Escribe un nombre para el equipo";
+"team.error.teamNameTooLong" = "El nombre del equipo no puede superar los 30 caracteres";
+"team.error.emptyFolderName" = "Escribe un nombre para la carpeta";
+"team.error.folderNameTooLong" = "El nombre de la carpeta no puede superar los 30 caracteres";
+"team.error.notAuthorized" = "No tienes permiso para hacer esto";
+"team.error.teamNotFound" = "No se encontró el equipo de alabanza";
+"team.error.memberNotFound" = "No se encontró el miembro";
+"team.error.cannotRemoveLeader" = "No se puede quitar al líder. Transfiere primero el liderazgo a otro miembro.";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "Información del equipo";
+"team.diag.name" = "Nombre";
+"team.diag.kind" = "Tipo";
+"team.diag.zoneOwner" = "Propietario de la zona compartida";
+"team.diag.teamID" = "ID del equipo";
+"team.diag.loading" = "Cargando…";
+"team.diag.shareError" = "Error al consultar el uso compartido: %@";
+"team.diag.noShare" = "Todavía no se comparte (sin miembros invitados).";
+"team.diag.noParticipants" = "Sin participantes";
+"team.diag.section.participants" = "Participantes · Aceptación";
+"team.diag.participants.footer" = "Solo los participantes «Aceptado» ven el equipo en su dispositivo. «Pendiente (invitado)» significa que aún no han aceptado, así que el equipo no les aparece.";
+"team.diag.section.members" = "Miembros sincronizados (%d locales)";
+"team.diag.members.empty" = "Todavía ninguno";
+"team.diag.noName" = "(sin nombre)";
+"team.diag.section.sync" = "Estado de sincronización";
+"team.diag.syncing" = "Sincronizando";
+"team.diag.lastSync" = "Última sincronización";
+"team.diag.lastError" = "Último error";
+"team.diag.none" = "Ninguno";
+"team.diag.applied" = "Recibido (aplicado)";
+"team.diag.pushed" = "Enviado (guardado)";
+"team.diag.merged" = "Conflictos combinados";
+"team.diag.deleted" = "Eliminaciones aplicadas";
+"team.diag.retries" = "Reintentos";
+"team.diag.partialFailures" = "Fallos parciales";
+"team.diag.totalMergedRetries" = "Total combinados · reintentos";
+"team.diag.section.metrics" = "Métricas de sincronización (última ejecución)";
+"team.diag.metrics.footer" = "«Conflictos combinados» cuenta las ediciones simultáneas unidas sin pérdida. Si «Fallos parciales» sigue subiendo, revisa los permisos (solo lectura) o tu red.";
+"team.yes" = "Sí";
+"team.no" = "No";

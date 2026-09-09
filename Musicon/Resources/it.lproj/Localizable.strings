@@ -959,3 +959,45 @@
 "team.sharePermission.readWrite" = "Lettura e scrittura";
 "team.sharePermission.readOnly" = "Solo lettura";
 "team.sharePermission.none" = "Nessun accesso";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "Inserisci un nome per il team";
+"team.error.teamNameTooLong" = "Il nome del team non può superare i 30 caratteri";
+"team.error.emptyFolderName" = "Inserisci un nome per la cartella";
+"team.error.folderNameTooLong" = "Il nome della cartella non può superare i 30 caratteri";
+"team.error.notAuthorized" = "Non hai l'autorizzazione per farlo";
+"team.error.teamNotFound" = "Team di lode non trovato";
+"team.error.memberNotFound" = "Membro non trovato";
+"team.error.cannotRemoveLeader" = "Il responsabile non può essere rimosso. Trasferisci prima la guida a un altro membro.";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "Informazioni sul team";
+"team.diag.name" = "Nome";
+"team.diag.kind" = "Tipo";
+"team.diag.zoneOwner" = "Proprietario della zona condivisa";
+"team.diag.teamID" = "ID del team";
+"team.diag.loading" = "Caricamento…";
+"team.diag.shareError" = "Errore nel recupero della condivisione: %@";
+"team.diag.noShare" = "Nessuna condivisione ancora (nessun membro invitato).";
+"team.diag.noParticipants" = "Nessun partecipante";
+"team.diag.section.participants" = "Partecipanti · Accettazione";
+"team.diag.participants.footer" = "Solo i partecipanti «Accettato» vedono il team sul loro dispositivo. «In attesa (invitato)» significa che non hanno ancora accettato, quindi il team non compare.";
+"team.diag.section.members" = "Membri sincronizzati (%d in locale)";
+"team.diag.members.empty" = "Ancora nessuno";
+"team.diag.noName" = "(senza nome)";
+"team.diag.section.sync" = "Stato della sincronizzazione";
+"team.diag.syncing" = "Sincronizzazione";
+"team.diag.lastSync" = "Ultima sincronizzazione";
+"team.diag.lastError" = "Ultimo errore";
+"team.diag.none" = "Nessuno";
+"team.diag.applied" = "Ricevuti (applicati)";
+"team.diag.pushed" = "Inviati (salvati)";
+"team.diag.merged" = "Conflitti uniti";
+"team.diag.deleted" = "Eliminazioni applicate";
+"team.diag.retries" = "Tentativi";
+"team.diag.partialFailures" = "Errori parziali";
+"team.diag.totalMergedRetries" = "Totale unioni · tentativi";
+"team.diag.section.metrics" = "Metriche di sincronizzazione (ultima esecuzione)";
+"team.diag.metrics.footer" = "«Conflitti uniti» conta le modifiche simultanee combinate senza perdite. Se gli «Errori parziali» continuano ad aumentare, controlla le autorizzazioni (sola lettura) o la rete.";
+"team.yes" = "Sì";
+"team.no" = "No";

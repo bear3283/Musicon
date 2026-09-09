@@ -959,3 +959,45 @@
 "team.sharePermission.readWrite" = "Read & write";
 "team.sharePermission.readOnly" = "Read only";
 "team.sharePermission.none" = "No access";
+
+/* Worship Team — Errors */
+"team.error.emptyTeamName" = "Enter a team name";
+"team.error.teamNameTooLong" = "Team names must be 30 characters or fewer";
+"team.error.emptyFolderName" = "Enter a folder name";
+"team.error.folderNameTooLong" = "Folder names must be 30 characters or fewer";
+"team.error.notAuthorized" = "You don't have permission to do this";
+"team.error.teamNotFound" = "Worship team not found";
+"team.error.memberNotFound" = "Member not found";
+"team.error.cannotRemoveLeader" = "The leader can't be removed. Transfer leadership to another member first.";
+
+/* Worship Team — Sharing Diagnostics */
+"team.diag.section.info" = "Team Info";
+"team.diag.name" = "Name";
+"team.diag.kind" = "Type";
+"team.diag.zoneOwner" = "Shared zone owner";
+"team.diag.teamID" = "Team ID";
+"team.diag.loading" = "Loading…";
+"team.diag.shareError" = "Share lookup error: %@";
+"team.diag.noShare" = "No share yet (no members invited).";
+"team.diag.noParticipants" = "No participants";
+"team.diag.section.participants" = "Share Participants · Acceptance";
+"team.diag.participants.footer" = "Only 'Accepted' participants can see the team on their device. 'Pending (invited)' means they haven't accepted yet, so the team won't appear for them.";
+"team.diag.section.members" = "Synced Members (%d local)";
+"team.diag.members.empty" = "None yet";
+"team.diag.noName" = "(no name)";
+"team.diag.section.sync" = "Sync Status";
+"team.diag.syncing" = "Syncing";
+"team.diag.lastSync" = "Last sync";
+"team.diag.lastError" = "Last error";
+"team.diag.none" = "None";
+"team.diag.applied" = "Received (applied)";
+"team.diag.pushed" = "Sent (saved)";
+"team.diag.merged" = "Conflicts merged";
+"team.diag.deleted" = "Deletions applied";
+"team.diag.retries" = "Retries";
+"team.diag.partialFailures" = "Partial failures";
+"team.diag.totalMergedRetries" = "Total merges · retries";
+"team.diag.section.metrics" = "Sync Metrics (last run)";
+"team.diag.metrics.footer" = "'Conflicts merged' counts simultaneous edits combined without loss. If 'Partial failures' keeps rising, check permissions (read-only) or your network.";
+"team.yes" = "Yes";
+"team.no" = "No";
