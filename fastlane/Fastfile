@@ -56,7 +56,13 @@ platform :ios do
       project: "Musicon.xcodeproj",
       scheme: "Musicon",
       configuration: "Release",
-      export_method: "app-store"
+      export_method: "app-store",
+      # 아카이브는 성공하는데 export 에서 "Provisioning profile ... doesn't include signing
+      # certificate" 로 죽던 문제(2026-09-11). 캐시된 Xcode 관리 프로파일이 현재 배포
+      # 인증서를 포함하지 않아서였다. 자동 서명 + 프로파일 갱신 허용으로 재발급받게 한다.
+      xcargs: "-allowProvisioningUpdates",
+      export_xcargs: "-allowProvisioningUpdates",
+      export_options: { signingStyle: "automatic" }
     )
     upload_to_testflight(
       api_key: api_key,
