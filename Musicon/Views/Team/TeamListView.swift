@@ -17,6 +17,9 @@ struct TeamListView: View {
 
     @State private var showingCreateSheet = false
     @State private var errorBannerDismissed = false
+    #if DEBUG
+    @State private var showingSchemaSeed = false
+    #endif
     @StateObject private var sync = TeamSyncService.shared
     @StateObject private var cloudKit = CloudKitManager.shared
 
@@ -90,9 +93,21 @@ struct TeamListView: View {
                         } label: {
                             Image(systemName: "arrow.clockwise")
                         }
-                        .accessibilityLabel("새로고침")
+                        .accessibilityLabel(LocalizedString.teamRefresh.localized)
                     }
                 }
+                #if DEBUG
+                // 팀이 하나도 없어도 닿아야 한다 — 깨끗한 시뮬레이터에서 스키마부터
+                // 만드는 상황이 바로 그 경우라, 팀 상세 안의 진단 화면으로는 못 들어간다.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingSchemaSeed = true
+                    } label: {
+                        Image(systemName: "wrench.and.screwdriver")
+                    }
+                    .accessibilityLabel("팀 스키마 시딩 (디버그)")
+                }
+                #endif
             }
             .navigationDestination(for: WorshipTeam.self) { team in
                 TeamDetailView(team: team)
@@ -100,6 +115,11 @@ struct TeamListView: View {
             .sheet(isPresented: $showingCreateSheet) {
                 CreateTeamView()
             }
+            #if DEBUG
+            .sheet(isPresented: $showingSchemaSeed) {
+                TeamSchemaSeedView()
+            }
+            #endif
             .task {
                 // 탭 진입 시 1회 자동 동기화(다기기 팀 발견 포함). P2d에서 푸시 기반 실시간으로 확장.
                 await sync.pullAllTeams(context: modelContext)
@@ -117,10 +137,10 @@ struct TeamListView: View {
             Image(systemName: "icloud.slash")
                 .foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 1) {
-                Text("iCloud 로그인이 필요합니다")
+                Text(LocalizedString.teamICloudRequiredTitle.localized)
                     .font(.labelLarge)
                     .foregroundStyle(Color.textPrimary)
-                Text("팀 공유·동기화는 iCloud 로그인 후 사용할 수 있어요")
+                Text(LocalizedString.teamICloudRequiredMessage.localized)
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
             }
@@ -138,18 +158,18 @@ struct TeamListView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 1) {
-                Text("동기화에 실패했습니다")
+                Text(LocalizedString.teamSyncFailedTitle.localized)
                     .font(.labelLarge)
                     .foregroundStyle(Color.textPrimary)
                 // 실제 에러 사유를 그대로 노출 — 고정 문구는 원인 진단에 도움이 안 돼
                 // 실제 CKError 설명을 보여줌(네트워크/권한/스키마 등 구분 가능).
-                Text(sync.lastSyncError?.localizedDescription ?? "네트워크·iCloud 로그인을 확인해주세요")
+                Text(sync.lastSyncError?.localizedDescription ?? LocalizedString.teamSyncFailedFallback.localized)
                     .font(.labelMedium)
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(4)
             }
             Spacer()
-            Button("다시 시도") {
+            Button(LocalizedString.teamRetry.localized) {
                 errorBannerDismissed = false
                 Task { await sync.pullAllTeams(context: modelContext) }
             }
@@ -196,11 +216,11 @@ struct TeamListView: View {
                 .foregroundStyle(Color.brandAccent)
 
             VStack(spacing: Spacing.sm) {
-                Text("아직 찬양팀이 없습니다")
+                Text(LocalizedString.teamEmptyTitle.localized)
                     .font(.sectionTitle)
                     .foregroundStyle(Color.textPrimary)
 
-                Text("찬양팀을 만들어 곡과 콘티를\n팀원들과 함께 관리해보세요")
+                Text(LocalizedString.teamEmptyDescription.localized)
                     .font(.bodyMedium)
                     .foregroundStyle(Color.textSecondary)
                     .multilineTextAlignment(.center)
@@ -209,7 +229,7 @@ struct TeamListView: View {
             Button {
                 showingCreateSheet = true
             } label: {
-                Label("찬양팀 만들기", systemImage: "plus")
+                Label(LocalizedString.teamCreateTitle.localized, systemImage: "plus")
                     .font(.cardTitle)
                     .padding(.horizontal, Spacing.lg)
                     .padding(.vertical, Spacing.md)
@@ -249,7 +269,7 @@ struct TeamRowCard: View {
                 HStack(spacing: 4) {
                     Image(systemName: team.isSharedWithMe ? "person.2.fill" : "person.fill")
                         .font(.system(size: 11))
-                    Text(team.isSharedWithMe ? "공유받은 팀" : "내가 만든 팀")
+                    Text((team.isSharedWithMe ? LocalizedString.teamBadgeShared : LocalizedString.teamBadgeOwned).localized)
                         .font(.labelLarge)
                 }
                 .foregroundStyle(Color.textSecondary)

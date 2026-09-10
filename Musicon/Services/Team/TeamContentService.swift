@@ -164,6 +164,37 @@ struct TeamContentService {
         return teamSong
     }
 
+    /// 콘티 안의 곡(SetlistItem)을 팀 자료실로 복제 추가. 값 복사만 수행 → 원본 무영향.
+    ///
+    /// 콘티 곡은 원곡의 복제본이라 콘티에서 다듬은 버전이 개인 라이브러리에는 없다.
+    /// SetlistItemToSongService.saveAsNewSong을 거치면 개인 저장소에 원치 않는 곡이
+    /// 생기고 제목에 "수정본" 접미사가 붙으므로, 여기서 TeamSong으로 직접 매핑한다.
+    /// 제목은 콘티에서 쓰던 이름 그대로 — 팀원에게는 그 이름이 맞다.
+    @discardableResult
+    func addSong(fromSetlistItem item: SetlistItem, toTeam teamID: UUID, folderID: UUID? = nil) -> TeamSong {
+        let teamSong = TeamSong(
+            teamID: teamID,
+            folderID: folderID,
+            // 콘티 곡이 원곡과 연결돼 있으면 출처를 보존, 아니면 nil
+            originPersonalSongID: item.originalSong?.id,
+            title: item.title,
+            key: item.key,
+            tempo: item.tempo,
+            timeSignature: item.timeSignature,
+            notes: item.notes,
+            youtubeLink: item.youtubeLink,
+            sheetMusicImages: item.sheetMusicImages,
+            sectionsJSON: Self.sectionsJSON(from: item.sections),
+            lastEditedByUserID: TeamCurrentUser.id
+        )
+        teamSong.sectionPinsJSON = item.sectionPinsJSON
+        teamSong.chordPinsJSON = item.chordPinsJSON
+        teamSong.annotationDataPerImage = item.annotationDataPerImage
+        teamSong.annotationCanvasSizesJSON = item.annotationCanvasSizesJSON
+        context.insert(teamSong)
+        return teamSong
+    }
+
     /// 개인 콘티를 팀으로 복제 추가(항목 포함). 값 복사만 수행 → 원본 무영향.
     @discardableResult
     func addSetlist(_ setlist: Setlist, toTeam teamID: UUID, folderID: UUID? = nil) -> TeamSetlist {

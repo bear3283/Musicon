@@ -48,11 +48,11 @@ struct TeamSetlistDetailView: View {
                 Menu {
                     if canEdit {
                         Button { showingReorder = true } label: {
-                            Label("곡 순서 변경", systemImage: "arrow.up.arrow.down")
+                            Label(LocalizedString.teamSetlistReorder.localized, systemImage: "arrow.up.arrow.down")
                         }
                     } else if canRequest {
                         Button { showingRequest = true } label: {
-                            Label("수정 요청", systemImage: "exclamationmark.bubble")
+                            Label(LocalizedString.teamRequestAction.localized, systemImage: "exclamationmark.bubble")
                         }
                     }
                     Menu {
@@ -72,7 +72,7 @@ struct TeamSetlistDetailView: View {
                     Button {
                         importToMyLibrary()
                     } label: {
-                        Label("내 콘티로 가져오기", systemImage: "square.and.arrow.down")
+                        Label(LocalizedString.teamImportSetlist.localized, systemImage: "square.and.arrow.down")
                     }
                     Button {
                         Task { await shareSetlist() }
@@ -95,17 +95,17 @@ struct TeamSetlistDetailView: View {
         .sheet(isPresented: $showingRequest) {
             TeamEditRequestView(teamID: setlist.teamID, targetType: .setlist, targetID: setlist.id, targetTitle: setlist.title)
         }
-        .alert("내 콘티로 가져왔습니다", isPresented: $showingImportSuccess) {
+        .alert(LocalizedString.teamImportSetlistSuccessTitle.localized, isPresented: $showingImportSuccess) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
         } message: {
-            Text("'\(setlist.title)'이(가) 내 콘티 목록에 복사되었습니다. 팀 콘티와 별개로 자유롭게 수정할 수 있습니다.")
+            Text(LocalizedString.teamImportSetlistSuccessMessage.localized(setlist.title))
         }
         .sheet(isPresented: $showingShare) {
             if let shareURL {
                 ShareActivityView(
                     url: shareURL,
                     title: setlist.title,
-                    subtitle: "Musicon에서 공유됨",
+                    subtitle: LocalizedString.teamShareSubtitle.localized,
                     previewImage: shareImage,
                     onComplete: { _ in
                         showingShare = false
@@ -114,7 +114,7 @@ struct TeamSetlistDetailView: View {
                 )
             }
         }
-        .alert("공유 오류", isPresented: .constant(shareError != nil)) {
+        .alert(LocalizedString.teamShareError.localized, isPresented: .constant(shareError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareError = nil }
         } message: {
             Text(shareError?.localizedDescription ?? "")
@@ -193,14 +193,14 @@ private struct TeamSetlistReorderView: View {
                 .onMove(perform: moveItems)
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("곡 순서 변경")
+            .navigationTitle(LocalizedString.teamSetlistReorder.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("취소") { dismiss() }
+                    Button(LocalizedString.actionCancel.localized) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("완료") { commitReorder(); dismiss() }.fontWeight(.semibold)
+                    Button(LocalizedString.actionDone.localized) { commitReorder(); dismiss() }.fontWeight(.semibold)
                 }
             }
             .onAppear {

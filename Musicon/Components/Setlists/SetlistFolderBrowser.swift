@@ -15,6 +15,9 @@ struct SetlistFolderBrowser: View {
     @Binding var currentFolder: Folder?
     @Binding var layout: String   // "grid" | "list"
 
+    /// 폴더 콘텐츠 실제 높이 — 상한보다 짧으면 그만큼만 차지하도록
+    @State private var folderContentHeight: CGFloat = 0
+
     private var displayedFolders: [Folder] {
         let kids = currentFolder == nil ? rootFolders : (currentFolder?.children ?? [])
         return kids.sorted { $0.sortOrder < $1.sortOrder }
@@ -29,24 +32,44 @@ struct SetlistFolderBrowser: View {
         withAnimation(MusiconMotion.snap) { currentFolder = folder.parent }
     }
 
+    /// 폴더 영역 높이 상한. 넘으면 이 안에서만 스크롤된다.
+    /// 상한이 없으면 폴더가 많을 때 헤더가 화면을 잠식하고 콘티 목록이 밀려난다.
+    private var folderAreaMaxHeight: CGFloat {
+        layout == "grid" ? 200 : 150
+    }
+
+    /// 폴더 영역이 상한보다 짧으면 스크롤을 꺼서 목록 스크롤 제스처를 방해하지 않는다
+    private var folderAreaScrollDisabled: Bool {
+        folderContentHeight <= folderAreaMaxHeight
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // 뒤로가기 스와이프는 헤더 행에만 건다.
+            // 예전엔 폴더 영역 전체에 걸려 있어서, 이 영역에서 시작한 드래그가
+            // 콘티 목록 스크롤로 이어지지 않고 제스처가 서로 경쟁했다.
             header
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 24)
+                        .onEnded { value in
+                            if value.translation.width > 60 && abs(value.translation.height) < 44 {
+                                goBack()
+                            }
+                        }
+                )
 
             if !displayedFolders.isEmpty {
-                if layout == "grid" {
-                    LazyVGrid(columns: gridColumns, spacing: 10) {
-                        ForEach(displayedFolders) { folder in
-                            folderCard(folder)
+                ScrollView(.vertical, showsIndicators: true) {
+                    folderContent
+                        .onGeometryChange(for: CGFloat.self) { proxy in
+                            proxy.size.height
+                        } action: { height in
+                            folderContentHeight = height
                         }
-                    }
-                } else {
-                    VStack(spacing: 6) {
-                        ForEach(displayedFolders) { folder in
-                            folderRow(folder)
-                        }
-                    }
                 }
+                .frame(height: min(max(folderContentHeight, 1), folderAreaMaxHeight))
+                .scrollDisabled(folderAreaScrollDisabled)
             } else if currentFolder != nil {
                 Text(LocalizedString.folderBrowserEmptySubfolders.localized)
                     .font(.cardCaption)
@@ -57,16 +80,23 @@ struct SetlistFolderBrowser: View {
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)
         .padding(.bottom, 4)
-        .contentShape(Rectangle())
-        // 폴더 영역 오른쪽 스와이프 → 상위 폴더로 (폴더 진입 상태에서만)
-        .gesture(
-            DragGesture(minimumDistance: 24)
-                .onEnded { value in
-                    if value.translation.width > 60 && abs(value.translation.height) < 44 {
-                        goBack()
-                    }
+    }
+
+    @ViewBuilder
+    private var folderContent: some View {
+        if layout == "grid" {
+            LazyVGrid(columns: gridColumns, spacing: 10) {
+                ForEach(displayedFolders) { folder in
+                    folderCard(folder)
                 }
-        )
+            }
+        } else {
+            VStack(spacing: 6) {
+                ForEach(displayedFolders) { folder in
+                    folderRow(folder)
+                }
+            }
+        }
     }
 
     // MARK: - Header (breadcrumb + layout toggle)

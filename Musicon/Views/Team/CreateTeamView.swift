@@ -29,10 +29,10 @@ struct CreateTeamView: View {
                         previewHeader
 
                         VStack(alignment: .leading, spacing: Spacing.sm) {
-                            Text("팀 이름")
+                            Text(LocalizedString.teamNameLabel.localized)
                                 .font(.labelLarge)
                                 .foregroundStyle(Color.textSecondary)
-                            TextField("예: 새벽예배 찬양팀", text: $name)
+                            TextField(LocalizedString.teamNamePlaceholder.localized, text: $name)
                                 .font(.cardTitle)
                                 .padding(Spacing.md)
                                 .background(
@@ -47,20 +47,20 @@ struct CreateTeamView: View {
                     .padding(Spacing.lg)
                 }
             }
-            .navigationTitle("찬양팀 만들기")
+            .navigationTitle(LocalizedString.teamCreateTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("취소") { dismiss() }
+                    Button(LocalizedString.actionCancel.localized) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("만들기") { createTeam() }
+                    Button(LocalizedString.teamCreateAction.localized) { createTeam() }
                         .fontWeight(.semibold)
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .alert("오류", isPresented: .constant(errorMessage != nil)) {
-                Button("확인", role: .cancel) { errorMessage = nil }
+            .alert(LocalizedString.errorTitle.localized, isPresented: .constant(errorMessage != nil)) {
+                Button(LocalizedString.actionConfirm.localized, role: .cancel) { errorMessage = nil }
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -81,7 +81,7 @@ struct CreateTeamView: View {
                         .font(.system(size: 34, weight: .semibold))
                         .foregroundStyle(.white)
                 }
-                Text(name.isEmpty ? "팀 이름" : name)
+                Text(name.isEmpty ? LocalizedString.teamNameLabel.localized : name)
                     .font(.cardTitle)
                     .foregroundStyle(name.isEmpty ? Color.textSecondary : Color.textPrimary)
             }
@@ -94,7 +94,7 @@ struct CreateTeamView: View {
 
     private var iconPicker: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("아이콘")
+            Text(LocalizedString.teamIconLabel.localized)
                 .font(.labelLarge)
                 .foregroundStyle(Color.textSecondary)
             LazyVGrid(columns: columns, spacing: Spacing.md) {
@@ -118,7 +118,7 @@ struct CreateTeamView: View {
 
     private var colorPicker: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("색상")
+            Text(LocalizedString.teamColorLabel.localized)
                 .font(.labelLarge)
                 .foregroundStyle(Color.textSecondary)
             LazyVGrid(columns: columns, spacing: Spacing.md) {

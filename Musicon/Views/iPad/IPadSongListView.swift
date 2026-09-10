@@ -69,7 +69,9 @@ struct SongListContentView: View {
             }
         }
         .navigationTitle(LocalizedString.songsTitle.localized)
-        .searchable(text: $vm.searchText, prompt: LocalizedString.songsSearch.localized)
+        .searchable(text: $vm.searchText,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: LocalizedString.songsSearch.localized)
         .tint(Color.brandAccent)
         .navigationDestination(for: Song.self) { song in
             SongDetailView(song: song)

@@ -42,7 +42,7 @@ struct TeamMemberView: View {
                         memberRow(member)
                     }
                 } header: {
-                    Text("팀원 (\(members.count))")
+                    Text(LocalizedString.teamMembersCount.localized(members.count))
                 }
 
                 // 공유 관리(소유자) — 초대·참가자 제거는 시스템 공유 관리에서
@@ -52,21 +52,21 @@ struct TeamMemberView: View {
                             Task { await prepareAndPresentShare() }
                         } label: {
                             HStack {
-                                Label("공유 관리 · 팀원 초대", systemImage: "person.2.badge.gearshape")
+                                Label(LocalizedString.teamMemberShareManage.localized, systemImage: "person.2.badge.gearshape")
                                 Spacer()
                                 if isPreparingShare { ProgressView() }
                             }
                         }
                         .disabled(isPreparingShare)
                     } footer: {
-                        Text("팀원 초대와 제거는 '공유 관리'에서 합니다. 목록에서 제거해도 클라우드 접근은 공유 관리에서 참가자를 빼야 완전히 해제됩니다.")
+                        Text(LocalizedString.teamMemberShareManageFooter.localized)
                     }
                 }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
         }
-        .navigationTitle("팀원 관리")
+        .navigationTitle(LocalizedString.teamMenuMembers.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // 내가 소유한 팀에서 멤버 관리 권한이 있으면 초대(CKShare). 공유받은 팀은 재공유 불가.
@@ -79,7 +79,7 @@ struct TeamMemberView: View {
                         else { Image(systemName: "person.badge.plus") }
                     }
                     .disabled(isPreparingShare)
-                    .accessibilityLabel("팀원 초대하기")
+                    .accessibilityLabel(LocalizedString.teamInviteA11y.localized)
                 }
             }
         }
@@ -91,30 +91,30 @@ struct TeamMemberView: View {
                 TeamShareSheet(share: activeShare, container: TeamSyncService.shared.container, teamName: team.name)
             }
         }
-        .alert("오류", isPresented: .constant(errorMessage != nil)) {
-            Button("확인", role: .cancel) { errorMessage = nil }
+        .alert(LocalizedString.errorTitle.localized, isPresented: .constant(errorMessage != nil)) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }
         .confirmationDialog(
-            "팀장을 위임할까요?",
+            LocalizedString.teamTransferConfirmTitle.localized,
             isPresented: Binding(get: { transferTarget != nil }, set: { if !$0 { transferTarget = nil } }),
             titleVisibility: .visible,
             presenting: transferTarget
         ) { target in
-            Button("\(target.displayName)님에게 위임", role: .destructive) { transferLeadership(to: target) }
-            Button("취소", role: .cancel) { transferTarget = nil }
+            Button(LocalizedString.teamTransferConfirmAction.localized(target.displayName), role: .destructive) { transferLeadership(to: target) }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { transferTarget = nil }
         } message: { target in
-            Text("\(target.displayName)님이 팀장이 되고, 나는 부팀장이 됩니다. 팀장 권한(역할·권한 관리)이 넘어갑니다.")
+            Text(LocalizedString.teamTransferConfirmMessage.localized(target.displayName))
         }
         .confirmationDialog(
-            "팀원을 제거할까요?",
+            LocalizedString.teamRemoveConfirmTitle.localized,
             isPresented: Binding(get: { removeTarget != nil }, set: { if !$0 { removeTarget = nil } }),
             titleVisibility: .visible,
             presenting: removeTarget
         ) { target in
-            Button("\(target.displayName)님 제거", role: .destructive) { removeMember(target) }
-            Button("취소", role: .cancel) { removeTarget = nil }
+            Button(LocalizedString.teamRemoveConfirmAction.localized(target.displayName), role: .destructive) { removeMember(target) }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { removeTarget = nil }
         } message: { target in
-            Text("\(target.displayName)님이 팀원 목록에서 제거됩니다. 클라우드 접근을 완전히 해제하려면 '공유 관리'에서 참가자도 빼주세요.")
+            Text(LocalizedString.teamRemoveConfirmMessage.localized(target.displayName))
         }
         .onAppear(perform: reload)
     }
@@ -129,7 +129,7 @@ struct TeamMemberView: View {
                 HStack(spacing: 6) {
                     Text(member.displayName).font(.cardSubtitle).foregroundStyle(Color.textPrimary)
                     if member.userID == TeamCurrentUser.id {
-                        Text("나")
+                        Text(LocalizedString.teamMe.localized)
                             .font(.labelSmall)
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(Capsule().fill(Color.brandAccent.opacity(0.15)))
@@ -141,7 +141,7 @@ struct TeamMemberView: View {
             Spacer()
             if canManageRoles && member.userID != TeamCurrentUser.id {
                 Menu {
-                    Section("역할") {
+                    Section(LocalizedString.teamRoleSection.localized) {
                         ForEach(TeamRole.allCases, id: \.self) { role in
                             Button {
                                 changeRole(member, to: role)
@@ -152,19 +152,19 @@ struct TeamMemberView: View {
                         }
                     }
                     Button { permissionTarget = member } label: {
-                        Label("개별 권한 설정", systemImage: "slider.horizontal.3")
+                        Label(LocalizedString.teamPermissionCustom.localized, systemImage: "slider.horizontal.3")
                     }
                     // 팀장 위임(S6) — 현재 팀장만, 상대가 팀장이 아닐 때
                     if iAmLeader && member.role != .leader {
                         Button {
                             transferTarget = member
                         } label: {
-                            Label("팀장 위임", systemImage: "crown")
+                            Label(LocalizedString.teamTransfer.localized, systemImage: "crown")
                         }
                     }
                     if member.role != .leader {
                         Button(role: .destructive) { removeTarget = member } label: {
-                            Label("팀에서 제거", systemImage: "person.badge.minus")
+                            Label(LocalizedString.teamRemove.localized, systemImage: "person.badge.minus")
                         }
                     }
                 } label: {
@@ -190,7 +190,7 @@ struct TeamMemberView: View {
             activeShare = share
             showingShareSheet = true
         } catch {
-            errorMessage = "초대 준비 실패: \(error.localizedDescription)"
+            errorMessage = LocalizedString.teamInvitePrepareFailed.localized(error.localizedDescription)
         }
     }
 
@@ -245,28 +245,31 @@ struct MemberPermissionView: View {
     @State private var useOverride = false
 
     private let allPerms: [(TeamPermission, String)] = [
-        (.viewContent, "콘티 보기"),
-        (.requestEdit, "수정 요청"),
-        (.comment, "코멘트"),
-        (.editContent, "곡/콘티 수정"),
-        (.deleteContent, "곡/콘티 삭제"),
-        (.manageFolders, "폴더 관리"),
-        (.approveRequests, "수정요청 승인"),
-        (.manageMembers, "팀원 추가/삭제")
+        (.viewContent, LocalizedString.teamPermissionViewContent.localized),
+        (.requestEdit, LocalizedString.teamPermissionRequestEdit.localized),
+        (.comment, LocalizedString.teamPermissionComment.localized),
+        (.editContent, LocalizedString.teamPermissionEditContent.localized),
+        (.deleteContent, LocalizedString.teamPermissionDeleteContent.localized),
+        (.manageFolders, LocalizedString.teamPermissionManageFolders.localized),
+        (.approveRequests, LocalizedString.teamPermissionApproveRequests.localized),
+        (.manageMembers, LocalizedString.teamPermissionManageMembers.localized)
     ]
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("개별 권한 사용", isOn: $useOverride)
-                    Text(useOverride ? "역할 기본 권한 대신 아래 설정을 사용합니다." : "역할(\(member.role.displayName)) 기본 권한을 사용합니다.")
+                    Toggle(LocalizedString.teamPermissionUseOverride.localized, isOn: $useOverride)
+                    Text(useOverride
+                         ? LocalizedString.teamPermissionOverrideOn.localized
+                         : LocalizedString.teamPermissionOverrideOff.localized(member.role.displayName))
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
                 }
                 if useOverride {
-                    Section("권한") {
-                        ForEach(allPerms, id: \.1) { perm, label in
+                    Section(LocalizedString.teamPermissionSection.localized) {
+                        // 라벨은 언어마다 바뀌므로 식별자는 권한 비트값으로 고정한다
+                        ForEach(allPerms, id: \.0.rawValue) { perm, label in
                             Toggle(label, isOn: Binding(
                                 get: { selected.contains(perm) },
                                 set: { on in
@@ -277,12 +280,12 @@ struct MemberPermissionView: View {
                     }
                 }
             }
-            .navigationTitle("\(member.displayName) 권한")
+            .navigationTitle(LocalizedString.teamPermissionTitle.localized(member.displayName))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("취소") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button(LocalizedString.actionCancel.localized) { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("저장") { save() }.fontWeight(.semibold)
+                    Button(LocalizedString.actionSave.localized) { save() }.fontWeight(.semibold)
                 }
             }
             .onAppear {

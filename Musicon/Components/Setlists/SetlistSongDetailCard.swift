@@ -29,6 +29,14 @@ struct SetlistSongDetailCard: View {
     // 콘티에서 다듬은 곡을 개인 라이브러리의 새 곡으로 저장(승격)
     @State private var showingSavedAsSongAlert = false
     @State private var savedSongTitle = ""
+
+    // 콘티 곡 → 팀 자료실
+    @State private var showingTeamPicker = false
+    @State private var showingAddedToTeamAlert = false
+    @State private var addedTeamName = ""
+    /// 편집 권한이 있는 팀이 하나라도 있는지 — 없으면 메뉴 항목 자체를 숨긴다.
+    /// 매 렌더마다 저장소 B를 조회하지 않도록 onAppear에서 한 번만 계산.
+    @State private var hasEditableTeam = false
     @State private var selectedSheetImageIndex: Int? = nil   // 악보 탭 → 바로 핀·필기 편집
     // Phase 2: 정보 섹션 인라인 편집 상태 (구조는 SetlistItemStructureSection 자체 관리)
     @State private var editingInfo = false
@@ -132,6 +140,17 @@ struct SetlistSongDetailCard: View {
         } message: {
             Text(LocalizedString.setlistSaveAsSongSuccess.localized(savedSongTitle))
         }
+        .sheet(isPresented: $showingTeamPicker) {
+            TeamTargetPicker(itemTitle: item.title) { teamID, folderID in
+                addToTeamLibrary(teamID: teamID, folderID: folderID)
+            }
+        }
+        .alert(LocalizedString.teamAddToLibrarySuccessTitle.localized, isPresented: $showingAddedToTeamAlert) {
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) {}
+        } message: {
+            Text(LocalizedString.teamAddToLibrarySuccessMessage.localized(item.title, addedTeamName))
+        }
+        .onAppear { refreshEditableTeamFlag() }
     }
 
     /// 콘티에서 다듬은 이 곡을 개인 라이브러리의 새 곡으로 저장(원곡·콘티와 독립).
@@ -139,6 +158,42 @@ struct SetlistSongDetailCard: View {
         let song = SetlistItemToSongService.saveAsNewSong(item, into: modelContext)
         savedSongTitle = song.title
         showingSavedAsSongAlert = true
+    }
+
+    /// 편집 권한 있는 팀 존재 여부 — 메뉴 노출 판단용
+    private func refreshEditableTeamFlag() {
+        let ctx = TeamDataStore.container.mainContext
+        let service = TeamService(context: ctx)
+        let all = (try? ctx.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+        hasEditableTeam = all.contains { team in
+            ((try? service.myMembership(in: team))??.can(.editContent)) ?? false
+        }
+    }
+
+    /// 콘티 곡을 팀 자료실로 값 복사 추가.
+    /// 개인 저장소(A)에서 읽어 팀 저장소(B)에 쓰는 단방향 복사 — 두 컨테이너를 섞지 않는다.
+    private func addToTeamLibrary(teamID: UUID, folderID: UUID?) {
+        let ctx = TeamDataStore.container.mainContext
+        let service = TeamContentService(context: ctx)
+        let teamSong = service.addSong(fromSetlistItem: item, toTeam: teamID, folderID: folderID)
+
+        TeamActivityService(context: ctx).log(
+            teamID: teamID,
+            targetType: .song,
+            targetID: teamSong.id,
+            changeType: .songAdded,
+            summary: TeamActivityService.addedSummary(title: item.title, isSetlist: false)
+        )
+        try? service.save()
+
+        let teams = (try? ctx.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+        let team = teams.first { $0.id == teamID }
+        addedTeamName = team?.name ?? LocalizedString.teamNameFallback.localized
+        showingAddedToTeamAlert = true
+
+        if let team {
+            Task { await TeamSyncService.shared.sync(team: team, context: ctx) }
+        }
     }
 
     // MARK: - Portrait Layout (기존)
@@ -315,16 +370,39 @@ struct SetlistSongDetailCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Button {
-                saveAsNewSong()
-            } label: {
-                Image(systemName: "square.and.arrow.down")
-                    .font(isIPad ? .title2 : .body)
-                    .foregroundStyle(Color.accentGold)
+            // 콘티 곡을 밖으로 내보내는 동작 모음.
+            // 편집 권한 있는 팀이 없으면 항목이 하나뿐이라 Menu 대신 단일 버튼으로 둔다.
+            if hasEditableTeam {
+                Menu {
+                    Button {
+                        saveAsNewSong()
+                    } label: {
+                        Label(LocalizedString.setlistSaveAsSong.localized,
+                              systemImage: "square.and.arrow.down")
+                    }
+                    Button {
+                        showingTeamPicker = true
+                    } label: {
+                        Label(LocalizedString.teamAddToLibrary.localized, systemImage: "person.3")
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(isIPad ? .title2 : .body)
+                        .foregroundStyle(Color.accentGold)
+                }
+                .accessibilityLabel(LocalizedString.setlistSaveAsSong.localized)
+            } else {
+                Button {
+                    saveAsNewSong()
+                } label: {
+                    Image(systemName: "square.and.arrow.down")
+                        .font(isIPad ? .title2 : .body)
+                        .foregroundStyle(Color.accentGold)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(LocalizedString.setlistSaveAsSong.localized)
+                .accessibilityHint(LocalizedString.setlistSaveAsSongHint.localized)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(LocalizedString.setlistSaveAsSong.localized)
-            .accessibilityHint(LocalizedString.setlistSaveAsSongHint.localized)
 
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { editingInfo.toggle() }

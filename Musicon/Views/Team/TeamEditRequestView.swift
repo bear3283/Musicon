@@ -23,25 +23,25 @@ struct TeamEditRequestView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("대상") {
+                Section(LocalizedString.teamRequestTarget.localized) {
                     Text(targetTitle).foregroundStyle(Color.textPrimary)
                 }
-                Section("요청 내용") {
-                    TextField("예: 2절 키를 A로 올려주세요", text: $message, axis: .vertical)
+                Section(LocalizedString.teamRequestContent.localized) {
+                    TextField(LocalizedString.teamRequestPlaceholder.localized, text: $message, axis: .vertical)
                         .lineLimit(3...8)
                 }
                 Section {
-                    Text("요청은 팀장과 부팀장에게 전달됩니다. 승인되면 변경이 적용됩니다.")
+                    Text(LocalizedString.teamRequestFooter.localized)
                         .font(.labelMedium)
                         .foregroundStyle(Color.textSecondary)
                 }
             }
-            .navigationTitle("수정 요청")
+            .navigationTitle(LocalizedString.teamRequestAction.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("취소") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button(LocalizedString.actionCancel.localized) { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("보내기") { submit() }.fontWeight(.semibold)
+                    Button(LocalizedString.teamRequestSend.localized) { submit() }.fontWeight(.semibold)
                         .disabled(message.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }

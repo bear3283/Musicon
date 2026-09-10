@@ -63,36 +63,151 @@ final class TeamSyncService: ObservableObject {
         print("[TeamSync] zone ready: \(zoneID.zoneName)")
     }
 
+    /// Production에 배포된 번호형 에셋 슬롯 수 = 팀 곡/콘티항목 하나가 가질 수 있는 최대 악보 장수.
+    ///
+    /// 2026-09-03 배포. Production 스키마 필드는 **삭제가 불가능**하므로 이 값은 줄일 수 없고,
+    /// 늘리려면 더 큰 값으로 재시딩 후 재배포해야 한다. 이 상한 자체를 없애려면 번호 필드를
+    /// 단일 묶음 에셋으로 바꿔야 한다(구조 개선 별건).
+    static let deployedImageSlots = 30
+
     #if DEBUG
-    /// 디버그 전용: `TeamMembership`·`TeamSetlistItem` 레코드 타입에 `updatedAt` 필드가
-    /// CloudKit **Development** 스키마에 자동 생성되도록, 임시 존에 해당 필드만 담은 최소 레코드를 저장한다.
-    /// (개발 빌드 = Development 환경 → 필드 자동 생성 → 이후 대시보드에서 Deploy Schema Changes 로 Production 반영)
+    /// 디버그 전용: 팀 레코드 타입 8종의 **모든 필드**를 CloudKit **Development** 스키마에 생성한다.
+    ///
+    /// ⚠️ 이게 왜 필요한가 — Production 스키마는 잠겨 있어서 **없는 필드로 저장하면 레코드가 거부**된다.
+    /// Development는 자동 생성해 주므로, 시딩 당시 nil이었던 옵셔널 필드는 Production에 영영 없는 채로
+    /// 남고, 사용자가 그 값을 처음 채우는 순간 push가 실패한다. `atomically: false` + 부분 실패라
+    /// **배너도 안 뜨고 조용히 누락**된다. 실제로 2026-09-03 점검에서 이렇게 빠져 있었다:
+    ///   · TeamSong.folderID           → 폴더에 넣은 팀 곡이 동기화 안 됨
+    ///   · TeamSong.sheetMusicImage_2+ → 악보 3장부터 실패 (Production에 _0, _1 뿐)
+    ///   · TeamSong.annotation_1+      → 두 번째 이미지 필기부터 실패
+    ///   · TeamSetlistItem.notes / chordPinsJSON / annotationCanvasSizesJSON / annotation_0 → 전부 없음
+    ///
+    /// 필드 목록을 손으로 나열하지 않고 **실제 컨버터**(`TeamRecordConverter.record(from:)`)에
+    /// 통과시킨다 — 손으로 복제하면 컨버터가 바뀔 때 조용히 어긋나서 같은 사고가 반복된다.
+    /// 모든 옵셔널을 채운 인스턴스를 만들어 넣으므로, 컨버터가 쓸 수 있는 필드는 전부 생성된다.
+    ///
     /// 스키마 필드는 레코드/존을 지워도 유지되므로 저장 직후 임시 존을 정리한다.
-    func seedUpdatedAtSchemaFields() async throws -> String {
+    /// 실행 후 대시보드 Development에서 확인 → **Deploy Schema Changes** 로 Production 반영.
+    ///
+    /// - Parameter imageSlots: 생성할 번호형 에셋 슬롯 수(`sheetMusicImage_0...`, `annotation_0...`).
+    ///   곡 하나가 가질 수 있는 최대 악보 장수를 정하는 값이다. 이 한계 자체를 없애려면
+    ///   번호 필드를 단일 묶음 에셋으로 바꿔야 한다(구조 개선 별건).
+    ///
+    ///   ⚠️ 시딩은 **추가만** 한다. 이미 만들어진 슬롯은 이 값을 낮춰도 사라지지 않는다
+    ///   (CloudKit에 스키마 필드 삭제 API가 없음 — 대시보드에서 수동 삭제해야 함).
+    ///   그래서 기본값은 **Production에 실제 배포된 슬롯 수와 일치시킨다**(2026-09-03 기준 30).
+    ///   더 작게 두면 환경 초기화 후 재시딩했을 때 Dev가 Prod보다 좁아져 혼란만 생긴다.
+    func seedTeamSchemaFields(imageSlots: Int = TeamSyncService.deployedImageSlots) async throws -> String {
         let zoneID = CKRecordZone.ID(zoneName: "SchemaSeedZone", ownerName: CKCurrentUserDefaultName)
         _ = try await privateDB.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
 
-        let now = Date()
-        let membership = CKRecord(
-            recordType: TeamRecordType.membership.rawValue,
-            recordID: CKRecord.ID(recordName: "seed-membership-updatedAt", zoneID: zoneID))
-        membership["updatedAt"] = now as CKRecordValue
-        let setlistItem = CKRecord(
-            recordType: TeamRecordType.setlistItem.rawValue,
-            recordID: CKRecord.ID(recordName: "seed-setlistItem-updatedAt", zoneID: zoneID))
-        setlistItem["updatedAt"] = now as CKRecordValue
+        let records = Self.schemaSeedRecords(in: zoneID, imageSlots: imageSlots)
 
         // .allKeys: 재실행 시 기존 seed 레코드가 남아 있어도 변경 태그 충돌 없이 덮어씀.
         let result = try await privateDB.modifyRecords(
-            saving: [membership, setlistItem], deleting: [], savePolicy: .allKeys)
-        for (_, r) in result.saveResults {
-            if case .failure(let err) = r { throw err }
+            saving: records, deleting: [], savePolicy: .allKeys)
+        for (id, r) in result.saveResults {
+            // 하나라도 실패하면 그 타입은 필드가 안 생긴 것 → 조용히 넘기지 않고 던진다.
+            if case .failure(let err) = r {
+                throw NSError(domain: "TeamSchemaSeed", code: 1, userInfo: [
+                    NSLocalizedDescriptionKey: "\(id.recordName): \(err.localizedDescription)"
+                ])
+            }
         }
 
         // 스키마 필드는 남고 임시 데이터만 정리(실패해도 필드 생성은 유효 → 무시).
         _ = try? await privateDB.modifyRecordZones(saving: [], deleting: [zoneID])
 
-        return "TeamMembership.updatedAt · TeamSetlistItem.updatedAt 시딩 완료 (Development). 대시보드에서 확인 후 Deploy Schema Changes 하세요."
+        let summary = records
+            .map { "\($0.recordType)(\($0.allKeys().count))" }
+            .joined(separator: ", ")
+        return "시딩 완료 — \(summary). 에셋 슬롯 \(imageSlots)개. 대시보드 Development에서 확인 후 Deploy Schema Changes 하세요."
+    }
+
+    /// 모든 옵셔널 필드가 채워진 시딩용 레코드 8종. 컨버터를 그대로 통과시켜 필드 이름·타입을 보장한다.
+    private static func schemaSeedRecords(in zoneID: CKRecordZone.ID, imageSlots: Int) -> [CKRecord] {
+        let now = Date()
+        let teamID = UUID()
+        // 빈 Data는 CKAsset 업로드가 불안정하므로 1바이트를 채운다.
+        // **슬롯 수 + 1** 장을 넣는다 — 컨버터는 슬롯을 넘길 때만 배열 필드(sheetMusicAssets 등)를
+        // 쓰므로, 딱 슬롯 수만 넣으면 그 필드가 스키마에 안 생긴다. 두 경로를 모두 태워야 한다.
+        let blobs = Array(repeating: Data([0x00]), count: max(0, imageSlots) + 1)
+
+        let team = WorshipTeam(name: "SchemaSeed", ownerUserID: "seed", inviteCode: "SEEDSEED")
+
+        let membership = TeamMembership(
+            teamID: teamID, userID: "seed", displayName: "SchemaSeed",
+            role: .leader,
+            permissionOverride: .all,   // 옵셔널 permissionOverrideRaw 채우기
+            status: .active)
+        membership.updatedAt = now
+
+        let folder = TeamFolder(
+            teamID: teamID, name: "SchemaSeed", sortOrder: 0,
+            parentID: UUID())           // 옵셔널 parentID 채우기
+
+        let song = TeamSong(
+            teamID: teamID,
+            folderID: UUID(),           // ← Production에 없던 필드
+            originPersonalSongID: UUID(),
+            title: "SchemaSeed",
+            key: "C", tempo: 120, timeSignature: "4/4",
+            notes: "seed", youtubeLink: "seed",
+            sheetMusicImages: blobs,
+            sectionsJSON: "[]",
+            lastEditedByUserID: "seed")
+        song.sectionPinsJSON = "[]"
+        song.chordPinsJSON = "[]"
+        song.annotationDataPerImage = blobs
+        song.annotationCanvasSizesJSON = "[]"
+
+        let setlist = TeamSetlist(
+            teamID: teamID,
+            folderID: UUID(),
+            originPersonalSetlistID: UUID(),
+            title: "SchemaSeed",
+            performanceDate: now,
+            notes: "seed",
+            lastEditedByUserID: "seed")
+
+        let item = TeamSetlistItem(
+            order: 0, title: "SchemaSeed",
+            key: "C", tempo: 120, timeSignature: "4/4",
+            notes: "seed",              // ← Production에 없던 필드
+            youtubeLink: "seed",
+            sheetMusicImages: blobs,
+            sectionsJSON: "[]")
+        item.sectionPinsJSON = "[]"
+        item.chordPinsJSON = "[]"       // ← Production에 없던 필드
+        item.annotationDataPerImage = blobs
+        item.annotationCanvasSizesJSON = "[]"   // ← Production에 없던 필드
+        item.updatedAt = now
+
+        let log = TeamChangeLogEntry(
+            teamID: teamID, targetType: .song, targetID: UUID(),
+            changeType: .comment, authorUserID: "seed", authorName: "SchemaSeed",
+            summaryText: "seed",
+            diffJSON: "{}")             // 옵셔널 diffJSON 채우기
+
+        let request = TeamEditRequest(
+            teamID: teamID, targetType: .song, targetID: UUID(),
+            requesterUserID: "seed", requesterName: "SchemaSeed",
+            message: "seed",
+            proposedDiffJSON: "{}",     // 옵셔널
+            status: .approved)
+        request.reviewedByUserID = "seed"   // 옵셔널
+        request.reviewedAt = now            // 옵셔널
+
+        return [
+            TeamRecordConverter.record(from: team, in: zoneID),
+            TeamRecordConverter.record(from: membership, in: zoneID),
+            TeamRecordConverter.record(from: folder, in: zoneID),
+            TeamRecordConverter.record(from: song, in: zoneID),
+            TeamRecordConverter.record(from: setlist, in: zoneID),
+            TeamRecordConverter.record(from: item, setlistID: setlist.id, in: zoneID),
+            TeamRecordConverter.record(from: log, in: zoneID),
+            TeamRecordConverter.record(from: request, in: zoneID)
+        ]
     }
     #endif
 
@@ -125,6 +240,7 @@ final class TeamSyncService: ObservableObject {
             }
             // pull 먼저: 서버 최신을 받은 뒤 로컬 변경을 올림 → 무분별한 덮어쓰기 방지
             try await pull(zoneID: zoneID, database: db, context: context)
+            await pruneChangeLogs(team: team, context: context)
             try await push(team: team, context: context)
             print("[TeamSync] sync complete: \(team.name)\(team.isSharedWithMe ? " [shared]" : "")")
         } catch {
@@ -293,6 +409,10 @@ final class TeamSyncService: ObservableObject {
 
     // MARK: - Upload (push)
 
+    /// CloudKit 단일 `modifyRecords` 요청에 담을 최대 레코드 수.
+    /// 서버 한도(약 400개)보다 여유 있게 잡는다 — 초과하면 `limitExceeded` 로 **요청 전체가** 실패한다.
+    static let maxRecordsPerRequest = 200
+
     func push(team: WorshipTeam, context: ModelContext) async throws {
         let zoneID = Self.zoneID(for: team)
         let db = database(for: team)
@@ -300,17 +420,33 @@ final class TeamSyncService: ObservableObject {
         guard !records.isEmpty else { return }
         // 낙관적 동시성: 각 레코드는 보존된 변경 태그로 push(.ifServerRecordUnchanged).
         // 서버가 그새 바뀌었으면 3-way 병합으로 무손실 재조정(B). 부분 성공 허용(atomically:false).
-        try await saveWithMerge(records, to: db, context: context, teamName: team.name, attempt: 0)
+        //
+        // 한 번에 다 보내지 않고 나눠 보낸다. `recordsForTeam` 은 팀의 **모든** 레코드를 모으므로
+        // 자료가 쌓이면 요청 한도를 넘고, 그러면 그 팀의 push 가 통째로 실패한다.
+        for chunk in records.chunked(into: Self.maxRecordsPerRequest) {
+            try await saveWithMerge(chunk, to: db, context: context, teamName: team.name, attempt: 0)
+        }
     }
 
     /// `.ifServerRecordUnchanged` 저장 + `serverRecordChanged` 발생 시 3-way 필드 병합 후 재시도(무손실 B).
     /// 병합 결과는 로컬에 반영하고 서버 태그로 재저장 — 라이브락 방지 위해 최대 2회 재시도.
     private func saveWithMerge(_ records: [CKRecord], to db: CKDatabase, context: ModelContext, teamName: String, attempt: Int) async throws {
-        let result = try await withRetry("push (\(records.count) recs)") {
-            try await db.modifyRecords(
-                saving: records, deleting: [],
-                savePolicy: .ifServerRecordUnchanged, atomically: false
-            )
+        let result: (saveResults: [CKRecord.ID: Result<CKRecord, Error>], deleteResults: [CKRecord.ID: Result<Void, Error>])
+        do {
+            result = try await withRetry("push (\(records.count) recs)") {
+                try await db.modifyRecords(
+                    saving: records, deleting: [],
+                    savePolicy: .ifServerRecordUnchanged, atomically: false
+                )
+            }
+        } catch let error as CKError where error.code == .limitExceeded && records.count > 1 {
+            // 청크가 여전히 크다(레코드 수뿐 아니라 에셋 크기 합계로도 걸린다).
+            // 절반으로 쪼개 재시도 — Apple 이 권장하는 처리 방식.
+            let mid = records.count / 2
+            print("[TeamSync] ⚠️ limitExceeded (\(records.count) recs) — 절반으로 분할 재시도")
+            try await saveWithMerge(Array(records[..<mid]), to: db, context: context, teamName: teamName, attempt: attempt)
+            try await saveWithMerge(Array(records[mid...]), to: db, context: context, teamName: teamName, attempt: attempt)
+            return
         }
         var savedCount = 0
         var merged: [CKRecord] = []
@@ -323,6 +459,10 @@ final class TeamSyncService: ObservableObject {
                 guard let ck = error as? CKError, ck.code == .serverRecordChanged, let server = ck.serverRecord else {
                     stats.lastPartialFailures += 1   // D1: 충돌 아닌 저장 실패
                     print("[TeamSync] ⚠️ push save failed (\(recordID.recordName)): \(error.localizedDescription)")
+                    // 부분 실패를 조용히 삼키지 않는다. Production 스키마에 없는 필드로 저장하면
+                    // 이 경로로 영구 실패하는데, 예전엔 로그만 남아 "동기화된 줄 알았는데 팀원에게
+                    // 안 간" 상태를 아무도 몰랐다. 일시적 에러(네트워크 등)만 계속 무시한다.
+                    if !Self.isTransient(error) { lastSyncError = error }
                     continue
                 }
                 if let client = ck.clientRecord {
@@ -346,6 +486,18 @@ final class TeamSyncService: ObservableObject {
         if !merged.isEmpty && attempt < 2 {
             try await saveWithMerge(merged, to: db, context: context, teamName: teamName, attempt: attempt + 1)
         }
+    }
+
+    /// 오래된 변경 로그를 잘라내고 CloudKit 에도 전파. pull 직후·push 직전에 돌린다
+    /// (pull 로 막 내려받은 것까지 포함해 자르고, 잘라낸 뒤의 목록만 올리도록).
+    ///
+    /// 삭제를 클라우드에 전파하지 않으면 다음 pull 에서 그대로 다시 내려와 프루닝이 무의미해진다.
+    private func pruneChangeLogs(team: WorshipTeam, context: ModelContext) async {
+        let removed = TeamActivityService(context: context).pruneChangeLogs(teamID: team.id)
+        guard !removed.isEmpty else { return }
+        try? context.save()
+        await deleteFromCloud(recordIDs: removed, for: team)
+        print("[TeamSync] pruned \(removed.count) change logs (\(team.name))")
     }
 
     /// 팀에 속한 모든 로컬 레코드를 CKRecord 배열로 수집.
@@ -489,8 +641,11 @@ final class TeamSyncService: ObservableObject {
         let db = database(for: team)
         let ckIDs = recordIDs.map { CKRecord.ID(recordName: $0.uuidString, zoneID: zoneID) }
         do {
-            _ = try await withRetry("delete (\(ckIDs.count) recs)") {
-                try await db.modifyRecords(saving: [], deleting: ckIDs, savePolicy: .changedKeys, atomically: false)
+            // 저장과 마찬가지로 나눠 보낸다(로그 프루닝처럼 한 번에 수백 건이 될 수 있다).
+            for chunk in ckIDs.chunked(into: Self.maxRecordsPerRequest) {
+                _ = try await withRetry("delete (\(chunk.count) recs)") {
+                    try await db.modifyRecords(saving: [], deleting: chunk, savePolicy: .changedKeys, atomically: false)
+                }
             }
             print("[TeamSync] deleted \(ckIDs.count) records from cloud (\(team.name))")
         } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
@@ -604,5 +759,18 @@ enum TeamLeftZoneStore {
         let remaining = current.intersection(zoneNames)   // 아직 서버에 남은 존만 톰스톤 유지
         guard remaining != current else { return }
         UserDefaults.standard.set(Array(remaining), forKey: key)
+    }
+}
+
+// MARK: - Batching
+
+extension Array {
+    /// 고정 크기로 나눈다. CloudKit 은 단일 요청에 담을 수 있는 레코드 수·크기에 한도가 있어
+    /// 한 번에 다 보내면 `limitExceeded` 로 **요청 전체가** 실패한다.
+    func chunked(into size: Int) -> [[Element]] {
+        guard size > 0, count > size else { return isEmpty ? [] : [self] }
+        return stride(from: 0, to: count, by: size).map {
+            Array(self[$0..<Swift.min($0 + size, count)])
+        }
     }
 }

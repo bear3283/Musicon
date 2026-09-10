@@ -23,6 +23,11 @@ struct SheetMusicPageView: View {
     var sessionAnnotation: PKDrawing? = nil
     var sessionCanvasSize: CGSize? = nil
 
+    /// 전체 페이지 기준 절대 인덱스 — 이미지 캐시 키.
+    let pageIndex: Int
+    /// 디코드 결과 캐시. 호출 측(뷰어)이 소유해 페이지 전환 시 창을 옮긴다.
+    @ObservedObject var imageCache: SheetMusicImageCache
+
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
@@ -52,10 +57,13 @@ struct SheetMusicPageView: View {
 
     var isIPad: Bool { DeviceType.isIPad }
 
-    /// 이미지 방향 판별 (가로 악보: width > height)
+    /// 이미지 방향 판별 (가로 악보: width > height).
+    /// 크기만 필요하므로 **픽셀을 디코드하지 않는다** — 캐시가 헤더만 읽어 준다.
+    /// (예전엔 여기서 `UIImage(data:)` 로 전체를 디코드했고, computed property 라
+    ///  body 가 평가될 때마다 반복됐다.)
     var imageIsLandscape: Bool {
-        guard let img = UIImage(data: imageData) else { return false }
-        return img.size.width > img.size.height
+        guard let size = imageCache.size(at: pageIndex, data: imageData) else { return false }
+        return size.width > size.height
     }
 
     var body: some View {
@@ -237,7 +245,7 @@ struct SheetMusicPageView: View {
 
     @ViewBuilder
     private func sheetMusicImageView(geometry: GeometryProxy? = nil) -> some View {
-        if let uiImage = UIImage(data: imageData) {
+        if let uiImage = imageCache.image(at: pageIndex, data: imageData) {
             let imagePins = item.pins(forImageIndex: imageIndex)
             let imageChordPins = item.chordPins(forImageIndex: imageIndex)
             let annotationDrawing: PKDrawing = {

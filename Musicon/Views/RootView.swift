@@ -57,6 +57,18 @@ struct RootView: View {
     @State private var acceptedTeamName: String?
     @State private var shareFailedMessage: String?
 
+    #if DEBUG
+    /// `-TeamSchemaSeed` 실행 인자로 시딩 화면을 바로 띄운다.
+    /// 탭 이동 없이 한 줄로 실행할 수 있어야 스키마 배포가 반복 가능한 작업이 된다:
+    /// `xcrun simctl launch <udid> com.bear3745.Musicon -TeamSchemaSeed`
+    @State private var showingSchemaSeed = ProcessInfo.processInfo.arguments.contains("-TeamSchemaSeed")
+        || ProcessInfo.processInfo.arguments.contains("-TeamSchemaSeedRun")
+
+    /// `-AnnotationProbeRun` / `-AnnotationProbeClean` — 개인 데이터의 필기 CKAsset 필드 프로브.
+    /// 자세한 배경은 AnnotationAssetProbe 참조.
+    @State private var probeResult: String?
+    #endif
+
     var body: some View {
         Group {
             if DeviceType.isIPad {
@@ -104,6 +116,25 @@ struct RootView: View {
         } message: {
             Text(shareFailedMessage ?? "")
         }
+        #if DEBUG
+        .sheet(isPresented: $showingSchemaSeed) {
+            TeamSchemaSeedView()
+        }
+        .task {
+            let args = ProcessInfo.processInfo.arguments
+            let ctx = MusiconApp.sharedModelContainer.mainContext
+            do {
+                if args.contains("-AnnotationProbeClean") {
+                    let n = try AnnotationAssetProbe.deleteExisting(context: ctx)
+                    print("[AnnotationProbe] 정리 완료: \(n)개 삭제")
+                } else if args.contains("-AnnotationProbeRun") {
+                    probeResult = try AnnotationAssetProbe.run(context: ctx)
+                }
+            } catch {
+                print("[AnnotationProbe] ❌ 실패: \(error)")
+            }
+        }
+        #endif
     }
 
     @ViewBuilder

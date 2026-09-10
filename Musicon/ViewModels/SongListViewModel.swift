@@ -83,11 +83,15 @@ final class SongListViewModel {
         var result = songs
 
         if !searchText.isEmpty {
-            result = result.filter {
-                $0.title.localizedStandardContains(searchText) ||
-                ($0.key?.localizedStandardContains(searchText) ?? false) ||
-                ($0.tempo != nil && "\($0.tempo!)".contains(searchText)) ||
-                ($0.timeSignature?.localizedStandardContains(searchText) ?? false)
+            // 제목만으로는 곡이 많아질수록 못 찾는다 → 메모·태그명까지 확장.
+            // 섹션·폴더는 곡 수 × 섹션 수만큼 비교가 늘어나고 이 메서드는 매 렌더 호출되므로 제외.
+            result = result.filter { song in
+                song.title.localizedStandardContains(searchText) ||
+                (song.key?.localizedStandardContains(searchText) ?? false) ||
+                (song.tempo != nil && "\(song.tempo!)".contains(searchText)) ||
+                (song.timeSignature?.localizedStandardContains(searchText) ?? false) ||
+                (song.notes?.localizedStandardContains(searchText) ?? false) ||
+                (song.tags?.contains { $0.name.localizedStandardContains(searchText) } ?? false)
             }
         }
 

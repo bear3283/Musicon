@@ -52,35 +52,61 @@ struct TeamActivityService {
         return all.filter { $0.teamID == teamID }
     }
 
+    // MARK: - Pruning
+
+    /// 팀당 보관할 변경 로그 최대 개수. 활동 피드는 "최근에 무슨 일이 있었나"를 보는 용도라
+    /// 무한 보관할 이유가 없다.
+    static let maxChangeLogsPerTeam = 300
+
+    /// 오래된 변경 로그를 잘라낸다. **로컬 삭제만 하고, 삭제된 ID를 돌려준다** —
+    /// 호출 측(TeamSyncService)이 CloudKit 에도 전파해야 다시 내려받지 않는다.
+    ///
+    /// ⚠️ 왜 필요한가: 로그는 무한 누적되는데 `recordsForTeam` 이 매 동기화마다 팀의 **모든**
+    /// 레코드를 push 한다. 로그만으로도 CloudKit 의 단일 요청 레코드 한도에 도달할 수 있고,
+    /// 그러면 그 팀의 동기화가 통째로 실패한다.
+    @discardableResult
+    func pruneChangeLogs(teamID: UUID, keeping limit: Int = maxChangeLogsPerTeam) -> [UUID] {
+        let logs = changeLogs(teamID: teamID)   // 최신순
+        guard logs.count > limit else { return [] }
+        let stale = logs[limit...]
+        let ids = stale.map(\.id)
+        stale.forEach { context.delete($0) }
+        return ids
+    }
+
     // MARK: - Summary Builders ("무엇을 어떻게")
 
     /// 곡 정보 변경 요약 — 변경된 필드만 "이전→이후"로 나열(R10).
     static func songInfoSummary(title: String, changes: [(field: String, old: String, new: String)]) -> String {
         let author = TeamCurrentUser.displayName
-        guard !changes.isEmpty else { return "\(author)님이 '\(title)' 정보를 수정했습니다" }
+        guard !changes.isEmpty else {
+            return LocalizedString.teamActivityInfoChangedGeneric.localized(author, title)
+        }
         let detail = changes.map { "\($0.field) \($0.old)→\($0.new)" }.joined(separator: ", ")
-        return "\(author)님이 '\(title)'의 \(detail)"
+        return LocalizedString.teamActivityInfoChangedDetail.localized(author, title, detail)
     }
 
     /// 곡 구조 수정 요약(R10).
     static func songStructureSummary(title: String) -> String {
-        "\(TeamCurrentUser.displayName)님이 '\(title)'의 곡 구조를 수정했습니다"
+        LocalizedString.teamActivityStructureEdited.localized(TeamCurrentUser.displayName, title)
     }
 
     /// 콘티 순서 수정 요약(R10).
     static func setlistReorderSummary(title: String) -> String {
-        "\(TeamCurrentUser.displayName)님이 '\(title)' 콘티의 곡 순서를 변경했습니다"
+        LocalizedString.teamActivitySetlistReordered.localized(TeamCurrentUser.displayName, title)
     }
 
     /// 곡 삭제 요약(R10).
     static func songRemovedSummary(title: String) -> String {
-        "\(TeamCurrentUser.displayName)님이 '\(title)' 곡을 삭제했습니다"
+        LocalizedString.teamActivitySongRemoved.localized(TeamCurrentUser.displayName, title)
     }
 
     /// 곡/콘티 추가 요약.
+    /// 종류 단어를 문장에 끼워 넣지 않고 완성 문장 두 개를 둔다 — 한국어 조사('을/를')는
+    /// 다른 언어에 없고, 어순도 달라 조각을 조립하면 문장이 무너진다.
     static func addedSummary(title: String, isSetlist: Bool) -> String {
-        let kind = isSetlist ? "콘티" : "곡"
-        return "\(TeamCurrentUser.displayName)님이 '\(title)' \(kind)을(를) 추가했습니다"
+        let key = isSetlist ? LocalizedString.teamActivityAddedSetlist : LocalizedString.teamActivityAddedSong
+        return key.localized(TeamCurrentUser.displayName, title)
     }
 
     // MARK: - Edit Request (R7)

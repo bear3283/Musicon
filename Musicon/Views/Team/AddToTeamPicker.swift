@@ -24,12 +24,41 @@ struct AddToTeamPicker: View {
     @State private var didInitMode = false
     @State private var selectedSongIDs: Set<UUID> = []
     @State private var selectedSetlistIDs: Set<UUID> = []
+    @State private var searchText = ""
+
+    // 정렬은 팀 자료실과 키를 공유 → 여기서 고른 순서 그대로 자료실에 보인다
+    @AppStorage(TeamLibraryPrefKey.songSort) private var songSort: SongSortOption = .titleAsc
+    @AppStorage(TeamLibraryPrefKey.setlistSort) private var setlistSort: SetlistSortOption = .createdAtDesc
 
     // 개인 데이터(저장소 A)에서 직접 로드
     @State private var personalSongs: [Song] = []
     @State private var personalSetlists: [Setlist] = []
 
     enum PickMode { case song, setlist }
+
+    // MARK: - 검색 + 정렬 적용
+
+    private var visibleSongs: [Song] {
+        var result = personalSongs
+        if !searchText.isEmpty {
+            result = result.filter {
+                $0.title.localizedStandardContains(searchText) ||
+                ($0.key?.localizedStandardContains(searchText) ?? false)
+            }
+        }
+        return result.sorted(using: songSort)
+    }
+
+    private var visibleSetlists: [Setlist] {
+        var result = personalSetlists
+        if !searchText.isEmpty {
+            result = result.filter { setlist in
+                setlist.title.localizedStandardContains(searchText) ||
+                (setlist.items ?? []).contains { $0.title.localizedStandardContains(searchText) }
+            }
+        }
+        return result.sorted(using: setlistSort)
+    }
 
     var body: some View {
         NavigationStack {
@@ -40,16 +69,24 @@ struct AddToTeamPicker: View {
                     if mode == .song { songList } else { setlistList }
                 }
             }
-            .navigationTitle("팀에 추가")
+            .navigationTitle(LocalizedString.teamAddToTeamTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $searchText,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: mode == .song
+                            ? LocalizedString.songsSearch.localized
+                            : LocalizedString.setlistsSearch.localized)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("취소") { dismiss() }
+                    Button(LocalizedString.actionCancel.localized) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("추가") { addSelected() }
-                        .fontWeight(.semibold)
-                        .disabled(selectedSongIDs.isEmpty && selectedSetlistIDs.isEmpty)
+                    HStack(spacing: 12) {
+                        sortMenu
+                        Button(LocalizedString.actionAdd.localized) { addSelected() }
+                            .fontWeight(.semibold)
+                            .disabled(selectedSongIDs.isEmpty && selectedSetlistIDs.isEmpty)
+                    }
                 }
             }
             .onAppear {
@@ -61,10 +98,38 @@ struct AddToTeamPicker: View {
 
     // MARK: - Mode Picker
 
+    /// 곡/콘티 목록과 동일한 정렬 메뉴 패턴
+    @ViewBuilder
+    private var sortMenu: some View {
+        Menu {
+            if mode == .song {
+                ForEach(SongSortOption.allCases) { option in
+                    Button {
+                        songSort = option
+                    } label: {
+                        Label(option.localizedName,
+                              systemImage: songSort == option ? "checkmark" : option.iconName)
+                    }
+                }
+            } else {
+                ForEach(SetlistSortOption.allCases) { option in
+                    Button {
+                        setlistSort = option
+                    } label: {
+                        Label(option.localizedName,
+                              systemImage: setlistSort == option ? "checkmark" : option.iconName)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down.circle")
+        }
+    }
+
     private var modePicker: some View {
         Picker("", selection: $mode) {
-            Text("곡").tag(PickMode.song)
-            Text("콘티").tag(PickMode.setlist)
+            Text(LocalizedString.teamTabSongs.localized).tag(PickMode.song)
+            Text(LocalizedString.teamTabSetlists.localized).tag(PickMode.setlist)
         }
         .pickerStyle(.segmented)
         .padding(Spacing.md)
@@ -74,11 +139,11 @@ struct AddToTeamPicker: View {
 
     private var songList: some View {
         Group {
-            if personalSongs.isEmpty {
-                emptyHint("추가할 곡이 없습니다")
+            if visibleSongs.isEmpty {
+                emptyHint((personalSongs.isEmpty ? LocalizedString.teamPickerNoSongs : LocalizedString.teamSearchNoResult).localized)
             } else {
                 List {
-                    ForEach(personalSongs) { song in
+                    ForEach(visibleSongs) { song in
                         selectableRow(
                             title: song.title,
                             subtitle: songSubtitle(song),
@@ -96,11 +161,11 @@ struct AddToTeamPicker: View {
 
     private var setlistList: some View {
         Group {
-            if personalSetlists.isEmpty {
-                emptyHint("추가할 콘티가 없습니다")
+            if visibleSetlists.isEmpty {
+                emptyHint((personalSetlists.isEmpty ? LocalizedString.teamPickerNoSetlists : LocalizedString.teamSearchNoResult).localized)
             } else {
                 List {
-                    ForEach(personalSetlists) { setlist in
+                    ForEach(visibleSetlists) { setlist in
                         selectableRow(
                             title: setlist.title,
                             subtitle: setlistSongNames(setlist),
@@ -150,7 +215,7 @@ struct AddToTeamPicker: View {
         var parts: [String] = []
         if let key = song.key { parts.append(key) }
         if let tempo = song.tempo { parts.append("\(tempo) BPM") }
-        return parts.isEmpty ? "정보 없음" : parts.joined(separator: " · ")
+        return parts.isEmpty ? LocalizedString.teamInfoNone.localized : parts.joined(separator: " · ")
     }
 
     /// 콘티에 포함된 곡 이름 목록(순서대로). 빈 콘티는 안내 문구.
@@ -159,7 +224,7 @@ struct AddToTeamPicker: View {
             .sorted { $0.order < $1.order }
             .map { $0.title.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-        guard !names.isEmpty else { return "곡 없음" }
+        guard !names.isEmpty else { return LocalizedString.teamSongsNone.localized }
         return names.joined(separator: ", ")
     }
 
