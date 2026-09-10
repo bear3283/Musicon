@@ -1,7 +1,9 @@
-v2.5.0 — Save Setlist Songs & Keep Your Settings
+v2.6.0 — Reliable team library sync
 
-• Save a song you tweaked in a setlist as a New Song in your library (marked "Revised")
-• Your last sort order, favorites, and other preferences now stick after restarting
-• Tidier iPad song & setlist detail screens: larger sheet music with info and structure together
-• More reliable team sharing (fixed a shared team reappearing after you leave it)
-• Various bug fixes
+• Fixed team content that silently failed to reach your teammates — songs placed in folders, songs with 3 or more sheets, and setlist song notes, chords and handwriting now sync correctly
+• Fixed songs with extensive handwriting failing to sync to iCloud
+• Worship team screens are now available in 10 languages
+• Added search and sorting to the team library and the "Add to team" picker
+• Add a song from a setlist straight to the team library
+• Faster page turns in the sheet music viewer
+• Fixed the search bar disappearing when scrolling; song search now also looks through notes and tags

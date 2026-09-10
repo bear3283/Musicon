@@ -1,7 +1,9 @@
-v2.5.0 — Enregistrer les morceaux & conserver vos réglages
+v2.6.0 — Synchronisation fiable de la bibliothèque d'équipe
 
-• Enregistrez un morceau modifié dans une setlist comme Nouveau morceau dans votre bibliothèque (marqué « révisé »)
-• Votre dernier tri, vos favoris et autres préférences sont désormais conservés après redémarrage
-• Écrans de détail iPad plus soignés : partition plus grande, infos et structure réunies
-• Partage d'équipe plus fiable (correction d'une équipe partagée qui réapparaissait après l'avoir quittée)
-• Corrections de bugs diverses
+• Correction du contenu d'équipe qui n'atteignait pas vos coéquipiers : les morceaux placés dans des dossiers, ceux comportant 3 partitions ou plus, ainsi que les notes, accords et annotations des morceaux de setlist se synchronisent désormais correctement
+• Correction des morceaux très annotés qui ne se synchronisaient pas avec iCloud
+• Les écrans de l'équipe de louange sont désormais disponibles en 10 langues
+• Recherche et tri dans la bibliothèque d'équipe et dans « Ajouter à l'équipe »
+• Ajoutez un morceau d'une setlist directement à la bibliothèque d'équipe
+• Changement de page plus rapide dans la visionneuse de partitions
+• Correction de la barre de recherche qui disparaissait au défilement ; la recherche inclut désormais les notes et les tags

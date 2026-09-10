@@ -1,7 +1,9 @@
-v2.5.0 — Salve músicas do setlist e mantenha seus ajustes
+v2.6.0 — Sincronização confiável da biblioteca da equipe
 
-• Salve uma música ajustada em um setlist como Nova música na sua biblioteca (marcada como "revisada")
-• Sua última ordenação, favoritos e outras preferências agora permanecem após reiniciar
-• Telas de detalhes do iPad mais organizadas: partitura maior com informações e estrutura juntas
-• Compartilhamento de equipe mais confiável (corrigido um time compartilhado que reaparecia após sair)
-• Várias correções de bugs
+• Corrigido o conteúdo da equipe que não chegava aos seus colegas: músicas em pastas, músicas com 3 ou mais partituras e as notas, acordes e anotações das músicas do repertório agora sincronizam corretamente
+• Corrigida a falha em que músicas com muitas anotações não sincronizavam com o iCloud
+• As telas do time de louvor agora estão disponíveis em 10 idiomas
+• Busca e ordenação na biblioteca da equipe e em "Adicionar à equipe"
+• Adicione uma música do repertório direto à biblioteca da equipe
+• Virada de página mais rápida no visualizador de partituras
+• Corrigida a barra de busca que sumia ao rolar; a busca agora inclui notas e etiquetas

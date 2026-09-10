@@ -1,7 +1,9 @@
-v2.5.0 — Setlist-Songs speichern & Einstellungen behalten
+v2.6.0 — Zuverlässige Synchronisierung der Team-Bibliothek
 
-• Speichere einen in einer Setlist angepassten Song als neuen Song in deiner Bibliothek (als „überarbeitet" markiert)
-• Zuletzt gewählte Sortierung, Favoriten und weitere Einstellungen bleiben nach dem Neustart erhalten
-• Aufgeräumte iPad-Detailansichten: größere Noten, Infos und Struktur auf einem Bildschirm
-• Zuverlässigeres Team-Teilen (Fehler behoben, bei dem ein geteiltes Team nach dem Verlassen wieder erschien)
-• Verschiedene Fehlerbehebungen
+• Behoben: Team-Inhalte erreichten die Teammitglieder nicht — Songs in Ordnern, Songs mit 3 oder mehr Notenblättern sowie Notizen, Akkorde und Handschrift von Setlist-Songs werden jetzt korrekt geteilt
+• Behoben: Songs mit umfangreicher Handschrift wurden nicht mit iCloud synchronisiert
+• Die Lobpreisteam-Ansichten sind jetzt in 10 Sprachen verfügbar
+• Suche und Sortierung in der Team-Bibliothek und unter „Zum Team hinzufügen"
+• Songs aus einer Setlist direkt zur Team-Bibliothek hinzufügen
+• Schnelleres Umblättern in der Notenansicht
+• Behoben: Suchleiste verschwand beim Scrollen; die Songsuche durchsucht jetzt auch Notizen und Tags

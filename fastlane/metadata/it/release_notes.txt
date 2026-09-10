@@ -1,7 +1,9 @@
-v2.5.0 — Salva i brani della scaletta e mantieni le impostazioni
+v2.6.0 — Sincronizzazione affidabile della libreria del team
 
-• Salva un brano modificato in una scaletta come Nuovo brano nella libreria (contrassegnato come «rivisto»)
-• L'ultimo ordinamento, i preferiti e altre preferenze ora restano dopo il riavvio
-• Schermate di dettaglio iPad più ordinate: spartito più grande con informazioni e struttura insieme
-• Condivisione del team più affidabile (risolto un team condiviso che riappariva dopo averlo lasciato)
-• Varie correzioni di bug
+• Risolto il problema per cui i contenuti del team non raggiungevano i compagni: i brani inseriti in cartelle, quelli con 3 o più spartiti e le note, gli accordi e le annotazioni dei brani della scaletta ora si sincronizzano correttamente
+• Risolto il problema dei brani con molte annotazioni che non si sincronizzavano con iCloud
+• Le schermate del team di lode sono ora disponibili in 10 lingue
+• Ricerca e ordinamento nella libreria del team e in "Aggiungi al team"
+• Aggiungi un brano da una scaletta direttamente alla libreria del team
+• Cambio pagina più rapido nel visualizzatore di spartiti
+• Risolta la barra di ricerca che spariva durante lo scorrimento; la ricerca ora include note e tag
