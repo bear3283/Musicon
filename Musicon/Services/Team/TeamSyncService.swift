@@ -240,6 +240,7 @@ final class TeamSyncService: ObservableObject {
             }
             // pull 먼저: 서버 최신을 받은 뒤 로컬 변경을 올림 → 무분별한 덮어쓰기 방지
             try await pull(zoneID: zoneID, database: db, context: context)
+            await pruneChangeLogs(team: team, context: context)
             try await push(team: team, context: context)
             print("[TeamSync] sync complete: \(team.name)\(team.isSharedWithMe ? " [shared]" : "")")
         } catch {
@@ -408,6 +409,10 @@ final class TeamSyncService: ObservableObject {
 
     // MARK: - Upload (push)
 
+    /// CloudKit 단일 `modifyRecords` 요청에 담을 최대 레코드 수.
+    /// 서버 한도(약 400개)보다 여유 있게 잡는다 — 초과하면 `limitExceeded` 로 **요청 전체가** 실패한다.
+    static let maxRecordsPerRequest = 200
+
     func push(team: WorshipTeam, context: ModelContext) async throws {
         let zoneID = Self.zoneID(for: team)
         let db = database(for: team)
@@ -415,17 +420,33 @@ final class TeamSyncService: ObservableObject {
         guard !records.isEmpty else { return }
         // 낙관적 동시성: 각 레코드는 보존된 변경 태그로 push(.ifServerRecordUnchanged).
         // 서버가 그새 바뀌었으면 3-way 병합으로 무손실 재조정(B). 부분 성공 허용(atomically:false).
-        try await saveWithMerge(records, to: db, context: context, teamName: team.name, attempt: 0)
+        //
+        // 한 번에 다 보내지 않고 나눠 보낸다. `recordsForTeam` 은 팀의 **모든** 레코드를 모으므로
+        // 자료가 쌓이면 요청 한도를 넘고, 그러면 그 팀의 push 가 통째로 실패한다.
+        for chunk in records.chunked(into: Self.maxRecordsPerRequest) {
+            try await saveWithMerge(chunk, to: db, context: context, teamName: team.name, attempt: 0)
+        }
     }
 
     /// `.ifServerRecordUnchanged` 저장 + `serverRecordChanged` 발생 시 3-way 필드 병합 후 재시도(무손실 B).
     /// 병합 결과는 로컬에 반영하고 서버 태그로 재저장 — 라이브락 방지 위해 최대 2회 재시도.
     private func saveWithMerge(_ records: [CKRecord], to db: CKDatabase, context: ModelContext, teamName: String, attempt: Int) async throws {
-        let result = try await withRetry("push (\(records.count) recs)") {
-            try await db.modifyRecords(
-                saving: records, deleting: [],
-                savePolicy: .ifServerRecordUnchanged, atomically: false
-            )
+        let result: (saveResults: [CKRecord.ID: Result<CKRecord, Error>], deleteResults: [CKRecord.ID: Result<Void, Error>])
+        do {
+            result = try await withRetry("push (\(records.count) recs)") {
+                try await db.modifyRecords(
+                    saving: records, deleting: [],
+                    savePolicy: .ifServerRecordUnchanged, atomically: false
+                )
+            }
+        } catch let error as CKError where error.code == .limitExceeded && records.count > 1 {
+            // 청크가 여전히 크다(레코드 수뿐 아니라 에셋 크기 합계로도 걸린다).
+            // 절반으로 쪼개 재시도 — Apple 이 권장하는 처리 방식.
+            let mid = records.count / 2
+            print("[TeamSync] ⚠️ limitExceeded (\(records.count) recs) — 절반으로 분할 재시도")
+            try await saveWithMerge(Array(records[..<mid]), to: db, context: context, teamName: teamName, attempt: attempt)
+            try await saveWithMerge(Array(records[mid...]), to: db, context: context, teamName: teamName, attempt: attempt)
+            return
         }
         var savedCount = 0
         var merged: [CKRecord] = []
@@ -465,6 +486,18 @@ final class TeamSyncService: ObservableObject {
         if !merged.isEmpty && attempt < 2 {
             try await saveWithMerge(merged, to: db, context: context, teamName: teamName, attempt: attempt + 1)
         }
+    }
+
+    /// 오래된 변경 로그를 잘라내고 CloudKit 에도 전파. pull 직후·push 직전에 돌린다
+    /// (pull 로 막 내려받은 것까지 포함해 자르고, 잘라낸 뒤의 목록만 올리도록).
+    ///
+    /// 삭제를 클라우드에 전파하지 않으면 다음 pull 에서 그대로 다시 내려와 프루닝이 무의미해진다.
+    private func pruneChangeLogs(team: WorshipTeam, context: ModelContext) async {
+        let removed = TeamActivityService(context: context).pruneChangeLogs(teamID: team.id)
+        guard !removed.isEmpty else { return }
+        try? context.save()
+        await deleteFromCloud(recordIDs: removed, for: team)
+        print("[TeamSync] pruned \(removed.count) change logs (\(team.name))")
     }
 
     /// 팀에 속한 모든 로컬 레코드를 CKRecord 배열로 수집.
@@ -608,8 +641,11 @@ final class TeamSyncService: ObservableObject {
         let db = database(for: team)
         let ckIDs = recordIDs.map { CKRecord.ID(recordName: $0.uuidString, zoneID: zoneID) }
         do {
-            _ = try await withRetry("delete (\(ckIDs.count) recs)") {
-                try await db.modifyRecords(saving: [], deleting: ckIDs, savePolicy: .changedKeys, atomically: false)
+            // 저장과 마찬가지로 나눠 보낸다(로그 프루닝처럼 한 번에 수백 건이 될 수 있다).
+            for chunk in ckIDs.chunked(into: Self.maxRecordsPerRequest) {
+                _ = try await withRetry("delete (\(chunk.count) recs)") {
+                    try await db.modifyRecords(saving: [], deleting: chunk, savePolicy: .changedKeys, atomically: false)
+                }
             }
             print("[TeamSync] deleted \(ckIDs.count) records from cloud (\(team.name))")
         } catch let error as CKError where error.code == .zoneNotFound || error.code == .unknownItem {
@@ -723,5 +759,18 @@ enum TeamLeftZoneStore {
         let remaining = current.intersection(zoneNames)   // 아직 서버에 남은 존만 톰스톤 유지
         guard remaining != current else { return }
         UserDefaults.standard.set(Array(remaining), forKey: key)
+    }
+}
+
+// MARK: - Batching
+
+extension Array {
+    /// 고정 크기로 나눈다. CloudKit 은 단일 요청에 담을 수 있는 레코드 수·크기에 한도가 있어
+    /// 한 번에 다 보내면 `limitExceeded` 로 **요청 전체가** 실패한다.
+    func chunked(into size: Int) -> [[Element]] {
+        guard size > 0, count > size else { return isEmpty ? [] : [self] }
+        return stride(from: 0, to: count, by: size).map {
+            Array(self[$0..<Swift.min($0 + size, count)])
+        }
     }
 }
