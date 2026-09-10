@@ -15,6 +15,10 @@ struct SetlistSheetMusicView: View {
     @Bindable var setlist: Setlist
 
     @State private var currentPage = 0
+
+    /// 악보 이미지 디코드 캐시. 뷰어가 소유해 화면을 닫으면 함께 해제된다.
+    /// 현재 페이지 ±1만 메모리에 두고, 이웃은 백그라운드에서 미리 디코드해 전환을 매끄럽게 한다.
+    @StateObject private var imageCache = SheetMusicImageCache(window: 1)
     @State private var showPageIndicator = true
     @State private var hideTask: Task<Void, Never>?
 
@@ -189,7 +193,9 @@ struct SetlistSheetMusicView: View {
                                 isDarkMode: false,
                                 // 세션 캐시는 pageIndex(=index)로 조회 — imageIndex 충돌 방지
                                 sessionAnnotation: sessionAnnotations[index],
-                                sessionCanvasSize: sessionAnnotationCanvasSizes[index]
+                                sessionCanvasSize: sessionAnnotationCanvasSizes[index],
+                                pageIndex: index,
+                                imageCache: imageCache
                             )
                             .tag(index)
                         }
@@ -197,6 +203,13 @@ struct SetlistSheetMusicView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .ignoresSafeArea(edges: .bottom)
+                // 페이지가 바뀌면 캐시 창을 옮긴다 — 이웃 미리 디코드 + 멀어진 페이지 해제.
+                .onChange(of: currentPage, initial: true) { _, page in
+                    imageCache.focus(on: page) { neighbor in
+                        guard allSheetMusicData.indices.contains(neighbor) else { return nil }
+                        return allSheetMusicData[neighbor].imageData
+                    }
+                }
                 .scrollDisabled(isAnnotating || isEditingPins || isEditingChordPins)
                 // 핀 편집 시 PinTypePicker 상단 고정
                 // iPad 세로 헤더도 여기서 처리 (TabView(.page) 외부에서 safeArea 기준 배치)
