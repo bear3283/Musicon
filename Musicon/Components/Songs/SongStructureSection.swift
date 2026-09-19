@@ -145,6 +145,7 @@ struct SongStructureSection: View {
                         .accessibilityHint(LocalizedString.structureAddFreeSectionHint.localized)
                     }
                 }
+                .trailingScrollFade()
                 }  // if !isReadOnly — 추가 팔레트 숨김(읽기 전용)
 
                 // 순서 변경 토글 버튼 (섹션이 2개 이상일 때만 표시, 읽기 전용 제외)

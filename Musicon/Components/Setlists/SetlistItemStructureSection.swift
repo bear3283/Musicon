@@ -428,6 +428,7 @@ struct SetlistItemStructureSection: View {
                 .accessibilityHint(LocalizedString.structureFreeSectionAddHint.localized)
             }
         }
+        .trailingScrollFade()
     }
 
     private func getSectionDefaultButtonText(for type: SectionType) -> String {

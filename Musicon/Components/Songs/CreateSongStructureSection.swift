@@ -139,6 +139,7 @@ struct CreateSongStructureSection: View {
                         .accessibilityHint(LocalizedString.structureAddFreeSectionHint.localized)
                     }
                 }
+                .trailingScrollFade()
 
                 // 순서 변경 토글 버튼 (섹션이 2개 이상일 때만 표시)
                 if sortedSections.count >= 2 {

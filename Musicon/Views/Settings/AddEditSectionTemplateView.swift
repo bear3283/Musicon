@@ -95,6 +95,7 @@ struct AddEditSectionTemplateView: View {
                             }
                         }
                     }
+                    .trailingScrollFade()
                     .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.md, bottom: Spacing.sm, trailing: Spacing.md))
                 } header: {
                     Text(LocalizedString.templateAddSection.localized)
