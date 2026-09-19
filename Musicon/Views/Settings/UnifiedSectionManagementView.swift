@@ -248,15 +248,18 @@ struct UnifiedSectionManagementView: View {
         sectionDefaults.first { $0.sectionTypeRawValue == type.rawValue }
     }
 
-    /// 기본 섹션의 빠른 추가 버튼 표시 순서 (1-6)
+    /// 기본 섹션의 빠른 추가 버튼 표시 순서
+    ///
+    /// ⚠️ SectionDefault 레코드 유무로 판단하면 안 된다 — 레코드가 없는 기본 타입도
+    /// 버튼 바에는 활성으로 그려진다. isQuickAdd(for:)와 같은 기준을 쓸 것.
     private func getDisplayOrder(for type: SectionType) -> Int? {
-        guard let sectionDefault = getSectionDefault(for: type), sectionDefault.isQuickAdd else {
-            return nil
-        }
+        guard isQuickAdd(for: type) else { return nil }
+
+        let buttonText = SectionDefaultsManager.getButtonText(for: type, context: modelContext)
 
         // 전체 빠른 추가 섹션 중에서 이 섹션의 실제 위치 찾기
         if let index = allQuickAddSections.firstIndex(where: {
-            !$0.isCustom && $0.name == (sectionDefault.buttonText ?? type.rawValue)
+            !$0.isCustom && $0.name == buttonText
         }) {
             return index + 1  // 1부터 시작
         }

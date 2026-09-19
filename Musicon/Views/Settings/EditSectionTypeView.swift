@@ -254,50 +254,38 @@ struct ColorPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var selectedColor: Color
 
-    // 미리 정의된 색상 팔레트 - 빨주노초파남보 순서
+    /// 색상 팔레트 — 한 줄이 한 계열, 왼쪽에서 오른쪽으로 점점 진해진다.
+    ///
+    /// ⚠️ 설계 제약 두 가지:
+    /// 1. 섹션 색은 칩의 **글자색**으로 쓰이고 배경은 같은 색의 15% 틴트다
+    ///    (SongStructureSection 등). 파스텔/연한 톤은 글자가 안 읽히므로 의도적으로 제외.
+    /// 2. `.red` 같은 SwiftUI 시맨틱 색은 라이트/다크에서 실제 RGB가 달라져,
+    ///    hexString으로 저장·비교하는 이 화면에서 선택 표시가 어긋난다. 전부 고정 hex 사용.
     private let colorPalette: [Color] = [
-        // 빨강 계열
-        .red,
-        Color(hex: "#FF6B6B"),     // Chorus (밝은 빨강)
-        Color(hex: "#FF1744"),     // 진한 빨강
-
-        // 주황 계열
-        .orange,
-        Color(hex: "#FFA07A"),  // Intro (연한 주황)
-        Color(hex: "#FF6F00"),  // 진한 주황
-
-        // 노랑 계열
-        .yellow,
-        Color(hex: "#FFD700"),  // Verse (골드)
-        Color(hex: "#FFF59D"),  // 연한 노랑
-
-        // 초록 계열
-        .green,
-        Color(hex: "#95E1D3"),   // Pre-Chorus (민트 그린)
-        Color(hex: "#00C853"),   // 진한 초록
-
-        // 파랑 계열
-        .cyan,
-        Color(hex: "#87CEEB"),    // Interlude (하늘색)
-        .blue,
-
-        // 남색 계열
-        .indigo,
-        Color(hex: "#3949AB"),  // 진한 남색
-        Color(hex: "#1A237E"),  // 매우 진한 남색
-
-        // 보라 계열
-        .purple,
-        Color(hex: "#DDA0DD"),  // Outro (연한 보라)
-        Color(hex: "#9C27B0"),  // 진한 보라
-
-        // 기타
-        .pink,
-        Color(hex: "#4ECDC4"),    // Bridge (청록)
-        .mint,
-        .brown,
-        .gray
-    ]
+        // 빨강
+        "#EF9A9A", "#E57373", "#EF5350", "#F44336", "#D32F2F", "#B71C1C",
+        // 주황
+        "#FF9800", "#FB8C00", "#F57C00", "#EF6C00", "#E65100", "#BF360C",
+        // 골드 / 황토 — 밝은 노랑은 글자로 읽히지 않아 제외했다.
+        // 맨 앞 #E6B333은 앱 기본 코러스 색(대비 1.93으로 가장 낮지만, 기본값 복원용으로 남김).
+        "#E6B333", "#D4A017", "#C08A00", "#A9791B", "#8B6914", "#6B4F0F",
+        // 초록
+        "#81C784", "#66BB6A", "#4CAF50", "#43A047", "#388E3C", "#1B5E20",
+        // 청록
+        "#4DB6AC", "#26A69A", "#009688", "#00897B", "#00796B", "#004D40",
+        // 하늘 / 파랑
+        "#64B5F6", "#42A5F5", "#2196F3", "#1E88E5", "#1976D2", "#0D47A1",
+        // 남색
+        "#7986CB", "#5C6BC0", "#3F51B5", "#3949AB", "#303F9F", "#1A237E",
+        // 보라
+        "#BA68C8", "#AB47BC", "#9C27B0", "#8E24AA", "#7B1FA2", "#4A148C",
+        // 분홍
+        "#F06292", "#EC407A", "#E91E63", "#D81B60", "#C2185B", "#880E4F",
+        // 갈색
+        "#A1887F", "#8D6E63", "#795548", "#6D4C41", "#5D4037", "#3E2723",
+        // 무채색
+        "#9E9E9E", "#8A8A8A", "#757575", "#616161", "#424242", "#212121",
+    ].map { Color(hex: $0) }
 
     var body: some View {
         NavigationStack {
