@@ -62,6 +62,7 @@
 "section.intro" = "イントロ";
 "section.outro" = "アウトロ";
 "section.instrumental" = "間奏";
+"section.tag" = "タグ";
 "section.custom" = "カスタム";
 
 /* Section Management */

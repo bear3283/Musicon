@@ -88,6 +88,7 @@ enum LocalizedString {
     static let sectionIntro = "section.intro"
     static let sectionOutro = "section.outro"
     static let sectionInstrumental = "section.instrumental"
+    static let sectionTag = "section.tag"
     static let sectionCustom = "section.custom"
 
     // MARK: - Section Management

@@ -62,6 +62,7 @@
 "section.intro" = "前奏";
 "section.outro" = "尾奏";
 "section.instrumental" = "間奏";
+"section.tag" = "尾句";
 "section.custom" = "自訂";
 
 /* Section Management */

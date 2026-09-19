@@ -262,7 +262,7 @@ struct PinTypePicker: View {
     @State private var selectedTypeId: String = ""
 
     private let presetTypes: [SectionType] = [
-        .verse, .preChorus, .chorus, .bridge, .intro, .outro, .instrumental
+        .verse, .preChorus, .chorus, .bridge, .intro, .outro, .instrumental, .tag
     ]
 
     /// V2 칩 스타일 — rounded 폰트 + 미세 그래디언트

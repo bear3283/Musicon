@@ -62,6 +62,7 @@
 "section.intro" = "Intro";
 "section.outro" = "Outro";
 "section.instrumental" = "Instrumental";
+"section.tag" = "Tag";
 "section.custom" = "Personnalisé";
 
 /* Section Management */

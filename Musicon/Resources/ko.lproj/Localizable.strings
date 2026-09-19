@@ -62,6 +62,7 @@
 "section.intro" = "인트로";
 "section.outro" = "아웃트로";
 "section.instrumental" = "간주";
+"section.tag" = "태그";
 "section.custom" = "커스텀";
 
 /* Section Management */

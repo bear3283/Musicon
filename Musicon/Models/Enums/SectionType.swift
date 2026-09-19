@@ -17,6 +17,10 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
     case intro = "I"
     case outro = "O"
     case instrumental = "Inst"
+    /// 곡 끝에서 반복되는 짧은 마무리 구절.
+    /// ⚠️ allCases 끝(custom 직전)에 둘 것 — 빠른 추가 버튼 바가 allCases 순서를 따르므로
+    /// 중간에 끼우면 기존 사용자의 버튼 위치가 통째로 밀린다.
+    case tag = "T"
     case custom = "Custom"
 
     var id: String { rawValue }
@@ -30,6 +34,7 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
         case .intro: return LocalizedString.sectionIntro.localized
         case .outro: return LocalizedString.sectionOutro.localized
         case .instrumental: return LocalizedString.sectionInstrumental.localized
+        case .tag: return LocalizedString.sectionTag.localized
         case .custom: return LocalizedString.sectionCustom.localized
         }
     }
@@ -43,6 +48,7 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
         case .intro: return "play.circle"
         case .outro: return "stop.circle"
         case .instrumental: return "pianokeys"
+        case .tag: return "repeat"
         case .custom: return "pencil.circle"
         }
     }
@@ -57,6 +63,7 @@ enum SectionType: String, Codable, CaseIterable, Identifiable {
         case .intro: return Color(red: 0.2, green: 0.4, blue: 0.9) // 진한 파랑
         case .outro: return Color(red: 0.2, green: 0.7, blue: 0.4) // 진한 초록
         case .instrumental: return Color(red: 0.6, green: 0.2, blue: 0.8) // 진한 보라
+        case .tag: return Color(red: 0.6, green: 0.4, blue: 0.2) // 진한 갈색 (기존 팔레트에 없던 색)
         case .custom: return Color(red: 0.5, green: 0.5, blue: 0.5) // 진한 회색
         }
     }

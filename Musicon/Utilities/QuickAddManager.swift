@@ -10,15 +10,22 @@ import SwiftData
 
 struct QuickAddManager {
     /// 빠른 추가 버튼 최대 개수
-    static let maxQuickAddButtons = 7
+    static let maxQuickAddButtons = 10
 
     /// 현재 활성화된 빠른 추가 버튼 개수 확인
+    ///
+    /// ⚠️ 기본 섹션은 SectionDefault 레코드가 **없으면 활성(ON)** 으로 센다.
+    /// 버튼을 그리는 쪽(SongStructureSection 등)이 레코드가 없을 때 true로 폴백하므로,
+    /// 레코드만 세면 화면엔 7개가 보이는데 카운터는 0으로 나오는 불일치가 생긴다.
     static func quickAddCount(context: ModelContext) -> Int {
-        // 기본 섹션
-        let defaultFetchDescriptor = FetchDescriptor<SectionDefault>(
-            predicate: #Predicate { $0.isQuickAdd == true }
-        )
-        let defaultCount = (try? context.fetchCount(defaultFetchDescriptor)) ?? 0
+        // 기본 섹션: 레코드가 없는 타입도 활성으로 간주 (표시 로직과 동일 기준)
+        let defaults = (try? context.fetch(FetchDescriptor<SectionDefault>())) ?? []
+        let defaultCount = SectionType.allCases
+            .filter { $0 != .custom }  // custom은 커스텀 섹션으로 따로 집계
+            .filter { type in
+                defaults.first { $0.sectionTypeRawValue == type.rawValue }?.isQuickAdd ?? true
+            }
+            .count
 
         // 커스텀 섹션
         let customFetchDescriptor = FetchDescriptor<CustomSectionType>(
