@@ -1,0 +1,249 @@
+# 사용 피드백 5건 — 설계안 (2026-09-20)
+
+사용자가 메일로 보고한 5건. 코드 근거와 수정 설계를 정리한다.
+**전 항목 `@Model` 변경 없음 → CloudKit 스키마 배포 불필요.**
+
+| # | 내용 | 성격 | 상태 |
+|---|---|---|---|
+| 1 | 콘티에 곡 추가가 안 됨 | 버그 | ✅ 2.6.0에서 해결됨 |
+| 3 | 기본 섹션에 Tag 추가 | 신규 | ✅ 완료 (`ebe9668`) |
+| 4 | 태그가 기기마다 다시 생김 | **버그 (P0, 데이터 오염)** | 진행 예정 |
+| 2 | 태그 선택/일괄 삭제 | 신규 | 진행 예정 |
+| 5 | PDF 설정 유지 + 기기 간 동기화 | 갭 | 진행 예정 |
+
+구현 순서는 **4 → 2 → 5**. 4번이 사용자 데이터를 계속 오염시키는 중이라 우선한다.
+
+---
+
+## 이미 끝난 작업 (브랜치 `feat/quick-add-limit-and-tag-section`)
+
+| 커밋 | 내용 |
+|---|---|
+| `ebe9668` | `SectionType`에 `case tag = "T"` (10개 언어), 빠른 추가 상한 7→10, 카운트 불일치 수정 |
+| `104dba5` | 섹션 색상 팔레트 26→66색, 순서 배지 불일치 수정 |
+| `ceb1944` | 빠른 추가 바 오른쪽 스크롤 페이드 |
+
+> ⚠️ **미해결 리스크 (사용자 승인 후 진행)**: 2.6.0 이하 구버전은 `"T"` rawValue를
+> 모른다. 구버전 기기에서 Tag 섹션은 `type ?? .verse` 폴백으로 **Verse로 보이고**,
+> 그 기기에서 편집·저장하면 **Tag 라벨이 모든 기기에서 영구 소실**된다.
+> 링크 공유 경로(`CloudKitSharingService+SongSharing.swift:285`)는 알 수 없는 타입을
+> `guard let ... else { continue }`로 **아예 버린다**.
+> 완화책은 릴리스 노트에 업데이트 권고를 싣는 것뿐이다.
+
+---
+
+## 4. 태그가 기기마다 다시 생김 — 온보딩이 데모 데이터를 재주입한다
+
+### 근거
+
+사용자 원문: *"처음에 설치했을 때 기본 태그를 다시 동기화 시키더라구요."*
+
+태그 동기화 자체는 정상이다. `Tag.self`는 스키마에 포함되어 있고
+(`MusiconApp.swift:65`) CloudKit `.automatic`으로 미러링된다.
+**문제는 동기화가 오염된 데이터를 성실히 퍼뜨린다는 것이다.**
+
+```
+OnboardingView.swift:77   finish() → DemoDataProvider.createDemoData(context:)
+DemoDataProvider.swift:25 guard !hasDemoData(context:) else { return }
+DemoDataProvider.swift:17 hasDemoData = (Song 개수 > 0)   ← 유일한 가드
+```
+
+발생 경로:
+
+1. 기존 사용자가 새 기기에 설치 → `hasCompletedOnboarding`은 로컬 UserDefaults라
+   항상 `false` → 온보딩 표시 (`RootView.swift:82-87`)
+2. 온보딩 완료 시점엔 CloudKit 최초 동기화가 아직 안 끝나 **곡이 0개**
+3. 가드 통과 → 데모 태그 4개(예배/찬양/경배/팀 연습) + 데모 곡 3개 + 데모 콘티 생성
+4. 이게 iCloud에 업로드되어 **기존 모든 기기로 퍼짐**
+
+앱을 지웠다 깔 때마다 반복되고, 설치할수록 누적된다.
+사용자는 태그만 언급했지만 데모 곡·콘티도 같이 들어갔을 가능성이 높다.
+
+### 설계
+
+두 가지를 같이 한다.
+
+**(a) 가드를 전 모델로 확대** — `DemoDataProvider.hasDemoData`
+
+```swift
+// 곡만 보면 안 된다. 태그만 쓰고 곡은 안 만든 사용자도 있고,
+// 무엇보다 CloudKit 첫 동기화 전에는 어느 것도 0일 수 있다.
+static func hasExistingData(context: ModelContext) -> Bool {
+    let counts = [
+        (try? context.fetchCount(FetchDescriptor<Song>())) ?? 0,
+        (try? context.fetchCount(FetchDescriptor<Setlist>())) ?? 0,
+        (try? context.fetchCount(FetchDescriptor<Tag>())) ?? 0,
+        (try? context.fetchCount(FetchDescriptor<Folder>())) ?? 0,
+    ]
+    return counts.contains { $0 > 0 }
+}
+```
+
+**(b) 자동 생성 → 명시적 선택** — 온보딩 마지막 페이지에서 사용자가 고른다
+
+`OnboardingView.finish()`가 무조건 데모를 만드는 구조를 바꾼다.
+iCloud 동기화 완료를 기다리는 방식은 타이밍에 의존해 신뢰할 수 없다.
+**사용자에게 묻는 게 가장 확실하다.**
+
+```swift
+private func finish(createSamples: Bool) {
+    if createSamples {
+        DemoDataProvider.createDemoData(context: modelContext)
+    }
+    hasCompletedOnboarding = true
+    dismiss()
+}
+```
+
+마지막 페이지 CTA를 둘로 나눈다:
+- **"샘플 데이터로 시작"** — 앱을 처음 쓰는 사용자
+- **"바로 시작"** — 기존 사용자 / 빈 상태로 시작
+
+기존 데이터가 감지되면(`hasExistingData == true`) 샘플 버튼을 아예 숨긴다.
+
+> 💡 App Store 심사용 데모 데이터 경로는 유지해야 한다.
+> `DemoDataProvider`는 심사 대응 겸용이므로 함수를 지우지 말고 호출 지점만 바꾼다.
+
+### 이미 오염된 사용자
+
+데모 곡 제목은 고정이라 식별은 가능하지만, 사용자가 수정했을 수 있어
+**자동 삭제는 하지 않는다.** 설정에 정리 도구를 넣을지는 별도 판단.
+
+### 검증
+
+- 시뮬레이터: 데이터 있는 상태에서 온보딩 재실행 → 샘플 버튼이 숨는지
+- 2계정 실기기 검증은 사용자 담당
+
+---
+
+## 2. 태그 선택/일괄 삭제
+
+### 근거
+
+`TagManagementView.swift:110-126` — 스와이프 단일 삭제만 있다.
+전체 삭제도, 다중 선택도 없다.
+
+```swift
+private func deleteTag(_ tag: Tag) {
+    modelContext.delete(tag)
+    tagToDelete = nil
+}
+```
+
+`TagManagementView.swift:147-150` — **`modelContext.save()`를 호출하지 않는다.**
+단건은 autosave로 넘어가지만 일괄 삭제에서는 명시적 저장이 안전하다.
+
+### 설계
+
+**다중 선택**: `List(selection:)` + `EditMode`
+
+```swift
+@State private var editMode: EditMode = .inactive
+@State private var selectedTagIDs: Set<UUID> = []
+```
+
+툴바 구성:
+- 편집 모드 진입 버튼
+- 편집 중일 때: "선택 삭제" (선택 0개면 비활성)
+- 편집 중일 때: "모두 삭제"
+
+**삭제 경고**: 단건 알럿(`TagManagementView.swift:57-66`)은 이미 있다.
+일괄용 알럿은 **사용 중인 태그 개수를 반드시 노출**해야 의미가 있다.
+계산 로직은 `TagManagementRow.usageText`(`:183-199`)에 이미 있으니 재사용한다.
+
+```
+"태그 5개를 삭제합니다. 이 중 3개는 곡·콘티에 사용 중입니다.
+ 태그만 삭제되고 곡과 콘티는 그대로 유지됩니다."
+```
+
+마지막 문장이 중요하다 — 사용자가 "곡도 지워지나?"를 가장 걱정한다.
+`Song.tags` / `Setlist.tags`는 옵셔널 배열 관계라 태그 삭제 시
+곡·콘티는 영향받지 않는다(`Song.swift:45`, `Setlist.swift:28`).
+
+**저장**: 일괄 삭제 후 `try? modelContext.save()` 명시 호출.
+
+**문자열**: 10개 언어 신규 키 필요 (선택 삭제 / 모두 삭제 / 일괄 삭제 경고).
+
+---
+
+## 5. PDF 설정 유지 + 기기 간 동기화
+
+### 근거 — "유지"는 이미 되고 있다
+
+`PDFExportSettings.swift:116-130`이 UserDefaults에 저장하고 `:99-113`이 복원한다.
+같은 기기 안에서는 유지되는 게 정상이다. 사용자가 변동을 느낀 원인은 셋 중 하나:
+
+1. **기기가 다름** — 아이폰에서 설정하고 아이패드에서 내보내기 (진짜 원인으로 추정)
+2. 재설치로 UserDefaults 소실
+3. **PDF 레이아웃을 매번 고르는 것**을 "설정이 변한다"고 표현
+
+3번은 실제로 그렇다. `SetlistDetailView.swift:299-306`이 레이아웃을 하드코딩해
+메뉴에서 매번 선택하게 되어 있고, 마지막 선택을 기억하지 않는다.
+
+### 근거 — "동기화"는 수단 자체가 없다
+
+**`NSUbiquitousKeyValueStore` 사용처가 코드베이스에 0건이다.**
+설정은 세 군데로 흩어져 있다.
+
+### 설정 전수 조사
+
+| 키 | 저장처 | 동기화 |
+|---|---|---|
+| `pdf_include_*` 10개 + `pdf_pin_size_multiplier` | `PDFExportSettings` | ✅ |
+| `songListSortOption` / `songListShowFavoritesOnly` | `SongListViewModel:45-48` | ✅ |
+| `setlistListSortOption` / `setlistListShowFavoritesOnly` | `@AppStorage` | ✅ |
+| `setlistFolderLayout` | `@AppStorage` | ✅ |
+| `shareIncludeAnnotations` / `shareIncludePins` | `@AppStorage` | ✅ |
+| `chordPickerAutoSound` / `chordSoundHintDismissed` | `@AppStorage` | ✅ |
+| `appTheme` | `AppTheme.swift:158` | ✅ |
+| `TeamLibraryPrefKey.songSort` / `.setlistSort` | `@AppStorage` | ✅ |
+| `setlistDetailLayout` | `@AppStorage` | ❌ **기기별** |
+| `sheetMusicChipScale` | `@AppStorage` | ❌ **기기별** |
+| `sectionPinSize` | `@AppStorage` | ❌ **기기별** |
+| `hasCompletedOnboarding` | `@AppStorage` | ❌ (4번에서 별도 처리) |
+| `cloudKitContainerInitFailed` / `...Error` | `MusiconApp.swift:95-99` | ❌ 진단용 |
+| `hasRequestedReview` / `pdfExportCount` 등 | `AppReviewManager` | ❌ 기기별 카운터 |
+
+> ⚠️ **"모든 설정 동기화"를 그대로 받으면 안 된다.**
+> `sheetMusicChipScale`·`sectionPinSize`는 화면 크기에 맞춰 조정하는 값이고
+> `setlistDetailLayout`은 iPad/iPhone 레이아웃 선택이다. 이걸 동기화하면
+> 아이패드에서 맞춘 악보 배율이 아이폰 화면을 망가뜨린다.
+
+### 설계
+
+**`CloudSyncedDefaults`** — `UserDefaults` + `NSUbiquitousKeyValueStore` 미러링 래퍼.
+
+```
+쓰기: UserDefaults(즉시 반영) + KVS(기기 간 전파) 양쪽에 기록
+읽기: UserDefaults 우선 (로컬이 항상 최신)
+수신: NSUbiquitousKeyValueStore.didChangeExternallyNotification
+      → 변경된 키만 UserDefaults에 반영 → @AppStorage가 자동 갱신
+```
+
+- 동기화 대상 키를 **화이트리스트로 명시**한다. 기본은 비동기화.
+- 충돌은 last-writer-wins (KVS 기본 동작). 설정값이라 이 정도로 충분하다.
+- KVS 제한: 총 1MB / 키 1024개 / 키당 1MB — 위 목록은 한참 여유.
+- `NSUbiquitousKeyValueStore.default.synchronize()`는 앱 포그라운드 진입 시 호출.
+
+**Entitlement 확인 필요**: KVS는 `com.apple.developer.ubiquity-kvstore-identifier`가
+필요하다. 현재 entitlements에 있는지 확인하고 없으면 추가한다.
+
+**PDF 레이아웃 기억**: `@AppStorage("pdfExportLayout")` 추가 후
+`SetlistDetailView`의 하드코딩 호출을 마지막 선택값으로 교체. 동기화 대상에 포함.
+
+### 같이 고칠 것 (5번 작업 중 발견된 결함)
+
+| 위치 | 문제 |
+|---|---|
+| `PDFExportSettingsView.swift:33-35` | "미리보기", "현재 설정 기준 PDF 샘플입니다..." **하드코딩 한국어** — 10개 언어 현지화 누락 |
+| `PDFExportSettingsView.swift:48-50` | `includeSetlistNotes`의 description이 title과 같은 키(`pdfSettingsSetlistNotes`) — desc 키 누락 |
+| `PDFExportSettings.swift:99-113` | init의 `loadSettings()`가 프로퍼티 할당마다 `didSet → saveSettings()`를 트리거해 기동 시 11회 중복 write |
+
+---
+
+## 부수 발견
+
+**`DefaultSectionSettingsView.swift`는 죽은 코드다.** 참조가 0건이고
+실사용 화면은 `UnifiedSectionManagementView`(iPhone·iPad 공용)다.
+`getDisplayOrder`·`toggleQuickAdd`에 같은 버그가 남아 있지만 도달 불가.
+삭제 여부는 별도 판단.
