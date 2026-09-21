@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "« Conflits fusionnés » compte les modifications simultanées combinées sans perte. Si « Échecs partiels » augmente sans cesse, vérifiez les autorisations (lecture seule) ou votre réseau.";
 "team.yes" = "Oui";
 "team.no" = "Non";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "Ajouter des accords";
+"chord.picker.place" = "Placer";
+"chord.picker.selected" = "Accords sélectionnés";
+"chord.picker.clearAll" = "Tout effacer";
+"chord.picker.emptyHint" = "Choisissez des accords ci-dessous";
+"chord.picker.keyRecommend" = "Suggérés pour %@";
+"chord.picker.select" = "Choisir un accord";
+"chord.picker.root" = "Fondamentale";
+"chord.picker.quality" = "Qualité";
+"chord.picker.manual" = "Saisie manuelle";
+"chord.picker.manualPlaceholder" = "ex. C#m7, Fmaj7...";
+"chordPin.delete" = "Supprimer le repère d'accords";
+"setlist.songCountShort" = "%d morceaux";
+"a11y.setlist.sheetMusicDisabled" = "Désactivé car aucun morceau n'a de partition";
+"setlist.shareSuccess.title" = "Partagé";
+"setlist.shareSuccess.message" = "Partage terminé. Retour à la liste des setlists.";
+"setlist.duplicate.footer" = "Les éléments sélectionnés sont copiés dans la setlist dupliquée.";
+"setlist.duplicate.sectionPins" = "Repères de section";
+"setlist.duplicate.sectionPinsDesc" = "Inclure les repères de structure placés sur la partition";
+"setlist.duplicate.annotations" = "Annotations";
+"setlist.duplicate.annotationsDesc" = "Inclure l'écriture manuscrite sur la partition";
+"setlist.duplicate.header" = "Inclure dans la copie";

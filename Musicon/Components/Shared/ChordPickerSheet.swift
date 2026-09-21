@@ -84,7 +84,7 @@ struct ChordPickerSheet: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
-        .navigationTitle("코드 추가")
+        .navigationTitle(LocalizedString.chordPickerTitle.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { sheetToolbar }
     }
@@ -118,7 +118,7 @@ struct ChordPickerSheet: View {
             }
             .frame(width: 260)
         }
-        .navigationTitle("코드 추가")
+        .navigationTitle(LocalizedString.chordPickerTitle.localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { sheetToolbar }
     }
@@ -126,10 +126,10 @@ struct ChordPickerSheet: View {
     @ToolbarContentBuilder
     private var sheetToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button("취소") { dismiss() }
+            Button(LocalizedString.actionCancel.localized) { dismiss() }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button("배치") {
+            Button(LocalizedString.chordPickerPlace.localized) {
                 onConfirm(selectedChords)
                 dismiss()
             }
@@ -186,12 +186,12 @@ struct ChordPickerSheet: View {
     private var selectedSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("선택한 코드")
+                Text(LocalizedString.chordPickerSelected.localized)
                     .font(.subheadline.bold())
                     .foregroundStyle(.primary)
                 Spacer()
                 if !selectedChords.isEmpty {
-                    Button("전체 삭제") {
+                    Button(LocalizedString.chordPickerClearAll.localized) {
                         withAnimation(.spring(response: 0.25)) {
                             selectedChords.removeAll()
                         }
@@ -202,7 +202,7 @@ struct ChordPickerSheet: View {
             }
 
             if selectedChords.isEmpty {
-                Text("아래에서 코드를 선택하세요")
+                Text(LocalizedString.chordPickerEmptyHint.localized)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -252,7 +252,7 @@ struct ChordPickerSheet: View {
                 Image(systemName: "music.note")
                     .font(.subheadline)
                     .foregroundStyle(Color.accentGold)
-                Text("\(songKey ?? "") 조 추천 코드")
+                Text(LocalizedString.chordPickerKeyRecommend.localized(songKey ?? ""))
                     .font(.subheadline.bold())
             }
 
@@ -313,11 +313,11 @@ struct ChordPickerSheet: View {
     @ViewBuilder
     private var chordGridSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("코드 선택")
+            Text(LocalizedString.chordPickerSelect.localized)
                 .font(.subheadline.bold())
 
             // 루트 선택
-            Text("루트음")
+            Text(LocalizedString.chordPickerRoot.localized)
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -342,7 +342,7 @@ struct ChordPickerSheet: View {
 
             // 퀄리티 선택 (루트 선택 후)
             if let root = selectedRoot {
-                Text("퀄리티")
+                Text(LocalizedString.chordPickerQuality.localized)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
@@ -377,11 +377,11 @@ struct ChordPickerSheet: View {
     @ViewBuilder
     private var manualInputSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("직접 입력")
+            Text(LocalizedString.chordPickerManual.localized)
                 .font(.subheadline.bold())
 
             HStack(spacing: 8) {
-                TextField("예: C#m7, Fmaj7...", text: $manualInput)
+                TextField(LocalizedString.chordPickerManualPlaceholder.localized, text: $manualInput)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .focused($isInputFocused)

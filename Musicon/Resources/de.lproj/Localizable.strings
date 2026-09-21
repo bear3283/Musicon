@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "„Konflikte zusammengeführt“ zählt gleichzeitige Bearbeitungen, die verlustfrei kombiniert wurden. Steigen die „Teilweisen Fehler“ weiter, prüfe die Berechtigungen (nur Lesen) oder dein Netzwerk.";
 "team.yes" = "Ja";
 "team.no" = "Nein";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "Akkorde hinzufügen";
+"chord.picker.place" = "Platzieren";
+"chord.picker.selected" = "Ausgewählte Akkorde";
+"chord.picker.clearAll" = "Alle löschen";
+"chord.picker.emptyHint" = "Wähle unten Akkorde aus";
+"chord.picker.keyRecommend" = "Vorschläge für %@";
+"chord.picker.select" = "Akkord wählen";
+"chord.picker.root" = "Grundton";
+"chord.picker.quality" = "Akkordart";
+"chord.picker.manual" = "Manuelle Eingabe";
+"chord.picker.manualPlaceholder" = "z. B. C#m7, Fmaj7...";
+"chordPin.delete" = "Akkord-Markierung löschen";
+"setlist.songCountShort" = "%d Songs";
+"a11y.setlist.sheetMusicDisabled" = "Deaktiviert, da kein Song Noten hat";
+"setlist.shareSuccess.title" = "Geteilt";
+"setlist.shareSuccess.message" = "Teilen abgeschlossen. Zurück zur Setlist-Übersicht.";
+"setlist.duplicate.footer" = "Ausgewählte Elemente werden in die duplizierte Setlist kopiert.";
+"setlist.duplicate.sectionPins" = "Abschnitts-Markierungen";
+"setlist.duplicate.sectionPinsDesc" = "Strukturmarkierungen auf den Noten einschließen";
+"setlist.duplicate.annotations" = "Notizen";
+"setlist.duplicate.annotationsDesc" = "Handschrift auf den Noten einschließen";
+"setlist.duplicate.header" = "In Kopie einschließen";

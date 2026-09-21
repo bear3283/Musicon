@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "'충돌 병합'은 동시 편집을 무손실로 합친 횟수입니다. '부분 실패'가 계속 늘면 권한(읽기 전용) 또는 네트워크를 확인하세요.";
 "team.yes" = "예";
 "team.no" = "아니오";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "코드 추가";
+"chord.picker.place" = "배치";
+"chord.picker.selected" = "선택한 코드";
+"chord.picker.clearAll" = "전체 삭제";
+"chord.picker.emptyHint" = "아래에서 코드를 선택하세요";
+"chord.picker.keyRecommend" = "%@ 조 추천 코드";
+"chord.picker.select" = "코드 선택";
+"chord.picker.root" = "루트음";
+"chord.picker.quality" = "퀄리티";
+"chord.picker.manual" = "직접 입력";
+"chord.picker.manualPlaceholder" = "예: C#m7, Fmaj7...";
+"chordPin.delete" = "코드 핀 삭제";
+"setlist.songCountShort" = "%d곡";
+"a11y.setlist.sheetMusicDisabled" = "악보 이미지가 있는 곡이 없어 비활성 상태입니다";
+"setlist.shareSuccess.title" = "공유 완료";
+"setlist.shareSuccess.message" = "공유가 완료되었습니다. 콘티 목록으로 이동합니다.";
+"setlist.duplicate.footer" = "선택한 항목이 복제된 콘티에 함께 복사됩니다.";
+"setlist.duplicate.sectionPins" = "섹션 핀";
+"setlist.duplicate.sectionPinsDesc" = "악보에 배치한 구조 핀을 포함합니다";
+"setlist.duplicate.annotations" = "필기";
+"setlist.duplicate.annotationsDesc" = "악보에 작성한 필기를 포함합니다";
+"setlist.duplicate.header" = "복제에 포함할 항목";

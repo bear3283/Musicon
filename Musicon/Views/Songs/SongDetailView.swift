@@ -188,7 +188,7 @@ struct SongDetailView: View {
                 ShareActivityView(
                     url: shareURL,
                     title: song.title,
-                    subtitle: "Musicon에서 공유됨",
+                    subtitle: LocalizedString.setlistSharedFrom.localized,
                     previewImage: songShareImage,
                     detailImage: songShareDetailImage,
                     youtubeLinks: (song.youtubeLink.map { [$0] }) ?? [],
@@ -200,7 +200,7 @@ struct SongDetailView: View {
                 )
             }
         }
-        .alert("공유 오류", isPresented: .constant(sharingError != nil)) {
+        .alert(LocalizedString.setlistShareError.localized, isPresented: .constant(sharingError != nil)) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) {
                 sharingError = nil
             }

@@ -1019,3 +1019,27 @@
 "team.diag.metrics.footer" = "«Conflictos combinados» cuenta las ediciones simultáneas unidas sin pérdida. Si «Fallos parciales» sigue subiendo, revisa los permisos (solo lectura) o tu red.";
 "team.yes" = "Sí";
 "team.no" = "No";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "Añadir acordes";
+"chord.picker.place" = "Colocar";
+"chord.picker.selected" = "Acordes seleccionados";
+"chord.picker.clearAll" = "Borrar todo";
+"chord.picker.emptyHint" = "Elige acordes abajo";
+"chord.picker.keyRecommend" = "Sugeridos para %@";
+"chord.picker.select" = "Elegir acorde";
+"chord.picker.root" = "Fundamental";
+"chord.picker.quality" = "Cualidad";
+"chord.picker.manual" = "Entrada manual";
+"chord.picker.manualPlaceholder" = "p. ej. C#m7, Fmaj7...";
+"chordPin.delete" = "Eliminar pin de acordes";
+"setlist.songCountShort" = "%d canciones";
+"a11y.setlist.sheetMusicDisabled" = "Desactivado porque ninguna canción tiene partitura";
+"setlist.shareSuccess.title" = "Compartido";
+"setlist.shareSuccess.message" = "Compartido. Volviendo a la lista de setlists.";
+"setlist.duplicate.footer" = "Los elementos seleccionados se copian en la setlist duplicada.";
+"setlist.duplicate.sectionPins" = "Pines de sección";
+"setlist.duplicate.sectionPinsDesc" = "Incluir los pines de estructura de la partitura";
+"setlist.duplicate.annotations" = "Anotaciones";
+"setlist.duplicate.annotationsDesc" = "Incluir la escritura a mano de la partitura";
+"setlist.duplicate.header" = "Incluir en la copia";

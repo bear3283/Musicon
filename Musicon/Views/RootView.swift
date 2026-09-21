@@ -105,14 +105,14 @@ struct RootView: View {
                 selectedTab = .team
                 acceptedTeamName = nil
             }
-            Button("확인", role: .cancel) { acceptedTeamName = nil }
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) { acceptedTeamName = nil }
         } message: {
             Text("'\(acceptedTeamName ?? "")' 팀에 참여했습니다. 찬양팀 탭에서 곡·콘티를 확인하세요.")
         }
         .alert("초대 수락 실패", isPresented: Binding(
             get: { shareFailedMessage != nil }, set: { if !$0 { shareFailedMessage = nil } }
         )) {
-            Button("확인", role: .cancel) { shareFailedMessage = nil }
+            Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareFailedMessage = nil }
         } message: {
             Text(shareFailedMessage ?? "")
         }

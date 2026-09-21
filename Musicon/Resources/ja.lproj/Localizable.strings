@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "「競合の統合」は同時編集を失わずに合わせた回数です。「部分的な失敗」が増え続ける場合は権限（読み取り専用）かネットワークを確認してください。";
 "team.yes" = "はい";
 "team.no" = "いいえ";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "コードを追加";
+"chord.picker.place" = "配置";
+"chord.picker.selected" = "選択したコード";
+"chord.picker.clearAll" = "すべて削除";
+"chord.picker.emptyHint" = "下からコードを選んでください";
+"chord.picker.keyRecommend" = "%@ のおすすめコード";
+"chord.picker.select" = "コード選択";
+"chord.picker.root" = "ルート音";
+"chord.picker.quality" = "クオリティ";
+"chord.picker.manual" = "手入力";
+"chord.picker.manualPlaceholder" = "例: C#m7, Fmaj7...";
+"chordPin.delete" = "コードピンを削除";
+"setlist.songCountShort" = "%d曲";
+"a11y.setlist.sheetMusicDisabled" = "楽譜画像のある曲がないため無効です";
+"setlist.shareSuccess.title" = "共有完了";
+"setlist.shareSuccess.message" = "共有が完了しました。セットリスト一覧に戻ります。";
+"setlist.duplicate.footer" = "選択した項目が複製されたセットリストにコピーされます。";
+"setlist.duplicate.sectionPins" = "セクションピン";
+"setlist.duplicate.sectionPinsDesc" = "楽譜に配置した構成ピンを含めます";
+"setlist.duplicate.annotations" = "手書き";
+"setlist.duplicate.annotationsDesc" = "楽譜に書いた手書きを含めます";
+"setlist.duplicate.header" = "複製に含める項目";

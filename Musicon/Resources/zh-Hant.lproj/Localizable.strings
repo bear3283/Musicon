@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "「衝突合併」表示無損合併同時編輯的次數。如果「部分失敗」持續增加，請檢查權限（唯讀）或網路。";
 "team.yes" = "是";
 "team.no" = "否";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "新增和弦";
+"chord.picker.place" = "放置";
+"chord.picker.selected" = "已選和弦";
+"chord.picker.clearAll" = "全部清除";
+"chord.picker.emptyHint" = "請在下方選擇和弦";
+"chord.picker.keyRecommend" = "%@ 調推薦和弦";
+"chord.picker.select" = "選擇和弦";
+"chord.picker.root" = "根音";
+"chord.picker.quality" = "和弦性質";
+"chord.picker.manual" = "手動輸入";
+"chord.picker.manualPlaceholder" = "例如：C#m7、Fmaj7…";
+"chordPin.delete" = "刪除和弦標記";
+"setlist.songCountShort" = "%d 首";
+"a11y.setlist.sheetMusicDisabled" = "因沒有帶樂譜的歌曲而無法使用";
+"setlist.shareSuccess.title" = "分享完成";
+"setlist.shareSuccess.message" = "分享完成，將返回歌單列表。";
+"setlist.duplicate.footer" = "所選項目將一併複製到新歌單中。";
+"setlist.duplicate.sectionPins" = "段落標記";
+"setlist.duplicate.sectionPinsDesc" = "包含放置在樂譜上的結構標記";
+"setlist.duplicate.annotations" = "手寫註記";
+"setlist.duplicate.annotationsDesc" = "包含在樂譜上的手寫內容";
+"setlist.duplicate.header" = "複製時包含的內容";

@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "“冲突合并”表示无损合并同时编辑的次数。如果“部分失败”持续增加，请检查权限（只读）或网络。";
 "team.yes" = "是";
 "team.no" = "否";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "添加和弦";
+"chord.picker.place" = "放置";
+"chord.picker.selected" = "已选和弦";
+"chord.picker.clearAll" = "全部清除";
+"chord.picker.emptyHint" = "请在下方选择和弦";
+"chord.picker.keyRecommend" = "%@ 调推荐和弦";
+"chord.picker.select" = "选择和弦";
+"chord.picker.root" = "根音";
+"chord.picker.quality" = "和弦性质";
+"chord.picker.manual" = "手动输入";
+"chord.picker.manualPlaceholder" = "例如：C#m7、Fmaj7…";
+"chordPin.delete" = "删除和弦标记";
+"setlist.songCountShort" = "%d 首";
+"a11y.setlist.sheetMusicDisabled" = "因没有带乐谱的歌曲而不可用";
+"setlist.shareSuccess.title" = "分享完成";
+"setlist.shareSuccess.message" = "分享完成，将返回歌单列表。";
+"setlist.duplicate.footer" = "所选项目将一并复制到新歌单中。";
+"setlist.duplicate.sectionPins" = "段落标记";
+"setlist.duplicate.sectionPinsDesc" = "包含放置在乐谱上的结构标记";
+"setlist.duplicate.annotations" = "手写批注";
+"setlist.duplicate.annotationsDesc" = "包含在乐谱上的手写内容";
+"setlist.duplicate.header" = "复制时包含的内容";

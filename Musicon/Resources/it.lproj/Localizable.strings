@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "«Conflitti uniti» conta le modifiche simultanee combinate senza perdite. Se gli «Errori parziali» continuano ad aumentare, controlla le autorizzazioni (sola lettura) o la rete.";
 "team.yes" = "Sì";
 "team.no" = "No";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "Aggiungi accordi";
+"chord.picker.place" = "Posiziona";
+"chord.picker.selected" = "Accordi selezionati";
+"chord.picker.clearAll" = "Cancella tutto";
+"chord.picker.emptyHint" = "Scegli gli accordi qui sotto";
+"chord.picker.keyRecommend" = "Suggeriti per %@";
+"chord.picker.select" = "Scegli accordo";
+"chord.picker.root" = "Fondamentale";
+"chord.picker.quality" = "Qualità";
+"chord.picker.manual" = "Inserimento manuale";
+"chord.picker.manualPlaceholder" = "es. C#m7, Fmaj7...";
+"chordPin.delete" = "Elimina segnaposto accordi";
+"setlist.songCountShort" = "%d brani";
+"a11y.setlist.sheetMusicDisabled" = "Disattivato perché nessun brano ha spartiti";
+"setlist.shareSuccess.title" = "Condiviso";
+"setlist.shareSuccess.message" = "Condivisione completata. Ritorno all'elenco delle scalette.";
+"setlist.duplicate.footer" = "Gli elementi selezionati vengono copiati nella scaletta duplicata.";
+"setlist.duplicate.sectionPins" = "Segnaposto sezione";
+"setlist.duplicate.sectionPinsDesc" = "Includi i segnaposto di struttura sullo spartito";
+"setlist.duplicate.annotations" = "Annotazioni";
+"setlist.duplicate.annotationsDesc" = "Includi la scrittura a mano sullo spartito";
+"setlist.duplicate.header" = "Includi nella copia";

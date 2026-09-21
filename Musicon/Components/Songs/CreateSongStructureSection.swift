@@ -385,14 +385,14 @@ struct CreateSongStructureSection: View {
         .sheet(isPresented: $showingTemplateSheet) {
             ApplyTemplateToCreateView(sections: $sections, templates: templates)
         }
-        .alert("섹션 삭제", isPresented: Binding(
+        .alert(LocalizedString.sectionDelete.localized, isPresented: Binding(
             get: { deletingSection != nil },
             set: { if !$0 { deletingSection = nil } }
         )) {
-            Button("취소", role: .cancel) {
+            Button(LocalizedString.actionCancel.localized, role: .cancel) {
                 deletingSection = nil
             }
-            Button("삭제", role: .destructive) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
                 if let section = deletingSection {
                     sections.removeAll { $0.id == section.id }
                     // 순서 재정렬
@@ -405,7 +405,7 @@ struct CreateSongStructureSection: View {
                 }
             }
         } message: {
-            Text("이 섹션을 삭제하시겠습니까?")
+            Text(LocalizedString.sectionDeleteConfirm.localized)
         }
     }
 

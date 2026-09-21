@@ -51,7 +51,7 @@ struct HelpView: View {
             .scrollContentBackground(.hidden)
             .contentMargins(.top, 0, for: .scrollContent)
         }
-        .navigationTitle("사용법 설명")
+        .navigationTitle(LocalizedString.settingsHowToUse.localized)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "기능 검색")
     }

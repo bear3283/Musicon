@@ -1021,3 +1021,27 @@
 "team.diag.metrics.footer" = "'Conflicts merged' counts simultaneous edits combined without loss. If 'Partial failures' keeps rising, check permissions (read-only) or your network.";
 "team.yes" = "Yes";
 "team.no" = "No";
+
+/* 코드 피커 · 콘티 복제 · 공유 (2.7.0) */
+"chord.picker.title" = "Add Chords";
+"chord.picker.place" = "Place";
+"chord.picker.selected" = "Selected Chords";
+"chord.picker.clearAll" = "Clear All";
+"chord.picker.emptyHint" = "Choose chords below";
+"chord.picker.keyRecommend" = "Suggested for %@";
+"chord.picker.select" = "Pick a Chord";
+"chord.picker.root" = "Root";
+"chord.picker.quality" = "Quality";
+"chord.picker.manual" = "Custom Entry";
+"chord.picker.manualPlaceholder" = "e.g. C#m7, Fmaj7...";
+"chordPin.delete" = "Delete Chord Pin";
+"setlist.songCountShort" = "%d songs";
+"a11y.setlist.sheetMusicDisabled" = "Disabled because no song has sheet music";
+"setlist.shareSuccess.title" = "Shared";
+"setlist.shareSuccess.message" = "Sharing complete. Returning to the setlist list.";
+"setlist.duplicate.footer" = "Selected items are copied into the duplicated setlist.";
+"setlist.duplicate.sectionPins" = "Section Pins";
+"setlist.duplicate.sectionPinsDesc" = "Include structure pins placed on sheet music";
+"setlist.duplicate.annotations" = "Annotations";
+"setlist.duplicate.annotationsDesc" = "Include handwriting drawn on sheet music";
+"setlist.duplicate.header" = "Include in Duplicate";

@@ -59,7 +59,7 @@ struct TagChip: View {
                 )
         )
         .accessibilityLabel("\(tag.name) 태그")
-        .accessibilityHint(onTap != nil ? "탭하여 선택 변경" : (onRemove != nil ? "탭하여 태그 제거" : ""))
+        .accessibilityHint(onTap != nil ? LocalizedString.tagSelectTapHint.localized : (onRemove != nil ? LocalizedString.tagRemoveTapHint.localized : ""))
 
         if let onTap = onTap {
             Button(action: onTap) {

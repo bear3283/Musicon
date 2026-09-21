@@ -76,7 +76,7 @@ final class CloudKitManager: ObservableObject {
         case .temporarilyUnavailable:
             return "일시적으로 사용 불가"
         @unknown default:
-            return "알 수 없음"
+            return LocalizedString.teamUnknown.localized
         }
     }
 

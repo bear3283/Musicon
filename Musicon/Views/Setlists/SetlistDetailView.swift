@@ -62,7 +62,7 @@ struct SetlistDetailView: View {
             .map(\.title)
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         if titles.isEmpty {
-            return "\(sortedItems.count)곡"
+            return LocalizedString.setlistSongCountShort.localized(sortedItems.count)
         }
         return titles.joined(separator: " · ")
     }
@@ -205,7 +205,7 @@ struct SetlistDetailView: View {
                         }
                         .foregroundStyle(hasSheetMusic ? Color.brandAccent : Color.textTertiary)
                         .disabled(!hasSheetMusic)
-                        .accessibilityLabel("악보 보기")
+                        .accessibilityLabel(LocalizedString.setlistSheetMusicView.localized)
                     }
                 }
             } else if vm.isEditing {
@@ -244,8 +244,8 @@ struct SetlistDetailView: View {
                             }
                             .foregroundStyle(hasSheetMusic ? Color.brandAccent : Color.textTertiary)
                             .disabled(!hasSheetMusic)
-                            .accessibilityLabel("악보 보기")
-                            .accessibilityHint(hasSheetMusic ? "" : "악보 이미지가 있는 곡이 없어 비활성 상태입니다")
+                            .accessibilityLabel(LocalizedString.setlistSheetMusicView.localized)
+                            .accessibilityHint(hasSheetMusic ? "" : LocalizedString.a11ySetlistSheetMusicDisabled.localized)
                             .sensoryFeedback(MusiconHaptic.lightImpact, trigger: vm.showingSheetMusicView)
 
                             pdfMenu
@@ -294,7 +294,7 @@ struct SetlistDetailView: View {
                             Button {
                                 vm.showingSheetMusicView = true
                             } label: {
-                                Label("악보 보기", systemImage: "music.note.list")
+                                Label(LocalizedString.setlistSheetMusicView.localized, systemImage: "music.note.list")
                             }
                             .disabled(!hasSheetMusic)
 
@@ -373,10 +373,10 @@ struct SetlistDetailView: View {
                 )
             }
         }
-        .alert("공유 완료", isPresented: $showShareSuccess) {
+        .alert(LocalizedString.setlistShareSuccessTitle.localized, isPresented: $showShareSuccess) {
             Button(LocalizedString.actionConfirm.localized) { dismiss() }
         } message: {
-            Text("공유가 완료되었습니다. 콘티 목록으로 이동합니다.")
+            Text(LocalizedString.setlistShareSuccessMessage.localized)
         }
         .overlay {
             if showingChordView {
@@ -560,8 +560,8 @@ struct DuplicateOptionsSheet: View {
     @Binding var includePins: Bool
     @Binding var includeAnnotations: Bool
     // 곡/콘티 양쪽에서 재사용 — 기본값은 콘티 문구
-    var navigationTitle: String = "콘티 복제"
-    var footerText: String = "선택한 항목이 복제된 콘티에 함께 복사됩니다."
+    var navigationTitle: String = LocalizedString.setlistDuplicate.localized
+    var footerText: String = LocalizedString.setlistDuplicateFooter.localized
     let onDuplicate: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -572,10 +572,10 @@ struct DuplicateOptionsSheet: View {
                     Toggle(isOn: $includePins) {
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("섹션 핀")
+                                Text(LocalizedString.setlistDuplicateSectionPins.localized)
                                     .font(.cardTitle)
                                     .foregroundStyle(Color.textPrimary)
-                                Text("악보에 배치한 구조 핀을 포함합니다")
+                                Text(LocalizedString.setlistDuplicateSectionPinsDesc.localized)
                                     .font(.cardCaption)
                                     .foregroundStyle(Color.textSecondary)
                             }
@@ -589,10 +589,10 @@ struct DuplicateOptionsSheet: View {
                     Toggle(isOn: $includeAnnotations) {
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("필기")
+                                Text(LocalizedString.setlistDuplicateAnnotations.localized)
                                     .font(.cardTitle)
                                     .foregroundStyle(Color.textPrimary)
-                                Text("악보에 작성한 필기를 포함합니다")
+                                Text(LocalizedString.setlistDuplicateAnnotationsDesc.localized)
                                     .font(.cardCaption)
                                     .foregroundStyle(Color.textSecondary)
                             }
@@ -603,7 +603,7 @@ struct DuplicateOptionsSheet: View {
                     }
                     .tint(Color.brandAccent)
                 } header: {
-                    Text("복제에 포함할 항목")
+                    Text(LocalizedString.setlistDuplicateHeader.localized)
                         .font(.labelLarge)
                 } footer: {
                     Text(footerText)
@@ -614,11 +614,11 @@ struct DuplicateOptionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("취소") { dismiss() }
+                    Button(LocalizedString.actionCancel.localized) { dismiss() }
                         .foregroundStyle(Color.brandAccent)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("복제") {
+                    Button(LocalizedString.setlistDuplicateAction.localized) {
                         onDuplicate()
                         dismiss()
                     }

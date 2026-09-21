@@ -170,7 +170,7 @@ struct ImageViewer: View {
                         Image(systemName: isEditingChordPins ? "checkmark.circle.fill" : "music.quarternote.3")
                             .foregroundStyle(isEditingChordPins ? Color.accentGold : ((isAnnotating || isEditingPins) ? .secondary.opacity(0.4) : .secondary))
                     }
-                    .accessibilityLabel(isEditingChordPins ? "코드 핀 편집 완료" : "코드 핀 추가")
+                    .accessibilityLabel(isEditingChordPins ? LocalizedString.sheetMusicChordPinDone.localized : LocalizedString.sheetMusicChordPinAdd.localized)
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     // 필기 편집 토글
@@ -192,7 +192,7 @@ struct ImageViewer: View {
                         Image(systemName: isAnnotating ? "pencil.circle.fill" : "pencil.circle")
                             .foregroundStyle(isAnnotating ? Color.accentGold : ((isEditingPins || isEditingChordPins) ? .secondary.opacity(0.4) : .secondary))
                     }
-                    .accessibilityLabel(isAnnotating ? "필기 완료" : "필기 추가")
+                    .accessibilityLabel(isAnnotating ? LocalizedString.sheetMusicAnnotateDone.localized : LocalizedString.sheetMusicAnnotateAdd.localized)
                 }
                 if isAnnotating {
                     ToolbarItem(placement: .topBarLeading) {
@@ -202,7 +202,7 @@ struct ImageViewer: View {
                             Image(systemName: "trash")
                                 .foregroundStyle(.red)
                         }
-                        .accessibilityLabel("필기 삭제")
+                        .accessibilityLabel(LocalizedString.sheetMusicAnnotateClearTitle.localized)
                     }
                 }
             }
@@ -260,14 +260,14 @@ struct ImageViewer: View {
             .onAppear {
                 showIndicatorTemporarily()
             }
-            .alert("필기 삭제", isPresented: $showClearAnnotationAlert) {
-                Button("삭제", role: .destructive) {
+            .alert(LocalizedString.sheetMusicAnnotateClearTitle.localized, isPresented: $showClearAnnotationAlert) {
+                Button(LocalizedString.actionDelete.localized, role: .destructive) {
                     currentDrawing = PKDrawing()
                     annotationBuffer.setDrawing(PKDrawing(), forImageIndex: currentIndex)
                 }
                 Button(LocalizedString.actionCancel.localized, role: .cancel) { }
             } message: {
-                Text("현재 페이지의 필기를 모두 삭제합니다.")
+                Text(LocalizedString.sheetMusicAnnotateClearMessage.localized)
             }
             .sheet(item: $tappedChordPin) { pin in
                 ChordPinDiagramSheet(pin: pin)

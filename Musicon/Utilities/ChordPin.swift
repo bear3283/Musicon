@@ -153,9 +153,9 @@ struct ChordPinBadgeView: View {
         .onTapGesture {
             onTap?()
         }
-        .confirmationDialog("코드 핀 삭제", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-            Button("삭제", role: .destructive) { onDelete?() }
-            Button("취소", role: .cancel) { }
+        .confirmationDialog(LocalizedString.chordPinDelete.localized, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) { onDelete?() }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
         }
     }
 }

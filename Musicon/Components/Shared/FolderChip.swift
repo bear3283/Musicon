@@ -51,7 +51,7 @@ struct FolderChip: View {
                 )
         )
         .accessibilityLabel("\(folder.name) 폴더")
-        .accessibilityHint(onTap != nil ? "탭하여 선택 변경" : (onRemove != nil ? "탭하여 폴더 제거" : ""))
+        .accessibilityHint(onTap != nil ? LocalizedString.folderSelectTapHint.localized : (onRemove != nil ? LocalizedString.folderRemoveTapHint.localized : ""))
 
         if let onTap = onTap {
             Button(action: onTap) {

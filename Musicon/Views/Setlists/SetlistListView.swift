@@ -357,7 +357,7 @@ struct SetlistListView: View {
             } message: {
                 Text("콘티 공유가 완료되었습니다.")
             }
-            .alert("공유 오류", isPresented: Binding(
+            .alert(LocalizedString.setlistShareError.localized, isPresented: Binding(
                 get: { shareError != nil },
                 set: { if !$0 { shareError = nil } }
             )) {
