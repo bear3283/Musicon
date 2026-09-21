@@ -276,8 +276,10 @@ struct PinTypePicker: View {
             Text(label)
                 .font(.system(.callout, design: .rounded).bold())
                 .foregroundStyle(isSelected ? .white : color)
-                .frame(minWidth: 44)
-                .padding(.horizontal, 12)
+                // 라벨 길이에 맞춰 늘어나되, 한 글자짜리("V", "C")가 과하게 넓어지지 않도록
+                // 최소 폭을 줄였다. 최소 30 + 좌우 8씩 = 46pt라 탭 영역(44pt)은 유지된다.
+                .frame(minWidth: 30)
+                .padding(.horizontal, 8)
                 .padding(.vertical, 7)
                 .background(bg)
                 .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
