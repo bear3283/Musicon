@@ -12,17 +12,29 @@ import UIKit
 @MainActor
 class DemoDataProvider {
 
-    /// 데모 데이터가 이미 존재하는지 확인
-    static func hasDemoData(context: ModelContext) -> Bool {
-        let songDescriptor = FetchDescriptor<Song>()
-        let songCount = (try? context.fetchCount(songDescriptor)) ?? 0
-        return songCount > 0
+    /// 사용자 데이터가 이미 존재하는지 확인
+    ///
+    /// ⚠️ 곡 개수만 보면 안 된다. 예전 구현이 그랬는데, 기존 사용자가 새 기기에
+    /// 설치하면 CloudKit 첫 동기화가 끝나기 전이라 곡이 0개로 보이고, 그 틈에
+    /// 데모 데이터가 생성되어 iCloud를 통해 **모든 기기로 퍼졌다**.
+    /// 곡을 안 쓰고 태그·폴더만 정리해 둔 사용자도 있으므로 전 모델을 확인한다.
+    ///
+    /// 동기화 타이밍에만 의존하지 않도록, 호출 측(OnboardingView)에서도
+    /// 샘플 생성을 사용자가 명시적으로 고르게 한다.
+    static func hasExistingData(context: ModelContext) -> Bool {
+        let counts = [
+            (try? context.fetchCount(FetchDescriptor<Song>())) ?? 0,
+            (try? context.fetchCount(FetchDescriptor<Setlist>())) ?? 0,
+            (try? context.fetchCount(FetchDescriptor<Tag>())) ?? 0,
+            (try? context.fetchCount(FetchDescriptor<Folder>())) ?? 0,
+        ]
+        return counts.contains { $0 > 0 }
     }
 
     /// 전체 데모 데이터 생성 (앱스토어 심사 + 첫 실행 샘플 데이터 공용)
     static func createDemoData(context: ModelContext) {
-        // 이미 데이터가 있으면 중복 생성 방지
-        guard !hasDemoData(context: context) else { return }
+        // 기존 데이터가 하나라도 있으면 생성하지 않는다 (최후 방어선).
+        guard !hasExistingData(context: context) else { return }
 
         // 샘플 태그 생성
         let tags = createDemoTags(context: context)

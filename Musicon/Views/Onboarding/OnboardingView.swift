@@ -15,6 +15,12 @@ struct OnboardingView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @State private var currentPage: Int = 0
 
+    /// 이미 쓰던 사용자인지. true면 샘플 데이터 버튼을 아예 숨긴다.
+    /// 온보딩 도중 CloudKit 동기화가 끝날 수 있어 마지막 페이지 진입 시 다시 확인한다.
+    @State private var hasExistingData: Bool = false
+
+    private var isLastPage: Bool { currentPage == pages.count - 1 }
+
     private let pages: [OnboardingPage] = [
         OnboardingPage(
             icon: "music.note",
@@ -59,6 +65,9 @@ struct OnboardingView: View {
             }
         }
         .sensoryFeedback(MusiconHaptic.selection, trigger: currentPage)
+        .onAppear { refreshExistingDataFlag() }
+        // 온보딩을 넘기는 사이 CloudKit 첫 동기화가 끝날 수 있다. 마지막 페이지에서 다시 본다.
+        .onChange(of: currentPage) { _, _ in refreshExistingDataFlag() }
     }
 
     // MARK: - Actions
@@ -69,14 +78,27 @@ struct OnboardingView: View {
                 currentPage += 1
             }
         } else {
-            finish()
+            finish(createSamples: false)
         }
     }
 
-    private func finish() {
-        DemoDataProvider.createDemoData(context: modelContext)
+    /// 온보딩 종료.
+    ///
+    /// ⚠️ 샘플 데이터는 사용자가 명시적으로 고를 때만 만든다.
+    /// 예전엔 무조건 생성했는데, 기존 사용자가 새 기기에 설치할 때마다
+    /// CloudKit 동기화 완료 전에 실행되어 데모 데이터가 iCloud로 퍼졌다.
+    /// 건너뛰기도 생성하지 않는다 — 데이터를 안 만드는 쪽이 항상 안전하다.
+    private func finish(createSamples: Bool) {
+        if createSamples {
+            DemoDataProvider.createDemoData(context: modelContext)
+        }
         hasCompletedOnboarding = true
         dismiss()
+    }
+
+    /// 기존 데이터 유무 재확인. 온보딩 진입 시와 마지막 페이지 도달 시 호출.
+    private func refreshExistingDataFlag() {
+        hasExistingData = DemoDataProvider.hasExistingData(context: modelContext)
     }
 
     // MARK: - Page Dots
@@ -122,9 +144,53 @@ struct OnboardingView: View {
         .sensoryFeedback(MusiconHaptic.impact, trigger: hasCompletedOnboarding)
     }
 
+    /// 마지막 페이지에서 샘플 데이터를 만들고 시작 — 앱을 처음 쓰는 사용자용.
+    private func sampleStartButton(isIPad: Bool) -> some View {
+        Button {
+            finish(createSamples: true)
+        } label: {
+            Text(LocalizedString.onboardingStartWithSamples.localized)
+                .font(.cardTitle)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: isIPad ? 56 : 52)
+                .background(LinearGradient.accentGlow)
+                .clipShape(Capsule())
+                .ambientShadow(color: .brandAccent, intensity: 1.1)
+        }
+        .sensoryFeedback(MusiconHaptic.impact, trigger: hasCompletedOnboarding)
+    }
+
+    /// 빈 상태로 시작. skipButton과 같은 높이라 두 분기의 레이아웃이 흔들리지 않는다.
+    private var startEmptyButton: some View {
+        Button(LocalizedString.onboardingStartEmpty.localized) {
+            finish(createSamples: false)
+        }
+        .font(.cardSubtitle)
+        .foregroundStyle(Color.textSecondary)
+        .frame(height: 24)
+    }
+
+    /// 페이지 점 + 하단 버튼. iPhone·iPad 공용.
+    @ViewBuilder
+    private func ctaArea(isIPad: Bool = false) -> some View {
+        VStack(spacing: 20) {
+            pageDots
+
+            if isLastPage && !hasExistingData {
+                sampleStartButton(isIPad: isIPad)
+                startEmptyButton
+            } else {
+                ctaButton(isIPad: isIPad)
+                skipButton
+            }
+        }
+        .animation(MusiconMotion.transition, value: isLastPage)
+    }
+
     private var skipButton: some View {
         Button(LocalizedString.onboardingSkip.localized) {
-            finish()
+            finish(createSamples: false)
         }
         .font(.cardSubtitle)
         .foregroundStyle(Color.textSecondary)
@@ -181,12 +247,8 @@ struct OnboardingView: View {
 
                     Spacer()
 
-                    VStack(spacing: 20) {
-                        pageDots
-                        ctaButton(isIPad: true)
-                        skipButton
-                    }
-                    .padding(.bottom, 56)
+                    ctaArea(isIPad: true)
+                        .padding(.bottom, 56)
                 }
                 .padding(.horizontal, 56)
             }
@@ -229,14 +291,10 @@ struct OnboardingView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .animation(MusiconMotion.transition, value: currentPage)
 
-                VStack(spacing: 20) {
-                    pageDots
-                    ctaButton()
-                    skipButton
-                }
-                .padding(.horizontal, 28)
-                .padding(.bottom, 40)
-                .padding(.top, 16)
+                ctaArea()
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 40)
+                    .padding(.top, 16)
             }
         }
     }

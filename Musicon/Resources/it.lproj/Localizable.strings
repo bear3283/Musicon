@@ -340,6 +340,8 @@
 "onboarding.next" = "Avanti";
 "onboarding.start" = "Inizia";
 "onboarding.skip" = "Salta";
+"onboarding.startWithSamples" = "Inizia con esempi";
+"onboarding.startEmpty" = "Inizia da zero";
 "onboarding.page1.title" = "Aggiungi brani";
 "onboarding.page1.subtitle" = "Crea la tua libreria";
 "onboarding.page1.description" = "Registra titolo, tonalità, tempo, ritmo e struttura.\nAllega immagini di spartiti.\nSegna le sezioni importanti con i pin.";

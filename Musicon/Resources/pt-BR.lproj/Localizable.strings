@@ -338,6 +338,8 @@
 "onboarding.next" = "Próximo";
 "onboarding.start" = "Começar";
 "onboarding.skip" = "Pular";
+"onboarding.startWithSamples" = "Começar com exemplos";
+"onboarding.startEmpty" = "Começar vazio";
 "onboarding.page1.title" = "Adicionar músicas";
 "onboarding.page1.subtitle" = "Crie sua biblioteca musical";
 "onboarding.page1.description" = "Registre título, tom, tempo, compasso e estrutura.\nSalve imagens de partitura junto a cada música.\nMarque seções importantes com marcadores.";

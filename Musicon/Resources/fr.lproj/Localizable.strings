@@ -340,6 +340,8 @@
 "onboarding.next" = "Suivant";
 "onboarding.start" = "Commencer";
 "onboarding.skip" = "Ignorer";
+"onboarding.startWithSamples" = "Commencer avec des exemples";
+"onboarding.startEmpty" = "Commencer à vide";
 "onboarding.page1.title" = "Ajouter des chansons";
 "onboarding.page1.subtitle" = "Créez votre bibliothèque";
 "onboarding.page1.description" = "Enregistrez le titre, la tonalité, le tempo, la mesure et la structure.\nJoignez des images de partitions.\nMarquez les sections importantes avec des épingles.";

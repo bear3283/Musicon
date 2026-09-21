@@ -340,6 +340,8 @@
 "onboarding.next" = "다음";
 "onboarding.start" = "시작하기";
 "onboarding.skip" = "건너뛰기";
+"onboarding.startWithSamples" = "샘플 데이터로 시작";
+"onboarding.startEmpty" = "바로 시작";
 "onboarding.page1.title" = "곡 추가하기";
 "onboarding.page1.subtitle" = "나만의 곡 라이브러리를";
 "onboarding.page1.description" = "제목, 코드, 템포, 박자, 구조를 기록하고\n악보 이미지도 함께 저장하세요.\n핀으로 중요한 구간을 표시할 수 있어요.";

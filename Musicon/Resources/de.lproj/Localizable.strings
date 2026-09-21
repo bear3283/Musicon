@@ -340,6 +340,8 @@
 "onboarding.next" = "Weiter";
 "onboarding.start" = "Loslegen";
 "onboarding.skip" = "Überspringen";
+"onboarding.startWithSamples" = "Mit Beispielen starten";
+"onboarding.startEmpty" = "Leer starten";
 "onboarding.page1.title" = "Stücke hinzufügen";
 "onboarding.page1.subtitle" = "Stückbibliothek aufbauen";
 "onboarding.page1.description" = "Titel, Tonart, Tempo, Taktart und Struktur erfassen.\nNotenbilder anhängen.\nWichtige Abschnitte mit Pins markieren.";

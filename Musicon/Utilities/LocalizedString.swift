@@ -366,6 +366,8 @@ enum LocalizedString {
     static let onboardingNext = "onboarding.next"
     static let onboardingStart = "onboarding.start"
     static let onboardingSkip = "onboarding.skip"
+    static let onboardingStartWithSamples = "onboarding.startWithSamples"
+    static let onboardingStartEmpty = "onboarding.startEmpty"
     static let onboardingPage1Title = "onboarding.page1.title"
     static let onboardingPage1Subtitle = "onboarding.page1.subtitle"
     static let onboardingPage1Description = "onboarding.page1.description"

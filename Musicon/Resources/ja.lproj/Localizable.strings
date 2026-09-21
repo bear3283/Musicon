@@ -340,6 +340,8 @@
 "onboarding.next" = "次へ";
 "onboarding.start" = "はじめる";
 "onboarding.skip" = "スキップ";
+"onboarding.startWithSamples" = "サンプルデータで始める";
+"onboarding.startEmpty" = "そのまま始める";
 "onboarding.page1.title" = "曲を追加";
 "onboarding.page1.subtitle" = "自分だけの曲ライブラリを";
 "onboarding.page1.description" = "タイトル、キー、テンポ、拍子、構成を記録し\n楽譜画像も一緒に保存できます。\nピンで重要な箇所をマークできます。";

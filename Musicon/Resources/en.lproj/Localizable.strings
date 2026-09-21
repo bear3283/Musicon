@@ -340,6 +340,8 @@
 "onboarding.next" = "Next";
 "onboarding.start" = "Get Started";
 "onboarding.skip" = "Skip";
+"onboarding.startWithSamples" = "Start with Samples";
+"onboarding.startEmpty" = "Start Empty";
 "onboarding.page1.title" = "Add Songs";
 "onboarding.page1.subtitle" = "Build your song library";
 "onboarding.page1.description" = "Record title, key, tempo, time signature, and structure.\nSave sheet music images alongside.\nMark important sections with pins.";

@@ -340,6 +340,8 @@
 "onboarding.next" = "下一步";
 "onboarding.start" = "开始使用";
 "onboarding.skip" = "跳过";
+"onboarding.startWithSamples" = "使用示例数据开始";
+"onboarding.startEmpty" = "直接开始";
 "onboarding.page1.title" = "添加曲目";
 "onboarding.page1.subtitle" = "建立专属曲库";
 "onboarding.page1.description" = "记录标题、调、速度、拍号和曲目结构，\n并可附上乐谱图片。\n用图钉标记重要位置。";
