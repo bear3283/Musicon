@@ -180,6 +180,25 @@ struct PinBadgeView: View {
 
     @State private var showDeleteConfirm = false
 
+    /// 선택 표시는 **두 겹 링**이다.
+    ///
+    /// 예전엔 흰 테두리 하나였는데, 악보가 대부분 흰 배경이라 종이에 묻혀 안 보였다.
+    /// 안쪽 흰 링은 핀 색과 분리해 주고, 바깥 골드 링은 흰 종이와 분리해 준다.
+    /// 어느 한 색만 쓰면 반드시 지는 조합이 생긴다 —
+    /// 골드 단독은 코러스(골드) 핀에서, 흰색 단독은 흰 악보에서 사라진다.
+    @ViewBuilder
+    private func selectionRings(radius: CGFloat) -> some View {
+        let width = isSelected ? 2 * effectiveScale : 0
+        ZStack {
+            RoundedRectangle(cornerRadius: radius)
+                .stroke(Color.white, lineWidth: width)
+
+            RoundedRectangle(cornerRadius: radius + 2 * effectiveScale)
+                .stroke(Color.accentGold, lineWidth: width)
+                .padding(-2 * effectiveScale)
+        }
+    }
+
     /// 라벨 박스 — 색 정체성을 위해 Glass 화하지 않고 미세 그래디언트 + ambient glow
     private var labelBox: some View {
         let radius = 8 * effectiveScale
@@ -187,6 +206,8 @@ struct PinBadgeView: View {
             colors: [color, color.opacity(0.85)],
             startPoint: .top, endPoint: .bottom
         )
+        let hairline = RoundedRectangle(cornerRadius: radius)
+            .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
 
         return Text(pin.label)
             .font(.system(size: max(8, 12 * effectiveScale), weight: .bold, design: .rounded))
@@ -197,14 +218,8 @@ struct PinBadgeView: View {
             .padding(.vertical, 4 * effectiveScale)
             .background(gradient)
             .clipShape(RoundedRectangle(cornerRadius: radius))
-            .overlay(
-                RoundedRectangle(cornerRadius: radius)
-                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius)
-                    .stroke(Color.white, lineWidth: isSelected ? 2 * effectiveScale : 0)
-            )
+            .overlay(hairline)
+            .overlay(selectionRings(radius: radius))
     }
 
     @ViewBuilder
@@ -227,9 +242,10 @@ struct PinBadgeView: View {
 
     var body: some View {
         labelBox
+            // 글로우도 흰색이면 흰 악보에서 같이 사라진다. 골드로 맞춘다.
             .shadow(
-                color: isSelected ? Color.white.opacity(0.55) : color.opacity(0.4),
-                radius: isSelected ? 5 : 4, x: 0, y: isSelected ? 0 : 2
+                color: isSelected ? Color.accentGold.opacity(0.65) : color.opacity(0.4),
+                radius: isSelected ? 6 : 4, x: 0, y: isSelected ? 0 : 2
             )
             .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 1)
             .scaleEffect(isSelected ? 1.05 : 1.0)
