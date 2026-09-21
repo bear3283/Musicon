@@ -29,6 +29,10 @@ struct SetlistDetailView: View {
     @AppStorage("shareIncludeAnnotations") private var shareIncludeAnnotations: Bool = true
     @AppStorage("shareIncludePins") private var shareIncludePins: Bool = true
 
+    /// 마지막으로 고른 PDF 레이아웃. 메뉴에 체크로 표시된다.
+    /// 예전엔 호출부마다 .landscape2Column을 하드코딩해서, 매번 다시 고르는 것처럼 느껴졌다.
+    @AppStorage("pdfExportLayout") private var lastPDFLayout: String = PDFLayout.landscape2Column.rawValue
+
     // iPad: 사이드바 토글로 detail 열 폭이 바뀌면 페이저 내부 GeometryReader가 stale 되어 우측 넘침.
     // onGeometryChange 로 detail 열의 실제 폭을 측정해 페이저에 직접 전달 → 페이지 폭을 이 값으로 강제.
     // (재생성 없이 값만 갱신되므로 스크롤 위치 유지)
@@ -295,16 +299,7 @@ struct SetlistDetailView: View {
                             .disabled(!hasSheetMusic)
 
                             Menu {
-                                Button {
-                                    vm.exportToPDF(setlist: setlist, layout: .landscape2Column, modelContext: modelContext)
-                                } label: {
-                                    Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
-                                }
-                                Button {
-                                    vm.exportToPDF(setlist: setlist, layout: .portrait1Column, modelContext: modelContext)
-                                } label: {
-                                    Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-                                }
+                                pdfLayoutButtons
                             } label: {
                                 Label(LocalizedString.actionExportPDF.localized, systemImage: "doc")
                             }
@@ -439,18 +434,25 @@ struct SetlistDetailView: View {
 
     // MARK: - Sub Views
 
+    /// PDF 레이아웃 선택 버튼. 두 메뉴(툴바·컨텍스트)가 공유한다.
+    @ViewBuilder
+    private var pdfLayoutButtons: some View {
+        ForEach(PDFLayout.allCases, id: \.self) { layout in
+            Button {
+                lastPDFLayout = layout.rawValue
+                vm.exportToPDF(setlist: setlist, layout: layout, modelContext: modelContext)
+            } label: {
+                Label(
+                    layout.displayName,
+                    systemImage: lastPDFLayout == layout.rawValue ? "checkmark" : layout.icon
+                )
+            }
+        }
+    }
+
     private var pdfMenu: some View {
         Menu {
-            Button {
-                vm.exportToPDF(setlist: setlist, layout: .landscape2Column, modelContext: modelContext)
-            } label: {
-                Label(PDFLayout.landscape2Column.displayName, systemImage: PDFLayout.landscape2Column.icon)
-            }
-            Button {
-                vm.exportToPDF(setlist: setlist, layout: .portrait1Column, modelContext: modelContext)
-            } label: {
-                Label(PDFLayout.portrait1Column.displayName, systemImage: PDFLayout.portrait1Column.icon)
-            }
+            pdfLayoutButtons
         } label: {
             ZStack(alignment: .bottomTrailing) {
                 Image(systemName: "doc").font(.body)

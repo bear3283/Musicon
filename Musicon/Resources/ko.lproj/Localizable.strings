@@ -455,6 +455,8 @@
 "pdf.settings.performanceDateDesc" = "PDF 상단에 공연 날짜 표시";
 "pdf.settings.setlistNotes" = "콘티 메모";
 "pdf.settings.setlistNotesDesc" = "PDF 상단에 콘티 메모 표시";
+"pdf.settings.preview" = "미리보기";
+"pdf.settings.previewFooter" = "현재 설정 기준 PDF 샘플입니다. 항목을 켜고 끄면 즉시 반영됩니다.";
 "pdf.settings.songBasicInfo" = "곡 기본 정보";
 "pdf.settings.songBasicInfoFooter" = "각 곡의 기본 정보입니다";
 "pdf.settings.songNumber" = "곡 번호";

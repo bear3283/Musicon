@@ -16,8 +16,27 @@ class PDFExportSettings: ObservableObject {
 
     static let shared = PDFExportSettings()
 
+    private var remoteChangeObserver: NSObjectProtocol?
+
     private init() {
         loadSettings()
+
+        // 다른 기기에서 바꾼 설정이 내려오면 다시 읽는다.
+        // @AppStorage와 달리 이 클래스는 UserDefaults 값을 @Published에 캐시하므로
+        // 알림 없이는 화면이 옛 값을 계속 보여준다.
+        remoteChangeObserver = NotificationCenter.default.addObserver(
+            forName: CloudSyncedDefaults.didApplyRemoteChanges,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.loadSettings()
+        }
+    }
+
+    deinit {
+        if let remoteChangeObserver {
+            NotificationCenter.default.removeObserver(remoteChangeObserver)
+        }
     }
 
     // MARK: - UserDefaults Keys
@@ -95,8 +114,16 @@ class PDFExportSettings: ObservableObject {
 
     // MARK: - Settings Management
 
+    /// 로드 중에는 저장하지 않는다.
+    /// 각 @Published의 didSet이 saveSettings()를 부르기 때문에, 이 가드가 없으면
+    /// 값을 하나 읽을 때마다 전체 설정을 다시 쓴다(기동 시 11회 중복 write).
+    private var isLoading = false
+
     /// UserDefaults에서 설정 로드
     private func loadSettings() {
+        isLoading = true
+        defer { isLoading = false }
+
         let defaults = UserDefaults.standard
 
         includeSetlistTitle = defaults.object(forKey: Keys.includeSetlistTitle) as? Bool ?? true
@@ -114,6 +141,7 @@ class PDFExportSettings: ObservableObject {
 
     /// UserDefaults에 설정 저장
     private func saveSettings() {
+        guard !isLoading else { return }
         let defaults = UserDefaults.standard
 
         defaults.set(includeSetlistTitle, forKey: Keys.includeSetlistTitle)

@@ -455,6 +455,8 @@
 "pdf.settings.performanceDateDesc" = "在PDF顶部显示演出日期";
 "pdf.settings.setlistNotes" = "曲目单备注";
 "pdf.settings.setlistNotesDesc" = "在PDF顶部显示曲目单备注";
+"pdf.settings.preview" = "预览";
+"pdf.settings.previewFooter" = "基于当前设置的 PDF 示例。切换选项会立即生效。";
 "pdf.settings.songBasicInfo" = "曲目基本信息";
 "pdf.settings.songBasicInfoFooter" = "每首曲目的基本信息";
 "pdf.settings.songNumber" = "曲目编号";

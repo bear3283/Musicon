@@ -455,6 +455,8 @@
 "pdf.settings.performanceDateDesc" = "PDF上部に公演日を表示";
 "pdf.settings.setlistNotes" = "セットリストメモ";
 "pdf.settings.setlistNotesDesc" = "PDF上部にセットリストメモを表示";
+"pdf.settings.preview" = "プレビュー";
+"pdf.settings.previewFooter" = "現在の設定に基づくPDFサンプルです。項目を切り替えるとすぐに反映されます。";
 "pdf.settings.songBasicInfo" = "曲の基本情報";
 "pdf.settings.songBasicInfoFooter" = "各曲の基本情報です";
 "pdf.settings.songNumber" = "曲番号";

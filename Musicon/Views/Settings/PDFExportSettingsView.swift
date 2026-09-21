@@ -28,9 +28,9 @@ struct PDFExportSettingsView: View {
                     .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
                     .listRowBackground(v2RowBackground)
             } header: {
-                Text("미리보기").font(.labelLarge)
+                Text(LocalizedString.pdfSettingsPreview.localized).font(.labelLarge)
             } footer: {
-                Text("현재 설정 기준 PDF 샘플입니다. 항목을 켜고 끄면 즉시 반영됩니다.").font(.cardCaption)
+                Text(LocalizedString.pdfSettingsPreviewFooter.localized).font(.cardCaption)
             }
 
             // 헤더 정보 섹션
@@ -49,7 +49,7 @@ struct PDFExportSettingsView: View {
 
                 ToggleRow(
                     title: LocalizedString.pdfSettingsSetlistNotes.localized,
-                    description: LocalizedString.pdfSettingsSetlistNotes.localized,
+                    description: LocalizedString.pdfSettingsSetlistNotesDesc.localized,
                     isOn: $settings.includeSetlistNotes
                 )
             } header: {

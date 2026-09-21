@@ -127,6 +127,10 @@ struct MusiconApp: App {
                     if Self.isUITestMode {
                         SampleDataLoader.populateIfNeeded(Self.sharedModelContainer.mainContext)
                     }
+                    // 설정 기기 간 동기화 (UI Test 모드에서는 실제 iCloud를 건드리지 않는다)
+                    if !Self.isUITestMode {
+                        CloudSyncedDefaults.shared.start()
+                    }
                     // CloudKit 컨테이너 초기화 실패 여부 확인 (성공할 때까지 플래그 유지)
                     if UserDefaults.standard.bool(forKey: "cloudKitContainerInitFailed") {
                         CloudKitManager.shared.isContainerUsingCloudKit = false
@@ -151,6 +155,8 @@ struct MusiconApp: App {
                         Task {
                             await CloudKitManager.shared.checkAccountStatus()
                         }
+                        // KVS는 동기화 시점을 보장하지 않는다. 복귀할 때마다 재촉한다.
+                        CloudSyncedDefaults.shared.refresh()
                     }
                 }
                 .onOpenURL { url in

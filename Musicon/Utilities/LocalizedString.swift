@@ -481,6 +481,8 @@ enum LocalizedString {
     static let pdfSettingsPerformanceDateDesc = "pdf.settings.performanceDateDesc"
     static let pdfSettingsSetlistNotes = "pdf.settings.setlistNotes"
     static let pdfSettingsSetlistNotesDesc = "pdf.settings.setlistNotesDesc"
+    static let pdfSettingsPreview = "pdf.settings.preview"
+    static let pdfSettingsPreviewFooter = "pdf.settings.previewFooter"
     static let pdfSettingsSongBasicInfo = "pdf.settings.songBasicInfo"
     static let pdfSettingsSongBasicInfoFooter = "pdf.settings.songBasicInfoFooter"
     static let pdfSettingsSongNumber = "pdf.settings.songNumber"

@@ -455,6 +455,8 @@
 "pdf.settings.performanceDateDesc" = "Afficher la date de la performance en haut du PDF";
 "pdf.settings.setlistNotes" = "Notes de setlist";
 "pdf.settings.setlistNotesDesc" = "Afficher les notes de setlist en haut du PDF";
+"pdf.settings.preview" = "Aperçu";
+"pdf.settings.previewFooter" = "Un exemple de PDF selon vos réglages actuels. Les modifications s'appliquent immédiatement.";
 "pdf.settings.songBasicInfo" = "Infos de base chanson";
 "pdf.settings.songBasicInfoFooter" = "Informations de base pour chaque chanson";
 "pdf.settings.songNumber" = "Numéro de chanson";
