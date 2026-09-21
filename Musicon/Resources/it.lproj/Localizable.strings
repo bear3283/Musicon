@@ -245,6 +245,14 @@
 "tag.empty.description" = "Aggiungi tag per organizzare brani e setlist";
 "tag.delete.confirm" = "Elimina tag";
 "tag.delete.message" = "Eliminare il tag '%@'? Verrà rimosso da tutti i brani e le setlist.";
+"tag.selectMode" = "Seleziona tag";
+"tag.deselectMode" = "Annulla selezione";
+"tag.selectedCount" = "%d selezionati";
+"tag.selectAll" = "Seleziona tutto";
+"tag.deselectAll" = "Deseleziona tutto";
+"tag.bulkDelete.confirm" = "Elimina tag";
+"tag.bulkDelete.message" = "Verranno eliminati %d tag. I tuoi brani e le scalette non verranno eliminati.";
+"tag.bulkDelete.messageInUse" = "Verranno eliminati %d tag. %d sono in uso da brani o scalette. Vengono rimossi solo i tag — brani e scalette restano intatti.";
 
 /* Folder System */
 "error.emptyFolderName" = "Inserisci un nome per la cartella";

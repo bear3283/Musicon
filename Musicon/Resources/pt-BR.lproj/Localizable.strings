@@ -251,6 +251,14 @@
 "tag.empty.description" = "Adicione tags para organizar suas músicas e setlists";
 "tag.delete.confirm" = "Excluir tag";
 "tag.delete.message" = "Excluir a tag '%@'? Ela será removida de todas as músicas e setlists.";
+"tag.selectMode" = "Selecionar tags";
+"tag.deselectMode" = "Cancelar seleção";
+"tag.selectedCount" = "%d selecionadas";
+"tag.selectAll" = "Selecionar tudo";
+"tag.deselectAll" = "Desmarcar tudo";
+"tag.bulkDelete.confirm" = "Excluir tags";
+"tag.bulkDelete.message" = "Serão excluídas %d tags. Suas músicas e setlists não serão excluídas.";
+"tag.bulkDelete.messageInUse" = "Serão excluídas %d tags. %d estão em uso por músicas ou setlists. Apenas as tags são removidas — suas músicas e setlists permanecem intactas.";
 
 /* Folder System */
 "error.emptyFolderName" = "Digite um nome para a pasta";

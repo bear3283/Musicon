@@ -245,6 +245,14 @@
 "tag.empty.description" = "タグを追加して曲とセットリストを分類しましょう";
 "tag.delete.confirm" = "タグを削除";
 "tag.delete.message" = "「%@」タグを削除しますか？曲とセットリストからこのタグが削除されます。";
+"tag.selectMode" = "タグを選択";
+"tag.deselectMode" = "選択解除";
+"tag.selectedCount" = "%d件選択中";
+"tag.selectAll" = "すべて選択";
+"tag.deselectAll" = "すべて解除";
+"tag.bulkDelete.confirm" = "タグを削除";
+"tag.bulkDelete.message" = "%d件のタグを削除します。曲とセットリストは削除されません。";
+"tag.bulkDelete.messageInUse" = "%d件のタグを削除します。うち%d件は曲・セットリストで使用中です。タグのみ削除され、曲とセットリストはそのまま残ります。";
 
 /* Folder System (Phase 2) */
 "error.emptyFolderName" = "フォルダ名を入力してください";

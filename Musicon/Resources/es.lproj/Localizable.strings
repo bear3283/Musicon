@@ -251,6 +251,14 @@
 "tag.empty.description" = "Agrega etiquetas para organizar tus canciones y listas";
 "tag.delete.confirm" = "Eliminar etiqueta";
 "tag.delete.message" = "¿Eliminar la etiqueta '%@'? Se quitará de todas las canciones y listas.";
+"tag.selectMode" = "Seleccionar etiquetas";
+"tag.deselectMode" = "Cancelar selección";
+"tag.selectedCount" = "%d seleccionadas";
+"tag.selectAll" = "Seleccionar todo";
+"tag.deselectAll" = "Deseleccionar todo";
+"tag.bulkDelete.confirm" = "Eliminar etiquetas";
+"tag.bulkDelete.message" = "Se eliminarán %d etiquetas. Tus canciones y listas no se eliminarán.";
+"tag.bulkDelete.messageInUse" = "Se eliminarán %d etiquetas. %d están en uso por canciones o listas. Solo se eliminan las etiquetas; tus canciones y listas permanecen intactas.";
 
 /* Folder System */
 "error.emptyFolderName" = "Ingresa un nombre de carpeta";

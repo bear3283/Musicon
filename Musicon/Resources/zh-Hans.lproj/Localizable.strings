@@ -245,6 +245,14 @@
 "tag.empty.description" = "添加标签来分类曲目和曲目单";
 "tag.delete.confirm" = "删除标签";
 "tag.delete.message" = "确定删除「%@」标签吗？该标签将从所有曲目和曲目单中移除。";
+"tag.selectMode" = "选择标签";
+"tag.deselectMode" = "取消选择";
+"tag.selectedCount" = "已选择 %d 个";
+"tag.selectAll" = "全选";
+"tag.deselectAll" = "取消全选";
+"tag.bulkDelete.confirm" = "删除标签";
+"tag.bulkDelete.message" = "将删除 %d 个标签。歌曲和歌单不会被删除。";
+"tag.bulkDelete.messageInUse" = "将删除 %d 个标签，其中 %d 个正在被歌曲或歌单使用。仅删除标签，歌曲和歌单保持不变。";
 
 /* Folder System */
 "error.emptyFolderName" = "请输入文件夹名称";

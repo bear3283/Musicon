@@ -245,6 +245,14 @@
 "tag.empty.description" = "Tags hinzufügen, um Stücke und Setlists zu organisieren";
 "tag.delete.confirm" = "Tag löschen";
 "tag.delete.message" = "Tag '%@' löschen? Dieser Tag wird von allen Stücken und Setlists entfernt.";
+"tag.selectMode" = "Tags auswählen";
+"tag.deselectMode" = "Auswahl aufheben";
+"tag.selectedCount" = "%d ausgewählt";
+"tag.selectAll" = "Alle auswählen";
+"tag.deselectAll" = "Alle abwählen";
+"tag.bulkDelete.confirm" = "Tags löschen";
+"tag.bulkDelete.message" = "%d Tags werden gelöscht. Deine Songs und Setlists bleiben erhalten.";
+"tag.bulkDelete.messageInUse" = "%d Tags werden gelöscht. %d davon werden von Songs oder Setlists verwendet. Nur die Tags werden entfernt — Songs und Setlists bleiben unverändert.";
 
 /* Folder System */
 "error.emptyFolderName" = "Bitte einen Ordnernamen eingeben";

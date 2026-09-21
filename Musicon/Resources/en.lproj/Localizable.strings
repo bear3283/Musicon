@@ -245,6 +245,14 @@
 "tag.empty.description" = "Add tags to organize your songs and setlists";
 "tag.delete.confirm" = "Delete Tag";
 "tag.delete.message" = "Delete '%@' tag? This tag will be removed from all songs and setlists.";
+"tag.selectMode" = "Select Tags";
+"tag.deselectMode" = "Cancel Selection";
+"tag.selectedCount" = "%d selected";
+"tag.selectAll" = "Select All";
+"tag.deselectAll" = "Deselect All";
+"tag.bulkDelete.confirm" = "Delete Tags";
+"tag.bulkDelete.message" = "Delete %d tags. Your songs and setlists will not be deleted.";
+"tag.bulkDelete.messageInUse" = "Delete %d tags. %d of them are in use by songs or setlists. Only the tags are removed — your songs and setlists stay intact.";
 
 /* Folder System (Phase 2) */
 "error.emptyFolderName" = "Please enter a folder name";

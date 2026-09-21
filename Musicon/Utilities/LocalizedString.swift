@@ -269,6 +269,14 @@ enum LocalizedString {
     static let tagEmptyDescription = "tag.empty.description"
     static let tagDeleteConfirm = "tag.delete.confirm"
     static let tagDeleteMessage = "tag.delete.message"
+    static let tagSelectMode = "tag.selectMode"
+    static let tagDeselectMode = "tag.deselectMode"
+    static let tagSelectedCount = "tag.selectedCount"
+    static let tagSelectAll = "tag.selectAll"
+    static let tagDeselectAll = "tag.deselectAll"
+    static let tagBulkDeleteConfirm = "tag.bulkDelete.confirm"
+    static let tagBulkDeleteMessage = "tag.bulkDelete.message"
+    static let tagBulkDeleteMessageInUse = "tag.bulkDelete.messageInUse"
 
     // MARK: - Photo/Image Selection
     static let photoLibrary = "photo.library"

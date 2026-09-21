@@ -245,6 +245,14 @@
 "tag.empty.description" = "태그를 추가하여 곡과 콘티를 분류해보세요";
 "tag.delete.confirm" = "태그 삭제";
 "tag.delete.message" = "'%@' 태그를 삭제하시겠습니까? 곡과 콘티에서 이 태그가 제거됩니다.";
+"tag.selectMode" = "태그 선택";
+"tag.deselectMode" = "선택 해제";
+"tag.selectedCount" = "%d개 선택됨";
+"tag.selectAll" = "전체 선택";
+"tag.deselectAll" = "전체 해제";
+"tag.bulkDelete.confirm" = "태그 삭제";
+"tag.bulkDelete.message" = "태그 %d개를 삭제합니다. 곡과 콘티는 삭제되지 않습니다.";
+"tag.bulkDelete.messageInUse" = "태그 %d개를 삭제합니다. 이 중 %d개는 곡·콘티에서 사용 중입니다. 태그만 제거되고 곡과 콘티는 그대로 유지됩니다.";
 
 /* Folder System (Phase 2) */
 "error.emptyFolderName" = "폴더 이름을 입력해주세요";
