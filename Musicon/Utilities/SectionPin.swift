@@ -421,8 +421,12 @@ struct PinEditPageView: View {
     @State private var displayPins: [SectionPin]
     @State private var draggingPinId: UUID? = nil
     @State private var dragOffset: CGSize = .zero
-    @State private var selectedPinId: UUID? = nil  // 선택된 핀 (크기 조절 + 선택 삭제용)
+    @State private var selectedPinId: UUID? = nil  // 크기 조절 대상 핀 (단일)
     @State private var showClearPageConfirm = false
+
+    /// 다중 선택 모드. 켜면 핀 탭이 크기 조절 대신 체크 토글로 동작한다.
+    @State private var isMultiSelecting = false
+    @State private var multiSelectedPinIds: Set<UUID> = []
 
     init(
         image: UIImage,
@@ -490,6 +494,9 @@ struct PinEditPageView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { location in
                         guard imageRect.contains(location) else { return }
+                        // 다중 선택 중에는 빈 곳을 눌러도 새 핀을 만들지 않는다.
+                        // 지우려고 들어온 모드에서 핀이 늘어나면 당황스럽다.
+                        guard !isMultiSelecting else { return }
                         let hitRadius: CGFloat = 22 * CGFloat(pinSize)
                         for pin in displayPins {
                             let px = imageRect.minX + pin.normalizedX * imageRect.width
@@ -519,7 +526,10 @@ struct PinEditPageView: View {
                 // ② 핀들 (탭 레이어 위에 위치 → 탭 우선 수신)
                 ForEach(displayPins) { pin in
                     let isDragging = draggingPinId == pin.id
-                    let isSelected = selectedPinId == pin.id
+                    // 다중 선택 중에는 체크된 핀을, 평소에는 크기 조절 대상 핀을 강조한다.
+                    let isSelected = isMultiSelecting
+                        ? multiSelectedPinIds.contains(pin.id)
+                        : (selectedPinId == pin.id)
                     let baseX = imageRect.minX + pin.normalizedX * imageRect.width
                     let baseY = imageRect.minY + pin.normalizedY * imageRect.height
                     let displayX = isDragging ? baseX + dragOffset.width : baseX
@@ -527,21 +537,30 @@ struct PinEditPageView: View {
 
                     PinBadgeView(
                         pin: pin,
-                        isEditing: true,
+                        // 다중 선택 중에는 핀마다 X를 띄우지 않는다. 체크 표시와 겹쳐 시끄럽고,
+                        // 어차피 하단의 "선택 삭제"로 한 번에 지우는 흐름이다.
+                        isEditing: !isMultiSelecting,
                         isSelected: isSelected,
                         onDelete: {
                             displayPins.removeAll { $0.id == pin.id }
                             editBuffer.pins.removeAll { $0.id == pin.id }
                             if selectedPinId == pin.id { selectedPinId = nil }
+                            multiSelectedPinIds.remove(pin.id)
                         }
                     )
                     .scaleEffect(isDragging ? 1.2 : 1.0)
                     .animation(.spring(response: 0.2), value: isDragging)
                     .animation(.spring(response: 0.2), value: isSelected)
                     .position(x: displayX, y: displayY)
-                    // 핀 탭 → 선택/해제, 슬라이더를 해당 핀 크기로 동기화
+                    // 다중 선택 중 → 체크 토글 / 평소 → 크기 조절 대상 선택
                     .onTapGesture {
-                        if isSelected {
+                        if isMultiSelecting {
+                            if multiSelectedPinIds.contains(pin.id) {
+                                multiSelectedPinIds.remove(pin.id)
+                            } else {
+                                multiSelectedPinIds.insert(pin.id)
+                            }
+                        } else if isSelected {
                             selectedPinId = nil
                         } else {
                             selectedPinId = pin.id
@@ -608,26 +627,53 @@ struct PinEditPageView: View {
     private var pinDeleteBar: some View {
         if !displayPins.isEmpty {
             HStack(spacing: 8) {
-                if selectedPinId != nil {
-                    deleteBarButton(
-                        title: LocalizedString.pinDeleteSelected.localized,
-                        systemImage: "xmark",
-                        tint: Color.destructiveRed
-                    ) {
-                        deleteSelectedPin()
-                    }
-                }
+                selectionButton
 
                 deleteBarButton(
                     title: LocalizedString.pinDeleteAll.localized(displayPins.count),
                     systemImage: "trash",
-                    tint: Color.black.opacity(0.55)
+                    tint: Color.destructiveRed
                 ) {
                     showClearPageConfirm = true
                 }
             }
             .padding(.bottom, 16)
-            .animation(MusiconMotion.snap, value: selectedPinId)
+            .animation(MusiconMotion.snap, value: isMultiSelecting)
+            .animation(MusiconMotion.snap, value: multiSelectedPinIds.count)
+        }
+    }
+
+    /// 버튼 하나가 세 가지 상태를 오간다 — 버튼을 늘리면 좁은 화면에서 바가 넘친다.
+    ///   꺼짐        → "선택"            (다중 선택 시작)
+    ///   켜짐·0개    → "선택 취소"        (빠져나갈 길)
+    ///   켜짐·n개    → "선택 삭제(n개)"   (실행)
+    @ViewBuilder
+    private var selectionButton: some View {
+        if !isMultiSelecting {
+            deleteBarButton(
+                title: LocalizedString.pinSelect.localized,
+                systemImage: "checkmark.circle",
+                tint: Color.black.opacity(0.55)
+            ) {
+                isMultiSelecting = true
+                selectedPinId = nil  // 크기 조절 선택과 섞이지 않게 해제
+            }
+        } else if multiSelectedPinIds.isEmpty {
+            deleteBarButton(
+                title: LocalizedString.pinSelectCancel.localized,
+                systemImage: "xmark.circle",
+                tint: Color.black.opacity(0.55)
+            ) {
+                exitMultiSelect()
+            }
+        } else {
+            deleteBarButton(
+                title: LocalizedString.pinDeleteSelected.localized(multiSelectedPinIds.count),
+                systemImage: "trash",
+                tint: Color.destructiveRed
+            ) {
+                deleteSelectedPins()
+            }
         }
     }
 
@@ -658,13 +704,24 @@ struct PinEditPageView: View {
     // displayPins(화면)와 editBuffer.pins(저장 버퍼)를 항상 같이 손봐야 한다.
     // editBuffer만 지우면 화면에 남고, displayPins만 지우면 완료 시 되살아난다.
 
-    private func deleteSelectedPin() {
-        guard let id = selectedPinId else { return }
+    private func deleteSelectedPins() {
+        let ids = multiSelectedPinIds
+        guard !ids.isEmpty else { return }
+
         withAnimation(MusiconMotion.snap) {
-            displayPins.removeAll { $0.id == id }
+            displayPins.removeAll { ids.contains($0.id) }
         }
-        editBuffer.pins.removeAll { $0.id == id }
-        selectedPinId = nil
+        editBuffer.pins.removeAll { ids.contains($0.id) }
+
+        if let selected = selectedPinId, ids.contains(selected) { selectedPinId = nil }
+        exitMultiSelect()
+    }
+
+    private func exitMultiSelect() {
+        withAnimation(MusiconMotion.snap) {
+            isMultiSelecting = false
+            multiSelectedPinIds.removeAll()
+        }
     }
 
     private func deleteAllPinsOnPage() {
@@ -674,6 +731,7 @@ struct PinEditPageView: View {
         }
         editBuffer.pins.removeAll { $0.imageIndex == imageIndex }
         selectedPinId = nil
+        exitMultiSelect()
     }
 }
 

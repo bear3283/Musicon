@@ -628,7 +628,9 @@
 /* Pin Edit */
 "pin.delete" = "핀 삭제";
 "pin.deleteConfirm" = "핀을 삭제하시겠습니까?";
-"pin.deleteSelected" = "선택 삭제";
+"pin.select" = "선택";
+"pin.selectCancel" = "선택 취소";
+"pin.deleteSelected" = "선택 삭제(%d개)";
 "pin.deleteAll" = "모두 삭제 (%d)";
 "pin.deleteAllConfirm" = "이 페이지의 핀 %d개를 모두 삭제합니다.";
 "pin.typePicker" = "탭 → 추가  ·  핀 탭 → 크기  ·  X → 삭제  ·  드래그 → 이동";

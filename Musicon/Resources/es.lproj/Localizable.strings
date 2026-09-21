@@ -626,7 +626,9 @@
 /* Pin Edit */
 "pin.delete" = "Eliminar marcador";
 "pin.deleteConfirm" = "¿Eliminar este marcador?";
-"pin.deleteSelected" = "Eliminar selección";
+"pin.select" = "Seleccionar";
+"pin.selectCancel" = "Cancelar";
+"pin.deleteSelected" = "Eliminar selección (%d)";
 "pin.deleteAll" = "Eliminar todo (%d)";
 "pin.deleteAllConfirm" = "Se eliminarán los %d pines de esta página.";
 "pin.typePicker" = "Toca → Agregar  ·  Toca marcador → Tamaño  ·  X → Eliminar  ·  Arrastra → Mover";
