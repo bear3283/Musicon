@@ -628,6 +628,9 @@
 /* Pin Edit */
 "pin.delete" = "ピンを削除";
 "pin.deleteConfirm" = "ピンを削除しますか？";
+"pin.deleteSelected" = "選択を削除";
+"pin.deleteAll" = "すべて削除 (%d)";
+"pin.deleteAllConfirm" = "このページのピン%d件をすべて削除します。";
 "pin.typePicker" = "タップ → 追加  ·  ピンをタップ → サイズ  ·  X → 削除  ·  ドラッグ → 移動";
 "pin.directInput" = "直接入力 (MC、歌詞など)";
 

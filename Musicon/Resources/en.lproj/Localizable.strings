@@ -628,6 +628,9 @@
 /* Pin Edit */
 "pin.delete" = "Delete Pin";
 "pin.deleteConfirm" = "Delete this pin?";
+"pin.deleteSelected" = "Delete Selected";
+"pin.deleteAll" = "Delete All (%d)";
+"pin.deleteAllConfirm" = "Delete all %d pins on this page.";
 "pin.typePicker" = "Tap → Add  ·  Pin Tap → Size  ·  X → Delete  ·  Drag → Move";
 "pin.directInput" = "Direct input (lyrics, cues, etc.)";
 

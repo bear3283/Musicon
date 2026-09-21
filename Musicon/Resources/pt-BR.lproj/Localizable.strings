@@ -626,6 +626,9 @@
 /* Pin Edit */
 "pin.delete" = "Excluir marcador";
 "pin.deleteConfirm" = "Excluir este marcador?";
+"pin.deleteSelected" = "Excluir selecionado";
+"pin.deleteAll" = "Excluir tudo (%d)";
+"pin.deleteAllConfirm" = "Serão excluídos os %d marcadores desta página.";
 "pin.typePicker" = "Toque → Adicionar  ·  Toque marcador → Tamanho  ·  X → Excluir  ·  Arraste → Mover";
 "pin.directInput" = "Entrada direta (letras, dicas, etc.)";
 

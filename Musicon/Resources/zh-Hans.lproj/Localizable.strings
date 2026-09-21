@@ -628,6 +628,9 @@
 /* Pin Edit */
 "pin.delete" = "删除图钉";
 "pin.deleteConfirm" = "确定删除图钉吗？";
+"pin.deleteSelected" = "删除所选";
+"pin.deleteAll" = "全部删除 (%d)";
+"pin.deleteAllConfirm" = "将删除本页的 %d 个标记。";
 "pin.typePicker" = "点击→添加  ·  点击图钉→大小  ·  X→删除  ·  拖动→移动";
 "pin.directInput" = "直接输入（旁白、歌词等）";
 

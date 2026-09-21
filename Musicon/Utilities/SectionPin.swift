@@ -421,7 +421,8 @@ struct PinEditPageView: View {
     @State private var displayPins: [SectionPin]
     @State private var draggingPinId: UUID? = nil
     @State private var dragOffset: CGSize = .zero
-    @State private var selectedPinId: UUID? = nil  // 선택된 핀 (크기 조절용)
+    @State private var selectedPinId: UUID? = nil  // 선택된 핀 (크기 조절 + 선택 삭제용)
+    @State private var showClearPageConfirm = false
 
     init(
         image: UIImage,
@@ -573,6 +574,17 @@ struct PinEditPageView: View {
             }
         }
         .background(Color(.systemGray6))
+        .overlay(alignment: .bottom) { pinDeleteBar }
+        .confirmationDialog(
+            LocalizedString.pinDeleteAllConfirm.localized(displayPins.count),
+            isPresented: $showClearPageConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                deleteAllPinsOnPage()
+            }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+        }
         // 슬라이더(pinSize) 변경 → 선택된 핀 크기 실시간 업데이트
         .onChange(of: pinSize) { _, newValue in
             guard let id = selectedPinId else { return }
@@ -583,6 +595,85 @@ struct PinEditPageView: View {
                 editBuffer.pins[idx].scale = newValue
             }
         }
+    }
+
+    // MARK: - 핀 삭제 바
+    //
+    // 핀마다 붙는 X 버튼은 하나씩 지울 때만 쓸 만하다. 핀이 많으면 일일이 누르기 번거로워
+    // 선택 삭제 / 이 페이지 전체 삭제를 아래쪽 플로팅 바로 제공한다.
+    // 상위 뷰어(ImageViewer 등)가 아니라 여기에 두는 이유:
+    // displayPins와 selectedPinId가 이 뷰의 @State라 바깥에서는 건드릴 수 없고,
+    // 여기 두면 이 편집기를 쓰는 4개 화면에 자동으로 똑같이 적용된다.
+    @ViewBuilder
+    private var pinDeleteBar: some View {
+        if !displayPins.isEmpty {
+            HStack(spacing: 8) {
+                if selectedPinId != nil {
+                    deleteBarButton(
+                        title: LocalizedString.pinDeleteSelected.localized,
+                        systemImage: "xmark",
+                        tint: Color.destructiveRed
+                    ) {
+                        deleteSelectedPin()
+                    }
+                }
+
+                deleteBarButton(
+                    title: LocalizedString.pinDeleteAll.localized(displayPins.count),
+                    systemImage: "trash",
+                    tint: Color.black.opacity(0.55)
+                ) {
+                    showClearPageConfirm = true
+                }
+            }
+            .padding(.bottom, 16)
+            .animation(MusiconMotion.snap, value: selectedPinId)
+        }
+    }
+
+    private func deleteBarButton(
+        title: String,
+        systemImage: String,
+        tint: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: systemImage)
+                Text(title)
+            }
+            .font(.system(.footnote, design: .rounded).weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(tint)
+            .clipShape(Capsule())
+            .shadow(color: .black.opacity(0.2), radius: 3, x: 0, y: 1)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - 삭제 동작
+    //
+    // displayPins(화면)와 editBuffer.pins(저장 버퍼)를 항상 같이 손봐야 한다.
+    // editBuffer만 지우면 화면에 남고, displayPins만 지우면 완료 시 되살아난다.
+
+    private func deleteSelectedPin() {
+        guard let id = selectedPinId else { return }
+        withAnimation(MusiconMotion.snap) {
+            displayPins.removeAll { $0.id == id }
+        }
+        editBuffer.pins.removeAll { $0.id == id }
+        selectedPinId = nil
+    }
+
+    private func deleteAllPinsOnPage() {
+        // 이 페이지의 핀만 지운다. 다른 페이지 핀까지 날리면 되돌릴 방법이 없다.
+        withAnimation(MusiconMotion.snap) {
+            displayPins.removeAll()
+        }
+        editBuffer.pins.removeAll { $0.imageIndex == imageIndex }
+        selectedPinId = nil
     }
 }
 

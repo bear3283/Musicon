@@ -654,6 +654,9 @@ enum LocalizedString {
     // MARK: - Pin Edit
     static let pinDelete = "pin.delete"
     static let pinDeleteConfirm = "pin.deleteConfirm"
+    static let pinDeleteSelected = "pin.deleteSelected"
+    static let pinDeleteAll = "pin.deleteAll"
+    static let pinDeleteAllConfirm = "pin.deleteAllConfirm"
     static let pinTypePicker = "pin.typePicker"
     static let pinDirectInput = "pin.directInput"
 

@@ -628,6 +628,9 @@
 /* Pin Edit */
 "pin.delete" = "Supprimer l'épingle";
 "pin.deleteConfirm" = "Supprimer cette épingle ?";
+"pin.deleteSelected" = "Supprimer la sélection";
+"pin.deleteAll" = "Tout supprimer (%d)";
+"pin.deleteAllConfirm" = "Supprimer les %d repères de cette page.";
 "pin.typePicker" = "Appuyer → Ajouter  ·  Appuyer épingle → Taille  ·  X → Suppr.  ·  Glisser → Déplacer";
 "pin.directInput" = "Saisie directe (paroles, repères, etc.)";
 

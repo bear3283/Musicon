@@ -628,6 +628,9 @@
 /* Pin Edit */
 "pin.delete" = "Elimina pin";
 "pin.deleteConfirm" = "Eliminare questo pin?";
+"pin.deleteSelected" = "Elimina selezione";
+"pin.deleteAll" = "Elimina tutto (%d)";
+"pin.deleteAllConfirm" = "Verranno eliminati i %d segnaposto di questa pagina.";
 "pin.typePicker" = "Tocca → Aggiungi  ·  Tocca pin → Dimensione  ·  X → Elimina  ·  Trascina → Sposta";
 "pin.directInput" = "Inserimento diretto (testi, indicazioni, ecc.)";
 

@@ -628,6 +628,9 @@
 /* Pin Edit */
 "pin.delete" = "Pin löschen";
 "pin.deleteConfirm" = "Diesen Pin löschen?";
+"pin.deleteSelected" = "Auswahl löschen";
+"pin.deleteAll" = "Alle löschen (%d)";
+"pin.deleteAllConfirm" = "Alle %d Markierungen auf dieser Seite löschen.";
 "pin.typePicker" = "Tippen → Hinzufügen  ·  Pin tippen → Größe  ·  X → Löschen  ·  Ziehen → Verschieben";
 "pin.directInput" = "Direkteingabe (Text, Hinweise usw.)";
 
