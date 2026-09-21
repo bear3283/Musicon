@@ -13,6 +13,11 @@ struct ChordPickerSheet: View {
     var existingChords: [String] = []
     let onConfirm: ([String]) -> Void
 
+    /// 코드 핀 배지 크기 배율. 새 핀의 기본값이자, 기존 핀을 탭해 들어온 경우 그 핀의 크기다.
+    /// 섹션 핀은 악보 위 슬라이더로 즉시 조절되지만, 코드 핀은 편집 창구가 이 시트뿐이라
+    /// 여기에 두고 대신 실물 배지 미리보기를 붙였다.
+    @Binding var pinScale: Double
+
     @Environment(\.dismiss) private var dismiss
     @State private var selectedChords: [String]
     @State private var selectedRoot: String? = nil
@@ -35,9 +40,15 @@ struct ChordPickerSheet: View {
         ("sus2", "sus2"),
     ]
 
-    init(songKey: String?, existingChords: [String] = [], onConfirm: @escaping ([String]) -> Void) {
+    init(
+        songKey: String?,
+        existingChords: [String] = [],
+        pinScale: Binding<Double>,
+        onConfirm: @escaping ([String]) -> Void
+    ) {
         self.songKey = songKey
         self.existingChords = existingChords
+        self._pinScale = pinScale
         self.onConfirm = onConfirm
         self._selectedChords = State(initialValue: existingChords)
     }
@@ -65,6 +76,7 @@ struct ChordPickerSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 selectedSection
+                sizeSection
                 if !diatonicChords.isEmpty { keyRecommendationSection }
                 chordGridSection
                 manualInputSection
@@ -99,6 +111,7 @@ struct ChordPickerSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     selectedSection
+                    sizeSection
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -129,6 +142,47 @@ struct ChordPickerSheet: View {
     // MARK: - Selected Chords
 
     @ViewBuilder
+    /// 크기 조절 + 실물 미리보기.
+    /// 슬라이더 규격(0.6~2.0, 0.1 단계)은 섹션 핀과 동일하게 맞췄다 — 두 핀의 체감 크기가
+    /// 따로 놀면 같은 악보 위에서 어색하다.
+    private var sizeSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LocalizedString.chordPinSize.localized)
+                .font(.subheadline.bold())
+                .foregroundStyle(.primary)
+
+            // 악보 위에 얹히는 실제 배지를 그대로 보여준다.
+            // 이 시트가 악보를 가리기 때문에, 미리보기가 없으면 크기를 가늠할 수 없다.
+            HStack {
+                Spacer()
+                ChordPinBadgeView(
+                    pin: ChordPin(
+                        imageIndex: 0,
+                        chords: selectedChords.isEmpty ? ["C", "G", "Am"] : selectedChords,
+                        normalizedX: 0,
+                        normalizedY: 0,
+                        scale: pinScale
+                    )
+                )
+                .opacity(selectedChords.isEmpty ? 0.45 : 1)
+                .animation(.spring(response: 0.25), value: pinScale)
+                Spacer()
+            }
+            .frame(height: 64)
+
+            HStack(spacing: 12) {
+                Image(systemName: "textformat.size.smaller")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Slider(value: $pinScale, in: 0.6...2.0, step: 0.1)
+                    .tint(.brandAccent)
+                Image(systemName: "textformat.size.larger")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
     private var selectedSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {

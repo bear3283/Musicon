@@ -628,6 +628,7 @@
 /* Pin Edit */
 "pin.delete" = "Elimina pin";
 "pin.deleteConfirm" = "Eliminare questo pin?";
+"chordPin.size" = "Dimensione segnaposto";
 "pin.select" = "Seleziona";
 "pin.selectCancel" = "Annulla";
 "pin.deleteSelected" = "Elimina selezione (%d)";

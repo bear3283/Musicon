@@ -628,6 +628,7 @@
 /* Pin Edit */
 "pin.delete" = "Delete Pin";
 "pin.deleteConfirm" = "Delete this pin?";
+"chordPin.size" = "Pin Size";
 "pin.select" = "Select";
 "pin.selectCancel" = "Cancel";
 "pin.deleteSelected" = "Delete Selected (%d)";

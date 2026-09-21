@@ -190,6 +190,9 @@ struct ChordPinEditPageView: View {
     @State private var showChordPicker = false
     /// 버튼으로 띄운 피커(위치 없이 코드 먼저 선택) 진행 중 여부
     @State private var placingMode = false
+    /// 코드 핀 크기 배율. 새 핀의 기본값이자 마지막으로 쓴 값.
+    /// 섹션 핀의 "sectionPinSize"와 같은 역할이지만 키는 따로 둔다 — 두 핀의 적정 크기가 다르다.
+    @AppStorage("chordPinSize") private var chordPinSize: Double = 1.0
     /// 코드를 먼저 고른 뒤 탭으로 배치 대기 중인 코드들 (nil 이면 대기 없음)
     @State private var pendingPlacementChords: [String]? = nil
 
@@ -267,7 +270,7 @@ struct ChordPinEditPageView: View {
                         let ny = max(0, min(1, (location.y - imageRect.minY) / imageRect.height))
                         if let chords = pendingPlacementChords {
                             // 새 흐름: 미리 고른 코드로 이 위치에 핀 즉시 배치
-                            let pin = ChordPin(imageIndex: imageIndex, chords: chords, normalizedX: nx, normalizedY: ny)
+                            let pin = ChordPin(imageIndex: imageIndex, chords: chords, normalizedX: nx, normalizedY: ny, scale: chordPinSize)
                             displayPins.append(pin)
                             editBuffer.pins.append(pin)
                             pendingPlacementChords = nil
@@ -298,6 +301,9 @@ struct ChordPinEditPageView: View {
                         },
                         onTap: {
                             editingPin = pin
+                            // 슬라이더를 이 핀의 현재 크기로 맞춰서 연다.
+                            // 안 맞추면 편집할 때마다 직전에 쓰던 기본값으로 크기가 튄다.
+                            chordPinSize = pin.scale
                             placingMode = false
                             pendingPlacementChords = nil
                             showChordPicker = true
@@ -360,18 +366,21 @@ struct ChordPinEditPageView: View {
             ChordPickerSheet(
                 songKey: songKey,
                 existingChords: editingPin?.chords ?? [],
+                pinScale: $chordPinSize,
                 onConfirm: { chords in
                     guard !chords.isEmpty else {
                         placingMode = false
                         return
                     }
                     if let existing = editingPin {
-                        // 기존 핀 수정
+                        // 기존 핀 수정 — 코드와 크기를 함께 반영
                         if let idx = displayPins.firstIndex(where: { $0.id == existing.id }) {
                             displayPins[idx].chords = chords
+                            displayPins[idx].scale = chordPinSize
                         }
                         if let idx = editBuffer.pins.firstIndex(where: { $0.id == existing.id }) {
                             editBuffer.pins[idx].chords = chords
+                            editBuffer.pins[idx].scale = chordPinSize
                         }
                         editingPin = nil
                     } else if placingMode {
@@ -384,7 +393,8 @@ struct ChordPinEditPageView: View {
                             imageIndex: imageIndex,
                             chords: chords,
                             normalizedX: pendingNX,
-                            normalizedY: pendingNY
+                            normalizedY: pendingNY,
+                            scale: chordPinSize
                         )
                         displayPins.append(pin)
                         editBuffer.pins.append(pin)

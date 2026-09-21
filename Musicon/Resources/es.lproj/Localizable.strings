@@ -626,6 +626,7 @@
 /* Pin Edit */
 "pin.delete" = "Eliminar marcador";
 "pin.deleteConfirm" = "¿Eliminar este marcador?";
+"chordPin.size" = "Tamaño del pin";
 "pin.select" = "Seleccionar";
 "pin.selectCancel" = "Cancelar";
 "pin.deleteSelected" = "Eliminar selección (%d)";

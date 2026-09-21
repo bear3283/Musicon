@@ -628,6 +628,7 @@
 /* Pin Edit */
 "pin.delete" = "핀 삭제";
 "pin.deleteConfirm" = "핀을 삭제하시겠습니까?";
+"chordPin.size" = "핀 크기";
 "pin.select" = "선택";
 "pin.selectCancel" = "선택 취소";
 "pin.deleteSelected" = "선택 삭제(%d개)";

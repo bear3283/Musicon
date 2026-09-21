@@ -628,6 +628,7 @@
 /* Pin Edit */
 "pin.delete" = "Supprimer l'épingle";
 "pin.deleteConfirm" = "Supprimer cette épingle ?";
+"chordPin.size" = "Taille du repère";
 "pin.select" = "Sélectionner";
 "pin.selectCancel" = "Annuler";
 "pin.deleteSelected" = "Supprimer la sélection (%d)";

@@ -628,6 +628,7 @@
 /* Pin Edit */
 "pin.delete" = "刪除圖釘";
 "pin.deleteConfirm" = "確定刪除圖釘嗎？";
+"chordPin.size" = "標記大小";
 "pin.select" = "選擇";
 "pin.selectCancel" = "取消選擇";
 "pin.deleteSelected" = "刪除所選 (%d)";
