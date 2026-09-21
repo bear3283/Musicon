@@ -631,6 +631,7 @@
 "pin.select" = "選択";
 "pin.selectCancel" = "選択解除";
 "pin.deleteSelected" = "選択を削除 (%d件)";
+"pin.deleteSelectedConfirm" = "選択したピン%d件を削除します。";
 "pin.deleteAll" = "すべて削除 (%d)";
 "pin.deleteAllConfirm" = "このページのピン%d件をすべて削除します。";
 "pin.typePicker" = "タップ → 追加  ·  ピンをタップ → サイズ  ·  X → 削除  ·  ドラッグ → 移動";

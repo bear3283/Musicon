@@ -631,6 +631,7 @@
 "pin.select" = "選擇";
 "pin.selectCancel" = "取消選擇";
 "pin.deleteSelected" = "刪除所選 (%d)";
+"pin.deleteSelectedConfirm" = "將刪除所選的 %d 個標記。";
 "pin.deleteAll" = "全部刪除 (%d)";
 "pin.deleteAllConfirm" = "將刪除本頁的 %d 個標記。";
 "pin.typePicker" = "點擊→新增  ·  點擊圖釘→大小  ·  X→刪除  ·  拖動→移動";

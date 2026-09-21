@@ -631,6 +631,7 @@
 "pin.select" = "Sélectionner";
 "pin.selectCancel" = "Annuler";
 "pin.deleteSelected" = "Supprimer la sélection (%d)";
+"pin.deleteSelectedConfirm" = "Supprimer les %d repères sélectionnés.";
 "pin.deleteAll" = "Tout supprimer (%d)";
 "pin.deleteAllConfirm" = "Supprimer les %d repères de cette page.";
 "pin.typePicker" = "Appuyer → Ajouter  ·  Appuyer épingle → Taille  ·  X → Suppr.  ·  Glisser → Déplacer";

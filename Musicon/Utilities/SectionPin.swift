@@ -423,6 +423,7 @@ struct PinEditPageView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var selectedPinId: UUID? = nil  // 크기 조절 대상 핀 (단일)
     @State private var showClearPageConfirm = false
+    @State private var showDeleteSelectedConfirm = false
 
     /// 다중 선택 모드. 켜면 핀 탭이 크기 조절 대신 체크 토글로 동작한다.
     @State private var isMultiSelecting = false
@@ -604,6 +605,16 @@ struct PinEditPageView: View {
             }
             Button(LocalizedString.actionCancel.localized, role: .cancel) { }
         }
+        .confirmationDialog(
+            LocalizedString.pinDeleteSelectedConfirm.localized(multiSelectedPinIds.count),
+            isPresented: $showDeleteSelectedConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(LocalizedString.actionDelete.localized, role: .destructive) {
+                deleteSelectedPins()
+            }
+            Button(LocalizedString.actionCancel.localized, role: .cancel) { }
+        }
         // 슬라이더(pinSize) 변경 → 선택된 핀 크기 실시간 업데이트
         .onChange(of: pinSize) { _, newValue in
             guard let id = selectedPinId else { return }
@@ -672,7 +683,7 @@ struct PinEditPageView: View {
                 systemImage: "trash",
                 tint: Color.destructiveRed
             ) {
-                deleteSelectedPins()
+                showDeleteSelectedConfirm = true
             }
         }
     }

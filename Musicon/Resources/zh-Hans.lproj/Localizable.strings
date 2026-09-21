@@ -631,6 +631,7 @@
 "pin.select" = "选择";
 "pin.selectCancel" = "取消选择";
 "pin.deleteSelected" = "删除所选 (%d)";
+"pin.deleteSelectedConfirm" = "将删除所选的 %d 个标记。";
 "pin.deleteAll" = "全部删除 (%d)";
 "pin.deleteAllConfirm" = "将删除本页的 %d 个标记。";
 "pin.typePicker" = "点击→添加  ·  点击图钉→大小  ·  X→删除  ·  拖动→移动";

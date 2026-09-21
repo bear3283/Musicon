@@ -631,6 +631,7 @@
 "pin.select" = "Auswählen";
 "pin.selectCancel" = "Abbrechen";
 "pin.deleteSelected" = "Auswahl löschen (%d)";
+"pin.deleteSelectedConfirm" = "Die %d ausgewählten Markierungen löschen.";
 "pin.deleteAll" = "Alle löschen (%d)";
 "pin.deleteAllConfirm" = "Alle %d Markierungen auf dieser Seite löschen.";
 "pin.typePicker" = "Tippen → Hinzufügen  ·  Pin tippen → Größe  ·  X → Löschen  ·  Ziehen → Verschieben";

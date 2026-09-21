@@ -629,6 +629,7 @@
 "pin.select" = "Selecionar";
 "pin.selectCancel" = "Cancelar";
 "pin.deleteSelected" = "Excluir selecionado (%d)";
+"pin.deleteSelectedConfirm" = "Serão excluídos os %d marcadores selecionados.";
 "pin.deleteAll" = "Excluir tudo (%d)";
 "pin.deleteAllConfirm" = "Serão excluídos os %d marcadores desta página.";
 "pin.typePicker" = "Toque → Adicionar  ·  Toque marcador → Tamanho  ·  X → Excluir  ·  Arraste → Mover";

@@ -631,6 +631,7 @@
 "pin.select" = "Seleziona";
 "pin.selectCancel" = "Annulla";
 "pin.deleteSelected" = "Elimina selezione (%d)";
+"pin.deleteSelectedConfirm" = "Verranno eliminati i %d segnaposto selezionati.";
 "pin.deleteAll" = "Elimina tutto (%d)";
 "pin.deleteAllConfirm" = "Verranno eliminati i %d segnaposto di questa pagina.";
 "pin.typePicker" = "Tocca → Aggiungi  ·  Tocca pin → Dimensione  ·  X → Elimina  ·  Trascina → Sposta";

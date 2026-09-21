@@ -657,6 +657,7 @@ enum LocalizedString {
     static let pinSelect = "pin.select"
     static let pinSelectCancel = "pin.selectCancel"
     static let pinDeleteSelected = "pin.deleteSelected"
+    static let pinDeleteSelectedConfirm = "pin.deleteSelectedConfirm"
     static let pinDeleteAll = "pin.deleteAll"
     static let pinDeleteAllConfirm = "pin.deleteAllConfirm"
     static let pinTypePicker = "pin.typePicker"
