@@ -1164,3 +1164,70 @@
 "folder.defaultName" = "Folder";
 "addSong.sortByAdded" = "Sort by date added";
 "addSong.sortByName" = "Sort alphabetically";
+
+/* 도움말 — 곡 관리 1/2 (2.8.0) */
+"help.category.song" = "Songs";
+"help.add-song.q" = "How do I add a song?";
+"help.add-song.s" = "Use the + button on the Songs screen to create a new song.";
+"help.add-song.b1" = "1. Select the \"Songs\" tab in the bottom tab bar.";
+"help.add-song.b2" = "2. Tap the + button at the bottom right.";
+"help.add-song.b3" = "3. Enter the title, key, tempo (BPM), and time signature.";
+"help.add-song.b4" = "4. Tap \"Save\" at the top right to register the song.";
+"help.add-song.t1" = "You can save with just a title — fill in the rest later.";
+"help.add-song.t2" = "Sheet music and song structure are added from the song detail screen.";
+"help.edit-song-info.q" = "How do I edit song info (title, key, BPM)?";
+"help.edit-song-info.s" = "Tap the ✏️ button on the right of the song info card.";
+"help.edit-song-info.b1" = "1. Tap a song in the list to open its detail screen.";
+"help.edit-song-info.b2" = "2. Tap the ✏️ pencil icon at the far right of the info card.";
+"help.edit-song-info.b3" = "3. Change the title, key, tempo, time signature, YouTube link, tags, and folder freely.";
+"help.edit-song-info.b4" = "4. Tap \"Done\" at the top right — changes save automatically.";
+"help.edit-song-info.t1" = "Song structure (sections) is edited separately inside the structure card.";
+"help.add-sheet-music.q" = "How do I add sheet music images or PDFs?";
+"help.add-sheet-music.s" = "Use \"Add Image\" or \"PDF / Add File\" in the song detail.";
+"help.add-sheet-music.b1" = "1. Scroll to the sheet music card in the song detail screen.";
+"help.add-sheet-music.b2" = "2. Tap \"Add Image\" to open your photo library.";
+"help.add-sheet-music.b3" = "3. \"PDF / Add File\" imports PDFs and images from the Files app.";
+"help.add-sheet-music.b4" = "4. Select several at once — they're stored page by page automatically.";
+"help.add-sheet-music.t1" = "Multi-page PDFs are converted so each page becomes its own sheet.";
+"help.add-sheet-music.t2" = "Sheet music you add can be used as-is in setlists.";
+
+/* 도움말 — 곡 구조 (2.8.0) */
+"help.song-structure.q" = "How do I set the song structure (Intro / Verse / Chorus…)?";
+"help.song-structure.s" = "Tap the section chips in the Structure card to add them.";
+"help.song-structure.b1" = "1. Go to the \"Structure\" card in the song detail screen.";
+"help.song-structure.b2" = "2. Tap the section chips at the top (V, C, P, B, I, O…) to append them in order.";
+"help.song-structure.b3" = "3. The pencil button creates a custom section with a name you choose.";
+"help.song-structure.b4" = "4. Tap the ↕ arrows button on the right to enter reorder mode.";
+"help.song-structure.t1" = "Structure editing is separate from song info editing — only one area at a time.";
+"help.song-structure.t2" = "Section colors can be changed in Settings > Library > Section Management.";
+"help.structure-grouping.q" = "Repeated sections show as \"V ×2\". How does that work?";
+"help.structure-grouping.s" = "Consecutive identical sections group automatically in view mode and expand when reordering.";
+"help.structure-grouping.b1" = "1. Add the same section consecutively (e.g. V → V → C → C → V → C → C) and they group automatically.";
+"help.structure-grouping.b2" = "2. In view mode it reads like \"V ×2 → C ×2 → V → C ×2\", so the flow is clear at a glance.";
+"help.structure-grouping.b3" = "3. Tap the ↕ reorder button at the top right to expand them into individual sections.";
+"help.structure-grouping.b4" = "4. While expanded you can drag, rename, or delete each section separately.";
+"help.structure-grouping.b5" = "5. Return to view mode and they group again automatically.";
+"help.structure-grouping.t1" = "Tapping a grouped chip opens the rename sheet for the first section in that group.";
+"help.structure-grouping.t2" = "PDFs and share cards use the same grouped notation.";
+"help.structure-grouping.t3" = "Different names or colors won't group — label them differently (e.g. V1 / V2) if you want them separate.";
+
+/* 도움말 — 탭 템포·코드 소리 (2.8.0) */
+"help.tap-tempo.q" = "How do I set the BPM with tap tempo?";
+"help.tap-tempo.s" = "Tap the 🎵 button in rhythm and the BPM is calculated for you.";
+"help.tap-tempo.b1" = "1. Open the song detail and enter ✏️ edit mode.";
+"help.tap-tempo.b2" = "2. Find the 🎵 tap tempo button at the right of the picker row.";
+"help.tap-tempo.b3" = "3. Tap it at least three times in a row, in time with the song.";
+"help.tap-tempo.b4" = "4. The average interval is calculated and the BPM picker adjusts automatically.";
+"help.tap-tempo.b5" = "5. When you get the value you want, stop tapping and tap \"Done\".";
+"help.tap-tempo.t1" = "The first two taps establish a baseline, so the BPM settles from the third tap on.";
+"help.tap-tempo.t2" = "When you stop tapping, the last calculated value is kept.";
+"help.tap-tempo.t3" = "Haptic feedback on each tap helps you feel the rhythm.";
+"help.chord-picker-sound.q" = "Does the key picker play a sound when I spin it?";
+"help.chord-picker-sound.s" = "In edit mode, stopping the key picker plays that chord automatically.";
+"help.chord-picker-sound.b1" = "1. Enter ✏️ edit mode in a song or setlist song detail.";
+"help.chord-picker-sound.b2" = "2. Spin the key picker wheel with your finger.";
+"help.chord-picker-sound.b3" = "3. About 0.25 seconds after it stops, the piano chord for that key plays.";
+"help.chord-picker-sound.b4" = "4. You can turn this on or off in Settings → \"Chord Picker Auto Play\".";
+"help.chord-picker-sound.t1" = "If you hear nothing, check the device volume or the side silent switch.";
+"help.chord-picker-sound.t2" = "In Silent mode, system policy may prevent sound from playing.";
+"help.chord-picker-sound.t3" = "This is separate from Chord Preview (🎹) — use that for deeper chord exploration.";

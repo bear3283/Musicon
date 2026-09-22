@@ -1164,3 +1164,70 @@
 "folder.defaultName" = "文件夹";
 "addSong.sortByAdded" = "按添加顺序";
 "addSong.sortByName" = "按名称排序";
+
+/* 도움말 — 곡 관리 1/2 (2.8.0) */
+"help.category.song" = "歌曲管理";
+"help.add-song.q" = "如何添加歌曲？";
+"help.add-song.s" = "在歌曲列表页用 + 按钮创建新歌曲。";
+"help.add-song.b1" = "1. 在底部标签栏选择“歌曲”标签。";
+"help.add-song.b2" = "2. 点按右下角的 + 按钮。";
+"help.add-song.b3" = "3. 输入歌曲标题、调性、速度（BPM）和拍号。";
+"help.add-song.b4" = "4. 点按右上角的“保存”即可添加歌曲。";
+"help.add-song.t1" = "只填标题也能保存，其余可以之后再补。";
+"help.add-song.t2" = "乐谱图片和歌曲结构在歌曲详情页添加。";
+"help.edit-song-info.q" = "如何修改歌曲信息（标题、调性、BPM 等）？";
+"help.edit-song-info.s" = "在歌曲详情页的信息卡片右侧点按 ✏️ 按钮。";
+"help.edit-song-info.b1" = "1. 在歌曲列表中点按要修改的歌曲进入详情页。";
+"help.edit-song-info.b2" = "2. 点按信息卡片最右侧的 ✏️ 铅笔图标。";
+"help.edit-song-info.b3" = "3. 可自由修改标题、调性、速度、拍号、YouTube 链接、标签和文件夹。";
+"help.edit-song-info.b4" = "4. 点按右上角的“完成”会自动保存。";
+"help.edit-song-info.t1" = "歌曲结构（段落）在结构卡片中单独编辑，与信息编辑是分开的。";
+"help.add-sheet-music.q" = "如何添加乐谱图片或 PDF？";
+"help.add-sheet-music.s" = "在歌曲详情页用“添加图片”或“PDF / 添加文件”导入。";
+"help.add-sheet-music.b1" = "1. 在歌曲详情页滚动到乐谱卡片。";
+"help.add-sheet-music.b2" = "2. 点按“添加图片”会打开照片图库。";
+"help.add-sheet-music.b3" = "3. “PDF / 添加文件”可从“文件”App 导入 PDF 和图片。";
+"help.add-sheet-music.b4" = "4. 一次选择多张也会自动按页保存。";
+"help.add-sheet-music.t1" = "多页 PDF 会把每一页转换为单独的乐谱页。";
+"help.add-sheet-music.t2" = "添加的乐谱可在歌单中直接使用。";
+
+/* 도움말 — 곡 구조 (2.8.0) */
+"help.song-structure.q" = "如何设置歌曲结构（Intro / Verse / Chorus…）？";
+"help.song-structure.s" = "点按结构卡片中的段落标签即可添加。";
+"help.song-structure.b1" = "1. 前往歌曲详情页的“结构”卡片。";
+"help.song-structure.b2" = "2. 点按顶部的段落标签（V、C、P、B、I、O 等）会按顺序添加。";
+"help.song-structure.b3" = "3. 用铅笔（自定义段落）按钮可创建自定名称的段落。";
+"help.song-structure.b4" = "4. 点按右侧的 ↕ 箭头按钮可进入排序模式。";
+"help.song-structure.t1" = "结构编辑与信息编辑是分开的，一次只编辑一个区域。";
+"help.song-structure.t2" = "段落颜色可在“设置 > 资料库管理 > 段落管理”中更改。";
+"help.structure-grouping.q" = "连续相同段落会显示为“V ×2”，这是怎么用的？";
+"help.structure-grouping.s" = "连续的相同段落在查看模式下自动合并，排序时会展开为单个。";
+"help.structure-grouping.b1" = "1. 连续添加相同段落（如 V → V → C → C → V → C → C）会自动合并。";
+"help.structure-grouping.b2" = "2. 查看模式下显示为“V ×2 → C ×2 → V → C ×2”，一眼就能看清走向。";
+"help.structure-grouping.b3" = "3. 点按右上角的 ↕ 排序按钮会展开为单个段落。";
+"help.structure-grouping.b4" = "4. 展开后可分别拖动、重命名或删除每个段落。";
+"help.structure-grouping.b5" = "5. 编辑完回到查看模式会自动重新合并。";
+"help.structure-grouping.t1" = "点按合并标签会打开该组“第一个”段落的重命名面板。";
+"help.structure-grouping.t2" = "PDF 和共享卡片也使用相同的合并表示。";
+"help.structure-grouping.t3" = "名称或颜色不同则不会合并；若想刻意分开，请使用不同标签（如 V1 / V2）。";
+
+/* 도움말 — 탭 템포·코드 소리 (2.8.0) */
+"help.tap-tempo.q" = "如何用点击节拍设置 BPM？";
+"help.tap-tempo.s" = "跟着节奏点按 🎵 按钮，BPM 会自动计算。";
+"help.tap-tempo.b1" = "1. 打开歌曲详情，进入 ✏️ 编辑模式。";
+"help.tap-tempo.b2" = "2. 找到选择器行右侧的 🎵 点击节拍按钮。";
+"help.tap-tempo.b3" = "3. 跟着歌曲节奏连续点按 3 次以上。";
+"help.tap-tempo.b4" = "4. 系统会计算平均间隔并自动调整 BPM 选择器。";
+"help.tap-tempo.b5" = "5. 得到想要的数值后停止点按并点“完成”。";
+"help.tap-tempo.t1" = "前两次点按用于建立基准，第 3 次之后 BPM 才稳定。";
+"help.tap-tempo.t2" = "停止点按后会保留最后一次计算的数值。";
+"help.tap-tempo.t3" = "点按时的振动反馈可帮助你感受节奏。";
+"help.chord-picker-sound.q" = "转动调性选择器会发出声音吗？";
+"help.chord-picker-sound.s" = "在编辑模式下，转动并停下调性选择器会自动播放该和弦。";
+"help.chord-picker-sound.b1" = "1. 在歌曲或歌单歌曲详情进入 ✏️ 编辑模式。";
+"help.chord-picker-sound.b2" = "2. 用手指转动调性选择器滚轮。";
+"help.chord-picker-sound.b3" = "3. 停下约 0.25 秒后会响起该调的钢琴和弦。";
+"help.chord-picker-sound.b4" = "4. 可在“设置 → 和弦选择器自动播放”中开关此功能。";
+"help.chord-picker-sound.t1" = "如果没有声音，请检查设备音量或关闭侧边静音开关。";
+"help.chord-picker-sound.t2" = "在静音模式下，系统策略可能导致无法播放声音。";
+"help.chord-picker-sound.t3" = "这与和弦预览（🎹 按钮）是不同的功能；要深入查看和弦请用和弦预览。";

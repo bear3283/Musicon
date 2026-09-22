@@ -1164,3 +1164,70 @@
 "folder.defaultName" = "フォルダ";
 "addSong.sortByAdded" = "追加順で表示";
 "addSong.sortByName" = "五十音順で表示";
+
+/* 도움말 — 곡 관리 1/2 (2.8.0) */
+"help.category.song" = "曲の管理";
+"help.add-song.q" = "曲はどうやって追加しますか？";
+"help.add-song.s" = "曲リスト画面の + ボタンで新しい曲を作成できます。";
+"help.add-song.b1" = "1. 下部タブバーで「曲」タブを選びます。";
+"help.add-song.b2" = "2. 画面右下の + ボタンをタップします。";
+"help.add-song.b3" = "3. 曲名、キー、テンポ(BPM)、拍子を入力します。";
+"help.add-song.b4" = "4. 右上の「保存」をタップすると曲が登録されます。";
+"help.add-song.t1" = "曲名だけでも保存できます。残りは後から入力できます。";
+"help.add-song.t2" = "楽譜画像と曲構成は曲詳細画面で追加します。";
+"help.edit-song-info.q" = "曲情報（曲名・キー・BPMなど）はどう編集しますか？";
+"help.edit-song-info.s" = "曲詳細の曲情報カード右側の ✏️ ボタンで編集します。";
+"help.edit-song-info.b1" = "1. 曲リストから編集したい曲をタップして詳細画面を開きます。";
+"help.edit-song-info.b2" = "2. 曲情報カード右端の ✏️ ペンアイコンをタップします。";
+"help.edit-song-info.b3" = "3. 曲名、キー、テンポ、拍子、YouTubeリンク、タグ、フォルダを自由に変更します。";
+"help.edit-song-info.b4" = "4. 右上の「完了」をタップすると自動保存されます。";
+"help.edit-song-info.t1" = "曲構成（セクション）は構成カード内で別途編集します。曲情報の編集とは分かれています。";
+"help.add-sheet-music.q" = "楽譜画像やPDFはどうやって追加しますか？";
+"help.add-sheet-music.s" = "曲詳細の「画像を追加」または「PDF / ファイルを追加」から取り込みます。";
+"help.add-sheet-music.b1" = "1. 曲詳細画面で楽譜カードまでスクロールします。";
+"help.add-sheet-music.b2" = "2. 「画像を追加」をタップすると写真ライブラリが開きます。";
+"help.add-sheet-music.b3" = "3. 「PDF / ファイルを追加」はファイルアプリからPDF・画像を取り込みます。";
+"help.add-sheet-music.b4" = "4. 複数枚を一度に選んでもページ単位で自動的に保存されます。";
+"help.add-sheet-music.t1" = "複数ページのPDFは各ページが別々の楽譜ページに変換されます。";
+"help.add-sheet-music.t2" = "追加した楽譜はセットリストでもそのまま使えます。";
+
+/* 도움말 — 곡 구조 (2.8.0) */
+"help.song-structure.q" = "曲構成（Intro / Verse / Chorus…）はどう設定しますか？";
+"help.song-structure.s" = "構成カードのセクションチップをタップして追加します。";
+"help.song-structure.b1" = "1. 曲詳細画面の「構成」カードに移動します。";
+"help.song-structure.b2" = "2. 上部のセクションチップ（V, C, P, B, I, O など）をタップすると順番に追加されます。";
+"help.song-structure.b3" = "3. ペンシル（自由セクション）ボタンで自分で名前を付けたセクションも作れます。";
+"help.song-structure.b4" = "4. 右側の ↕ 矢印ボタンをタップすると並べ替えモードになります。";
+"help.song-structure.t1" = "構成の編集は曲情報の編集と分かれており、一度に一つの領域だけ編集します。";
+"help.song-structure.t2" = "セクションの色は 設定 > ライブラリ管理 > セクション管理 で変更できます。";
+"help.structure-grouping.q" = "同じセクションが続くと「V ×2」とまとまって表示されます。どう使いますか？";
+"help.structure-grouping.s" = "連続する同じセクションは表示モードで自動的にまとまり、並べ替え時に個別に展開されます。";
+"help.structure-grouping.b1" = "1. 同じセクションを連続で追加すると（例: V → V → C → C → V → C → C）自動的にまとまります。";
+"help.structure-grouping.b2" = "2. 表示モードでは「V ×2 → C ×2 → V → C ×2」のようにまとまって表示され、流れが一目で分かります。";
+"help.structure-grouping.b3" = "3. 右上の ↕ 並べ替えボタンをタップすると個別のセクションに展開されます。";
+"help.structure-grouping.b4" = "4. 展開した状態で各セクションを個別にドラッグ・名前変更・削除できます。";
+"help.structure-grouping.b5" = "5. 編集を終えて表示モードに戻ると自動的に再びまとまります。";
+"help.structure-grouping.t1" = "まとまったチップをタップすると、その先頭セクションの名前編集シートが開きます。";
+"help.structure-grouping.t2" = "PDF や共有カードでも同じまとまり表記で出力されます。";
+"help.structure-grouping.t3" = "名前や色が違うとまとまりません。意図的に分けたい場合はラベルを変えてください（例: V1 / V2）。";
+
+/* 도움말 — 탭 템포·코드 소리 (2.8.0) */
+"help.tap-tempo.q" = "タップテンポでBPMを合わせる方法は？";
+"help.tap-tempo.s" = "🎵 ボタンをリズムに合わせて叩くとBPMが自動計算されます。";
+"help.tap-tempo.b1" = "1. 曲詳細 → ✏️ 編集モードに入ります。";
+"help.tap-tempo.b2" = "2. ピッカー行の右側にある 🎵 タップテンポボタンを探します。";
+"help.tap-tempo.b3" = "3. 曲のリズムに合わせて3回以上続けてタップします。";
+"help.tap-tempo.b4" = "4. 平均間隔が計算され、BPMピッカーが自動的に合わせられます。";
+"help.tap-tempo.b5" = "5. 望む値になったら手を止めて「完了」をタップします。";
+"help.tap-tempo.t1" = "最初の2タップは基準を取るために使われるため、3タップ目以降でBPMが安定します。";
+"help.tap-tempo.t2" = "タップを止めると最後の計算値が固定されます。";
+"help.tap-tempo.t3" = "タップ時の振動フィードバック（ハプティクス）でリズムを確認できます。";
+"help.chord-picker-sound.q" = "調性（キー）ピッカーを回すと音が鳴るのですか？";
+"help.chord-picker-sound.s" = "編集モードで調性ピッカーを回して止めると、その和音が自動で再生されます。";
+"help.chord-picker-sound.b1" = "1. 曲詳細またはセットリスト曲詳細の ✏️ 編集モードに入ります。";
+"help.chord-picker-sound.b2" = "2. 調性（Key）ピッカーのホイールを指で回します。";
+"help.chord-picker-sound.b3" = "3. ピッカーが止まって約0.25秒後に、その音程のピアノ和音が鳴ります。";
+"help.chord-picker-sound.b4" = "4. この機能は 設定 →「コードピッカー自動再生」で切り替えられます。";
+"help.chord-picker-sound.t1" = "音が鳴らない場合は端末の音量を確認するか、側面のサイレントスイッチを解除してください。";
+"help.chord-picker-sound.t2" = "サイレントモードではシステムの仕様により音が鳴らない場合があります。";
+"help.chord-picker-sound.t3" = "コードプレビュー（🎹 ボタン）とは別の機能です。詳しく和音を探すならコードプレビューを使ってください。";

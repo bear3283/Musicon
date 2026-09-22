@@ -1164,3 +1164,70 @@
 "folder.defaultName" = "Ordner";
 "addSong.sortByAdded" = "Nach Hinzufügedatum sortieren";
 "addSong.sortByName" = "Alphabetisch sortieren";
+
+/* 도움말 — 곡 관리 1/2 (2.8.0) */
+"help.category.song" = "Songs";
+"help.add-song.q" = "Wie füge ich einen Song hinzu?";
+"help.add-song.s" = "Erstelle über die + Schaltfläche im Songs-Bildschirm einen neuen Song.";
+"help.add-song.b1" = "1. Wähle unten in der Tableiste den Tab „Songs\".";
+"help.add-song.b2" = "2. Tippe unten rechts auf die + Schaltfläche.";
+"help.add-song.b3" = "3. Gib Titel, Tonart, Tempo (BPM) und Taktart ein.";
+"help.add-song.b4" = "4. Tippe oben rechts auf „Sichern\", um den Song zu speichern.";
+"help.add-song.t1" = "Du kannst nur mit einem Titel sichern – den Rest später ergänzen.";
+"help.add-song.t2" = "Noten und Songstruktur fügst du im Song-Detail hinzu.";
+"help.edit-song-info.q" = "Wie bearbeite ich Song-Infos (Titel, Tonart, BPM)?";
+"help.edit-song-info.s" = "Tippe rechts auf der Song-Infokarte auf ✏️.";
+"help.edit-song-info.b1" = "1. Tippe in der Liste auf einen Song, um das Detail zu öffnen.";
+"help.edit-song-info.b2" = "2. Tippe ganz rechts auf der Infokarte auf das Stift-Symbol ✏️.";
+"help.edit-song-info.b3" = "3. Ändere Titel, Tonart, Tempo, Taktart, YouTube-Link, Tags und Ordner beliebig.";
+"help.edit-song-info.b4" = "4. Tippe oben rechts auf „Fertig\" – es wird automatisch gesichert.";
+"help.edit-song-info.t1" = "Die Songstruktur (Abschnitte) wird separat in der Strukturkarte bearbeitet.";
+"help.add-sheet-music.q" = "Wie füge ich Noten oder PDFs hinzu?";
+"help.add-sheet-music.s" = "Nutze „Bild hinzufügen\" oder „PDF / Datei hinzufügen\".";
+"help.add-sheet-music.b1" = "1. Scrolle im Song-Detail zur Notenkarte.";
+"help.add-sheet-music.b2" = "2. Tippe auf „Bild hinzufügen\", um die Fotomediathek zu öffnen.";
+"help.add-sheet-music.b3" = "3. „PDF / Datei hinzufügen\" importiert PDFs und Bilder aus der Dateien-App.";
+"help.add-sheet-music.b4" = "4. Wähle mehrere auf einmal – sie werden seitenweise gespeichert.";
+"help.add-sheet-music.t1" = "Mehrseitige PDFs werden je Seite in ein eigenes Notenblatt umgewandelt.";
+"help.add-sheet-music.t2" = "Hinzugefügte Noten lassen sich direkt in Setlists nutzen.";
+
+/* 도움말 — 곡 구조 (2.8.0) */
+"help.song-structure.q" = "Wie lege ich die Songstruktur fest (Intro / Verse / Chorus…)?";
+"help.song-structure.s" = "Tippe in der Struktur-Karte auf die Abschnitts-Chips.";
+"help.song-structure.b1" = "1. Gehe im Song-Detail zur Karte „Struktur\".";
+"help.song-structure.b2" = "2. Tippe oben auf die Chips (V, C, P, B, I, O …), um sie nacheinander anzuhängen.";
+"help.song-structure.b3" = "3. Über die Stift-Schaltfläche erstellst du einen eigenen Abschnitt.";
+"help.song-structure.b4" = "4. Tippe rechts auf die ↕ Pfeile, um in den Sortiermodus zu wechseln.";
+"help.song-structure.t1" = "Struktur- und Info-Bearbeitung sind getrennt – immer nur ein Bereich.";
+"help.song-structure.t2" = "Farben änderst du unter Einstellungen > Bibliothek > Abschnittsverwaltung.";
+"help.structure-grouping.q" = "Wiederholte Abschnitte erscheinen als „V ×2\". Wie funktioniert das?";
+"help.structure-grouping.s" = "Im Ansichtsmodus gruppiert, beim Sortieren einzeln aufgeklappt.";
+"help.structure-grouping.b1" = "1. Füge denselben Abschnitt mehrfach hintereinander hinzu (z. B. V → V → C → C → V → C → C) – sie werden gruppiert.";
+"help.structure-grouping.b2" = "2. Im Ansichtsmodus steht dort „V ×2 → C ×2 → V → C ×2\" – der Ablauf ist sofort klar.";
+"help.structure-grouping.b3" = "3. Tippe oben rechts auf ↕, um sie einzeln aufzuklappen.";
+"help.structure-grouping.b4" = "4. Aufgeklappt kannst du jeden Abschnitt einzeln ziehen, umbenennen oder löschen.";
+"help.structure-grouping.b5" = "5. Zurück im Ansichtsmodus gruppieren sie sich wieder.";
+"help.structure-grouping.t1" = "Ein Tippen auf einen Gruppen-Chip benennt den ersten Abschnitt der Gruppe um.";
+"help.structure-grouping.t2" = "PDFs und Share-Karten nutzen dieselbe gruppierte Schreibweise.";
+"help.structure-grouping.t3" = "Unterschiedliche Namen oder Farben gruppieren nicht – vergib eigene Labels (V1 / V2).";
+
+/* 도움말 — 탭 템포·코드 소리 (2.8.0) */
+"help.tap-tempo.q" = "Wie stelle ich das BPM per Tap-Tempo ein?";
+"help.tap-tempo.s" = "Tippe die 🎵 Schaltfläche im Rhythmus – das BPM wird berechnet.";
+"help.tap-tempo.b1" = "1. Öffne das Song-Detail und wechsle in den ✏️ Bearbeitungsmodus.";
+"help.tap-tempo.b2" = "2. Suche rechts in der Picker-Zeile die 🎵 Schaltfläche.";
+"help.tap-tempo.b3" = "3. Tippe mindestens dreimal hintereinander im Takt.";
+"help.tap-tempo.b4" = "4. Der Mittelwert wird berechnet und der BPM-Picker passt sich an.";
+"help.tap-tempo.b5" = "5. Ist der gewünschte Wert erreicht, höre auf und tippe „Fertig\".";
+"help.tap-tempo.t1" = "Die ersten beiden Taps dienen als Basis – ab dem dritten stabilisiert sich das BPM.";
+"help.tap-tempo.t2" = "Wenn du aufhörst, bleibt der zuletzt berechnete Wert erhalten.";
+"help.tap-tempo.t3" = "Haptisches Feedback bei jedem Tap hilft beim Rhythmusgefühl.";
+"help.chord-picker-sound.q" = "Erklingt beim Drehen der Tonart-Auswahl ein Ton?";
+"help.chord-picker-sound.s" = "Im Bearbeitungsmodus erklingt beim Anhalten der Auswahl der Akkord.";
+"help.chord-picker-sound.b1" = "1. Wechsle im Song- oder Setlist-Detail in den ✏️ Modus.";
+"help.chord-picker-sound.b2" = "2. Drehe das Tonart-Rad mit dem Finger.";
+"help.chord-picker-sound.b3" = "3. Etwa 0,25 s nach dem Stopp erklingt der Klavierakkord.";
+"help.chord-picker-sound.b4" = "4. Ein-/ausschalten unter Einstellungen → „Akkord-Auswahl automatisch abspielen\".";
+"help.chord-picker-sound.t1" = "Kein Ton? Prüfe Lautstärke oder den seitlichen Stummschalter.";
+"help.chord-picker-sound.t2" = "Im Stummmodus kann das System die Wiedergabe unterbinden.";
+"help.chord-picker-sound.t3" = "Das ist getrennt von der Akkord-Vorschau (🎹) – nutze sie zum Erkunden.";

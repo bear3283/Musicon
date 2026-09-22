@@ -1164,3 +1164,70 @@
 "folder.defaultName" = "Cartella";
 "addSong.sortByAdded" = "Ordina per data di aggiunta";
 "addSong.sortByName" = "Ordina alfabeticamente";
+
+/* 도움말 — 곡 관리 1/2 (2.8.0) */
+"help.category.song" = "Brani";
+"help.add-song.q" = "Come aggiungo un brano?";
+"help.add-song.s" = "Usa il pulsante + nella schermata Brani per creare un brano.";
+"help.add-song.b1" = "1. Seleziona la scheda \"Brani\" nella barra in basso.";
+"help.add-song.b2" = "2. Tocca il pulsante + in basso a destra.";
+"help.add-song.b3" = "3. Inserisci titolo, tonalità, tempo (BPM) e tempo in chiave.";
+"help.add-song.b4" = "4. Tocca \"Salva\" in alto a destra per registrare il brano.";
+"help.add-song.t1" = "Puoi salvare inserendo solo il titolo; completa il resto più tardi.";
+"help.add-song.t2" = "Spartiti e struttura si aggiungono dal dettaglio del brano.";
+"help.edit-song-info.q" = "Come modifico le info del brano (titolo, tonalità, BPM)?";
+"help.edit-song-info.s" = "Tocca il pulsante ✏️ a destra della scheda informazioni.";
+"help.edit-song-info.b1" = "1. Tocca un brano nell'elenco per aprirne il dettaglio.";
+"help.edit-song-info.b2" = "2. Tocca l'icona matita ✏️ all'estrema destra della scheda.";
+"help.edit-song-info.b3" = "3. Modifica liberamente titolo, tonalità, tempo, tempo in chiave, link YouTube, tag e cartella.";
+"help.edit-song-info.b4" = "4. Tocca \"Fine\" in alto a destra: il salvataggio è automatico.";
+"help.edit-song-info.t1" = "La struttura (sezioni) si modifica separatamente nella sua scheda.";
+"help.add-sheet-music.q" = "Come aggiungo spartiti o PDF?";
+"help.add-sheet-music.s" = "Usa \"Aggiungi immagine\" o \"PDF / Aggiungi file\".";
+"help.add-sheet-music.b1" = "1. Scorri fino alla scheda spartito nel dettaglio del brano.";
+"help.add-sheet-music.b2" = "2. Tocca \"Aggiungi immagine\" per aprire la libreria foto.";
+"help.add-sheet-music.b3" = "3. \"PDF / Aggiungi file\" importa PDF e immagini dall'app File.";
+"help.add-sheet-music.b4" = "4. Selezionane più insieme: vengono salvate pagina per pagina.";
+"help.add-sheet-music.t1" = "I PDF multipagina diventano uno spartito per pagina.";
+"help.add-sheet-music.t2" = "Gli spartiti aggiunti si usano così come sono nelle scalette.";
+
+/* 도움말 — 곡 구조 (2.8.0) */
+"help.song-structure.q" = "Come imposto la struttura (Intro / Verse / Chorus…)?";
+"help.song-structure.s" = "Tocca i chip di sezione nella scheda Struttura.";
+"help.song-structure.b1" = "1. Vai alla scheda \"Struttura\" nel dettaglio del brano.";
+"help.song-structure.b2" = "2. Tocca i chip in alto (V, C, P, B, I, O…) per aggiungerli in ordine.";
+"help.song-structure.b3" = "3. Il pulsante matita crea una sezione con il nome che scegli.";
+"help.song-structure.b4" = "4. Tocca il pulsante frecce ↕ a destra per riordinare.";
+"help.song-structure.t1" = "Modificare la struttura è separato dal modificare le info.";
+"help.song-structure.t2" = "I colori si cambiano in Impostazioni > Libreria > Gestione sezioni.";
+"help.structure-grouping.q" = "Le sezioni ripetute appaiono come \"V ×2\". Come funziona?";
+"help.structure-grouping.s" = "Si raggruppano in visualizzazione e si espandono nel riordino.";
+"help.structure-grouping.b1" = "1. Aggiungi la stessa sezione di seguito (es. V → V → C → C → V → C → C): si raggruppa da sola.";
+"help.structure-grouping.b2" = "2. In visualizzazione appare \"V ×2 → C ×2 → V → C ×2\": il flusso è chiaro a colpo d'occhio.";
+"help.structure-grouping.b3" = "3. Tocca il pulsante ↕ in alto a destra per espanderle.";
+"help.structure-grouping.b4" = "4. Espanse, puoi trascinare, rinominare o eliminare ciascuna.";
+"help.structure-grouping.b5" = "5. Tornando in visualizzazione si raggruppano di nuovo.";
+"help.structure-grouping.t1" = "Toccando un chip raggruppato si rinomina la prima sezione del gruppo.";
+"help.structure-grouping.t2" = "PDF e schede di condivisione usano la stessa notazione.";
+"help.structure-grouping.t3" = "Nomi o colori diversi non si raggruppano: usa etichette distinte (V1 / V2).";
+
+/* 도움말 — 탭 템포·코드 소리 (2.8.0) */
+"help.tap-tempo.q" = "Come imposto il BPM con il tap tempo?";
+"help.tap-tempo.s" = "Tocca il pulsante 🎵 a ritmo e il BPM viene calcolato.";
+"help.tap-tempo.b1" = "1. Apri il dettaglio del brano ed entra in modalità ✏️.";
+"help.tap-tempo.b2" = "2. Trova il pulsante 🎵 a destra della riga dei selettori.";
+"help.tap-tempo.b3" = "3. Toccalo almeno tre volte di seguito, a tempo.";
+"help.tap-tempo.b4" = "4. Viene calcolato l'intervallo medio e il selettore BPM si adegua.";
+"help.tap-tempo.b5" = "5. Raggiunto il valore voluto, fermati e tocca \"Fine\".";
+"help.tap-tempo.t1" = "I primi due tap fissano la base; il BPM si stabilizza dal terzo.";
+"help.tap-tempo.t2" = "Quando smetti, resta l'ultimo valore calcolato.";
+"help.tap-tempo.t3" = "Il feedback aptico a ogni tap aiuta a sentire il ritmo.";
+"help.chord-picker-sound.q" = "Il selettore di tonalità emette un suono?";
+"help.chord-picker-sound.s" = "In modalità modifica, fermando il selettore si sente quell'accordo.";
+"help.chord-picker-sound.b1" = "1. Entra in modalità ✏️ nel dettaglio brano o scaletta.";
+"help.chord-picker-sound.b2" = "2. Gira la rotella della tonalità con il dito.";
+"help.chord-picker-sound.b3" = "3. Circa 0,25 s dopo l'arresto suona l'accordo di pianoforte.";
+"help.chord-picker-sound.b4" = "4. Attiva o disattiva in Impostazioni → \"Riproduzione automatica accordi\".";
+"help.chord-picker-sound.t1" = "Nessun suono? Controlla il volume o l'interruttore silenzioso laterale.";
+"help.chord-picker-sound.t2" = "In modalità silenziosa il sistema può impedire l'audio.";
+"help.chord-picker-sound.t3" = "È distinto dall'Anteprima accordi (🎹): usala per esplorare meglio.";

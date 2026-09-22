@@ -1162,3 +1162,70 @@
 "folder.defaultName" = "Carpeta";
 "addSong.sortByAdded" = "Ordenar por fecha añadida";
 "addSong.sortByName" = "Ordenar alfabéticamente";
+
+/* 도움말 — 곡 관리 1/2 (2.8.0) */
+"help.category.song" = "Canciones";
+"help.add-song.q" = "¿Cómo añado una canción?";
+"help.add-song.s" = "Usa el botón + en la pantalla Canciones para crear una canción.";
+"help.add-song.b1" = "1. Selecciona la pestaña \"Canciones\" en la barra inferior.";
+"help.add-song.b2" = "2. Toca el botón + abajo a la derecha.";
+"help.add-song.b3" = "3. Introduce el título, la tonalidad, el tempo (BPM) y el compás.";
+"help.add-song.b4" = "4. Toca \"Guardar\" arriba a la derecha para registrar la canción.";
+"help.add-song.t1" = "Puedes guardar solo con el título; completa el resto más tarde.";
+"help.add-song.t2" = "Las partituras y la estructura se añaden desde el detalle de la canción.";
+"help.edit-song-info.q" = "¿Cómo edito la información de la canción (título, tonalidad, BPM)?";
+"help.edit-song-info.s" = "Toca el botón ✏️ a la derecha de la tarjeta de información.";
+"help.edit-song-info.b1" = "1. Toca una canción de la lista para abrir su detalle.";
+"help.edit-song-info.b2" = "2. Toca el icono de lápiz ✏️ al final de la tarjeta.";
+"help.edit-song-info.b3" = "3. Cambia libremente título, tonalidad, tempo, compás, enlace de YouTube, etiquetas y carpeta.";
+"help.edit-song-info.b4" = "4. Toca \"Listo\" arriba a la derecha; se guarda automáticamente.";
+"help.edit-song-info.t1" = "La estructura (secciones) se edita aparte, dentro de su tarjeta.";
+"help.add-sheet-music.q" = "¿Cómo añado partituras o PDF?";
+"help.add-sheet-music.s" = "Usa \"Añadir imagen\" o \"PDF / Añadir archivo\" en el detalle.";
+"help.add-sheet-music.b1" = "1. Desplázate hasta la tarjeta de partituras en el detalle.";
+"help.add-sheet-music.b2" = "2. Toca \"Añadir imagen\" para abrir tu fototeca.";
+"help.add-sheet-music.b3" = "3. \"PDF / Añadir archivo\" importa PDF e imágenes desde Archivos.";
+"help.add-sheet-music.b4" = "4. Puedes seleccionar varias a la vez; se guardan por páginas.";
+"help.add-sheet-music.t1" = "Los PDF de varias páginas se convierten en una partitura por página.";
+"help.add-sheet-music.t2" = "Las partituras añadidas se usan tal cual en las setlists.";
+
+/* 도움말 — 곡 구조 (2.8.0) */
+"help.song-structure.q" = "¿Cómo defino la estructura (Intro / Verse / Chorus…)?";
+"help.song-structure.s" = "Toca los chips de sección en la tarjeta Estructura.";
+"help.song-structure.b1" = "1. Ve a la tarjeta \"Estructura\" en el detalle de la canción.";
+"help.song-structure.b2" = "2. Toca los chips superiores (V, C, P, B, I, O…) para añadirlos en orden.";
+"help.song-structure.b3" = "3. El botón de lápiz crea una sección con el nombre que elijas.";
+"help.song-structure.b4" = "4. Toca el botón de flechas ↕ a la derecha para reordenar.";
+"help.song-structure.t1" = "Editar la estructura es independiente de editar la información.";
+"help.song-structure.t2" = "Los colores se cambian en Ajustes > Biblioteca > Gestión de secciones.";
+"help.structure-grouping.q" = "Las secciones repetidas se agrupan como \"V ×2\". ¿Cómo funciona?";
+"help.structure-grouping.s" = "Se agrupan al ver y se despliegan al reordenar.";
+"help.structure-grouping.b1" = "1. Añade la misma sección seguida (p. ej. V → V → C → C → V → C → C) y se agrupará.";
+"help.structure-grouping.b2" = "2. Al verlo se lee \"V ×2 → C ×2 → V → C ×2\", con el flujo claro de un vistazo.";
+"help.structure-grouping.b3" = "3. Toca el botón ↕ arriba a la derecha para desplegarlas.";
+"help.structure-grouping.b4" = "4. Desplegadas, puedes arrastrar, renombrar o eliminar cada una.";
+"help.structure-grouping.b5" = "5. Al volver al modo de vista se agrupan de nuevo.";
+"help.structure-grouping.t1" = "Al tocar un chip agrupado se edita el nombre de la primera sección del grupo.";
+"help.structure-grouping.t2" = "Los PDF y las tarjetas compartidas usan la misma notación.";
+"help.structure-grouping.t3" = "Si el nombre o color difieren no se agrupan: usa etiquetas distintas (V1 / V2).";
+
+/* 도움말 — 탭 템포·코드 소리 (2.8.0) */
+"help.tap-tempo.q" = "¿Cómo ajusto el BPM con tap tempo?";
+"help.tap-tempo.s" = "Toca el botón 🎵 al ritmo y el BPM se calcula solo.";
+"help.tap-tempo.b1" = "1. Abre el detalle de la canción y entra en modo ✏️.";
+"help.tap-tempo.b2" = "2. Busca el botón 🎵 a la derecha de la fila de selectores.";
+"help.tap-tempo.b3" = "3. Tócalo al menos tres veces seguidas al ritmo.";
+"help.tap-tempo.b4" = "4. Se calcula el intervalo medio y el selector de BPM se ajusta.";
+"help.tap-tempo.b5" = "5. Cuando tengas el valor deseado, deja de tocar y pulsa \"Listo\".";
+"help.tap-tempo.t1" = "Los dos primeros toques fijan la base; el BPM se estabiliza desde el tercero.";
+"help.tap-tempo.t2" = "Al dejar de tocar se mantiene el último valor calculado.";
+"help.tap-tempo.t3" = "La vibración en cada toque te ayuda a sentir el ritmo.";
+"help.chord-picker-sound.q" = "¿El selector de tonalidad suena al girarlo?";
+"help.chord-picker-sound.s" = "En modo edición, al detener el selector suena ese acorde.";
+"help.chord-picker-sound.b1" = "1. Entra en modo ✏️ en el detalle de canción o de setlist.";
+"help.chord-picker-sound.b2" = "2. Gira la rueda del selector de tonalidad con el dedo.";
+"help.chord-picker-sound.b3" = "3. Unos 0,25 s después de parar suena el acorde de piano.";
+"help.chord-picker-sound.b4" = "4. Actívalo o desactívalo en Ajustes → \"Reproducción automática\".";
+"help.chord-picker-sound.t1" = "Si no suena, revisa el volumen o el interruptor de silencio lateral.";
+"help.chord-picker-sound.t2" = "En modo silencio puede no sonar por política del sistema.";
+"help.chord-picker-sound.t3" = "Es distinto de la Vista previa de acordes (🎹); úsala para explorar más.";
