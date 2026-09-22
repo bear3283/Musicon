@@ -66,15 +66,15 @@ final class CloudKitManager: ObservableObject {
     func statusDescription(_ status: CKAccountStatus) -> String {
         switch status {
         case .available:
-            return "사용 가능"
+            return LocalizedString.icloudStatusAvailable.localized
         case .noAccount:
-            return "iCloud 계정 없음"
+            return LocalizedString.icloudStatusNoAccount.localized
         case .restricted:
-            return "접근 제한됨"
+            return LocalizedString.icloudStatusRestricted.localized
         case .couldNotDetermine:
-            return "확인 불가"
+            return LocalizedString.icloudStatusUnknown.localized
         case .temporarilyUnavailable:
-            return "일시적으로 사용 불가"
+            return LocalizedString.icloudStatusTemporarilyUnavailable.localized
         @unknown default:
             return LocalizedString.teamUnknown.localized
         }
@@ -117,7 +117,7 @@ final class CloudKitManager: ObservableObject {
     /// 계정 상태 설명 텍스트 (동기화 상태 반영)
     var syncStatusDescription: String {
         if accountStatus == .available && !isContainerUsingCloudKit {
-            return "동기화 오류"
+            return LocalizedString.icloudStatusSyncError.localized
         }
         return statusDescription(accountStatus)
     }
@@ -126,21 +126,21 @@ final class CloudKitManager: ObservableObject {
     func userMessage(_ status: CKAccountStatus) -> String {
         // 계정은 정상이지만 컨테이너가 로컬 전용으로 초기화된 경우
         if status == .available && !isContainerUsingCloudKit {
-            return "iCloud 계정은 확인됐지만 동기화를 시작하지 못했습니다. 앱을 재시작하거나 네트워크 연결을 확인해주세요."
+            return LocalizedString.icloudDescSyncFailed.localized
         }
         switch status {
         case .available:
-            return "iCloud 동기화가 활성화되어 있습니다. 데이터가 자동으로 iPad와 iPhone 간 동기화됩니다."
+            return LocalizedString.icloudDescActive.localized
         case .noAccount:
-            return "iCloud에 로그인되어 있지 않습니다. 설정 > Apple ID에서 로그인해주세요."
+            return LocalizedString.icloudDescNoAccount.localized
         case .restricted:
-            return "iCloud 접근이 제한되어 있습니다. 설정 > 스크린 타임에서 확인해주세요."
+            return LocalizedString.icloudDescRestricted.localized
         case .temporarilyUnavailable:
-            return "iCloud 서비스를 일시적으로 사용할 수 없습니다. 네트워크 연결을 확인해주세요."
+            return LocalizedString.icloudDescTemporarilyUnavailable.localized
         case .couldNotDetermine:
-            return "iCloud 상태를 확인할 수 없습니다. 나중에 다시 시도해주세요."
+            return LocalizedString.icloudDescUnknownRetry.localized
         @unknown default:
-            return "iCloud 상태를 확인할 수 없습니다."
+            return LocalizedString.icloudDescUnknown.localized
         }
     }
 

@@ -10,22 +10,33 @@ import Foundation
 import CoreGraphics
 
 /// PDF 레이아웃 타입
+///
+/// ⚠️ rawValue는 한국어지만 **건드리지 말 것.**
+/// `@AppStorage("pdfExportLayout")`의 저장값으로 쓰이고 있어서, 바꾸면 기존 사용자가
+/// 마지막으로 고른 레이아웃을 잃는다. 화면에 보이는 문자열은 displayName이 담당한다.
 enum PDFLayout: String, CaseIterable {
     case landscape2Column = "가로 2단"
     case portrait1Column = "세로 1단"
 
     /// 레이아웃 이름
+    ///
+    /// 예전엔 rawValue를 그대로 반환해서 **10개 언어 전부 한국어로 나왔다.**
     var displayName: String {
-        rawValue
+        switch self {
+        case .landscape2Column:
+            return LocalizedString.pdfLayoutLandscape2Column.localized
+        case .portrait1Column:
+            return LocalizedString.pdfLayoutPortrait1Column.localized
+        }
     }
 
     /// 레이아웃 설명
     var description: String {
         switch self {
         case .landscape2Column:
-            return "한 페이지에 2곡씩, 작은 악보"
+            return LocalizedString.pdfLayoutLandscape2ColumnDesc.localized
         case .portrait1Column:
-            return "한 페이지에 1곡씩, 큰 악보"
+            return LocalizedString.pdfLayoutPortrait1ColumnDesc.localized
         }
     }
 

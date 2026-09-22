@@ -59,7 +59,7 @@ final class CloudKitSharingService: ObservableObject {
         // production schema 에러 감지: CKError 여부와 무관하게 먼저 확인
         let errorDescription = error.localizedDescription
         if errorDescription.contains("production schema") || errorDescription.contains("PublicSharedSetlist") {
-            return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
+            return SharingError.invalidData(reason: LocalizedString.shareErrorSettingUp.localized)
         }
 
         guard let ckError = error as? CKError else {
@@ -69,7 +69,7 @@ final class CloudKitSharingService: ObservableObject {
         // CKError userInfo에서 production schema 에러 메시지 추가 확인
         if let errorString = ckError.userInfo[NSLocalizedDescriptionKey] as? String,
            (errorString.contains("production schema") || errorString.contains("PublicSharedSetlist")) {
-            return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
+            return SharingError.invalidData(reason: LocalizedString.shareErrorSettingUp.localized)
         }
 
         switch ckError.code {
@@ -78,7 +78,7 @@ final class CloudKitSharingService: ObservableObject {
         case .notAuthenticated:
             return SharingError.iCloudNotSignedIn
         case .quotaExceeded:
-            return SharingError.invalidData(reason: "iCloud 저장 공간이 부족합니다")
+            return SharingError.invalidData(reason: LocalizedString.shareErrorQuotaExceeded.localized)
         case .serverResponseLost:
             return SharingError.networkError
         case .serviceUnavailable:
@@ -90,7 +90,7 @@ final class CloudKitSharingService: ObservableObject {
             return SharingError.notFound
         case .invalidArguments:
             // production schema에 레코드 타입이 없는 경우
-            return SharingError.invalidData(reason: "공유 기능을 설정하는 중입니다. 잠시 후 다시 시도해주세요.")
+            return SharingError.invalidData(reason: LocalizedString.shareErrorSettingUp.localized)
         default:
             return error
         }
@@ -121,14 +121,14 @@ final class CloudKitSharingService: ObservableObject {
     /// Validate song before sharing
     func validateSong(_ song: Song) throws {
         if song.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            throw SharingError.invalidData(reason: "곡 제목이 비어있습니다")
+            throw SharingError.invalidData(reason: LocalizedString.shareErrorEmptySongTitle.localized)
         }
     }
 
     /// Validate setlist before sharing
     func validateSetlist(_ setlist: Setlist) throws {
         if setlist.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            throw SharingError.invalidData(reason: "콘티 제목이 비어있습니다")
+            throw SharingError.invalidData(reason: LocalizedString.shareErrorEmptySetlistTitle.localized)
         }
 
         guard let items = setlist.items, !items.isEmpty else {
@@ -202,42 +202,42 @@ final class CloudKitSharingService: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .conversionFailed:
-                return "데이터를 CloudKit 형식으로 변환하는데 실패했습니다"
+                return LocalizedString.shareErrorEncodingFailed.localized
             case .saveFailed:
-                return "CloudKit에 공유를 저장하는데 실패했습니다"
+                return LocalizedString.shareErrorSaveFailed.localized
             case .unsupportedRecordType:
-                return "지원하지 않는 레코드 타입입니다"
+                return LocalizedString.shareErrorUnsupportedType.localized
             case .notFound:
-                return "공유를 찾을 수 없습니다"
+                return LocalizedString.shareErrorNotFound.localized
             case .emptySetlist:
-                return "빈 콘티는 공유할 수 없습니다. 곡을 추가해주세요"
+                return LocalizedString.shareErrorEmptySetlist.localized
             case .invalidData(let reason):
-                return "유효하지 않은 데이터: \(reason)"
+                return LocalizedString.shareErrorInvalidData.localized(reason)
             case .iCloudNotSignedIn:
-                return "iCloud에 로그인하지 않았습니다. 설정 > [이름] > iCloud에서 로그인해주세요"
+                return LocalizedString.shareErrorNotSignedIn.localized
             case .iCloudRestricted:
-                return "iCloud 접근이 제한되어 있습니다"
+                return LocalizedString.shareErrorRestricted.localized
             case .iCloudNotAvailable:
-                return "iCloud를 사용할 수 없습니다"
+                return LocalizedString.shareErrorUnavailable.localized
             case .iCloudStatusUnknown:
-                return "iCloud 상태를 확인할 수 없습니다"
+                return LocalizedString.shareErrorStatusUnknown.localized
             case .iCloudTemporarilyUnavailable:
-                return "iCloud가 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해주세요"
+                return LocalizedString.shareErrorTemporarilyUnavailable.localized
             case .networkError:
-                return "네트워크 연결을 확인해주세요"
+                return LocalizedString.shareErrorNetwork.localized
             }
         }
 
         var recoverySuggestion: String? {
             switch self {
             case .iCloudNotSignedIn:
-                return "설정 앱에서 iCloud에 로그인한 후 다시 시도해주세요"
+                return LocalizedString.shareRecoverySignIn.localized
             case .emptySetlist:
-                return "콘티에 곡을 추가한 후 공유해주세요"
+                return LocalizedString.shareRecoveryAddSongs.localized
             case .networkError:
-                return "인터넷 연결을 확인하고 다시 시도해주세요"
+                return LocalizedString.shareRecoveryCheckNetwork.localized
             case .iCloudTemporarilyUnavailable:
-                return "잠시 후 다시 시도해주세요"
+                return LocalizedString.shareRecoveryRetryLater.localized
             default:
                 return nil
             }
