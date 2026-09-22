@@ -1,9 +1,14 @@
-v2.6.0 — Sincronizzazione affidabile della libreria del team
+v2.7.0 — Più facile riordinare segnaposto e tag
 
-• Risolto il problema per cui i contenuti del team non raggiungevano i compagni: i brani inseriti in cartelle, quelli con 3 o più spartiti e le note, gli accordi e le annotazioni dei brani della scaletta ora si sincronizzano correttamente
-• Risolto il problema dei brani con molte annotazioni che non si sincronizzavano con iCloud
-• Le schermate del team di lode sono ora disponibili in 10 lingue
-• Ricerca e ordinamento nella libreria del team e in "Aggiungi al team"
-• Aggiungi un brano da una scaletta direttamente alla libreria del team
-• Cambio pagina più rapido nel visualizzatore di spartiti
-• Risolta la barra di ricerca che spariva durante lo scorrimento; la ricerca ora include note e tag
+• Seleziona più segnaposto sullo spartito ed eliminali in una volta. È disponibile anche "Elimina tutto"
+• La dimensione dei segnaposto degli accordi è ora regolabile, con anteprima della dimensione reale
+• L'indicatore di selezione dei segnaposto è ora ben visibile su spartiti bianchi
+• Aggiunto "Tag" alle sezioni di base
+• I pulsanti di aggiunta rapida passano da 7 a 10
+• I colori delle sezioni passano da 26 a 66
+• I tag possono essere selezionati o eliminati tutti in una volta — vengono rimossi solo i tag, brani e scalette restano intatti
+• Le impostazioni di esportazione PDF, l'ordinamento e i preferiti si sincronizzano tra i dispositivi
+• L'ultimo layout PDF scelto viene ricordato
+• Risolto un problema per cui i dati di esempio potevano mescolarsi alla tua libreria durante l'installazione su un nuovo dispositivo
+
+Se usi più dispositivi, aggiornali tutti. La nuova sezione "Tag" non viene visualizzata correttamente nelle versioni precedenti.

@@ -1,9 +1,14 @@
-v2.6.0 — Sincronização confiável da biblioteca da equipe
+v2.7.0 — Organizar marcadores e tags ficou mais fácil
 
-• Corrigido o conteúdo da equipe que não chegava aos seus colegas: músicas em pastas, músicas com 3 ou mais partituras e as notas, acordes e anotações das músicas do repertório agora sincronizam corretamente
-• Corrigida a falha em que músicas com muitas anotações não sincronizavam com o iCloud
-• As telas do time de louvor agora estão disponíveis em 10 idiomas
-• Busca e ordenação na biblioteca da equipe e em "Adicionar à equipe"
-• Adicione uma música do repertório direto à biblioteca da equipe
-• Virada de página mais rápida no visualizador de partituras
-• Corrigida a barra de busca que sumia ao rolar; a busca agora inclui notas e etiquetas
+• Selecione vários marcadores na partitura e exclua-os de uma vez. Também há "Excluir tudo"
+• O tamanho dos marcadores de acordes agora é ajustável, com prévia do tamanho real
+• O indicador de seleção dos marcadores agora aparece com clareza em partituras brancas
+• Adicionado "Tag" às seções básicas
+• Botões de adição rápida aumentados de 7 para 10
+• Cores de seção ampliadas de 26 para 66
+• As tags podem ser selecionadas ou excluídas todas de uma vez — apenas as tags são removidas; suas músicas e setlists permanecem intactas
+• Configurações de exportação em PDF, ordenação e favoritos agora sincronizam entre seus dispositivos
+• O último layout de PDF escolhido é memorizado
+• Corrigido um problema em que dados de exemplo podiam se misturar à sua biblioteca ao instalar em um novo dispositivo
+
+Se você usa mais de um dispositivo, atualize todos. A nova seção "Tag" não é exibida corretamente em versões anteriores.

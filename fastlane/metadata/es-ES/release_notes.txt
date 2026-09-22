@@ -1,9 +1,14 @@
-v2.6.0 — Sincronización fiable de la biblioteca del equipo
+v2.7.0 — Limpieza más fácil de pines y etiquetas
 
-• Corregido el contenido del equipo que no llegaba a tus compañeros: las canciones en carpetas, las que tienen 3 o más partituras y las notas, acordes y anotaciones de las canciones del repertorio ya se sincronizan correctamente
-• Corregido el fallo por el que las canciones con muchas anotaciones no se sincronizaban con iCloud
-• Las pantallas del equipo de alabanza ya están disponibles en 10 idiomas
-• Búsqueda y ordenación en la biblioteca del equipo y en "Añadir al equipo"
-• Añade una canción del repertorio directamente a la biblioteca del equipo
-• Cambio de página más rápido en el visor de partituras
-• Corregida la barra de búsqueda que desaparecía al desplazarse; la búsqueda ahora incluye notas y etiquetas
+• Selecciona varios pines en la partitura y elimínalos de una vez. También hay "Eliminar todo"
+• El tamaño de los pines de acordes ya es ajustable, con vista previa del tamaño real
+• El indicador de selección de pines ahora se ve con claridad en partituras blancas
+• Se añadió "Tag" a las secciones básicas
+• Los botones de añadido rápido pasan de 7 a 10
+• Los colores de sección pasan de 26 a 66
+• Las etiquetas se pueden seleccionar o borrar todas de una vez — solo se eliminan las etiquetas; tus canciones y setlists permanecen intactas
+• Los ajustes de exportación a PDF, el orden y los favoritos ahora se sincronizan entre dispositivos
+• Se recuerda el último diseño de PDF elegido
+• Se corrigió un problema por el que los datos de ejemplo podían mezclarse con tu biblioteca al instalar en un dispositivo nuevo
+
+Si usas más de un dispositivo, actualízalos todos. La nueva sección "Tag" no se muestra correctamente en versiones anteriores.

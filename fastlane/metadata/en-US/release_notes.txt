@@ -1,9 +1,14 @@
-v2.6.0 — Reliable team library sync
+v2.7.0 — Easier pin and tag cleanup
 
-• Fixed team content that silently failed to reach your teammates — songs placed in folders, songs with 3 or more sheets, and setlist song notes, chords and handwriting now sync correctly
-• Fixed songs with extensive handwriting failing to sync to iCloud
-• Worship team screens are now available in 10 languages
-• Added search and sorting to the team library and the "Add to team" picker
-• Add a song from a setlist straight to the team library
-• Faster page turns in the sheet music viewer
-• Fixed the search bar disappearing when scrolling; song search now also looks through notes and tags
+• Select multiple pins on sheet music and delete them at once. A "Delete All" option is also available
+• Chord pin size is now adjustable, with a live preview of the actual size
+• The pin selection indicator is now clearly visible on white sheet music
+• Added "Tag" to the default sections
+• Quick-add buttons increased from 7 to 10
+• Section colors expanded from 26 to 66
+• Tags can be selected or cleared all at once — only the tags are removed, your songs and setlists stay intact
+• PDF export settings, sorting and favorites now sync across your devices
+• The PDF layout you picked last is remembered
+• Fixed an issue where sample data could mix into your existing library when installing on a new device
+
+If you use more than one device, please update them all. The new "Tag" section does not display correctly on older versions.

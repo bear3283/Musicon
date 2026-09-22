@@ -1,9 +1,14 @@
-v2.6.0 — Zuverlässige Synchronisierung der Team-Bibliothek
+v2.7.0 — Markierungen und Tags leichter aufräumen
 
-• Behoben: Team-Inhalte erreichten die Teammitglieder nicht — Songs in Ordnern, Songs mit 3 oder mehr Notenblättern sowie Notizen, Akkorde und Handschrift von Setlist-Songs werden jetzt korrekt geteilt
-• Behoben: Songs mit umfangreicher Handschrift wurden nicht mit iCloud synchronisiert
-• Die Lobpreisteam-Ansichten sind jetzt in 10 Sprachen verfügbar
-• Suche und Sortierung in der Team-Bibliothek und unter „Zum Team hinzufügen"
-• Songs aus einer Setlist direkt zur Team-Bibliothek hinzufügen
-• Schnelleres Umblättern in der Notenansicht
-• Behoben: Suchleiste verschwand beim Scrollen; die Songsuche durchsucht jetzt auch Notizen und Tags
+• Mehrere Markierungen auf den Noten auswählen und auf einmal löschen. Auch „Alle löschen" ist verfügbar
+• Die Größe von Akkord-Markierungen ist jetzt einstellbar – mit Vorschau der echten Größe
+• Die Auswahl-Anzeige der Markierungen ist auf weißen Noten nun klar sichtbar
+• „Tag" zu den Standardabschnitten hinzugefügt
+• Schnellhinzufügen-Schaltflächen von 7 auf 10 erhöht
+• Abschnittsfarben von 26 auf 66 erweitert
+• Tags lassen sich auswählen oder alle auf einmal löschen – nur die Tags werden entfernt, Songs und Setlists bleiben erhalten
+• PDF-Export-Einstellungen, Sortierung und Favoriten werden jetzt zwischen Geräten synchronisiert
+• Das zuletzt gewählte PDF-Layout wird gemerkt
+• Fehler behoben, bei dem sich Beispieldaten bei der Installation auf einem neuen Gerät unter deine Bibliothek mischen konnten
+
+Wenn du mehrere Geräte nutzt, aktualisiere bitte alle. Der neue Abschnitt „Tag" wird in älteren Versionen nicht korrekt angezeigt.
