@@ -31,7 +31,7 @@ enum MainTab: Int, CaseIterable {
         switch self {
         case .songs: return LocalizedString.tabSongs.localized
         case .setlists: return LocalizedString.tabSetlists.localized
-        case .team: return "찬양팀"  // 현지화 키는 P7(다국어 단계)에서 LocalizedString으로 전환
+        case .team: return LocalizedString.teamTabTitle.localized  // 현지화 키는 P7(다국어 단계)에서 LocalizedString으로 전환
         case .settings: return LocalizedString.tabSettings.localized
         }
     }
@@ -92,24 +92,24 @@ struct RootView: View {
         }
         // 팀 초대 수락 결과 알럿(S5) — 찬양팀 탭으로 이동 유도
         .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { note in
-            acceptedTeamName = (note.userInfo?["teamName"] as? String) ?? "찬양팀"
+            acceptedTeamName = (note.userInfo?["teamName"] as? String) ?? LocalizedString.teamTabTitle.localized
         }
         .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareFailed)) { note in
-            shareFailedMessage = (note.userInfo?["error"] as? String) ?? "초대를 수락하지 못했습니다."
+            shareFailedMessage = (note.userInfo?["error"] as? String) ?? LocalizedString.teamJoinFailFallback.localized
         }
-        .alert("찬양팀에 참여했습니다", isPresented: Binding(
+        .alert(LocalizedString.teamJoinSuccessTitle.localized, isPresented: Binding(
             get: { acceptedTeamName != nil }, set: { if !$0 { acceptedTeamName = nil } }
         )) {
-            Button("찬양팀 보기") {
+            Button(LocalizedString.teamJoinViewAction.localized) {
                 currentTab = .team
                 selectedTab = .team
                 acceptedTeamName = nil
             }
             Button(LocalizedString.actionConfirm.localized, role: .cancel) { acceptedTeamName = nil }
         } message: {
-            Text("'\(acceptedTeamName ?? "")' 팀에 참여했습니다. 찬양팀 탭에서 곡·콘티를 확인하세요.")
+            Text(LocalizedString.teamJoinSuccessMessage.localized(acceptedTeamName ?? ""))
         }
-        .alert("초대 수락 실패", isPresented: Binding(
+        .alert(LocalizedString.teamJoinFailTitle.localized, isPresented: Binding(
             get: { shareFailedMessage != nil }, set: { if !$0 { shareFailedMessage = nil } }
         )) {
             Button(LocalizedString.actionConfirm.localized, role: .cancel) { shareFailedMessage = nil }
@@ -220,7 +220,7 @@ struct SidebarView: View {
         [
             SidebarItem(id: .songs,    title: LocalizedString.tabSongs.localized,    icon: "music.note"),
             SidebarItem(id: .setlists, title: LocalizedString.tabSetlists.localized, icon: "music.note.list"),
-            SidebarItem(id: .team,     title: "찬양팀",                              icon: "person.3.fill"),
+            SidebarItem(id: .team,     title: LocalizedString.teamTabTitle.localized,                              icon: "person.3.fill"),
             SidebarItem(id: .settings, title: LocalizedString.tabSettings.localized, icon: "gearshape"),
         ]
     }

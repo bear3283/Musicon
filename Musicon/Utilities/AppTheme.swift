@@ -21,23 +21,23 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .cloudDancer: return "클라우드 댄서"
-        case .mocha:       return "모카"
-        case .midnight:    return "미드나잇"
-        case .atlantic:    return "애틀랜틱"
-        case .terracotta:  return "테라코타"
-        case .hematite:    return "헤마타이트"
+        case .cloudDancer: return LocalizedString.themeCloudDancer.localized
+        case .mocha:       return LocalizedString.themeMocha.localized
+        case .midnight:    return LocalizedString.themeMidnight.localized
+        case .atlantic:    return LocalizedString.themeAtlantic.localized
+        case .terracotta:  return LocalizedString.themeTerracotta.localized
+        case .hematite:    return LocalizedString.themeHematite.localized
         }
     }
 
     var subtitle: String {
         switch self {
-        case .cloudDancer: return "차분한 오프-화이트 (Pantone 2026)"
-        case .mocha:       return "따뜻한 카페 톤"
-        case .midnight:    return "깊은 다크 (AMOLED 친화)"
-        case .atlantic:    return "차분한 블루"
-        case .terracotta:  return "따뜻한 클레이 톤"
-        case .hematite:    return "부드러운 차콜 다크"
+        case .cloudDancer: return LocalizedString.themeCloudDancerDesc.localized
+        case .mocha:       return LocalizedString.themeMochaDesc.localized
+        case .midnight:    return LocalizedString.themeMidnightDesc.localized
+        case .atlantic:    return LocalizedString.themeAtlanticDesc.localized
+        case .terracotta:  return LocalizedString.themeTerracottaDesc.localized
+        case .hematite:    return LocalizedString.themeHematiteDesc.localized
         }
     }
 

@@ -87,11 +87,11 @@ struct SetlistChordPreviewSheet: View {
                 }
                 .padding(.top, 16)
             }
-            .navigationTitle("코드 미리보기")
+            .navigationTitle(LocalizedString.chordPreviewSheetTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("닫기") { dismiss() }
+                    Button(LocalizedString.chordPreviewClose.localized) { dismiss() }
                         .foregroundStyle(Color.accentGold)
                 }
             }
@@ -107,7 +107,7 @@ struct SetlistChordPreviewSheet: View {
         let keyed = sortedItems.filter { $0.key != nil && !($0.key!.isEmpty) }
         if !keyed.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("곡 키")
+                Text(LocalizedString.chordPreviewSongKey.localized)
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -143,7 +143,7 @@ struct SetlistChordPreviewSheet: View {
         } else {
             // 키 정보 없을 때 루트음 그리드
             VStack(alignment: .leading, spacing: 8) {
-                Text("루트음")
+                Text(LocalizedString.chordPickerRoot.localized)
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -177,7 +177,7 @@ struct SetlistChordPreviewSheet: View {
     private var qualitySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("종류")
+                Text(LocalizedString.chordPreviewQualityLabel.localized)
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -190,7 +190,7 @@ struct SetlistChordPreviewSheet: View {
                     }
                 } label: {
                     HStack(spacing: 4) {
-                        Text("심화")
+                        Text(LocalizedString.chordPreviewAdvanced.localized)
                             .font(.caption.bold())
                         Image(systemName: showAdvanced ? "chevron.up" : "chevron.down")
                             .font(.system(size: 9, weight: .bold))
@@ -232,13 +232,13 @@ struct SetlistChordPreviewSheet: View {
     @ViewBuilder
     private var guitarSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("기타")
+            Text(LocalizedString.chordInstrumentGuitar.localized)
                 .font(.caption.bold())
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 16)
 
             if voicings.isEmpty {
-                Text("등록된 운지법이 없습니다")
+                Text(LocalizedString.chordPreviewNoFingering.localized)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -262,7 +262,7 @@ struct SetlistChordPreviewSheet: View {
     @ViewBuilder
     private var pianoSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("피아노")
+            Text(LocalizedString.chordInstrumentPiano.localized)
                 .font(.caption.bold())
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 16)

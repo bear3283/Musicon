@@ -67,8 +67,8 @@ struct SettingsContentView: View {
                 StatisticsView()
             }
             navRow(icon: "paintpalette.fill",
-                   title: "테마",
-                   subtitle: "배경 색상 6종 중 선택") {
+                   title: LocalizedString.settingsTheme.localized,
+                   subtitle: LocalizedString.settingsThemeDesc.localized) {
                 ThemeSelectionView()
             }
 
@@ -121,7 +121,7 @@ struct SettingsContentView: View {
             }
             .sensoryFeedback(MusiconHaptic.selection, trigger: chordPickerAutoSound)
         } header: {
-            sectionHeader("라이브러리 관리")
+            sectionHeader(LocalizedString.settingsSectionLibrary.localized)
         }
     }
 
@@ -134,8 +134,8 @@ struct SettingsContentView: View {
                 PDFExportSettingsView()
             }
             navRow(icon: "square.and.arrow.up",
-                   title: "공유 설정",
-                   subtitle: "앱 간 공유 시 포함할 정보 선택") {
+                   title: LocalizedString.settingsShareTitle.localized,
+                   subtitle: LocalizedString.settingsShareDesc.localized) {
                 SharingSettingsView()
             }
 
@@ -155,7 +155,7 @@ struct SettingsContentView: View {
                             Text(LocalizedString.settingsIcloudSyncLabel.localized)
                                 .font(.cardTitle)
                                 .foregroundStyle(Color.textPrimary)
-                            Text("다른 기기와 자동 동기화")
+                            Text(LocalizedString.settingsIcloudAutoSync.localized)
                                 .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -179,7 +179,7 @@ struct SettingsContentView: View {
             }
             .sensoryFeedback(MusiconHaptic.lightImpact, trigger: cloudKitManager.accountStatus)
         } header: {
-            sectionHeader("공유 및 내보내기")
+            sectionHeader(LocalizedString.settingsSectionShareExport.localized)
         } footer: {
             Text(cloudKitManager.userMessage(cloudKitManager.accountStatus))
                 .font(.cardCaption)
@@ -199,7 +199,7 @@ struct SettingsContentView: View {
                         Text(LocalizedString.settingsHowToUseLabel.localized)
                             .font(.cardTitle)
                             .foregroundStyle(Color.textPrimary)
-                        Text("자주 묻는 질문과 단계별 가이드")
+                        Text(LocalizedString.settingsHelpDesc.localized)
                             .font(.cardCaption)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -215,7 +215,7 @@ struct SettingsContentView: View {
                         Text(LocalizedString.settingsAppVersionLabel.localized)
                             .font(.cardTitle)
                             .foregroundStyle(Color.textPrimary)
-                        Text("현재 설치된 버전")
+                        Text(LocalizedString.settingsVersionDesc.localized)
                             .font(.cardCaption)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -243,7 +243,7 @@ struct SettingsContentView: View {
                             Text(LocalizedString.settingsInstagramContactLabel.localized)
                                 .font(.cardTitle)
                                 .foregroundStyle(Color.textPrimary)
-                            Text("DM 으로 문의·피드백 보내기")
+                            Text(LocalizedString.settingsContactDesc.localized)
                                 .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -267,7 +267,7 @@ struct SettingsContentView: View {
                             Text(LocalizedString.settingsAppStoreReviewLabel.localized)
                                 .font(.cardTitle)
                                 .foregroundStyle(Color.textPrimary)
-                            Text("리뷰 작성하여 응원하기")
+                            Text(LocalizedString.settingsReviewDesc.localized)
                                 .font(.cardCaption)
                                 .foregroundStyle(Color.textSecondary)
                         }

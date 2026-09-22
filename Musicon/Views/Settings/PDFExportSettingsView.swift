@@ -153,7 +153,7 @@ struct PDFPreviewCard: View {
             // 헤더 영역
             VStack(alignment: .leading, spacing: 3) {
                 if settings.includeSetlistTitle {
-                    Text("주일 예배")
+                    Text(LocalizedString.pdfPreviewSampleSetlist.localized)
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(Color.textPrimary)
                 }
@@ -163,7 +163,7 @@ struct PDFPreviewCard: View {
                         .foregroundStyle(Color.textSecondary)
                 }
                 if settings.includeSetlistNotes {
-                    Text("1부 예배 / 오전 11시")
+                    Text(LocalizedString.pdfPreviewSampleDate.localized)
                         .font(.system(size: 10))
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -182,7 +182,7 @@ struct PDFPreviewCard: View {
                             .foregroundStyle(Color.brandAccent)
                     }
                     if settings.includeSongTitle {
-                        Text("주님의 이름 높이세")
+                        Text(LocalizedString.pdfPreviewSampleSong.localized)
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(Color.textPrimary)
                     }
@@ -207,7 +207,7 @@ struct PDFPreviewCard: View {
                 // 곡 구조
                 if settings.includeSongStructure {
                     HStack(spacing: 2) {
-                        ForEach(["인트로", "→", "절", "→", "코러스", "→", "절", "→", "코러스"], id: \.self) { part in
+                        ForEach([LocalizedString.sectionIntro.localized, "→", LocalizedString.pdfPreviewSampleVerse.localized, "→", LocalizedString.sectionChorus.localized, "→", LocalizedString.pdfPreviewSampleVerse.localized, "→", LocalizedString.sectionChorus.localized], id: \.self) { part in
                             if part == "→" {
                                 Text(part)
                                     .font(.system(size: 8))
@@ -227,7 +227,7 @@ struct PDFPreviewCard: View {
 
                 // 곡 메모
                 if settings.includeSongNotes {
-                    Text("2절부터 전조 (G → A)")
+                    Text(LocalizedString.pdfPreviewSampleNote.localized)
                         .font(.system(size: 9))
                         .foregroundStyle(Color.textSecondary)
                         .italic()
@@ -246,7 +246,7 @@ struct PDFPreviewCard: View {
                         Image(systemName: "doc.text")
                             .font(.title2)
                             .foregroundStyle(Color.textTertiary)
-                        Text("모든 항목이 꺼져 있습니다")
+                        Text(LocalizedString.pdfPreviewAllOff.localized)
                             .font(.caption)
                             .foregroundStyle(Color.textTertiary)
                     }
