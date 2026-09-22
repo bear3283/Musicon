@@ -176,7 +176,7 @@ struct AddSongToSetlistView: View {
                         isAlphabetical.toggle()
                     } label: {
                         Label(
-                            isAlphabetical ? "추가순으로 보기" : "가나다순으로 보기",
+                            isAlphabetical ? LocalizedString.addSongSortByAdded.localized : LocalizedString.addSongSortByName.localized,
                             systemImage: isAlphabetical ? "clock.arrow.circlepath" : "textformat.abc"
                         )
                         .labelStyle(.titleAndIcon)

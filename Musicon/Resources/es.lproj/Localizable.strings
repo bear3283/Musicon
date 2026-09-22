@@ -1129,3 +1129,36 @@
 "chord.instrument.guitar" = "Guitarra";
 "chord.instrument.piano" = "Piano";
 "chord.preview.noFingering" = "No hay digitación disponible";
+
+/* 코드·가져오기·필터·공유 오류·기타 화면 (2.8.0) */
+"chord.diagram.title" = "Diagrama de acordes";
+"chord.preview.progression" = "Progresión";
+"chord.preview.stop" = "Detener";
+"savedChord.type.chord" = "Acorde";
+"savedChord.type.slash" = "Acorde con bajo";
+"savedChord.type.progression" = "Progresión";
+"import.successTitle" = "Importación completa";
+"import.goToSongs" = "Vamos a tu lista de canciones.";
+"import.goToSetlists" = "Vamos a tu lista de setlists.";
+"chordSound.gotIt" = "Entendido";
+"chordSound.hintMuted" = "Al girar el selector de tonalidad suena el acorde. El volumen está apagado: súbelo o desactiva el silencio.";
+"chordSound.hint" = "Gira el selector de tonalidad y detente para oír el acorde. Si no hay sonido, revisa el volumen o el interruptor de silencio.";
+"tag.filter.title" = "Filtro de etiquetas";
+"tag.filter.anyDesc" = "Mostrar elementos con cualquiera de las etiquetas";
+"tag.filter.allDesc" = "Mostrar solo elementos con todas las etiquetas";
+"setlist.share.successMessage" = "La setlist se ha compartido.";
+"setlist.deleteSelected" = "Eliminar setlists seleccionadas";
+"song.deleteSelected" = "Eliminar canciones seleccionadas";
+"song.share.successMessage" = "Compartido. Volviendo a tu lista de canciones.";
+"share.error.noShareRecordID" = "No se encontró el ID del registro compartido";
+"share.error.noShareRecordName" = "El registro compartido no tiene nombre";
+"share.error.noShareURL" = "No se pudo obtener el enlace. Inténtalo en unos momentos";
+"share.error.noSongsToShare" = "No hay canciones para compartir";
+"share.error.linkExpired" = "Este enlace ha caducado";
+"pdf.render.order" = "Orden: ";
+"section.label.examplePlaceholder" = "p. ej. 1, 2, A, B, x2";
+"setlistItem.removeLink" = "Quitar enlace";
+"settings.theme.selectTitle" = "Elegir tema";
+"folder.defaultName" = "Carpeta";
+"addSong.sortByAdded" = "Ordenar por fecha añadida";
+"addSong.sortByName" = "Ordenar alfabéticamente";

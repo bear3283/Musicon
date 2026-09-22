@@ -1131,3 +1131,36 @@
 "chord.instrument.guitar" = "Chitarra";
 "chord.instrument.piano" = "Pianoforte";
 "chord.preview.noFingering" = "Nessuna diteggiatura disponibile";
+
+/* 코드·가져오기·필터·공유 오류·기타 화면 (2.8.0) */
+"chord.diagram.title" = "Diagramma accordo";
+"chord.preview.progression" = "Progressione";
+"chord.preview.stop" = "Ferma";
+"savedChord.type.chord" = "Accordo";
+"savedChord.type.slash" = "Accordo slash";
+"savedChord.type.progression" = "Progressione";
+"import.successTitle" = "Importazione completata";
+"import.goToSongs" = "Vai all'elenco dei brani.";
+"import.goToSetlists" = "Vai all'elenco delle scalette.";
+"chordSound.gotIt" = "Ho capito";
+"chordSound.hintMuted" = "Girando il selettore di tonalità si sente l'accordo. Il volume è spento: alzalo o disattiva la modalità silenziosa.";
+"chordSound.hint" = "Gira il selettore di tonalità e fermati per sentire l'accordo. Se non senti nulla, controlla volume o interruttore silenzioso.";
+"tag.filter.title" = "Filtro tag";
+"tag.filter.anyDesc" = "Mostra elementi con uno dei tag";
+"tag.filter.allDesc" = "Mostra solo elementi con tutti i tag";
+"setlist.share.successMessage" = "La scaletta è stata condivisa.";
+"setlist.deleteSelected" = "Elimina scalette selezionate";
+"song.deleteSelected" = "Elimina brani selezionati";
+"song.share.successMessage" = "Condivisione completata. Ritorno all'elenco dei brani.";
+"share.error.noShareRecordID" = "ID del record di condivisione non trovato";
+"share.error.noShareRecordName" = "Il record di condivisione non ha un nome";
+"share.error.noShareURL" = "Impossibile ottenere il link. Riprova tra poco";
+"share.error.noSongsToShare" = "Nessun brano da condividere";
+"share.error.linkExpired" = "Questo link di condivisione è scaduto";
+"pdf.render.order" = "Ordine: ";
+"section.label.examplePlaceholder" = "es. 1, 2, A, B, x2";
+"setlistItem.removeLink" = "Rimuovi link";
+"settings.theme.selectTitle" = "Scegli tema";
+"folder.defaultName" = "Cartella";
+"addSong.sortByAdded" = "Ordina per data di aggiunta";
+"addSong.sortByName" = "Ordina alfabeticamente";

@@ -215,10 +215,10 @@ struct SongDetailView: View {
                 }
             }
         }
-        .alert("공유 완료", isPresented: $showShareSuccess) {
+        .alert(LocalizedString.setlistShareSuccessTitle.localized, isPresented: $showShareSuccess) {
             Button(LocalizedString.actionConfirm.localized) { dismiss() }
         } message: {
-            Text("공유가 완료되었습니다. 곡 목록으로 이동합니다.")
+            Text(LocalizedString.songShareSuccessMessage.localized)
         }
     }
 

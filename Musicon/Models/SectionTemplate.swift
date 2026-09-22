@@ -34,7 +34,7 @@ final class SectionTemplate {
     /// 섹션 미리보기 문자열 (예: "I - V - C - V - C - O")
     var previewText: String {
         guard let items = items, !items.isEmpty else {
-            return "빈 세트"
+            return LocalizedString.templateEmpty.localized
         }
 
         let sortedItems = items.sorted { $0.order < $1.order }

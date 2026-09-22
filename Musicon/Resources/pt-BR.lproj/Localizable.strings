@@ -1129,3 +1129,36 @@
 "chord.instrument.guitar" = "Violão";
 "chord.instrument.piano" = "Piano";
 "chord.preview.noFingering" = "Nenhum dedilhado disponível";
+
+/* 코드·가져오기·필터·공유 오류·기타 화면 (2.8.0) */
+"chord.diagram.title" = "Diagrama de acorde";
+"chord.preview.progression" = "Progressão";
+"chord.preview.stop" = "Parar";
+"savedChord.type.chord" = "Acorde";
+"savedChord.type.slash" = "Acorde com baixo";
+"savedChord.type.progression" = "Progressão";
+"import.successTitle" = "Importação concluída";
+"import.goToSongs" = "Indo para sua lista de músicas.";
+"import.goToSetlists" = "Indo para sua lista de setlists.";
+"chordSound.gotIt" = "Entendi";
+"chordSound.hintMuted" = "Girar o seletor de tonalidade toca o acorde. Seu volume está desligado — aumente-o ou desative o modo silencioso.";
+"chordSound.hint" = "Gire o seletor de tonalidade e pare para ouvir o acorde. Sem som? Verifique o volume ou o botão de silencioso.";
+"tag.filter.title" = "Filtro de tags";
+"tag.filter.anyDesc" = "Mostrar itens com qualquer uma das tags";
+"tag.filter.allDesc" = "Mostrar apenas itens com todas as tags";
+"setlist.share.successMessage" = "A setlist foi compartilhada.";
+"setlist.deleteSelected" = "Excluir setlists selecionadas";
+"song.deleteSelected" = "Excluir músicas selecionadas";
+"song.share.successMessage" = "Compartilhamento concluído. Voltando à lista de músicas.";
+"share.error.noShareRecordID" = "ID do registro de compartilhamento não encontrado";
+"share.error.noShareRecordName" = "O registro de compartilhamento não tem nome";
+"share.error.noShareURL" = "Não foi possível obter o link. Tente novamente em instantes";
+"share.error.noSongsToShare" = "Não há músicas para compartilhar";
+"share.error.linkExpired" = "Este link de compartilhamento expirou";
+"pdf.render.order" = "Ordem: ";
+"section.label.examplePlaceholder" = "ex.: 1, 2, A, B, x2";
+"setlistItem.removeLink" = "Remover link";
+"settings.theme.selectTitle" = "Escolher tema";
+"folder.defaultName" = "Pasta";
+"addSong.sortByAdded" = "Ordenar por data de adição";
+"addSong.sortByName" = "Ordenar alfabeticamente";

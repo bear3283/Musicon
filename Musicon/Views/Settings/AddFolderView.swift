@@ -132,7 +132,7 @@ struct AddFolderView: View {
                         Spacer()
                         FolderChip(
                             folder: {
-                                let preview = Folder(name: name.isEmpty ? "폴더" : name, iconName: selectedIcon, colorHex: selectedColor)
+                                let preview = Folder(name: name.isEmpty ? LocalizedString.folderDefaultName.localized : name, iconName: selectedIcon, colorHex: selectedColor)
                                 return preview
                             }(),
                             isSelected: true

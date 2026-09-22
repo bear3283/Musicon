@@ -253,7 +253,7 @@ class SetlistPDFRenderer {
                 id: { $0.id }
             )
             if !runs.isEmpty {
-                let labelText = "순서: "
+                let labelText = LocalizedString.pdfRenderOrder.localized
                 let structureLabelFont = UIFont.systemFont(ofSize: 13, weight: .medium)
                 let labelAttributes: [NSAttributedString.Key: Any] = [
                     .font: structureLabelFont,

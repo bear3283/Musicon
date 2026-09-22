@@ -155,7 +155,7 @@ extension CloudKitSharingService {
     func exportSongBundleToPublic(songs: [Song], modelContext: ModelContext) async throws -> URL {
 
         guard !songs.isEmpty else {
-            throw SharingError.invalidData(reason: "공유할 곡이 없습니다")
+            throw SharingError.invalidData(reason: LocalizedString.shareErrorNoSongsToShare.localized)
         }
 
         isSharing = true
@@ -259,7 +259,7 @@ extension CloudKitSharingService {
             }
 
             if let expiresAt = record["expiresAt"] as? Date, expiresAt < Date() {
-                throw SharingError.invalidData(reason: "공유 링크가 만료되었습니다")
+                throw SharingError.invalidData(reason: LocalizedString.shareErrorLinkExpired.localized)
             }
 
             let song = Song(
@@ -328,7 +328,7 @@ extension CloudKitSharingService {
             }
 
             if let expiresAt = record["expiresAt"] as? Date, expiresAt < Date() {
-                throw SharingError.invalidData(reason: "공유 링크가 만료되었습니다")
+                throw SharingError.invalidData(reason: LocalizedString.shareErrorLinkExpired.localized)
             }
 
             guard let songsJSON = record["songsJSON"] as? Data else {

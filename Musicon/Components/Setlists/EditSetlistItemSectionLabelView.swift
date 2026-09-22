@@ -104,7 +104,7 @@ struct EditSetlistItemSectionLabelView: View {
                             Text(LocalizedString.sectionLabel.localized)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
-                            TextField("예: 1, 2, A, B, x2", text: $customLabel)
+                            TextField(LocalizedString.sectionLabelExamplePlaceholder.localized, text: $customLabel)
                                 .textFieldStyle(.roundedBorder)
                                 .autocapitalization(.none)
                         }

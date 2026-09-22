@@ -74,13 +74,13 @@ struct ChordPinDiagramSheet: View {
 
                     // 기타 다이어그램
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("기타")
+                        Text(LocalizedString.chordInstrumentGuitar.localized)
                             .font(.caption.bold())
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 16)
 
                         if voicings.isEmpty {
-                            Text("등록된 운지법이 없습니다")
+                            Text(LocalizedString.chordPreviewNoFingering.localized)
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 16)
@@ -105,7 +105,7 @@ struct ChordPinDiagramSheet: View {
 
                     // 피아노 다이어그램
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("피아노")
+                        Text(LocalizedString.chordInstrumentPiano.localized)
                             .font(.caption.bold())
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 16)
@@ -118,11 +118,11 @@ struct ChordPinDiagramSheet: View {
                 }
                 .padding(.top, 16)
             }
-            .navigationTitle("코드 다이어그램")
+            .navigationTitle(LocalizedString.chordDiagramTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("닫기") { dismiss() }
+                    Button(LocalizedString.chordPreviewClose.localized) { dismiss() }
                         .foregroundStyle(Color.accentGold)
                 }
             }

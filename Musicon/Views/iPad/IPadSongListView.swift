@@ -184,7 +184,7 @@ struct SongListContentView: View {
                 Text(String(format: LocalizedString.alertDeleteSongMessage.localized, song.title))
             }
         }
-        .alert("선택한 곡 삭제", isPresented: Binding(
+        .alert(LocalizedString.songDeleteSelected.localized, isPresented: Binding(
             get: { vm.showingBulkDeleteAlert },
             set: { vm.showingBulkDeleteAlert = $0 }
         )) {

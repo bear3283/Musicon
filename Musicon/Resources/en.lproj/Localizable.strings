@@ -1131,3 +1131,36 @@
 "chord.instrument.guitar" = "Guitar";
 "chord.instrument.piano" = "Piano";
 "chord.preview.noFingering" = "No fingering available";
+
+/* 코드·가져오기·필터·공유 오류·기타 화면 (2.8.0) */
+"chord.diagram.title" = "Chord Diagram";
+"chord.preview.progression" = "Progression";
+"chord.preview.stop" = "Stop";
+"savedChord.type.chord" = "Chord";
+"savedChord.type.slash" = "Slash Chord";
+"savedChord.type.progression" = "Progression";
+"import.successTitle" = "Import Complete";
+"import.goToSongs" = "Going to your song list.";
+"import.goToSetlists" = "Going to your setlist list.";
+"chordSound.gotIt" = "Got it";
+"chordSound.hintMuted" = "Spinning the key picker plays the chord. Your volume is off — turn it up or switch off silent mode.";
+"chordSound.hint" = "Spin the key picker and stop to hear the chord. If there's no sound, check your volume or silent switch.";
+"tag.filter.title" = "Tag Filter";
+"tag.filter.anyDesc" = "Show items with any of the selected tags";
+"tag.filter.allDesc" = "Show only items with all selected tags";
+"setlist.share.successMessage" = "The setlist has been shared.";
+"setlist.deleteSelected" = "Delete Selected Setlists";
+"song.deleteSelected" = "Delete Selected Songs";
+"song.share.successMessage" = "Sharing complete. Returning to your song list.";
+"share.error.noShareRecordID" = "Could not find the share record ID";
+"share.error.noShareRecordName" = "The share record has no name";
+"share.error.noShareURL" = "Could not get the share link. Please try again shortly";
+"share.error.noSongsToShare" = "There are no songs to share";
+"share.error.linkExpired" = "This share link has expired";
+"pdf.render.order" = "Order: ";
+"section.label.examplePlaceholder" = "e.g. 1, 2, A, B, x2";
+"setlistItem.removeLink" = "Remove Link";
+"settings.theme.selectTitle" = "Choose Theme";
+"folder.defaultName" = "Folder";
+"addSong.sortByAdded" = "Sort by date added";
+"addSong.sortByName" = "Sort alphabetically";

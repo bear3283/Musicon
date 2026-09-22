@@ -19,9 +19,9 @@ enum SavedChordType: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .chord:       return "코드"
-        case .slash:       return "분수 코드"
-        case .progression: return "추천 진행"
+        case .chord:       return LocalizedString.savedChordTypeChord.localized
+        case .slash:       return LocalizedString.savedChordTypeSlash.localized
+        case .progression: return LocalizedString.savedChordTypeProgression.localized
         }
     }
 

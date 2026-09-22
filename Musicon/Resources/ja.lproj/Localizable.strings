@@ -1131,3 +1131,36 @@
 "chord.instrument.guitar" = "ギター";
 "chord.instrument.piano" = "ピアノ";
 "chord.preview.noFingering" = "登録された運指がありません";
+
+/* 코드·가져오기·필터·공유 오류·기타 화면 (2.8.0) */
+"chord.diagram.title" = "コードダイアグラム";
+"chord.preview.progression" = "進行";
+"chord.preview.stop" = "停止";
+"savedChord.type.chord" = "コード";
+"savedChord.type.slash" = "分数コード";
+"savedChord.type.progression" = "おすすめ進行";
+"import.successTitle" = "読み込み完了";
+"import.goToSongs" = "曲リストに移動します。";
+"import.goToSetlists" = "セットリスト一覧に移動します。";
+"chordSound.gotIt" = "わかりました";
+"chordSound.hintMuted" = "キーピッカーを回すとコードが鳴ります。今は音量がオフです — 音量を上げるかサイレントを解除してください。";
+"chordSound.hint" = "キーピッカーを回して止めるとコードが鳴ります。音が出ない場合は音量やサイレントスイッチを確認してください。";
+"tag.filter.title" = "タグフィルタ";
+"tag.filter.anyDesc" = "選択したタグのいずれかを含む項目を表示";
+"tag.filter.allDesc" = "選択したタグをすべて含む項目のみ表示";
+"setlist.share.successMessage" = "セットリストを共有しました。";
+"setlist.deleteSelected" = "選択したセットリストを削除";
+"song.deleteSelected" = "選択した曲を削除";
+"song.share.successMessage" = "共有が完了しました。曲リストに移動します。";
+"share.error.noShareRecordID" = "共有レコードIDが見つかりません";
+"share.error.noShareRecordName" = "共有レコード名がありません";
+"share.error.noShareURL" = "共有URLを取得できません。しばらくしてからお試しください";
+"share.error.noSongsToShare" = "共有する曲がありません";
+"share.error.linkExpired" = "共有リンクの有効期限が切れています";
+"pdf.render.order" = "順序: ";
+"section.label.examplePlaceholder" = "例: 1, 2, A, B, x2";
+"setlistItem.removeLink" = "リンクを削除";
+"settings.theme.selectTitle" = "テーマを選択";
+"folder.defaultName" = "フォルダ";
+"addSong.sortByAdded" = "追加順で表示";
+"addSong.sortByName" = "五十音順で表示";

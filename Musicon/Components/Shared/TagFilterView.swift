@@ -43,8 +43,8 @@ struct TagFilterView: View {
                     .pickerStyle(.segmented)
                 } footer: {
                     Text(filterMode == .any
-                         ? "선택한 태그 중 하나라도 포함된 항목 표시"
-                         : "선택한 태그를 모두 포함한 항목만 표시")
+                         ? LocalizedString.tagFilterAnyDesc.localized
+                         : LocalizedString.tagFilterAllDesc.localized)
                 }
 
                 // Tags Selection
@@ -61,7 +61,7 @@ struct TagFilterView: View {
                     }
                 }
             }
-            .navigationTitle("태그 필터")
+            .navigationTitle(LocalizedString.tagFilterTitle.localized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -23,7 +23,7 @@ struct ThemeSelectionView: View {
                 .padding(Spacing.md)
             }
         }
-        .navigationTitle("테마 선택")
+        .navigationTitle(LocalizedString.settingsThemeSelectTitle.localized)
         .navigationBarTitleDisplayMode(.inline)
     }
 

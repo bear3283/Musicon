@@ -1131,3 +1131,36 @@
 "chord.instrument.guitar" = "Gitarre";
 "chord.instrument.piano" = "Klavier";
 "chord.preview.noFingering" = "Kein Fingersatz verfügbar";
+
+/* 코드·가져오기·필터·공유 오류·기타 화면 (2.8.0) */
+"chord.diagram.title" = "Akkorddiagramm";
+"chord.preview.progression" = "Progression";
+"chord.preview.stop" = "Stopp";
+"savedChord.type.chord" = "Akkord";
+"savedChord.type.slash" = "Slash-Akkord";
+"savedChord.type.progression" = "Progression";
+"import.successTitle" = "Import abgeschlossen";
+"import.goToSongs" = "Weiter zu deiner Songliste.";
+"import.goToSetlists" = "Weiter zu deinen Setlists.";
+"chordSound.gotIt" = "Verstanden";
+"chordSound.hintMuted" = "Beim Drehen der Tonart-Auswahl erklingt der Akkord. Die Lautstärke ist aus – erhöhe sie oder deaktiviere den Stummmodus.";
+"chordSound.hint" = "Drehe die Tonart-Auswahl und halte an, um den Akkord zu hören. Kein Ton? Prüfe Lautstärke oder Stummschalter.";
+"tag.filter.title" = "Tag-Filter";
+"tag.filter.anyDesc" = "Elemente mit einem der Tags anzeigen";
+"tag.filter.allDesc" = "Nur Elemente mit allen Tags anzeigen";
+"setlist.share.successMessage" = "Die Setlist wurde geteilt.";
+"setlist.deleteSelected" = "Ausgewählte Setlists löschen";
+"song.deleteSelected" = "Ausgewählte Songs löschen";
+"song.share.successMessage" = "Teilen abgeschlossen. Zurück zur Songliste.";
+"share.error.noShareRecordID" = "Freigabe-Datensatz-ID nicht gefunden";
+"share.error.noShareRecordName" = "Der Freigabe-Datensatz hat keinen Namen";
+"share.error.noShareURL" = "Freigabe-Link konnte nicht abgerufen werden. Versuche es gleich erneut";
+"share.error.noSongsToShare" = "Keine Songs zum Teilen";
+"share.error.linkExpired" = "Dieser Freigabe-Link ist abgelaufen";
+"pdf.render.order" = "Reihenfolge: ";
+"section.label.examplePlaceholder" = "z. B. 1, 2, A, B, x2";
+"setlistItem.removeLink" = "Link entfernen";
+"settings.theme.selectTitle" = "Design wählen";
+"folder.defaultName" = "Ordner";
+"addSong.sortByAdded" = "Nach Hinzufügedatum sortieren";
+"addSong.sortByName" = "Alphabetisch sortieren";

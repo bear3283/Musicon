@@ -202,7 +202,7 @@ struct MusiconApp: App {
                         Text(error.localizedDescription)
                     }
                 }
-                .alert("가져오기 완료", isPresented: Binding(
+                .alert(LocalizedString.importSuccessTitle.localized, isPresented: Binding(
                     get: { importSuccessType != nil },
                     set: { if !$0 { importSuccessType = nil } }
                 ), presenting: importSuccessType) { type in
@@ -218,7 +218,7 @@ struct MusiconApp: App {
                     }
                 } message: { type in
                     let toSongs = (type == .song || type == .songBundle)
-                    let dest = toSongs ? "곡 목록으로 이동합니다." : "콘티 목록으로 이동합니다."
+                    let dest = toSongs ? LocalizedString.importGoToSongs.localized : LocalizedString.importGoToSetlists.localized
                     let names = importSuccessMessage.map { "\($0)\n\n" } ?? ""
                     Text("\(names)가져오기가 완료되었습니다. \(dest)")
                 }

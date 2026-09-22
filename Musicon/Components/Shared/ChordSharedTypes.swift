@@ -84,7 +84,7 @@ struct PianoCardButton: View {
             .background(isPressed ? Color.accentGold.opacity(0.15) : Color(.secondarySystemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .animation(.easeOut(duration: 0.15), value: isPressed)
-            Text("피아노")
+            Text(LocalizedString.chordInstrumentPiano.localized)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

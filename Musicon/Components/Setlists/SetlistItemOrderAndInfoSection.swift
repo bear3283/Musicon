@@ -150,7 +150,7 @@ struct SetlistItemOrderAndInfoSection: View {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(Color.textTertiary)
                         }
-                        .accessibilityLabel("링크 삭제")
+                        .accessibilityLabel(LocalizedString.setlistItemRemoveLink.localized)
                     }
                     .padding(Spacing.md)
                     .background(Color(.systemGray6))

@@ -29,7 +29,7 @@ extension CloudKitSharingService {
             let share = try await container.accept(shareMetadata)
 
             guard let recordID = shareMetadata.hierarchicalRootRecordID else {
-                throw SharingError.invalidData(reason: "공유 레코드 ID를 찾을 수 없습니다")
+                throw SharingError.invalidData(reason: LocalizedString.shareErrorNoShareRecordID.localized)
             }
             let record = try await sharedDatabase.record(for: recordID)
 
@@ -264,7 +264,7 @@ extension CloudKitSharingService {
         }
 
         guard let shareRecordName = metadata.shareRecordName else {
-            throw SharingError.invalidData(reason: "공유 레코드 이름이 없습니다")
+            throw SharingError.invalidData(reason: LocalizedString.shareErrorNoShareRecordName.localized)
         }
 
         let recordID = CKRecord.ID(recordName: shareRecordName)
@@ -300,7 +300,7 @@ extension CloudKitSharingService {
             }
         }
 
-        throw SharingError.invalidData(reason: "공유 URL을 가져올 수 없습니다. 잠시 후 다시 시도해주세요")
+        throw SharingError.invalidData(reason: LocalizedString.shareErrorNoShareURL.localized)
     }
 
     /// 슬러그로 공유 콘텐츠 타입 판별 (.song / .setlist / .songBundle)

@@ -1131,3 +1131,36 @@
 "chord.instrument.guitar" = "吉他";
 "chord.instrument.piano" = "鋼琴";
 "chord.preview.noFingering" = "暫無指法";
+
+/* 코드·가져오기·필터·공유 오류·기타 화면 (2.8.0) */
+"chord.diagram.title" = "和弦圖";
+"chord.preview.progression" = "進行";
+"chord.preview.stop" = "停止";
+"savedChord.type.chord" = "和弦";
+"savedChord.type.slash" = "分數和弦";
+"savedChord.type.progression" = "推薦進行";
+"import.successTitle" = "匯入完成";
+"import.goToSongs" = "將前往歌曲列表。";
+"import.goToSetlists" = "將前往歌單列表。";
+"chordSound.gotIt" = "知道了";
+"chordSound.hintMuted" = "轉動調性選擇器會播放和弦。目前音量已關閉 — 請調高音量或關閉靜音。";
+"chordSound.hint" = "轉動調性選擇器並停下即可聽到和弦。若沒有聲音，請檢查音量或靜音開關。";
+"tag.filter.title" = "標籤篩選";
+"tag.filter.anyDesc" = "顯示包含所選任一標籤的項目";
+"tag.filter.allDesc" = "僅顯示包含所有所選標籤的項目";
+"setlist.share.successMessage" = "歌單已共享。";
+"setlist.deleteSelected" = "刪除所選歌單";
+"song.deleteSelected" = "刪除所選歌曲";
+"song.share.successMessage" = "分享完成，將返回歌曲列表。";
+"share.error.noShareRecordID" = "找不到共享記錄 ID";
+"share.error.noShareRecordName" = "共享記錄沒有名稱";
+"share.error.noShareURL" = "無法取得共享連結，請稍後再試";
+"share.error.noSongsToShare" = "沒有可共享的歌曲";
+"share.error.linkExpired" = "共享連結已過期";
+"pdf.render.order" = "順序：";
+"section.label.examplePlaceholder" = "例如：1、2、A、B、x2";
+"setlistItem.removeLink" = "移除連結";
+"settings.theme.selectTitle" = "選擇主題";
+"folder.defaultName" = "資料夾";
+"addSong.sortByAdded" = "按新增順序";
+"addSong.sortByName" = "按名稱排序";

@@ -227,7 +227,7 @@ extension CloudKitSharingService {
             }
 
             if let expiresAt = record["expiresAt"] as? Date, expiresAt < Date() {
-                throw SharingError.invalidData(reason: "공유 링크가 만료되었습니다")
+                throw SharingError.invalidData(reason: LocalizedString.shareErrorLinkExpired.localized)
             }
 
             let setlist = Setlist(
@@ -417,7 +417,7 @@ extension CloudKitSharingService {
             }
 
             if let expiresAt = record["expiresAt"] as? Date, expiresAt < Date() {
-                throw SharingError.invalidData(reason: "공유 링크가 만료되었습니다")
+                throw SharingError.invalidData(reason: LocalizedString.shareErrorLinkExpired.localized)
             }
 
             guard let setlistsJSON = record["setlistsJSON"] as? Data else {

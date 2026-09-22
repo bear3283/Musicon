@@ -269,7 +269,7 @@ private struct FloatingChordContent: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("닫기")
+            .accessibilityLabel(LocalizedString.chordPreviewClose.localized)
             .sensoryFeedback(MusiconHaptic.lightImpact, trigger: isPresented)
         }
         .padding(.horizontal, Spacing.md)
@@ -303,7 +303,7 @@ private struct FloatingChordContent: View {
                     }
                 }
             } label: {
-                Text("심화")
+                Text(LocalizedString.chordPreviewAdvanced.localized)
                     .font(.system(size: 12 * fs, weight: .bold, design: .rounded))
                     .frame(width: 34 * s, height: 26 * s)
                     .foregroundStyle(showAdvanced ? .white : Color.textSecondary)
@@ -377,7 +377,7 @@ private struct FloatingChordContent: View {
                 } label: {
                     HStack(spacing: 4 * s) {
                         Image(systemName: "plus").font(.system(size: 13 * fs, weight: .bold))
-                        Text("진행").font(.system(size: 13 * fs, weight: .semibold, design: .rounded))
+                        Text(LocalizedString.chordPreviewProgression.localized).font(.system(size: 13 * fs, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(progressionPlayActive ? Color.textSecondary : Color.brandAccent)
                     .padding(.horizontal, 10 * s)
@@ -431,7 +431,7 @@ private struct FloatingChordContent: View {
                     VStack(spacing: 1 * s) {
                         Image(systemName: progressionPlayActive ? "stop.fill" : "play.fill")
                             .font(.system(size: 14 * fs, weight: .semibold))
-                        Text(progressionPlayActive ? "정지" : "전체")
+                        Text(progressionPlayActive ? LocalizedString.chordPreviewStop.localized : LocalizedString.tagFilterAll.localized)
                             .font(.system(size: 9 * fs, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(.white)

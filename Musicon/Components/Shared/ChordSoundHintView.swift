@@ -38,7 +38,7 @@ struct ChordSoundHintView: View {
                         dismissed = true
                     }
                 } label: {
-                    Text("이해했어요")
+                    Text(LocalizedString.chordSoundGotIt.localized)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.brandAccent)
                 }
@@ -66,9 +66,9 @@ struct ChordSoundHintView: View {
 
     private var hintText: String {
         if outputVolume == 0 {
-            return "조성 피커를 돌리면 코드 소리가 납니다. 지금은 볼륨이 꺼져 있어요 — 볼륨을 올리거나 무음 스위치를 해제하세요."
+            return LocalizedString.chordSoundHintMuted.localized
         } else {
-            return "조성 피커를 돌려 멈추면 코드 소리가 납니다. 소리가 나지 않으면 볼륨이나 무음 스위치를 확인하세요."
+            return LocalizedString.chordSoundHint.localized
         }
     }
 

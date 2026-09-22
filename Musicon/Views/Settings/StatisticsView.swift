@@ -563,7 +563,9 @@ struct PerformanceCalendarSection: View {
         let day = calendar.component(.day, from: firstDay)
         guard day <= 7 else { return nil }
         let formatter = DateFormatter()
-        formatter.dateFormat = "M월"
+        // dateFormat에 "M월"을 박아두면 어느 언어에서든 한국어 "월"이 붙는다.
+        // 템플릿을 주면 로케일이 알아서 고른다 — ko "3월", en "Mar", ja "3月".
+        formatter.setLocalizedDateFormatFromTemplate("MMM")
         return formatter.string(from: firstDay)
     }
 

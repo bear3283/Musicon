@@ -347,7 +347,7 @@ struct SetlistListView: View {
                     )
                 }
             }
-            .alert("공유 완료", isPresented: $showBundleShareSuccess) {
+            .alert(LocalizedString.setlistShareSuccessTitle.localized, isPresented: $showBundleShareSuccess) {
                 Button(LocalizedString.actionConfirm.localized) {
                     withAnimation {
                         isSelectionMode = false
@@ -355,7 +355,7 @@ struct SetlistListView: View {
                     }
                 }
             } message: {
-                Text("콘티 공유가 완료되었습니다.")
+                Text(LocalizedString.setlistShareCompleteMessage.localized)
             }
             .alert(LocalizedString.setlistShareError.localized, isPresented: Binding(
                 get: { shareError != nil },
@@ -367,7 +367,7 @@ struct SetlistListView: View {
                     Text(error.localizedDescription)
                 }
             }
-            .alert("선택한 콘티 삭제", isPresented: $showingBulkDeleteAlert) {
+            .alert(LocalizedString.setlistDeleteSelected.localized, isPresented: $showingBulkDeleteAlert) {
                 Button(LocalizedString.actionCancel.localized, role: .cancel) {}
                 Button(LocalizedString.actionDelete.localized, role: .destructive) {
                     let toDelete = filteredSetlists.filter { selectedSetlistIds.contains($0.id) }
