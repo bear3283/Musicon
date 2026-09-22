@@ -27,7 +27,7 @@ struct HelpArticleDetailView: View {
                 .padding(Spacing.md)
             }
         }
-        .navigationTitle(article.category.rawValue)
+        .navigationTitle(article.category.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -39,7 +39,7 @@ struct HelpArticleDetailView: View {
             HStack(spacing: 6) {
                 Image(systemName: article.category.icon)
                     .font(.system(size: 11, weight: .semibold))
-                Text(article.category.rawValue)
+                Text(article.category.displayName)
                     .font(.cardCaption)
             }
             .foregroundStyle(Color.brandAccent)

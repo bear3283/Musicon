@@ -84,7 +84,7 @@ struct HelpView: View {
             Image(systemName: category.icon)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.brandAccent)
-            Text(category.rawValue)
+            Text(category.displayName)
                 .font(.labelLarge)
                 .foregroundStyle(Color.textSecondary)
         }
