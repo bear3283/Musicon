@@ -15,7 +15,6 @@ struct EditSectionTypeView: View {
     let sectionType: SectionType
 
     @State private var buttonText: String = ""
-    @State private var sectionText: String = ""
     @State private var customColor: Color
     @State private var showingColorPicker = false
 
@@ -85,22 +84,6 @@ struct EditSectionTypeView: View {
                                     .background(customColor.opacity(0.1))
                                     .clipShape(RoundedRectangle(cornerRadius: 4))
                             }
-
-                            // 생성될 섹션 미리보기
-                            HStack(spacing: 4) {
-                                Text(LocalizedString.sectionCreatedPreview.localized)
-                                    .font(.caption2)
-                                    .foregroundStyle(Color.textTertiary)
-
-                                Text(previewSectionText)
-                                    .font(.caption2)
-                                    .fontWeight(.bold)
-                                    .foregroundStyle(customColor)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(customColor.opacity(0.15))
-                                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                            }
                         }
                     }
                     .padding(.vertical, Spacing.sm)
@@ -130,28 +113,6 @@ struct EditSectionTypeView: View {
                     .padding(.vertical, Spacing.xs)
                 } header: {
                     Text(LocalizedString.sectionButtonDisplayText.localized)
-                }
-
-                // 생성될 섹션 텍스트 설정
-                Section {
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text(LocalizedString.sectionCreatedTextDescription.localized)
-                            .font(.labelMedium)
-                            .foregroundStyle(Color.textSecondary)
-
-                        TextField(LocalizedString.sectionCustomNamePlaceholder.localized, text: $sectionText)
-                            .textFieldStyle(.roundedBorder)
-                            .autocapitalization(.none)
-
-                        if sectionText.isEmpty {
-                            Text(LocalizedString.sectionUseSameAsButton.localized)
-                                .font(.caption)
-                                .foregroundStyle(Color.textTertiary)
-                        }
-                    }
-                    .padding(.vertical, Spacing.xs)
-                } header: {
-                    Text(LocalizedString.sectionCreatedText.localized)
                 }
 
                 // 초기화
@@ -202,13 +163,6 @@ struct EditSectionTypeView: View {
         return sectionType.rawValue
     }
 
-    private var previewSectionText: String {
-        if !sectionText.isEmpty {
-            return sectionText
-        }
-        return previewButtonText
-    }
-
     // MARK: - Private Methods
 
     private func loadCustomization() {
@@ -216,7 +170,6 @@ struct EditSectionTypeView: View {
         if buttonText == sectionType.rawValue {
             buttonText = ""
         }
-        sectionText = SectionDefaultsManager.getSectionText(for: sectionType, context: modelContext) ?? ""
 
         // 커스텀 색상 로드
         if let colorHex = SectionDefaultsManager.getColorHex(for: sectionType, context: modelContext) {
@@ -226,7 +179,6 @@ struct EditSectionTypeView: View {
 
     private func saveCustomization() {
         SectionDefaultsManager.setButtonText(for: sectionType, text: buttonText.isEmpty ? nil : buttonText, context: modelContext)
-        SectionDefaultsManager.setSectionText(for: sectionType, text: sectionText.isEmpty ? nil : sectionText, context: modelContext)
 
         // 커스텀 색상 저장 (기본 색상과 다른 경우만)
         let defaultColorHex = sectionType.color.hexString
@@ -241,7 +193,6 @@ struct EditSectionTypeView: View {
     private func resetCustomization() {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
             buttonText = ""
-            sectionText = ""
             customColor = sectionType.color
             SectionDefaultsManager.resetCustomization(for: sectionType, context: modelContext)
         }

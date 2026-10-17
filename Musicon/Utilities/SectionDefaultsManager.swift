@@ -115,17 +115,14 @@ final class SectionDefaultsManager {
 
     /// 특정 섹션 타입이 커스터마이제이션되어 있는지 확인
     static func isCustomized(for type: SectionType, context: ModelContext) -> Bool {
-        return hasSectionText(for: type, context: context) || hasCustomButtonText(for: type, context: context)
+        return hasCustomButtonText(for: type, context: context)
     }
 
-    /// 특정 섹션 타입의 실제 생성될 섹션 텍스트 가져오기 (폴백 포함)
+    /// 섹션 추가 시 생성될 텍스트 — 버튼 텍스트와 동일.
+    /// '생성될 섹션' 별도 설정은 설정 화면에서 제거됐다. 과거에 저장된 sectionText는
+    /// 더 이상 바꿀 방법이 없으므로 무시한다(필드는 CloudKit 스키마 때문에 모델에 남겨 둠).
     static func getActualSectionText(for type: SectionType, context: ModelContext) -> String {
-        // 1. 커스텀 섹션 텍스트가 있으면 사용
-        if let sectionText = getSectionText(for: type, context: context), !sectionText.isEmpty {
-            return sectionText
-        }
-        // 2. 없으면 버튼 텍스트 사용
-        return getButtonText(for: type, context: context)
+        getButtonText(for: type, context: context)
     }
 
     // MARK: - 색상 (Color)
