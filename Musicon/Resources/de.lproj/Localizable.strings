@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "Tempo durch Tippen messen";
 "a11y.tap.tempo.hint" = "Wiederholt im Rhythmus tippen, um BPM zu messen";
 "music.timeSignature" = "Taktart";
+"music.notSet" = "Keine";
 "music.info" = "Musikinfo";
 "music.basicInfo" = "Grundinfo";
 
@@ -1331,3 +1332,5 @@
 "help.folder-organize.b4" = "4. Weise beim Bearbeiten einen Ordner zu – dort wird es abgelegt.";
 "help.folder-organize.t1" = "Gliedere die Ordner frei – nach Thema oder nach Gottesdienst und Probe.";
 "help.folder-organize.t2" = "Beim Löschen eines Ordners bleiben die Inhalte erhalten.";
+"songs.layout.grid" = "Als Notenraster anzeigen";
+"songs.layout.list" = "Als Liste anzeigen";

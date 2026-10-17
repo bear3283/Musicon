@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "탭으로 템포 측정";
 "a11y.tap.tempo.hint" = "리듬에 맞춰 여러 번 두드리면 BPM이 측정됩니다";
 "music.timeSignature" = "박자";
+"music.notSet" = "없음";
 "music.info" = "음악 정보";
 "music.basicInfo" = "기본 정보";
 
@@ -1319,3 +1320,5 @@
 "help.folder-organize.b4" = "4. 곡/콘티 편집 모드에서 폴더를 지정하면 그 폴더에 담깁니다.";
 "help.folder-organize.t1" = "필요한 폴더 구조는 \"테마별\" 또는 \"공연·연습용\" 등으로 자유롭게 구성할 수 있어요.";
 "help.folder-organize.t2" = "폴더 삭제 시 그 안의 곡/콘티는 보관되며 폴더만 해제됩니다.";
+"songs.layout.grid" = "악보 그리드로 보기";
+"songs.layout.list" = "목록으로 보기";

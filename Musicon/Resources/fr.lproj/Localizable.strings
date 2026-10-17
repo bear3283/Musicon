@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "Mesurer le tempo en tapant";
 "a11y.tap.tempo.hint" = "Tapez répétitivement en rythme pour mesurer le BPM";
 "music.timeSignature" = "Mesure";
+"music.notSet" = "Aucun";
 "music.info" = "Infos musicales";
 "music.basicInfo" = "Infos de base";
 
@@ -1331,3 +1332,5 @@
 "help.folder-organize.b4" = "4. Assignez un dossier lors de l'édition : l'élément y est classé.";
 "help.folder-organize.t1" = "Structurez comme vous voulez : par thème, ou culte et répétition.";
 "help.folder-organize.t2" = "Supprimer un dossier conserve son contenu : seul le dossier disparaît.";
+"songs.layout.grid" = "Afficher en grille de partitions";
+"songs.layout.list" = "Afficher en liste";

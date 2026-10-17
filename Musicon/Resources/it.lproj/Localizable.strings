@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "Misura il tempo toccando";
 "a11y.tap.tempo.hint" = "Tocca ripetutamente a ritmo per misurare i BPM";
 "music.timeSignature" = "Tempo musicale";
+"music.notSet" = "Nessuno";
 "music.info" = "Info musicali";
 "music.basicInfo" = "Info di base";
 
@@ -1331,3 +1332,5 @@
 "help.folder-organize.b4" = "4. Assegna una cartella durante la modifica: verrà archiviato lì.";
 "help.folder-organize.t1" = "Struttura le cartelle come preferisci: per tema o culto e prove.";
 "help.folder-organize.t2" = "Eliminando una cartella, il contenuto resta: sparisce solo la cartella.";
+"songs.layout.grid" = "Mostra come griglia di spartiti";
+"songs.layout.list" = "Mostra come elenco";

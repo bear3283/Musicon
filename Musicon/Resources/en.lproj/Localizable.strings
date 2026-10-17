@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "Measure tempo by tapping";
 "a11y.tap.tempo.hint" = "Tap repeatedly in rhythm to measure BPM";
 "music.timeSignature" = "Time Signature";
+"music.notSet" = "None";
 "music.info" = "Music Info";
 "music.basicInfo" = "Basic Info";
 
@@ -1331,3 +1332,5 @@
 "help.folder-organize.b4" = "4. Assign a folder while editing a song or setlist and it's filed there.";
 "help.folder-organize.t1" = "Structure folders however suits you — by theme, or by service and rehearsal.";
 "help.folder-organize.t2" = "Deleting a folder keeps the songs and setlists inside — only the folder is removed.";
+"songs.layout.grid" = "Show as Sheet Grid";
+"songs.layout.list" = "Show as List";

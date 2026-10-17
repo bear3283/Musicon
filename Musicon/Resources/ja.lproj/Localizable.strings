@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "タップでテンポを測定";
 "a11y.tap.tempo.hint" = "リズムに合わせて数回タップするとBPMが測定されます";
 "music.timeSignature" = "拍子";
+"music.notSet" = "なし";
 "music.info" = "音楽情報";
 "music.basicInfo" = "基本情報";
 
@@ -1331,3 +1332,5 @@
 "help.folder-organize.b4" = "4. 曲/セットリストの編集モードでフォルダを指定すると、そのフォルダに入ります。";
 "help.folder-organize.t1" = "必要なフォルダ構成は「テーマ別」や「本番・練習用」など自由に組めます。";
 "help.folder-organize.t2" = "フォルダを削除しても中の曲/セットリストは保持され、フォルダだけが解除されます。";
+"songs.layout.grid" = "楽譜グリッドで表示";
+"songs.layout.list" = "リストで表示";

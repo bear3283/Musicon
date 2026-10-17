@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "點擊測量速度";
 "a11y.tap.tempo.hint" = "隨節奏點擊數次即可測量BPM";
 "music.timeSignature" = "拍號";
+"music.notSet" = "無";
 "music.info" = "音樂資訊";
 "music.basicInfo" = "基本資訊";
 
@@ -1331,3 +1332,5 @@
 "help.folder-organize.b4" = "4. 在歌曲/歌單編輯模式指定資料夾後即歸入該資料夾。";
 "help.folder-organize.t1" = "資料夾結構可自由安排，如「按主題」或「演出/排練」。";
 "help.folder-organize.t2" = "刪除資料夾時其中的歌曲/歌單會保留，僅解除資料夾。";
+"songs.layout.grid" = "以樂譜網格顯示";
+"songs.layout.list" = "以列表顯示";

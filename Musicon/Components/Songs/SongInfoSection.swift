@@ -20,9 +20,10 @@ struct SongInfoSection: View {
     var onSaved: (() -> Void)? = nil
 
     @State private var editedTitle: String = ""
-    @State private var editedKey: String = ""
-    @State private var editedTempo: Int = 120
-    @State private var editedTimeSignature: String = "4/4"
+    // nil = '없음' (키·템포·박자를 비워둘 수 있음)
+    @State private var editedKey: String? = nil
+    @State private var editedTempo: Int? = nil
+    @State private var editedTimeSignature: String? = nil
     @State private var editedYoutubeLink: String = ""
     @State private var youtubeTitle: String = ""
     @State private var isLoadingTitle = false
@@ -93,15 +94,16 @@ struct SongInfoSection: View {
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsKey.localized, selection: $editedKey) {
+                                Text(LocalizedString.musicNotSet.localized).tag(String?.none)
                                 ForEach(keys, id: \.self) { keyOption in
-                                    Text(keyOption).tag(keyOption)
+                                    Text(keyOption).tag(String?.some(keyOption))
                                 }
                             }
                             .pickerStyle(.wheel)
                             .labelsHidden()
                             .tint(.brandAccent)
                             // 조성 wheel 을 돌려 멈추면 해당 코드 자동 재생
-                            .chordPickerAutoSound(root: editedKey, quality: "")
+                            .chordPickerAutoSound(root: editedKey ?? "", quality: "", suppress: editedKey == nil)
                         }
                         .frame(maxWidth: .infinity)
 
@@ -111,8 +113,9 @@ struct SongInfoSection: View {
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsTempo.localized, selection: $editedTempo) {
+                                Text(LocalizedString.musicNotSet.localized).tag(Int?.none)
                                 ForEach(tempoOptions, id: \.self) { bpm in
-                                    Text("\(bpm)").tag(bpm)
+                                    Text("\(bpm)").tag(Int?.some(bpm))
                                 }
                             }
                             .pickerStyle(.wheel)
@@ -127,8 +130,9 @@ struct SongInfoSection: View {
                                 .foregroundStyle(Color.textSecondary)
 
                             Picker(LocalizedString.pdfSettingsTimeSignature.localized, selection: $editedTimeSignature) {
+                                Text(LocalizedString.musicNotSet.localized).tag(String?.none)
                                 ForEach(timeSignatures, id: \.self) { signature in
-                                    Text(signature).tag(signature)
+                                    Text(signature).tag(String?.some(signature))
                                 }
                             }
                             .pickerStyle(.wheel)
@@ -137,7 +141,7 @@ struct SongInfoSection: View {
                         }
                         .frame(maxWidth: .infinity)
 
-                        TapTempoControl(bpm: $editedTempo)
+                        TapTempoControl(bpm: Binding(get: { editedTempo ?? 120 }, set: { editedTempo = $0 }))
                             .padding(.leading, 8)
                             .offset(y: 28)   // 탭 시 뜨는 BPM 버블 공간 확보 (행 높이의 ~20% 하단)
                     }
@@ -321,9 +325,9 @@ struct SongInfoSection: View {
         }
         .onAppear {
             editedTitle = song.title
-            editedKey = song.key ?? "C"
-            editedTempo = song.tempo ?? 120
-            editedTimeSignature = song.timeSignature ?? "4/4"
+            editedKey = song.key.flatMap { $0.isEmpty ? nil : $0 }
+            editedTempo = song.tempo
+            editedTimeSignature = song.timeSignature.flatMap { $0.isEmpty ? nil : $0 }
             editedYoutubeLink = song.youtubeLink ?? ""
             selectedTags = song.tags ?? []
             selectedFolder = song.folder

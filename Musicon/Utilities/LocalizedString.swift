@@ -53,6 +53,8 @@ enum LocalizedString {
     static let songsEmptyDescription = "songs.empty.description"
     static let songsAdd = "songs.add"
     static let songsSearch = "songs.search"
+    static let songsLayoutGrid = "songs.layout.grid"
+    static let songsLayoutList = "songs.layout.list"
     static let songsFilter = "songs.filter"
 
     // MARK: - Song Detail
@@ -77,6 +79,7 @@ enum LocalizedString {
     static let tapTempoA11y = "a11y.tap.tempo"
     static let tapTempoHint = "a11y.tap.tempo.hint"
     static let musicTimeSignature = "music.timeSignature"
+    static let musicNotSet = "music.notSet"
     static let musicInfo = "music.info"
     static let musicBasicInfo = "music.basicInfo"
 

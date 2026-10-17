@@ -15,6 +15,9 @@ struct SongListView: View {
     @Query(sort: \Tag.name) private var allTags: [Tag]
 
     @State private var vm = SongListViewModel()
+    /// 목록형/그리드형 — iPhone·iPad 공용 설정
+    @AppStorage(SongListLayout.storageKey) private var layoutRaw = SongListLayout.list.rawValue
+    private var layout: SongListLayout { SongListLayout(rawValue: layoutRaw) ?? .list }
 
     var filteredSongs: [Song] {
         vm.filteredSongs(from: songs)
@@ -49,7 +52,11 @@ struct SongListView: View {
                                 emptyStateView
                                 Spacer(minLength: 0)
                             } else {
-                                songCardList(vm: vm)
+                                if layout == .grid {
+                                    SongGridView(songs: filteredSongs, vm: vm)
+                                } else {
+                                    songCardList(vm: vm)
+                                }
                             }
                         }
                     }
@@ -125,6 +132,17 @@ struct SongListView: View {
                         .sensoryFeedback(MusiconHaptic.selection, trigger: vm.isSelectionMode)
 
                         if !vm.isSelectionMode {
+                            Button {
+                                withAnimation(MusiconMotion.transition) {
+                                    layoutRaw = layout.toggled.rawValue
+                                }
+                            } label: {
+                                Image(systemName: layout.toggleIconName)
+                                    .foregroundStyle(Color.brandAccent)
+                            }
+                            .accessibilityLabel(layout.toggleA11yLabel)
+                            .sensoryFeedback(MusiconHaptic.selection, trigger: layoutRaw)
+
                             Menu {
                                 ForEach(SongSortOption.allCases) { option in
                                     Button {

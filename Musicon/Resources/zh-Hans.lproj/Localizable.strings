@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "点击测量速度";
 "a11y.tap.tempo.hint" = "随节奏点击数次即可测量BPM";
 "music.timeSignature" = "拍号";
+"music.notSet" = "无";
 "music.info" = "音乐信息";
 "music.basicInfo" = "基本信息";
 
@@ -1331,3 +1332,5 @@
 "help.folder-organize.b4" = "4. 在歌曲/歌单编辑模式指定文件夹后即归入该文件夹。";
 "help.folder-organize.t1" = "文件夹结构可自由安排，如“按主题”或“演出/排练”。";
 "help.folder-organize.t2" = "删除文件夹时其中的歌曲/歌单会保留，仅解除文件夹。";
+"songs.layout.grid" = "以乐谱网格显示";
+"songs.layout.list" = "以列表显示";

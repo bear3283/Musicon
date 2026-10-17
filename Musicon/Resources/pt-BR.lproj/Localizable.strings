@@ -51,6 +51,7 @@
 "a11y.tap.tempo" = "Medir o andamento tocando";
 "a11y.tap.tempo.hint" = "Toque no ritmo várias vezes para medir os BPM";
 "music.timeSignature" = "Compasso";
+"music.notSet" = "Nenhum";
 "music.info" = "Info musical";
 "music.basicInfo" = "Info básica";
 
@@ -1329,3 +1330,5 @@
 "help.folder-organize.b4" = "4. Atribua a pasta ao editar e o item será arquivado ali.";
 "help.folder-organize.t1" = "Estruture as pastas como quiser: por tema ou culto e ensaio.";
 "help.folder-organize.t2" = "Excluir uma pasta mantém o conteúdo; só a pasta é removida.";
+"songs.layout.grid" = "Ver como grade de partituras";
+"songs.layout.list" = "Ver como lista";

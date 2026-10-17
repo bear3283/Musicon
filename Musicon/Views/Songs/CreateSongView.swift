@@ -16,9 +16,10 @@ struct CreateSongView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var title = ""
-    @State private var key = "C"
-    @State private var tempo = 100
-    @State private var timeSignature = "4/4"
+    @State private var key: String? = "C"
+    // 템포·박자는 기본 '없음'(nil) — 심플하게 쓰는 유저는 비워둔 채 저장할 수 있다
+    @State private var tempo: Int? = nil
+    @State private var timeSignature: String? = nil
     @State private var youtubeLink = ""
 
     // 곡 구조
@@ -91,8 +92,9 @@ struct CreateSongView: View {
                                     .foregroundStyle(.secondary)
 
                                 Picker(LocalizedString.musicKey.localized, selection: $key) {
+                                    Text(LocalizedString.musicNotSet.localized).tag(String?.none)
                                     ForEach(keys, id: \.self) { keyOption in
-                                        Text(keyOption).tag(keyOption)
+                                        Text(keyOption).tag(String?.some(keyOption))
                                     }
                                 }
                                 .pickerStyle(.wheel)
@@ -107,8 +109,9 @@ struct CreateSongView: View {
                                     .foregroundStyle(.secondary)
 
                                 Picker(LocalizedString.musicTempo.localized, selection: $tempo) {
+                                    Text(LocalizedString.musicNotSet.localized).tag(Int?.none)
                                     ForEach(tempoOptions, id: \.self) { bpm in
-                                        Text("\(bpm)").tag(bpm)
+                                        Text("\(bpm)").tag(Int?.some(bpm))
                                     }
                                 }
                                 .pickerStyle(.wheel)
@@ -123,8 +126,9 @@ struct CreateSongView: View {
                                     .foregroundStyle(.secondary)
 
                                 Picker(LocalizedString.musicTimeSignature.localized, selection: $timeSignature) {
+                                    Text(LocalizedString.musicNotSet.localized).tag(String?.none)
                                     ForEach(timeSignatures, id: \.self) { signature in
-                                        Text(signature).tag(signature)
+                                        Text(signature).tag(String?.some(signature))
                                     }
                                 }
                                 .pickerStyle(.wheel)
@@ -133,7 +137,8 @@ struct CreateSongView: View {
                             }
                             .frame(maxWidth: .infinity)
 
-                            TapTempoControl(bpm: $tempo)
+                            // 탭 템포는 '없음' 상태에서도 쓸 수 있도록 100을 기준값으로 연결
+                            TapTempoControl(bpm: Binding(get: { tempo ?? 100 }, set: { tempo = $0 }))
                                 .padding(.leading, 8)
                                 .offset(y: 24)   // 탭 시 뜨는 BPM 버블 공간 확보 (행 높이의 ~20% 하단)
                         }
