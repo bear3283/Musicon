@@ -42,7 +42,7 @@ struct CreateSongImageViewer: View {
             } else {
                 colorHex = section.type.color(context: modelContext).hexString
             }
-            return (label: section.displayLabel, colorHex: colorHex)
+            return (label: section.displayLabel(context: modelContext), colorHex: colorHex)
         }
     }
 

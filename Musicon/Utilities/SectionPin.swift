@@ -343,13 +343,15 @@ struct PinTypePicker: View {
                     // 프리셋
                     ForEach(presetTypes, id: \.self) { type in
                         let typeColor = type.color(context: modelContext)
+                        // 설정에서 바꾼 버튼 이름을 칩과 핀 라벨에 반영 (선택 ID는 rawValue 유지)
+                        let buttonText = SectionDefaultsManager.getButtonText(for: type, context: modelContext)
                         chip(
-                            label: type.rawValue,
+                            label: buttonText,
                             color: typeColor,
                             isSelected: selectedTypeId == type.rawValue
                         ) {
                             selectedTypeId = type.rawValue
-                            activePinLabel = type.rawValue
+                            activePinLabel = buttonText
                             activePinColorHex = typeColor.hexString
                         }
                     }

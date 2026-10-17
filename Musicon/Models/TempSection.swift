@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct TempSection: Identifiable {
     let id = UUID()
@@ -29,6 +30,17 @@ struct TempSection: Identifiable {
             baseName = type.rawValue
         }
 
+        if let customLabel = customLabel, !customLabel.isEmpty {
+            return "\(baseName)\(customLabel)"
+        }
+        return baseName
+    }
+
+    /// 설정의 커스텀 버튼 텍스트를 반영한 표시 라벨 — SongSection.displayLabel(context:)와 동일한 규칙.
+    func displayLabel(context: ModelContext?) -> String {
+        if let customName = customName, !customName.isEmpty { return displayLabel }
+        guard let context = context else { return displayLabel }
+        let baseName = SectionDefaultsManager.getButtonText(for: type, context: context)
         if let customLabel = customLabel, !customLabel.isEmpty {
             return "\(baseName)\(customLabel)"
         }

@@ -72,7 +72,7 @@ struct SetlistSheetMusicView: View {
     private var currentStructureSections: [(label: String, colorHex: String)] {
         currentSortedSections.map { section in
             let color = section.color(context: modelContext)
-            return (label: section.displayLabel, colorHex: color.hexString)
+            return (label: section.displayLabel(context: modelContext), colorHex: color.hexString)
         }
     }
 

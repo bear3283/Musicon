@@ -57,7 +57,7 @@ struct ImageViewer: View {
             .sorted { $0.order < $1.order }
             .map { section in
                 let color = section.color(context: modelContext)
-                return (label: section.displayLabel, colorHex: color.hexString)
+                return (label: section.displayLabel(context: modelContext), colorHex: color.hexString)
             }
     }
 

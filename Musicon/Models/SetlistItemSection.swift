@@ -55,6 +55,17 @@ final class SetlistItemSection {
         return baseName
     }
 
+    /// 설정의 커스텀 버튼 텍스트를 반영한 표시 라벨 — SongSection.displayLabel(context:)와 동일한 규칙.
+    func displayLabel(context: ModelContext?) -> String {
+        if let customName = customName, !customName.isEmpty { return displayLabel }
+        guard let context = context else { return displayLabel }
+        let baseName = SectionDefaultsManager.getButtonText(for: type ?? .verse, context: context)
+        if let customLabel = customLabel, !customLabel.isEmpty {
+            return "\(baseName)\(customLabel)"
+        }
+        return baseName
+    }
+
     /// 섹션 색상 반환 (커스텀 섹션의 색상 포함).
     /// SongSection.color(context:)와 동일한 규칙 — 렌더러마다 중복 구현하지 말고 이걸 쓸 것.
     func color(context: ModelContext?) -> Color {

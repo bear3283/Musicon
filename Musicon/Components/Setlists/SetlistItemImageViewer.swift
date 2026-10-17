@@ -58,7 +58,7 @@ struct SetlistItemImageViewer: View {
         guard !sections.isEmpty else { return [] }
         return sections.map { section in
             let color = getSectionColor(for: section)
-            return (label: section.displayLabel, colorHex: color.hexString)
+            return (label: section.displayLabel(context: modelContext), colorHex: color.hexString)
         }
     }
 
