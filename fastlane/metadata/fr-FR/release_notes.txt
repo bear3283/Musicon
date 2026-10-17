@@ -1,14 +1,8 @@
-v2.7.0 — Nettoyage des repères et tags simplifié
+v2.8.0 — Choisissez vos chants par la partition
 
-• Sélectionnez plusieurs repères sur la partition et supprimez-les d'un coup. Une option « Tout supprimer » est également disponible
-• La taille des repères d'accords est désormais réglable, avec un aperçu de la taille réelle
-• L'indicateur de sélection des repères est maintenant bien visible sur les partitions blanches
-• Ajout de « Tag » aux sections par défaut
-• Les boutons d'ajout rapide passent de 7 à 10
-• Les couleurs de section passent de 26 à 66
-• Les tags peuvent être sélectionnés ou tous supprimés d'un coup — seuls les tags sont retirés, vos morceaux et setlists restent intacts
-• Les réglages d'export PDF, le tri et les favoris se synchronisent entre vos appareils
-• La dernière mise en page PDF choisie est mémorisée
-• Correction d'un problème où les données d'exemple pouvaient se mélanger à votre bibliothèque lors d'une installation sur un nouvel appareil
-
-Si vous utilisez plusieurs appareils, mettez-les tous à jour. La nouvelle section « Tag » ne s'affiche pas correctement sur les versions antérieures.
+• Affichez l'onglet Chants en grille : la première page de la partition apparaît sur chaque carte, pour choisir par les paroles plutôt que par le titre. Passez de la liste à la grille avec le bouton en haut à droite
+• En grille, appuyez longuement sur une carte pour l'ajouter aux favoris, la dupliquer ou la supprimer
+• La tonalité, le tempo et la mesure peuvent désormais rester sur « Aucun ». Les nouveaux chants démarrent sans tempo ni mesure
+• Correction d'un problème où les repères de section utilisaient le nom par défaut au lieu du nom de bouton choisi
+• Les réglages de section sont simplifiés en un seul « nom du bouton » : les sections sont créées avec exactement le nom affiché sur le bouton
+• Traductions améliorées pour l'Aide et de nombreux écrans

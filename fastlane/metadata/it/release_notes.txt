@@ -1,14 +1,8 @@
-v2.7.0 — Più facile riordinare segnaposto e tag
+v2.8.0 — Scegli i brani dallo spartito
 
-• Seleziona più segnaposto sullo spartito ed eliminali in una volta. È disponibile anche "Elimina tutto"
-• La dimensione dei segnaposto degli accordi è ora regolabile, con anteprima della dimensione reale
-• L'indicatore di selezione dei segnaposto è ora ben visibile su spartiti bianchi
-• Aggiunto "Tag" alle sezioni di base
-• I pulsanti di aggiunta rapida passano da 7 a 10
-• I colori delle sezioni passano da 26 a 66
-• I tag possono essere selezionati o eliminati tutti in una volta — vengono rimossi solo i tag, brani e scalette restano intatti
-• Le impostazioni di esportazione PDF, l'ordinamento e i preferiti si sincronizzano tra i dispositivi
-• L'ultimo layout PDF scelto viene ricordato
-• Risolto un problema per cui i dati di esempio potevano mescolarsi alla tua libreria durante l'installazione su un nuovo dispositivo
-
-Se usi più dispositivi, aggiornali tutti. La nuova sezione "Tag" non viene visualizzata correttamente nelle versioni precedenti.
+• Visualizza la scheda Brani a griglia: la prima pagina dello spartito appare su ogni scheda, così puoi scegliere dal testo invece che dal titolo. Passa da elenco a griglia con il pulsante in alto a destra
+• Nella griglia, tieni premuta una scheda per aggiungerla ai preferiti, duplicarla o eliminarla
+• Tonalità, tempo e tempo musicale ora possono restare su «Nessuno». I nuovi brani iniziano senza tempo e tempo musicale
+• Risolto un problema per cui i segnaposto di sezione usavano il nome predefinito invece del nome del pulsante impostato
+• Le impostazioni delle sezioni sono semplificate in un unico «nome del pulsante»: le sezioni vengono create esattamente con il nome mostrato sul pulsante
+• Traduzioni migliorate per l'Aiuto e molte schermate

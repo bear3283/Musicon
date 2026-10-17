@@ -1,14 +1,8 @@
-v2.7.0 — Markierungen und Tags leichter aufräumen
+v2.8.0 — Songs anhand der Noten auswählen
 
-• Mehrere Markierungen auf den Noten auswählen und auf einmal löschen. Auch „Alle löschen" ist verfügbar
-• Die Größe von Akkord-Markierungen ist jetzt einstellbar – mit Vorschau der echten Größe
-• Die Auswahl-Anzeige der Markierungen ist auf weißen Noten nun klar sichtbar
-• „Tag" zu den Standardabschnitten hinzugefügt
-• Schnellhinzufügen-Schaltflächen von 7 auf 10 erhöht
-• Abschnittsfarben von 26 auf 66 erweitert
-• Tags lassen sich auswählen oder alle auf einmal löschen – nur die Tags werden entfernt, Songs und Setlists bleiben erhalten
-• PDF-Export-Einstellungen, Sortierung und Favoriten werden jetzt zwischen Geräten synchronisiert
-• Das zuletzt gewählte PDF-Layout wird gemerkt
-• Fehler behoben, bei dem sich Beispieldaten bei der Installation auf einem neuen Gerät unter deine Bibliothek mischen konnten
-
-Wenn du mehrere Geräte nutzt, aktualisiere bitte alle. Der neue Abschnitt „Tag" wird in älteren Versionen nicht korrekt angezeigt.
+• Den Songs-Tab als Raster anzeigen – die erste Notenseite erscheint auf jeder Karte, sodass du nach Liedtext statt Titel auswählen kannst. Mit der Taste oben rechts wechselst du zwischen Liste und Raster
+• Im Raster eine Karte lange drücken, um sie zu favorisieren, zu duplizieren oder zu löschen
+• Tonart, Tempo und Taktart können jetzt auf „Keine" bleiben. Neue Songs beginnen ohne Tempo und Taktart
+• Fehler behoben, bei dem Abschnitts-Markierungen den Standardnamen statt deines gewählten Tastennamens verwendeten
+• Abschnittseinstellungen auf einen einzigen „Tastennamen" vereinfacht – Abschnitte werden genau mit dem Namen auf der Taste erstellt
+• Übersetzungen der Hilfe und vieler Bildschirme verbessert

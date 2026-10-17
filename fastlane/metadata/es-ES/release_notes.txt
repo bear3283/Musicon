@@ -1,14 +1,8 @@
-v2.7.0 — Limpieza más fácil de pines y etiquetas
+v2.8.0 — Elige canciones por su partitura
 
-• Selecciona varios pines en la partitura y elimínalos de una vez. También hay "Eliminar todo"
-• El tamaño de los pines de acordes ya es ajustable, con vista previa del tamaño real
-• El indicador de selección de pines ahora se ve con claridad en partituras blancas
-• Se añadió "Tag" a las secciones básicas
-• Los botones de añadido rápido pasan de 7 a 10
-• Los colores de sección pasan de 26 a 66
-• Las etiquetas se pueden seleccionar o borrar todas de una vez — solo se eliminan las etiquetas; tus canciones y setlists permanecen intactas
-• Los ajustes de exportación a PDF, el orden y los favoritos ahora se sincronizan entre dispositivos
-• Se recuerda el último diseño de PDF elegido
-• Se corrigió un problema por el que los datos de ejemplo podían mezclarse con tu biblioteca al instalar en un dispositivo nuevo
-
-Si usas más de un dispositivo, actualízalos todos. La nueva sección "Tag" no se muestra correctamente en versiones anteriores.
+• Ve la pestaña Canciones como cuadrícula: la primera página de la partitura aparece en cada tarjeta, para que elijas por la letra en lugar del título. Cambia entre lista y cuadrícula con el botón de arriba a la derecha
+• En la cuadrícula, mantén pulsada una tarjeta para marcarla como favorita, duplicarla o eliminarla
+• La tonalidad, el tempo y el compás ahora pueden quedar en «Ninguno». Las canciones nuevas empiezan sin tempo ni compás
+• Se corrigió un problema por el que los marcadores de sección usaban el nombre predeterminado en lugar del nombre de botón que configuraste
+• Los ajustes de sección se simplifican a un único «nombre del botón»: las secciones se crean con el nombre exacto que muestra el botón
+• Traducciones mejoradas en la Ayuda y en muchas pantallas
