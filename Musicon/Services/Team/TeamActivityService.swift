@@ -118,12 +118,17 @@ struct TeamActivityService {
         targetID: UUID,
         message: String
     ) -> TeamEditRequest {
+        // 요청자 이름은 "팀에서 쓰는 내 이름"(멤버십) 우선 — 전역 기본값('나')이 팀장에게 보이지 않도록.
+        let teams = (try? context.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+        let teamName: String? = teams.first(where: { $0.id == teamID }).flatMap { team in
+            (try? TeamService(context: context).myMembership(in: team))??.displayName
+        }
         let req = TeamEditRequest(
             teamID: teamID,
             targetType: targetType,
             targetID: targetID,
             requesterUserID: TeamCurrentUser.id,
-            requesterName: TeamCurrentUser.displayName,
+            requesterName: (teamName?.isEmpty == false ? teamName! : TeamCurrentUser.displayName),
             message: message
         )
         context.insert(req)
@@ -137,6 +142,37 @@ struct TeamActivityService {
         return all.filter { $0.teamID == teamID && $0.status == .pending }
     }
 
+    /// 처리된(반영/반려) 요청 — 수신함 하단 '처리 내역'용. 최근순.
+    func resolvedRequests(teamID: UUID, limit: Int = 30) -> [TeamEditRequest] {
+        let all = (try? context.fetch(FetchDescriptor<TeamEditRequest>(
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        ))) ?? []
+        return Array(all.filter { $0.teamID == teamID && $0.status != .pending }
+            .sorted { ($0.reviewedAt ?? $0.createdAt) > ($1.reviewedAt ?? $1.createdAt) }
+            .prefix(limit))
+    }
+
+    /// 내가 보낸 요청 — 요청자가 처리 결과(대기/반영/반려)를 확인하는 '내 요청' 화면용.
+    func myRequests(teamID: UUID) -> [TeamEditRequest] {
+        let me = TeamCurrentUser.id
+        let all = (try? context.fetch(FetchDescriptor<TeamEditRequest>(
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        ))) ?? []
+        return all.filter { $0.teamID == teamID && $0.requesterUserID == me }
+    }
+
+    /// 요청 대상(곡/콘티)의 현재 제목. 대상이 삭제됐으면 nil.
+    func targetTitle(of req: TeamEditRequest) -> String? {
+        let id = req.targetID
+        switch req.targetType {
+        case .setlist:
+            return (try? context.fetch(FetchDescriptor<TeamSetlist>(predicate: #Predicate { $0.id == id })))?.first?.title
+        default:
+            return (try? context.fetch(FetchDescriptor<TeamSong>(predicate: #Predicate { $0.id == id })))?.first?.title
+        }
+    }
+
+    /// 요청은 '메시지'다 — 승인(approved)은 "팀장이 직접 수정해 반영했음" 표시일 뿐 콘텐츠를 자동 변경하지 않는다.
     func resolveRequest(_ req: TeamEditRequest, approved: Bool) {
         req.status = approved ? .approved : .rejected
         req.reviewedByUserID = TeamCurrentUser.id

@@ -33,18 +33,11 @@ struct TeamDetailView: View {
     // 공유 진단(우측상단 … 메뉴에서 진입)
     @State private var showingDiagnostics = false
 
+    @ObservedObject private var sync = TeamSyncService.shared
+
+    /// 규칙은 TeamService.resolveMyMembership 한 곳에 — 자료실·팀원 화면과 결과가 항상 같다.
     private var myMembership: TeamMembership? {
-        if let direct = members.first(where: { $0.userID == TeamCurrentUser.id }) {
-            return direct
-        }
-        // 견고성: 내가 소유(비공유)한 팀에서 신원 드리프트(iCloud 재로그인·계정 재인증·계정 전환)로
-        // userID 매칭이 깨져도 자기 팀에서 락아웃되지 않도록 리더 멤버십을 내 것으로 간주(읽기 전용).
-        // 공유받은 팀(isSharedWithMe)에서는 폴백하지 않음 — 참가자의 자기 팀장 승격 방지.
-        // 실제 userID 치유는 확정된 cloudID를 가진 bootstrap의 migrateUserID가 담당(오염 전파 방지).
-        if !team.isSharedWithMe {
-            return members.first { $0.role == .leader }
-        }
-        return nil
+        TeamService.resolveMyMembership(in: team, members: members)
     }
 
     private var isLeader: Bool {
@@ -63,6 +56,7 @@ struct TeamDetailView: View {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
                     identityRow
+                    permissionNotice
                     myNameCard
                     menuSection
                     membersSection
@@ -125,6 +119,14 @@ struct TeamDetailView: View {
             loadMembers()
             maybePromptForName()
         }
+        // 동기화가 끝나면 멤버를 다시 읽는다 — 첫 진입 시 멤버십이 아직 안 내려와
+        // 초대·추가 버튼이 안 보이다가 그대로 남던 문제(특히 iPad 첫 실행) 방지.
+        .onChange(of: sync.isSyncing) { _, syncing in
+            if !syncing { loadMembers() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .musiconTeamShareAccepted)) { _ in
+            loadMembers()
+        }
         .confirmationDialog(LocalizedString.teamDeleteConfirmTitle.localized, isPresented: $showingDeleteConfirm, titleVisibility: .visible) {
             Button(LocalizedString.actionDelete.localized, role: .destructive) { deleteTeam() }
             Button(LocalizedString.actionCancel.localized, role: .cancel) {}
@@ -151,7 +153,7 @@ struct TeamDetailView: View {
             myNameEditorSheet
         }
         .navigationDestination(isPresented: $showingDiagnostics) {
-            TeamShareDiagnosticsView(team: team)
+            TeamShareDiagnosticsView(team: team).teamStore()
         }
     }
 
@@ -288,6 +290,55 @@ struct TeamDetailView: View {
         }
     }
 
+    // MARK: - 권한 안내
+
+    /// 초대·자료 추가 버튼이 "왜 안 보이는지" 알려준다.
+    /// - 멤버십 미확인: 동기화 전/신원 불일치 → 다시 동기화 버튼
+    /// - 공유받은 팀: 초대는 팀을 만든 사람만 가능(iCloud 공유 규칙), 내 역할로 할 수 있는 일 안내
+    @ViewBuilder
+    private var permissionNotice: some View {
+        if myMembership == nil && !sync.isSyncing {
+            noticeCard(
+                icon: "person.crop.circle.badge.questionmark",
+                text: LocalizedString.teamPermUnknown.localized,
+                actionTitle: LocalizedString.teamSync.localized
+            ) {
+                Task { await syncThisTeam() }
+            }
+        } else if team.isSharedWithMe, let me = myMembership {
+            let canAdd = me.can(.editContent)
+            noticeCard(
+                icon: "info.circle",
+                text: canAdd
+                    ? LocalizedString.teamPermInviteOwnerOnly.localized(ownerName ?? LocalizedString.teamRoleLeader.localized)
+                    : LocalizedString.teamPermMemberLimited.localized(ownerName ?? LocalizedString.teamRoleLeader.localized),
+                actionTitle: nil,
+                action: nil
+            )
+        }
+    }
+
+    private func noticeCard(icon: String, text: String, actionTitle: String?, action: (() -> Void)?) -> some View {
+        HStack(alignment: .top, spacing: Spacing.sm) {
+            Image(systemName: icon)
+                .font(.system(size: 16))
+                .foregroundStyle(Color.brandAccent)
+            Text(text)
+                .font(.labelMedium)
+                .foregroundStyle(Color.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let actionTitle, let action {
+                Button(actionTitle, action: action)
+                    .font(.labelMedium.weight(.semibold))
+                    .foregroundStyle(Color.brandAccent)
+            }
+        }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: CornerRadius.large).fill(Color.surfaceSubtle))
+    }
+
     // MARK: - My Name (팀에서 사용할 내 이름)
 
     @ViewBuilder
@@ -366,31 +417,45 @@ struct TeamDetailView: View {
     private var menuSection: some View {
         VStack(spacing: Spacing.sm) {
             NavigationLink {
-                TeamContentBrowserView(teamID: team.id, membership: myMembership)
+                TeamContentBrowserView(teamID: team.id, membership: myMembership).teamStore()
             } label: {
                 menuRow("tray.full", LocalizedString.teamMenuLibrary.localized, LocalizedString.teamMenuLibrarySubtitle.localized)
             }
             NavigationLink {
-                TeamActivityFeedView(teamID: team.id)
+                TeamActivityFeedView(teamID: team.id).teamStore()
             } label: {
                 menuRow("bell.badge", LocalizedString.teamMenuActivity.localized, LocalizedString.teamMenuActivitySubtitle.localized)
             }
             NavigationLink {
-                TeamMemberView(team: team)
+                TeamMemberView(team: team).teamStore()
             } label: {
                 menuRow("person.2", LocalizedString.teamMenuMembers.localized, LocalizedString.teamMenuMembersSubtitle.localized)
             }
             if myMembership?.can(.approveRequests) ?? false {
                 NavigationLink {
-                    TeamRequestInboxView(teamID: team.id)
+                    TeamRequestInboxView(teamID: team.id, membership: myMembership).teamStore()
                 } label: {
-                    menuRow("exclamationmark.bubble", LocalizedString.teamMenuRequests.localized, LocalizedString.teamMenuRequestsSubtitle.localized)
+                    menuRow("exclamationmark.bubble", LocalizedString.teamMenuRequests.localized,
+                            LocalizedString.teamMenuRequestsSubtitle.localized, badge: pendingRequestCount)
+                }
+            } else if myMembership?.can(.requestEdit) ?? false {
+                // 요청자: 보낸 요청이 반영됐는지 확인하는 곳(이전엔 결과를 볼 방법이 없었음)
+                NavigationLink {
+                    TeamMyRequestsView(teamID: team.id, membership: myMembership).teamStore()
+                } label: {
+                    menuRow("paperplane", LocalizedString.teamMyRequestsTitle.localized,
+                            LocalizedString.teamMyRequestsSubtitle.localized)
                 }
             }
         }
     }
 
-    private func menuRow(_ icon: String, _ title: String, _ subtitle: String) -> some View {
+    /// 대기 중인 수정 요청 수 — 수신함 행 배지.
+    private var pendingRequestCount: Int {
+        TeamActivityService(context: modelContext).pendingRequests(teamID: team.id).count
+    }
+
+    private func menuRow(_ icon: String, _ title: String, _ subtitle: String, badge: Int = 0) -> some View {
         HStack(spacing: Spacing.md) {
             Image(systemName: icon)
                 .font(.system(size: 20))
@@ -401,6 +466,14 @@ struct TeamDetailView: View {
                 Text(subtitle).font(.labelMedium).foregroundStyle(Color.textSecondary)
             }
             Spacer()
+            if badge > 0 {
+                Text("\(badge)")
+                    .font(.labelSmall.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.red))
+            }
             Image(systemName: "chevron.right")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.textSecondary)
