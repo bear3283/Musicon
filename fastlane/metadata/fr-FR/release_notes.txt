@@ -1,8 +1,7 @@
-v2.8.0 — Choisissez vos chants par la partition
+v2.9.0 — Fonctions d'équipe améliorées · Échange avec Android
 
-• Affichez l'onglet Chants en grille : la première page de la partition apparaît sur chaque carte, pour choisir par les paroles plutôt que par le titre. Passez de la liste à la grille avec le bouton en haut à droite
-• En grille, appuyez longuement sur une carte pour l'ajouter aux favoris, la dupliquer ou la supprimer
-• La tonalité, le tempo et la mesure peuvent désormais rester sur « Aucun ». Les nouveaux chants démarrent sans tempo ni mesure
-• Correction d'un problème où les repères de section utilisaient le nom par défaut au lieu du nom de bouton choisi
-• Les réglages de section sont simplifiés en un seul « nom du bouton » : les sections sont créées avec exactement le nom affiché sur le bouton
-• Traductions améliorées pour l'Aide et de nombreux écrans
+• Corrigé : sur iPad, le bouton Inviter des membres et les boutons « Ajouter mes chants/setlists » de la bibliothèque d'équipe n'apparaissaient pas
+• Les écrans d'équipe expliquent ce que votre rôle permet ; si un bouton manque, vous voyez pourquoi et quoi faire
+• Les demandes de modification fonctionnent comme des messages. Le responsable ouvre directement le chant ou la setlist concerné, le modifie et le marque comme traité ; le demandeur voit le résultat dans Mes demandes
+• Vous pouvez modifier les setlists d'équipe : titre, date, notes, et ajouter, retirer ou réordonner des chants
+• Échangez chants et setlists avec Musicon sur Android grâce aux fichiers .musicon. Envoyez-les depuis Réglages > Échanger avec Android ou depuis le menu d'un chant ou d'une setlist, puis ouvrez le fichier reçu avec l'app pour l'importer

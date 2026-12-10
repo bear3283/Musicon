@@ -1,8 +1,7 @@
-v2.8.0 — Songs anhand der Noten auswählen
+v2.9.0 — Bessere Teamfunktionen · Austausch mit Android
 
-• Den Songs-Tab als Raster anzeigen – die erste Notenseite erscheint auf jeder Karte, sodass du nach Liedtext statt Titel auswählen kannst. Mit der Taste oben rechts wechselst du zwischen Liste und Raster
-• Im Raster eine Karte lange drücken, um sie zu favorisieren, zu duplizieren oder zu löschen
-• Tonart, Tempo und Taktart können jetzt auf „Keine" bleiben. Neue Songs beginnen ohne Tempo und Taktart
-• Fehler behoben, bei dem Abschnitts-Markierungen den Standardnamen statt deines gewählten Tastennamens verwendeten
-• Abschnittseinstellungen auf einen einzigen „Tastennamen" vereinfacht – Abschnitte werden genau mit dem Namen auf der Taste erstellt
-• Übersetzungen der Hilfe und vieler Bildschirme verbessert
+• Behoben: Auf dem iPad fehlten die Schaltfläche „Mitglieder einladen“ und die Schaltflächen „Meine Songs/Setlists hinzufügen“ in der Teambibliothek
+• Teambildschirme erklären jetzt, was deine Rolle darf – fehlt eine Schaltfläche, siehst du den Grund und was zu tun ist
+• Änderungsanfragen funktionieren jetzt wie Nachrichten. Die Leitung springt direkt zum angefragten Song oder Setlist, bearbeitet ihn und markiert ihn als erledigt; Anfragende sehen das Ergebnis unter „Meine Anfragen“
+• Team-Setlists lassen sich bearbeiten – Titel, Datum, Notizen sowie Songs hinzufügen, entfernen und umsortieren
+• Songs und Setlists per .musicon-Datei mit Musicon auf Android austauschen. Senden über Einstellungen > Mit Android austauschen oder über das Song-/Setlist-Menü; eine empfangene Datei einfach mit der App öffnen

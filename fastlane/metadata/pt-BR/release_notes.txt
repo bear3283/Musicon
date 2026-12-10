@@ -1,8 +1,7 @@
-v2.8.0 — Escolha as músicas pela partitura
+v2.9.0 — Recursos de equipe melhores · Troca com Android
 
-• Veja a aba Músicas em grade: a primeira página da partitura aparece em cada cartão, para você escolher pela letra em vez do título. Alterne entre lista e grade no botão do canto superior direito
-• Na grade, toque e segure um cartão para favoritar, duplicar ou excluir
-• Tom, andamento e compasso agora podem ficar como «Nenhum». Músicas novas começam sem andamento e compasso
-• Corrigido um problema em que os marcadores de seção usavam o nome padrão em vez do nome de botão definido
-• As configurações de seção foram simplificadas para um único «nome do botão»: as seções são criadas exatamente com o nome mostrado no botão
-• Traduções aprimoradas na Ajuda e em várias telas
+• Corrigido: no iPad, o botão Convidar membros e os botões "Adicionar minhas músicas/setlists" da Biblioteca da equipe não apareciam
+• As telas da equipe explicam o que sua função pode fazer; quando falta um botão, você vê o motivo e o que fazer
+• Pedidos de edição agora funcionam como mensagens. O líder vai direto à música ou setlist pedida, edita e marca como feito; quem pediu vê o resultado em Meus pedidos
+• Agora é possível editar setlists da equipe: título, data, notas e adicionar, remover ou reordenar músicas
+• Troque músicas e setlists com o Musicon para Android usando arquivos .musicon. Envie em Ajustes > Trocar com Android ou pelo menu da música ou setlist, e abra o arquivo recebido com o app para importar

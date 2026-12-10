@@ -1,8 +1,7 @@
-v2.8.0 — Pick songs by their sheet music
+v2.9.0 — Better worship team features · Share with Android
 
-• View the Songs tab as a grid — the first page of each song's sheet music appears on its card, so you can choose by lyrics instead of titles. Switch between list and grid with the button at the top right
-• In grid view, long-press a card to favorite, duplicate or delete it
-• Key, tempo and time signature can now be left as "None". New songs start with tempo and time signature empty
-• Fixed an issue where section pins used the default name instead of the button name you set
-• Section settings are simplified to a single "button name" — sections are created with exactly the name shown on the button
-• Improved translations for Help and many screens
+• Fixed an issue on iPad where the Invite Members button and the "Add My Songs/Setlists" buttons in the Team Library were missing
+• Team screens now explain what your role can do — when a button isn't available, you'll see why and what to do
+• Edit requests now work like messages. Leaders jump straight to the requested song or setlist, edit it, and mark it Done; requesters see the result in My Requests
+• You can now edit team setlists — title, date, notes, and add, remove or reorder songs
+• Exchange songs and setlists with Musicon on Android using .musicon files. Send them from Settings > Share with Android or from a song or setlist menu, and open a received file with the app to import it
