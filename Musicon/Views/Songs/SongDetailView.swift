@@ -23,6 +23,8 @@ struct SongDetailView: View {
     /// 팀 모드 — readOnly여도 곡 구조(SongStructureSection) 편집 허용. 반영은 상위 뷰에서 처리.
     var structureEditableInReadOnly: Bool = false
 
+    @State private var androidExportFile: ExportedFile?
+    @State private var androidExportError: String?
     @State private var isEditingInfo = false
     @State private var isEditingStructure = false
     // 섹션 추가·편집 시트는 GeometryReader 바깥(루트)에서 표시 — 키보드로 인한 시트 닫힘 방지
@@ -122,6 +124,11 @@ struct SongDetailView: View {
                         .accessibilityLabel(LocalizedString.a11ySongShareCloudKit.localized)
                         .accessibilityHint(LocalizedString.a11ySongShareCloudKitHint.localized)
                         .sensoryFeedback(MusiconHaptic.impact, trigger: showingShareActivity)
+
+                        androidExportButton
+                            .labelStyle(.iconOnly)
+                            .foregroundStyle(Color.brandAccent)
+                            .accessibilityLabel(LocalizedString.exportAndroidFile.localized)
                     }
                 } else {
                     Menu {
@@ -143,6 +150,8 @@ struct SongDetailView: View {
                             Label(LocalizedString.actionShare.localized, systemImage: "square.and.arrow.up")
                         }
                         .disabled(isCreatingShare)
+
+                        androidExportButton
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .foregroundStyle(Color.brandAccent)
@@ -151,6 +160,7 @@ struct SongDetailView: View {
             }
             }  // if !isReadOnly
         }
+        .musiconFileExportPresenter(file: $androidExportFile, error: $androidExportError)
         .sheet(isPresented: $showingDuplicateOptions) {
             DuplicateOptionsSheet(
                 includePins: $duplicateIncludePins,
@@ -225,6 +235,16 @@ struct SongDetailView: View {
     // MARK: - Sharing
 
     @MainActor
+    /// 안드로이드 콘티곰용 데이터 파일(.musicon) 내보내기
+    private var androidExportButton: some View {
+        Button {
+            do { androidExportFile = ExportedFile(url: try MusiconFileExporter.exportSong(song)) }
+            catch { androidExportError = error.localizedDescription }
+        } label: {
+            Label(LocalizedString.exportAndroidFile.localized, systemImage: "arrow.up.doc")
+        }
+    }
+
     private func createOrPresentShare() async {
         isCreatingShare = true
         defer { isCreatingShare = false }

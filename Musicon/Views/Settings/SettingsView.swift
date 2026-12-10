@@ -154,6 +154,11 @@ struct SettingsView: View {
                    subtitle: LocalizedString.settingsShareDesc.localized) {
                 SharingSettingsView()
             }
+            navRow(icon: "arrow.up.doc",
+                   title: LocalizedString.exportAndroidTitle.localized,
+                   subtitle: LocalizedString.exportAndroidRowDesc.localized) {
+                AndroidExportView()
+            }
 
             // iCloud 동기화 (공유/내보내기 카테고리에 통합)
             settingsCardRow {

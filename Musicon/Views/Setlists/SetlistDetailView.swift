@@ -17,6 +17,8 @@ struct SetlistDetailView: View {
     /// 읽기 전용(팀 콘티 표시 등) — 편집/공유/PDF/추가 숨김, 곡 펼침·악보 표시는 유지. 기본 false.
     var isReadOnly: Bool = false
 
+    @State private var androidExportFile: ExportedFile?
+    @State private var androidExportError: String?
     @State private var vm = SetlistDetailViewModel()
     @State private var showingChordView = false
     @State private var showShareSuccess = false
@@ -336,6 +338,7 @@ struct SetlistDetailView: View {
         .sheet(isPresented: $vm.showingAddSong) {
             AddSongToSetlistView(setlist: setlist)
         }
+        .musiconFileExportPresenter(file: $androidExportFile, error: $androidExportError)
         // 공연 시트(전체 악보)를 아래에서 올라오는 창으로 통일 (악보 단일 뷰어와 동일한 표시 방식)
         // fullScreenCover 안에서는 자체 NavigationStack 이 있어야 툴바·완료 버튼이 표시됨
         .fullScreenCover(isPresented: $vm.showingSheetMusicView) {
@@ -446,6 +449,15 @@ struct SetlistDetailView: View {
                     layout.displayName,
                     systemImage: lastPDFLayout == layout.rawValue ? "checkmark" : layout.icon
                 )
+            }
+        }
+        // 안드로이드 콘티곰이 가져올 수 있는 데이터 파일(곡 정보·구조·악보 포함)
+        Section(LocalizedString.exportAndroidSection.localized) {
+            Button {
+                do { androidExportFile = ExportedFile(url: try MusiconFileExporter.exportSetlist(setlist)) }
+                catch { androidExportError = error.localizedDescription }
+            } label: {
+                Label(LocalizedString.exportAndroidFile.localized, systemImage: "arrow.up.doc")
             }
         }
     }
