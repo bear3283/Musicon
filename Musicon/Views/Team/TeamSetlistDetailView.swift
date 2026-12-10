@@ -4,7 +4,7 @@
 //
 //  팀 콘티 상세 — 기존 SetlistDetailView를 그대로 재사용해 개인 콘티와 100% 동일한 UI로 표시.
 //  TeamSetlist → 임시 Setlist(격리 in-memory) 변환 후 읽기 전용으로 띄움(곡 펼침·악보 동일).
-//  순서 변경(권한자)은 별도 시트로 분리(R10 알림), 편집권 없으면 수정 요청(R7).
+//  편집(제목·날짜·곡 추가/삭제/순서)은 TeamSetlistEditView 시트, 편집권 없으면 수정 요청(R7).
 //
 
 import SwiftUI
@@ -21,6 +21,7 @@ struct TeamSetlistDetailView: View {
     @State private var pdfVM = SetlistDetailViewModel()
     @State private var showingRequest = false
     @State private var showingReorder = false
+    @State private var showingEdit = false
     @State private var showingImportSuccess = false
 
     // 외부 링크 공유
@@ -47,6 +48,10 @@ struct TeamSetlistDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if canEdit {
+                        // 제목·날짜·곡 추가/삭제/순서까지 한 화면에서
+                        Button { showingEdit = true } label: {
+                            Label(LocalizedString.teamSetlistEdit.localized, systemImage: "pencil")
+                        }
                         Button { showingReorder = true } label: {
                             Label(LocalizedString.teamSetlistReorder.localized, systemImage: "arrow.up.arrow.down")
                         }
@@ -88,6 +93,9 @@ struct TeamSetlistDetailView: View {
                     }
                 }
             }
+        }
+        .sheet(isPresented: $showingEdit, onDismiss: refresh) {
+            TeamSetlistEditView(setlist: setlist)
         }
         .sheet(isPresented: $showingReorder, onDismiss: refresh) {
             TeamSetlistReorderView(setlist: setlist)
