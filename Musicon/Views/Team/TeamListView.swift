@@ -110,7 +110,7 @@ struct TeamListView: View {
                 #endif
             }
             .navigationDestination(for: WorshipTeam.self) { team in
-                TeamDetailView(team: team)
+                TeamDetailView(team: team).teamStore()
             }
             .sheet(isPresented: $showingCreateSheet) {
                 CreateTeamView()

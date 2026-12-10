@@ -14,6 +14,7 @@ struct TeamContentBrowserView: View {
     @Environment(\.modelContext) private var teamContext   // 저장소 B
 
     let teamID: UUID
+    /// 진입 시 받은 멤버십(초기값). 실제 권한은 liveMembership으로 화면에 머무는 동안 다시 해석한다.
     let membership: TeamMembership?
     /// 현재 폴더(nil = 루트)
     var folder: TeamFolder? = nil
@@ -41,12 +42,17 @@ struct TeamContentBrowserView: View {
 
     @State private var searchText = ""
 
+    /// 화면 진입·동기화 후 다시 해석한 내 멤버십. 부모가 넘긴 값이 동기화 전(nil)이었어도 회복된다.
+    @State private var liveMembership: TeamMembership?
+    @ObservedObject private var sync = TeamSyncService.shared
+    private var currentMembership: TeamMembership? { liveMembership ?? membership }
+
     // 정렬은 '팀에 추가' 피커와 키를 공유 → 고른 순서 그대로 양쪽에 보인다
     @AppStorage(TeamLibraryPrefKey.songSort) private var songSort: SongSortOption = .titleAsc
     @AppStorage(TeamLibraryPrefKey.setlistSort) private var setlistSort: SetlistSortOption = .createdAtDesc
 
-    private var canEdit: Bool { membership?.can(.editContent) ?? false }
-    private var canManageFolders: Bool { membership?.can(.manageFolders) ?? false }
+    private var canEdit: Bool { currentMembership?.can(.editContent) ?? false }
+    private var canManageFolders: Bool { currentMembership?.can(.manageFolders) ?? false }
 
     // MARK: - 검색 + 정렬 적용
 
@@ -104,6 +110,12 @@ struct TeamContentBrowserView: View {
                 .padding(.top, Spacing.sm)
                 .padding(.bottom, Spacing.xs)
 
+                // 툴바 '+'는 iPad(검색창이 툴바로 올라가는 레이아웃)에서 가려질 수 있어
+                // 본문에도 항상 보이는 추가 버튼/권한 안내를 둔다.
+                if !isSelecting && searchText.isEmpty {
+                    libraryActionBar
+                }
+
                 if isCurrentTabEmpty {
                     emptyState
                 } else {
@@ -138,22 +150,6 @@ struct TeamContentBrowserView: View {
                         .sensoryFeedback(MusiconHaptic.selection, trigger: isSelecting)
                     }
 
-                    if !isSelecting && (canEdit || canManageFolders) {
-                        Menu {
-                            if canEdit {
-                                Button { showingAddPicker = true } label: {
-                                    Label(LocalizedString.teamLibraryAddMine.localized, systemImage: "plus.rectangle.on.folder")
-                                }
-                            }
-                            if canManageFolders {
-                                Button { showingCreateFolder = true } label: {
-                                    Label(LocalizedString.teamFolderCreate.localized, systemImage: "folder.badge.plus")
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "plus")
-                        }
-                    }
                 }
             }
         }
@@ -184,6 +180,9 @@ struct TeamContentBrowserView: View {
         .onAppear {
             if !didInitTab { contentTab = initialTab; didInitTab = true }
             reload()
+        }
+        .onChange(of: sync.isSyncing) { _, syncing in
+            if !syncing { reload() }
         }
     }
 
@@ -228,7 +227,7 @@ struct TeamContentBrowserView: View {
                 Section(LocalizedString.teamSectionFolders.localized) {
                     ForEach(visibleFolders) { f in
                         NavigationLink {
-                            TeamContentBrowserView(teamID: teamID, membership: membership, folder: f, initialTab: contentTab)
+                            TeamContentBrowserView(teamID: teamID, membership: currentMembership, folder: f, initialTab: contentTab).teamStore()
                         } label: {
                             folderRow(f)
                         }
@@ -253,12 +252,12 @@ struct TeamContentBrowserView: View {
                                     TeamSongRowView(song: s).tag(s.id)
                                 } else {
                                     NavigationLink {
-                                        TeamSongDetailView(song: s, membership: membership)
+                                        TeamSongDetailView(song: s, membership: currentMembership).teamStore()
                                     } label: {
                                         TeamSongRowView(song: s)
                                     }
                                     .swipeActions {
-                                        if membership?.can(.deleteContent) ?? false {
+                                        if currentMembership?.can(.deleteContent) ?? false {
                                             Button(role: .destructive) { deleteSong(s) } label: {
                                                 Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                             }
@@ -279,12 +278,12 @@ struct TeamContentBrowserView: View {
                                     TeamSetlistRowView(setlist: sl).tag(sl.id)
                                 } else {
                                     NavigationLink {
-                                        TeamSetlistDetailView(setlist: sl, membership: membership)
+                                        TeamSetlistDetailView(setlist: sl, membership: currentMembership).teamStore()
                                     } label: {
                                         TeamSetlistRowView(setlist: sl)
                                     }
                                     .swipeActions {
-                                        if membership?.can(.deleteContent) ?? false {
+                                        if currentMembership?.can(.deleteContent) ?? false {
                                             Button(role: .destructive) { deleteSetlist(sl) } label: {
                                                 Label(LocalizedString.actionDelete.localized, systemImage: "trash")
                                             }
@@ -359,6 +358,55 @@ struct TeamContentBrowserView: View {
         }
     }
 
+    /// 추가 권한이 있으면 "내 곡/콘티 추가"·"폴더 만들기" 버튼, 없으면 이유 안내.
+    @ViewBuilder
+    private var libraryActionBar: some View {
+        if canEdit || canManageFolders {
+            HStack(spacing: Spacing.sm) {
+                if canEdit {
+                    Button { showingAddPicker = true } label: {
+                        Label(contentTab == .songs
+                              ? LocalizedString.teamLibraryAddMySongs.localized
+                              : LocalizedString.teamLibraryAddMySetlists.localized,
+                              systemImage: "plus.circle.fill")
+                            .font(.labelMedium.weight(.semibold))
+                            .padding(.horizontal, Spacing.md)
+                            .padding(.vertical, Spacing.sm)
+                            .background(Capsule().fill(Color.brandAccent))
+                            .foregroundStyle(.white)
+                    }
+                }
+                if canManageFolders {
+                    Button { showingCreateFolder = true } label: {
+                        Label(LocalizedString.teamFolderCreate.localized, systemImage: "folder.badge.plus")
+                            .font(.labelMedium.weight(.semibold))
+                            .padding(.horizontal, Spacing.md)
+                            .padding(.vertical, Spacing.sm)
+                            .background(Capsule().fill(Color.brandAccent.opacity(0.12)))
+                            .foregroundStyle(Color.brandAccent)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.xs)
+        } else {
+            HStack(alignment: .top, spacing: Spacing.sm) {
+                Image(systemName: currentMembership == nil ? "person.crop.circle.badge.questionmark" : "lock")
+                    .foregroundStyle(Color.textSecondary)
+                Text(currentMembership == nil
+                     ? LocalizedString.teamPermUnknown.localized
+                     : LocalizedString.teamLibraryNoAddPermission.localized)
+                    .font(.labelMedium)
+                    .foregroundStyle(Color.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.xs)
+        }
+    }
+
     private var emptyState: some View {
         // 검색 중이면 "없다"가 아니라 "검색 결과가 없다" — 추가 버튼도 숨긴다
         let isSearching = !searchText.isEmpty
@@ -383,18 +431,6 @@ struct TeamContentBrowserView: View {
             Text(emptyMessage)
                 .font(.bodyMedium)
                 .foregroundStyle(Color.textSecondary)
-            if canEdit && !isSelecting && !isSearching {
-                Button {
-                    showingAddPicker = true
-                } label: {
-                    Label(LocalizedString.teamLibraryAddMine.localized, systemImage: "plus")
-                        .font(.cardTitle)
-                        .padding(.horizontal, Spacing.lg)
-                        .padding(.vertical, Spacing.md)
-                        .background(RoundedRectangle(cornerRadius: CornerRadius.medium).fill(Color.brandAccent))
-                        .foregroundStyle(.white)
-                }
-            }
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -462,6 +498,7 @@ struct TeamContentBrowserView: View {
     // MARK: - Data
 
     private func reload() {
+        liveMembership = TeamService(context: teamContext).resolveMyMembership(teamID: teamID)
         let service = TeamContentService(context: teamContext)
         folders = service.folders(teamID: teamID, parentID: folder?.id)
         songs = service.songs(teamID: teamID, folderID: folder?.id)

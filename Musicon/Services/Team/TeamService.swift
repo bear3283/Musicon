@@ -84,14 +84,35 @@ struct TeamService {
         return try context.fetch(descriptor)
     }
 
+    /// 화면 공용 — 멤버 목록에서 "내 멤버십"을 찾는다. 팀 상세·자료실·팀원 화면이 같은 규칙을 쓰도록 한 곳에 둔다.
+    /// (이전엔 화면마다 규칙이 달라, 한 화면에선 팀장인데 다른 화면에선 권한 없음으로 보이는 문제가 있었음)
+    ///
+    /// 1) userID 정확히 일치
+    /// 2) 내가 소유한(공유받지 않은) 팀이면 팀장 멤버십으로 폴백 — iCloud 재로그인·기기 간 신원 드리프트로
+    ///    userID가 어긋나도 자기 팀에서 락아웃되지 않게. 공유받은 팀은 폴백 금지(참가자의 팀장 승격 방지).
+    static func resolveMyMembership(in team: WorshipTeam, members: [TeamMembership]) -> TeamMembership? {
+        let active = members.filter { $0.status != .removed }
+        if let direct = active.first(where: { $0.userID == TeamCurrentUser.id }) {
+            return direct
+        }
+        if !team.isSharedWithMe {
+            return active.first { $0.role == .leader }
+        }
+        return nil
+    }
+
+    /// teamID만 아는 화면(자료실 등)용 — 팀과 멤버를 조회해 내 멤버십을 해석.
+    func resolveMyMembership(teamID: UUID) -> TeamMembership? {
+        let all = (try? context.fetch(FetchDescriptor<WorshipTeam>())) ?? []
+        guard let team = all.first(where: { $0.id == teamID }),
+              let members = try? fetchMembers(of: team) else { return nil }
+        return Self.resolveMyMembership(in: team, members: members)
+    }
+
     /// 특정 팀에서 현재 사용자의 멤버십(권한 확인용).
+    /// 화면 표시와 서비스 권한 검사가 같은 규칙(resolveMyMembership)을 쓰도록 통일.
     func myMembership(in team: WorshipTeam) throws -> TeamMembership? {
-        let teamID = team.id
-        let myUserID = TeamCurrentUser.id
-        let descriptor = FetchDescriptor<TeamMembership>(
-            predicate: #Predicate { $0.teamID == teamID && $0.userID == myUserID }
-        )
-        return try context.fetch(descriptor).first
+        Self.resolveMyMembership(in: team, members: try fetchMembers(of: team))
     }
 
     // MARK: - Membership Management (P4, R6-R8)

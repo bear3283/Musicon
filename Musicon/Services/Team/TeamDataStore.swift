@@ -61,3 +61,15 @@ enum TeamDataStore {
         }
     }()
 }
+
+import SwiftUI
+
+extension View {
+    /// 팀 화면에 저장소 B를 주입. **push되는 모든 팀 화면의 목적지에 붙일 것.**
+    /// iPad(NavigationSplitView 안 공용 NavigationStack)에서는 push된 화면이 부모가 아니라
+    /// 스플릿뷰 위쪽(앱 루트 = 개인 저장소 A)의 환경을 받는다 → 팀 상세에서 멤버가 0명으로 보여
+    /// '팀원 초대'·'내 곡/콘티 추가' 버튼이 사라졌던 원인(2.8.0 iPad 리뷰). iPhone엔 무해.
+    func teamStore() -> some View {
+        modelContainer(TeamDataStore.container)
+    }
+}

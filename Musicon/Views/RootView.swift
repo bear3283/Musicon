@@ -124,6 +124,32 @@ struct RootView: View {
             let args = ProcessInfo.processInfo.arguments
             let ctx = MusiconApp.sharedModelContainer.mainContext
             do {
+                // 시뮬레이터 UI 검증용(텍스트 입력 없이) — 내가 팀장인 팀 + 공유받아 팀원인 팀을 만든다.
+                // -UITestMode와 함께 쓰면 팀 저장소가 메모리 전용이라 실제 데이터에 영향 없음.
+                if args.contains("-UITestTeamSeed") {
+                    let teamCtx = TeamDataStore.container.mainContext
+                    if ((try? teamCtx.fetch(FetchDescriptor<WorshipTeam>())) ?? []).isEmpty {
+                        let mine = try TeamService(context: teamCtx).createTeam(name: "Sunday Team")
+                        let song = TeamSong(teamID: mine.id, title: "Amazing Grace", key: "G")
+                        teamCtx.insert(song)
+                        let shared = WorshipTeam(name: "Youth Band", ownerUserID: "owner-x")
+                        shared.sharedZoneOwnerName = "owner-x"
+                        teamCtx.insert(shared)
+                        teamCtx.insert(TeamMembership(teamID: shared.id, userID: "owner-x", displayName: "Leader Kim", role: .leader))
+                        teamCtx.insert(TeamMembership(teamID: shared.id, userID: TeamCurrentUser.id, displayName: "Me", role: .member))
+                        try teamCtx.save()
+                    }
+                }
+                // -UITestOpenTeam N : 찬양팀 탭을 열고 N번째 팀(이름순) 상세로 바로 이동
+                if let i = args.firstIndex(of: "-UITestOpenTeam"), i + 1 < args.count, let n = Int(args[i + 1]) {
+                    currentTab = .team
+                    selectedTab = .team
+                    let teams = ((try? TeamDataStore.container.mainContext.fetch(FetchDescriptor<WorshipTeam>(sortBy: [SortDescriptor(\.name)]))) ?? [])
+                    if teams.indices.contains(n) {
+                        try? await Task.sleep(for: .milliseconds(400))
+                        navigationPath.append(teams[n])
+                    }
+                }
                 if args.contains("-AnnotationProbeClean") {
                     let n = try AnnotationAssetProbe.deleteExisting(context: ctx)
                     print("[AnnotationProbe] 정리 완료: \(n)개 삭제")

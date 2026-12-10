@@ -27,7 +27,7 @@ struct TeamMemberView: View {
     @State private var isPreparingShare = false
 
     private var myMembership: TeamMembership? {
-        members.first { $0.userID == TeamCurrentUser.id }
+        TeamService.resolveMyMembership(in: team, members: members)
     }
     private var canManageMembers: Bool { myMembership?.can(.manageMembers) ?? false }
     private var canManageRoles: Bool { myMembership?.can(.manageRoles) ?? false }
