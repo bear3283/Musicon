@@ -179,7 +179,13 @@ enum MusiconFileImporter {
             summary.setlistTitles.append(setlist.title)
         }
 
-        try context.save()
+        // 저장 실패 시 이번에 넣은 항목을 되돌려 '반쯤 가져온' 상태가 자동 저장으로 남지 않게 한다
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
         return summary
     }
 
@@ -324,7 +330,11 @@ enum MusiconFileImporter {
 // MARK: - ZIP reader (STORED + DEFLATE)
 
 enum ZipReader {
-    enum ZipError: Error { case invalid, unsupported }
+    enum ZipError: Error { case invalid, unsupported, tooLarge }
+
+    /// 비정상 파일 방어 — 항목 하나 200MB, 전체 1GB(악보 수백 장 백업도 충분)
+    static let maxEntrySize = 200 * 1024 * 1024
+    static let maxTotalSize = 1024 * 1024 * 1024
 
     /// 중앙 디렉터리를 기준으로 모든 파일 항목을 읽는다(데이터 디스크립터를 쓰는 ZIP도 크기를 정확히 얻기 위해).
     static func read(_ data: Data) throws -> [String: Data] {
@@ -344,6 +354,7 @@ enum ZipReader {
         var p = Int(le32(bytes, eocd + 16))
 
         var out: [String: Data] = [:]
+        var total = 0
         for _ in 0..<count {
             guard p + 46 <= bytes.count, le32(bytes, p) == 0x02014B50 else { throw ZipError.invalid }
             let method = le16(bytes, p + 10)
@@ -358,6 +369,9 @@ enum ZipReader {
             p += 46 + nameLen + extraLen + commentLen
 
             if name.hasSuffix("/") { continue }
+            guard rawSize <= maxEntrySize, compSize <= maxEntrySize else { throw ZipError.tooLarge }
+            total += rawSize
+            guard total <= maxTotalSize else { throw ZipError.tooLarge }
             guard localOffset + 30 <= bytes.count, le32(bytes, localOffset) == 0x04034B50 else { throw ZipError.invalid }
             let start = localOffset + 30 + Int(le16(bytes, localOffset + 26)) + Int(le16(bytes, localOffset + 28))
             guard start + compSize <= bytes.count else { throw ZipError.invalid }

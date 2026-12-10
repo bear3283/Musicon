@@ -31,6 +31,8 @@ struct TeamSetlistEditView: View {
     @State private var notes = ""
     @State private var entries: [DraftEntry] = []
     @State private var didLoad = false
+    /// 초안을 열 때 있던 항목 ID — 사용자가 지운 것만 삭제하기 위한 기준(편집 중 동기화로 들어온 항목은 지우지 않는다)
+    @State private var initialItemIDs: Set<UUID> = []
     @State private var showingSongPicker = false
 
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -121,18 +123,33 @@ struct TeamSetlistEditView: View {
         entries = (setlist.items ?? [])
             .sorted { $0.order < $1.order }
             .map { DraftEntry(existing: $0, newSong: nil) }
+        initialItemIDs = Set(entries.compactMap { $0.existing?.id })
     }
 
     private func commit() {
         let now = Date()
-        let originalItems = setlist.items ?? []
+        // 데이터 안전: 편집하는 동안 다른 기기 동기화로 항목이 추가·삭제될 수 있다.
+        // - 삭제 대상 = 초안을 열 때 있었고 사용자가 목록에서 지운 항목만
+        // - 편집 중 새로 들어온 항목은 지우지 않고 뒤에 붙인다
+        // - 편집 중 다른 기기에서 이미 지워진 항목은 건너뛴다
+        func isAlive(_ item: TeamSetlistItem) -> Bool { !item.isDeleted && item.modelContext != nil }
+        let currentItems = (setlist.items ?? []).filter(isAlive)
         let keptIDs = Set(entries.compactMap { $0.existing?.id })
-        let removed = originalItems.filter { !keptIDs.contains($0.id) }
+        let removed = currentItems.filter { initialItemIDs.contains($0.id) && !keptIDs.contains($0.id) }
         let removedIDs = removed.map(\.id)
+        let arrivedDuringEdit = currentItems
+            .filter { !initialItemIDs.contains($0.id) }
+            .sorted { $0.order < $1.order }
+
+        var ordered: [(existing: TeamSetlistItem?, newSong: TeamSong?)] = entries.compactMap { entry in
+            if let item = entry.existing { return isAlive(item) ? (item, nil) : nil }
+            return (nil, entry.newSong)
+        }
+        ordered += arrivedDuringEdit.map { ($0, nil) }
 
         var newItems: [TeamSetlistItem] = []
         var addedCount = 0
-        for (index, entry) in entries.enumerated() {
+        for (index, entry) in ordered.enumerated() {
             if let item = entry.existing {
                 if item.order != index { item.order = index; item.updatedAt = now }
                 newItems.append(item)
