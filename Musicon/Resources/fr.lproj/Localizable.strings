@@ -1367,9 +1367,21 @@
 "export.android.section" = "Envoyer vers Android";
 "export.android.file" = "Fichier pour Musicon sur Android (.musicon)";
 "export.android.failed" = "Échec de l'export";
-"export.android.title" = "Exporter vers Android";
-"export.android.rowDesc" = "Transférer chants et setlists vers Musicon sur Android";
+"export.android.title" = "Échanger avec Android";
+"export.android.rowDesc" = "Envoyer et recevoir chants et setlists en fichiers .musicon";
 "export.android.all" = "Tout exporter";
 "export.android.allFooter" = "Crée un fichier .musicon avec les infos des chants (tonalité, tempo, mesure, notes, YouTube), la structure, les partitions et les setlists. Tags, dossiers, repères et annotations ne sont pas inclus car Android ne les prend pas en charge.";
 "export.android.howTitle" = "Importer sur Android";
 "export.android.howBody" = "1. Envoyez le fichier depuis la feuille de partage par messagerie, e-mail, Google Drive, etc.\n2. Sur Android, touchez le fichier .musicon et ouvrez-le avec Musicon.\n   (Ou choisissez-le dans Musicon > Réglages > Importer)\n\nVous pouvez aussi envoyer un seul chant ou une setlist depuis son menu.";
+
+/* .musicon import */
+"import.musicon.section" = "Importer un fichier depuis Android";
+"import.musicon.button" = "Importer un fichier .musicon";
+"import.musicon.footer" = "Ajoute à votre bibliothèque les chants et setlists d'un fichier .musicon exporté depuis Android (ou un autre iPhone/iPad). Les chants existants ne sont pas modifiés ; les noms en double reçoivent un numéro. Vous pouvez aussi toucher le fichier dans Messages ou Mail et l'ouvrir avec l'app.";
+"import.musicon.confirmTitle" = "Importer le fichier";
+"import.musicon.confirmMessage" = "Ajouter les chants et setlists de « %@ » à votre bibliothèque ? Les chants existants ne changeront pas.";
+"import.musicon.result" = "%1$d chants et %2$d setlists importés.";
+"import.musicon.failed" = "Échec de l'importation";
+"import.musicon.unreadable" = "Impossible de lire le fichier. Veuillez le recevoir à nouveau.";
+"import.musicon.invalid" = "Ce n'est pas un fichier .musicon, ou il est endommagé.";
+"import.musicon.empty" = "Le fichier ne contient aucun chant ni setlist.";

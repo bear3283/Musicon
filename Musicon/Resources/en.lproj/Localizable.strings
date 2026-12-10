@@ -1367,9 +1367,21 @@
 "export.android.section" = "Send to Android";
 "export.android.file" = "File for Musicon on Android (.musicon)";
 "export.android.failed" = "Export failed";
-"export.android.title" = "Export to Android";
-"export.android.rowDesc" = "Move songs and setlists to Musicon on Android";
+"export.android.title" = "Share with Android";
+"export.android.rowDesc" = "Send and receive songs and setlists as .musicon files";
 "export.android.all" = "Export All Songs & Setlists";
 "export.android.allFooter" = "Creates a .musicon file with song info (key, tempo, time signature, notes, YouTube), structure, sheet music images and setlists. Tags, folders, chord/section pins and annotations aren't included because Android doesn't support them.";
 "export.android.howTitle" = "How to import on Android";
 "export.android.howBody" = "1. Send the file from the share sheet via messenger, Mail, Google Drive, etc.\n2. On Android, tap the .musicon file and open it with Musicon.\n   (Or choose the file in Musicon > Settings > Import)\n\nYou can also send a single song or setlist from its menu.";
+
+/* .musicon import */
+"import.musicon.section" = "Import a File from Android";
+"import.musicon.button" = "Import .musicon File";
+"import.musicon.footer" = "Adds the songs and setlists from a .musicon file exported by Musicon on Android (or another iPhone/iPad) to your library. Existing songs are not changed; duplicate names get a number. You can also tap the file in Messages or Mail and open it with the app.";
+"import.musicon.confirmTitle" = "Import Musicon File";
+"import.musicon.confirmMessage" = "Add the songs and setlists in \"%@\" to your library? Existing songs won't change.";
+"import.musicon.result" = "Imported %1$d songs and %2$d setlists.";
+"import.musicon.failed" = "Import Failed";
+"import.musicon.unreadable" = "The file couldn't be read. Please receive it again.";
+"import.musicon.invalid" = "This isn't a .musicon file, or it's damaged.";
+"import.musicon.empty" = "There are no songs or setlists in this file.";

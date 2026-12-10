@@ -1367,9 +1367,21 @@
 "export.android.section" = "Invia ad Android";
 "export.android.file" = "File per Musicon su Android (.musicon)";
 "export.android.failed" = "Esportazione non riuscita";
-"export.android.title" = "Esporta su Android";
-"export.android.rowDesc" = "Trasferisci brani e scalette su Musicon per Android";
+"export.android.title" = "Scambia con Android";
+"export.android.rowDesc" = "Invia e ricevi brani e scalette come file .musicon";
 "export.android.all" = "Esporta tutto";
 "export.android.allFooter" = "Crea un file .musicon con le informazioni dei brani (tonalità, tempo, tempo musicale, note, YouTube), struttura, spartiti e scalette. Tag, cartelle, segnaposto e annotazioni non sono inclusi perché Android non li supporta.";
 "export.android.howTitle" = "Come importare su Android";
 "export.android.howBody" = "1. Invia il file dal foglio di condivisione tramite messaggi, Mail, Google Drive, ecc.\n2. Su Android tocca il file .musicon e aprilo con Musicon.\n   (Oppure sceglilo in Musicon > Impostazioni > Importa)\n\nPuoi anche inviare un singolo brano o una scaletta dal relativo menu.";
+
+/* .musicon import */
+"import.musicon.section" = "Importa un file da Android";
+"import.musicon.button" = "Importa file .musicon";
+"import.musicon.footer" = "Aggiunge alla tua libreria i brani e le scalette di un file .musicon esportato da Android (o da un altro iPhone/iPad). I brani esistenti non cambiano; i nomi duplicati ricevono un numero. Puoi anche toccare il file in Messaggi o Mail e aprirlo con l'app.";
+"import.musicon.confirmTitle" = "Importa file";
+"import.musicon.confirmMessage" = "Aggiungere brani e scalette di \"%@\" alla libreria? I brani esistenti non cambieranno.";
+"import.musicon.result" = "Importati %1$d brani e %2$d scalette.";
+"import.musicon.failed" = "Importazione non riuscita";
+"import.musicon.unreadable" = "Impossibile leggere il file. Ricevilo di nuovo.";
+"import.musicon.invalid" = "Non è un file .musicon oppure è danneggiato.";
+"import.musicon.empty" = "Il file non contiene brani né scalette.";

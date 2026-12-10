@@ -1367,9 +1367,21 @@
 "export.android.section" = "发送到 Android";
 "export.android.file" = "Android 版文件（.musicon）";
 "export.android.failed" = "导出失败";
-"export.android.title" = "导出到 Android";
-"export.android.rowDesc" = "将歌曲和歌单移到 Android 版";
+"export.android.title" = "与 Android 互传";
+"export.android.rowDesc" = "以 .musicon 文件收发歌曲和歌单";
 "export.android.all" = "导出全部歌曲和歌单";
 "export.android.allFooter" = "生成包含歌曲信息（调、速度、拍号、备注、YouTube）、结构、乐谱图片和歌单的 .musicon 文件。标签、文件夹、和弦/段落标记及手写批注因 Android 版不支持而不包含。";
 "export.android.howTitle" = "在 Android 上导入";
 "export.android.howBody" = "1. 在共享面板中通过聊天软件、邮件、Google Drive 等发送文件。\n2. 在 Android 上点开收到的 .musicon 文件，选择用本应用打开。\n   （或在应用 > 设置 > 导入中选择文件）\n\n单首歌曲或单个歌单也可在各自页面的菜单中发送。";
+
+/* .musicon import */
+"import.musicon.section" = "导入来自 Android 的文件";
+"import.musicon.button" = "导入 .musicon 文件";
+"import.musicon.footer" = "将 Android 版（或其他 iPhone/iPad）导出的 .musicon 文件中的歌曲和歌单新增到你的资料库。现有歌曲不会被修改，同名项目会加上编号。也可以在消息或邮件中点按文件并用本应用打开。";
+"import.musicon.confirmTitle" = "导入文件";
+"import.musicon.confirmMessage" = "要将“%@”中的歌曲和歌单添加到资料库吗？现有歌曲不会改变。";
+"import.musicon.result" = "已导入 %1$d 首歌曲、%2$d 个歌单。";
+"import.musicon.failed" = "导入失败";
+"import.musicon.unreadable" = "无法读取文件，请重新接收。";
+"import.musicon.invalid" = "这不是 .musicon 文件，或文件已损坏。";
+"import.musicon.empty" = "文件中没有歌曲或歌单。";

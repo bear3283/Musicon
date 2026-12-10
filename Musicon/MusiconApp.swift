@@ -22,6 +22,8 @@ struct MusiconApp: App {
     @State private var importError: Error?
     @State private var importSuccessType: SharedEntityType?  // 가져오기 완료 알럿 + 목록 이동용
     @State private var importSuccessMessage: String?  // 가져온 항목 이름 요약
+    @State private var pendingMusiconFile: URL?       // 메신저·파일 앱에서 연 .musicon (가져오기 확인 대기)
+    @State private var musiconImportResult: String?   // .musicon 가져오기 결과/오류 문구
     /// UI Test / 스크린샷 자동화 모드 (in-memory + CloudKit off + 샘플 데이터 시딩)
     static let isUITestMode: Bool = ProcessInfo.processInfo.arguments.contains("-UITestMode")
     #if DEBUG
@@ -222,6 +224,23 @@ struct MusiconApp: App {
                     let names = importSuccessMessage.map { "\($0)\n\n" } ?? ""
                     Text("\(names)가져오기가 완료되었습니다. \(dest)")
                 }
+                .alert(LocalizedString.importMusiconConfirmTitle.localized, isPresented: Binding(
+                    get: { pendingMusiconFile != nil },
+                    set: { if !$0 { pendingMusiconFile = nil } }
+                ), presenting: pendingMusiconFile) { url in
+                    Button(LocalizedString.actionCancel.localized, role: .cancel) { pendingMusiconFile = nil }
+                    Button(LocalizedString.importConfirmAction.localized) { importMusiconFile(url) }
+                } message: { url in
+                    Text(LocalizedString.importMusiconConfirmMessage.localized(url.lastPathComponent))
+                }
+                .alert(LocalizedString.importMusiconConfirmTitle.localized, isPresented: Binding(
+                    get: { musiconImportResult != nil },
+                    set: { if !$0 { musiconImportResult = nil } }
+                )) {
+                    Button(LocalizedString.actionConfirm.localized) { musiconImportResult = nil }
+                } message: {
+                    Text(musiconImportResult ?? "")
+                }
                 #if DEBUG
                 // DEBUG 언어 전환: locale 적용 + 변경 시 전체 트리 리빌드로 문자열 갱신
                 .environment(\.locale, debugLanguage.locale)
@@ -234,6 +253,12 @@ struct MusiconApp: App {
     // MARK: - URL Handling
 
     private func handleIncomingURL(_ url: URL) {
+
+        // 안드로이드/iOS 콘티곰이 내보낸 .musicon 파일 (메신저·메일·파일 앱에서 '콘티곰으로 열기')
+        if url.isFileURL && url.pathExtension.lowercased() == "musicon" {
+            pendingMusiconFile = url
+            return
+        }
 
         // Check if this is a Public Database share URL (musicon://share/TOKEN or https://musicon.app/share/TOKEN)
         if (url.scheme == "musicon" || url.scheme == "https") &&
@@ -249,6 +274,18 @@ struct MusiconApp: App {
             return
         }
 
+    }
+
+    private func importMusiconFile(_ url: URL) {
+        pendingMusiconFile = nil
+        do {
+            let summary = try MusiconFileImporter.importFile(at: url, into: Self.sharedModelContainer.mainContext)
+            musiconImportResult = LocalizedString.importMusiconResult.localized(summary.songCount, summary.setlistCount)
+            // 받은 편지함(Documents/Inbox) 사본은 가져온 뒤 정리
+            if url.path.contains("/Inbox/") { try? FileManager.default.removeItem(at: url) }
+        } catch {
+            musiconImportResult = error.localizedDescription
+        }
     }
 
     // MARK: - Public Database Share Handling

@@ -1097,6 +1097,16 @@ enum LocalizedString {
     static let exportAndroidAllFooter = "export.android.allFooter"
     static let exportAndroidHowTitle = "export.android.howTitle"
     static let exportAndroidHowBody = "export.android.howBody"
+    static let importMusiconSection = "import.musicon.section"
+    static let importMusiconButton = "import.musicon.button"
+    static let importMusiconFooter = "import.musicon.footer"
+    static let importMusiconConfirmTitle = "import.musicon.confirmTitle"
+    static let importMusiconConfirmMessage = "import.musicon.confirmMessage"
+    static let importMusiconResult = "import.musicon.result"
+    static let importMusiconFailed = "import.musicon.failed"
+    static let importMusiconUnreadable = "import.musicon.unreadable"
+    static let importMusiconInvalid = "import.musicon.invalid"
+    static let importMusiconEmpty = "import.musicon.empty"
 
     // MARK: - Team UX 2.9 (권한 안내·메시지형 요청·팀 콘티 편집)
     static let teamPermUnknown = "team.perm.unknown"

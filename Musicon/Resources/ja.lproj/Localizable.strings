@@ -1367,9 +1367,21 @@
 "export.android.section" = "Androidへ送る";
 "export.android.file" = "Android版コンティグム用ファイル（.musicon）";
 "export.android.failed" = "書き出しに失敗しました";
-"export.android.title" = "Androidへ書き出し";
-"export.android.rowDesc" = "曲・セットリストをAndroid版へ移す";
+"export.android.title" = "Androidとやり取り";
+"export.android.rowDesc" = "曲・セットリストを.musiconファイルで送受信";
 "export.android.all" = "すべての曲・セットリストを書き出す";
 "export.android.allFooter" = "曲情報（キー・テンポ・拍子・メモ・YouTube）、曲構成、楽譜画像、セットリストを含む.musiconファイルを作成します。タグ・フォルダ・コード/セクションピン・書き込みはAndroid版に機能がないため含まれません。";
 "export.android.howTitle" = "Androidでの読み込み方法";
 "export.android.howBody" = "1. 共有シートからメッセージ・メール・Google Driveなどでファイルを送ります。\n2. Androidで受け取った.musiconファイルをタップし、コンティグムで開きます。\n   （またはコンティグム > 設定 > 読み込みで選択）\n\n曲・セットリスト単体も各画面のメニューから送れます。";
+
+/* .musicon import */
+"import.musicon.section" = "Androidから受け取ったファイルを読み込む";
+"import.musicon.button" = ".musiconファイルを読み込む";
+"import.musicon.footer" = "Android版（または別のiPhone・iPad）から書き出した.musiconファイルの曲・セットリストをライブラリに新しく追加します。既存の曲は変更されず、同じ名前には番号が付きます。メッセージやメールでファイルをタップしてアプリで開くこともできます。";
+"import.musicon.confirmTitle" = "ファイルを読み込む";
+"import.musicon.confirmMessage" = "「%@」の曲・セットリストをライブラリに追加しますか？既存の曲は変更されません。";
+"import.musicon.result" = "曲%1$d件、セットリスト%2$d件を読み込みました。";
+"import.musicon.failed" = "読み込みに失敗しました";
+"import.musicon.unreadable" = "ファイルを読み込めません。もう一度受け取ってください。";
+"import.musicon.invalid" = ".musiconファイルではないか、破損しています。";
+"import.musicon.empty" = "ファイルに曲やセットリストがありません。";

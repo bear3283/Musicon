@@ -1365,9 +1365,21 @@
 "export.android.section" = "Enviar a Android";
 "export.android.file" = "Archivo para Musicon en Android (.musicon)";
 "export.android.failed" = "No se pudo exportar";
-"export.android.title" = "Exportar a Android";
-"export.android.rowDesc" = "Pasar canciones y setlists a Musicon en Android";
+"export.android.title" = "Intercambiar con Android";
+"export.android.rowDesc" = "Envía y recibe canciones y setlists como archivos .musicon";
 "export.android.all" = "Exportar todo";
 "export.android.allFooter" = "Crea un archivo .musicon con la información de las canciones (tono, tempo, compás, notas, YouTube), estructura, partituras y setlists. Etiquetas, carpetas, marcadores y anotaciones no se incluyen porque Android no los admite.";
 "export.android.howTitle" = "Cómo importar en Android";
 "export.android.howBody" = "1. Envía el archivo desde la hoja de compartir por mensajería, correo, Google Drive, etc.\n2. En Android, toca el archivo .musicon y ábrelo con Musicon.\n   (O elígelo en Musicon > Ajustes > Importar)\n\nTambién puedes enviar una sola canción o setlist desde su menú.";
+
+/* .musicon import */
+"import.musicon.section" = "Importar un archivo de Android";
+"import.musicon.button" = "Importar archivo .musicon";
+"import.musicon.footer" = "Añade a tu biblioteca las canciones y setlists de un archivo .musicon exportado desde Android (u otro iPhone/iPad). Las canciones existentes no cambian; los nombres repetidos reciben un número. También puedes tocar el archivo en Mensajes o Mail y abrirlo con la app.";
+"import.musicon.confirmTitle" = "Importar archivo";
+"import.musicon.confirmMessage" = "¿Añadir las canciones y setlists de «%@» a tu biblioteca? Las canciones existentes no cambiarán.";
+"import.musicon.result" = "Se importaron %1$d canciones y %2$d setlists.";
+"import.musicon.failed" = "Error al importar";
+"import.musicon.unreadable" = "No se pudo leer el archivo. Vuelve a recibirlo.";
+"import.musicon.invalid" = "No es un archivo .musicon o está dañado.";
+"import.musicon.empty" = "El archivo no contiene canciones ni setlists.";

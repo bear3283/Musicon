@@ -1355,9 +1355,21 @@
 "export.android.section" = "안드로이드로 보내기";
 "export.android.file" = "안드로이드 콘티곰 파일 (.musicon)";
 "export.android.failed" = "내보내기에 실패했어요";
-"export.android.title" = "안드로이드로 내보내기";
-"export.android.rowDesc" = "곡·콘티를 안드로이드 콘티곰으로 옮기기";
+"export.android.title" = "안드로이드와 주고받기";
+"export.android.rowDesc" = "곡·콘티를 .musicon 파일로 보내고 받기";
 "export.android.all" = "전체 곡·콘티 내보내기";
 "export.android.allFooter" = "곡 정보(키·템포·박자·메모·유튜브), 곡 구조, 악보 이미지, 콘티가 담긴 .musicon 파일을 만듭니다. 태그·폴더·코드/섹션 핀·필기는 안드로이드에 해당 기능이 없어 포함되지 않습니다.";
 "export.android.howTitle" = "안드로이드에서 가져오는 방법";
 "export.android.howBody" = "1. 공유 시트에서 카카오톡·메일·Google Drive 등으로 파일을 보냅니다.\n2. 안드로이드에서 받은 .musicon 파일을 누르고 '콘티곰'으로 엽니다.\n   (또는 콘티곰 > 설정 > 데이터 가져오기에서 파일을 선택)\n\n개별 곡·콘티는 각 화면의 메뉴에서도 보낼 수 있습니다.";
+
+/* .musicon import */
+"import.musicon.section" = "안드로이드에서 받은 파일 가져오기";
+"import.musicon.button" = ".musicon 파일 가져오기";
+"import.musicon.footer" = "안드로이드 콘티곰(또는 다른 iPhone·iPad)에서 내보낸 .musicon 파일의 곡·콘티를 내 라이브러리에 새로 추가합니다. 기존 곡은 바뀌지 않고, 같은 이름이 있으면 번호가 붙습니다. 메신저·메일에서 파일을 눌러 콘티곰으로 열어도 됩니다.";
+"import.musicon.confirmTitle" = "콘티곰 파일 가져오기";
+"import.musicon.confirmMessage" = "'%@' 파일의 곡·콘티를 내 라이브러리에 추가할까요? 기존 곡은 바뀌지 않습니다.";
+"import.musicon.result" = "곡 %1$d개, 콘티 %2$d개를 가져왔어요.";
+"import.musicon.failed" = "가져오기에 실패했어요";
+"import.musicon.unreadable" = "파일을 읽을 수 없어요. 파일을 다시 받아 주세요.";
+"import.musicon.invalid" = "콘티곰(.musicon) 파일이 아니거나 손상된 파일이에요.";
+"import.musicon.empty" = "파일에 가져올 곡이나 콘티가 없어요.";

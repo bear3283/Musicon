@@ -150,6 +150,21 @@ struct RootView: View {
                         navigationPath.append(teams[n])
                     }
                 }
+                // -UITestImportMusicon <path> : .musicon 가져오기 경로 검증(-UITestMode와 함께 → 메모리 전용 저장소)
+                if let i = args.firstIndex(of: "-UITestImportMusicon"), i + 1 < args.count {
+                    let s = try MusiconFileImporter.importFile(at: URL(fileURLWithPath: args[i + 1]), into: ctx)
+                    print("[MusiconImport] songs=\(s.songTitles) setlists=\(s.setlistTitles)")
+                    for song in try ctx.fetch(FetchDescriptor<Song>()) {
+                        let secs = (song.sections ?? []).sorted { $0.order < $1.order }
+                            .map { "\($0.type?.rawValue ?? "?")\($0.customLabel ?? "")\($0.customName.map { "(\($0))" } ?? "")" }
+                        print("[MusiconImport] song \(song.title) key=\(song.key ?? "-") bpm=\(song.tempo ?? 0) images=\(song.sheetMusicImages.count) sections=\(secs)")
+                    }
+                    for sl in try ctx.fetch(FetchDescriptor<Setlist>()) {
+                        for item in (sl.items ?? []) {
+                            print("[MusiconImport] setlist \(sl.title) fav=\(sl.isFavorite) date=\(sl.performanceDate.map { "\($0)" } ?? "-") item=\(item.title) linked=\(item.originalSong?.title ?? "nil") images=\(item.sheetMusicImages.count) sections=\((item.sections ?? []).count)")
+                        }
+                    }
+                }
                 if args.contains("-AnnotationProbeClean") {
                     let n = try AnnotationAssetProbe.deleteExisting(context: ctx)
                     print("[AnnotationProbe] 정리 완료: \(n)개 삭제")

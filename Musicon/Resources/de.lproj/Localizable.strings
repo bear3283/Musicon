@@ -1367,9 +1367,21 @@
 "export.android.section" = "An Android senden";
 "export.android.file" = "Datei für Musicon auf Android (.musicon)";
 "export.android.failed" = "Export fehlgeschlagen";
-"export.android.title" = "Nach Android exportieren";
-"export.android.rowDesc" = "Songs und Setlists zu Musicon auf Android übertragen";
+"export.android.title" = "Mit Android austauschen";
+"export.android.rowDesc" = "Songs und Setlists als .musicon-Datei senden und empfangen";
 "export.android.all" = "Alle Songs & Setlists exportieren";
 "export.android.allFooter" = "Erstellt eine .musicon-Datei mit Songinfos (Tonart, Tempo, Takt, Notizen, YouTube), Struktur, Notenbildern und Setlists. Tags, Ordner, Akkord-/Abschnittsmarker und Anmerkungen fehlen, da Android sie nicht unterstützt.";
 "export.android.howTitle" = "So importierst du auf Android";
 "export.android.howBody" = "1. Sende die Datei über das Teilen-Menü per Messenger, Mail, Google Drive usw.\n2. Tippe auf Android auf die .musicon-Datei und öffne sie mit Musicon.\n   (Oder wähle sie in Musicon > Einstellungen > Import)\n\nEinzelne Songs oder Setlists kannst du auch über ihr Menü senden.";
+
+/* .musicon import */
+"import.musicon.section" = "Datei von Android importieren";
+"import.musicon.button" = ".musicon-Datei importieren";
+"import.musicon.footer" = "Fügt die Songs und Setlists aus einer .musicon-Datei (von Android oder einem anderen iPhone/iPad exportiert) deiner Bibliothek hinzu. Vorhandene Songs bleiben unverändert; gleiche Namen erhalten eine Nummer. Du kannst die Datei auch in Nachrichten oder Mail antippen und mit der App öffnen.";
+"import.musicon.confirmTitle" = "Datei importieren";
+"import.musicon.confirmMessage" = "Songs und Setlists aus „%@“ zur Bibliothek hinzufügen? Vorhandene Songs bleiben unverändert.";
+"import.musicon.result" = "%1$d Songs und %2$d Setlists importiert.";
+"import.musicon.failed" = "Import fehlgeschlagen";
+"import.musicon.unreadable" = "Die Datei konnte nicht gelesen werden. Bitte erneut empfangen.";
+"import.musicon.invalid" = "Keine .musicon-Datei oder beschädigt.";
+"import.musicon.empty" = "Die Datei enthält keine Songs oder Setlists.";

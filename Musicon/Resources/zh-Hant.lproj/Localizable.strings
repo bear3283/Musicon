@@ -1367,9 +1367,21 @@
 "export.android.section" = "傳送到 Android";
 "export.android.file" = "Android 版檔案（.musicon）";
 "export.android.failed" = "匯出失敗";
-"export.android.title" = "匯出到 Android";
-"export.android.rowDesc" = "將歌曲與歌單移到 Android 版";
+"export.android.title" = "與 Android 互傳";
+"export.android.rowDesc" = "以 .musicon 檔案收發歌曲與歌單";
 "export.android.all" = "匯出全部歌曲與歌單";
 "export.android.allFooter" = "產生包含歌曲資訊（調、速度、拍號、備註、YouTube）、結構、樂譜圖片與歌單的 .musicon 檔案。標籤、資料夾、和弦/段落標記及手寫註記因 Android 版不支援而不包含。";
 "export.android.howTitle" = "在 Android 上匯入";
 "export.android.howBody" = "1. 在分享面板中透過通訊軟體、郵件、Google Drive 等傳送檔案。\n2. 在 Android 上點開收到的 .musicon 檔案，選擇用本應用程式開啟。\n   （或在應用程式 > 設定 > 匯入中選擇檔案）\n\n單首歌曲或單一歌單也可在各自頁面的選單中傳送。";
+
+/* .musicon import */
+"import.musicon.section" = "匯入來自 Android 的檔案";
+"import.musicon.button" = "匯入 .musicon 檔案";
+"import.musicon.footer" = "將 Android 版（或其他 iPhone/iPad）匯出的 .musicon 檔案中的歌曲與歌單新增到你的資料庫。現有歌曲不會被修改，同名項目會加上編號。也可以在訊息或郵件中點按檔案並用本 App 開啟。";
+"import.musicon.confirmTitle" = "匯入檔案";
+"import.musicon.confirmMessage" = "要將「%@」中的歌曲與歌單新增到資料庫嗎？現有歌曲不會改變。";
+"import.musicon.result" = "已匯入 %1$d 首歌曲、%2$d 個歌單。";
+"import.musicon.failed" = "匯入失敗";
+"import.musicon.unreadable" = "無法讀取檔案，請重新接收。";
+"import.musicon.invalid" = "這不是 .musicon 檔案，或檔案已損毀。";
+"import.musicon.empty" = "檔案中沒有歌曲或歌單。";
